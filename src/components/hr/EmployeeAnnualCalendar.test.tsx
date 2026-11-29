@@ -1,6 +1,6 @@
 import React from 'react';
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { render, screen, fireEvent, waitFor } from '@testing-library/react';
+import { render, screen, fireEvent, waitFor, within } from '@testing-library/react';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { classifyAttendanceDay, EmployeeYearCalendarGrid } from './EmployeeYearCalendarGrid';
@@ -199,4 +199,124 @@ describe('Employee Annual Calendar & Leave Planner', () => {
       expect(screen.getByText('تخطيط إجازة أو وضعية عمل')).toBeTruthy();
     });
   });
+
+  it('supports direct multi-day checkbox selection mode and floating bottom action bar', async () => {
+    const year = new Date().getFullYear();
+    vi.mocked(personnelApi.getOrganizationSettings).mockResolvedValue({
+      nomAdministration: 'المعهد الوطني',
+    });
+    vi.mocked(personnelApi.getPersonnelAnnualCalendar).mockResolvedValue({
+      personnel: {
+        _id: 'emp-1',
+        nom: 'بن علي',
+        prenom: 'سامي',
+        matricule: 'M-100',
+        cin: '01234567',
+        poste: 'technicien',
+        statut: 'actif',
+        activeDepartment: { _id: 'dept-1', name: 'LABO', code: 'LABO' },
+      },
+      year,
+      settings: {
+        annee: year,
+        soldeAnnuelDefaut: 45,
+        motifsDeductibles: ['conge_annuel', 'conge_mensuel'],
+        joursWeekend: [0, 6],
+        joursFeries: [],
+      },
+      leaveReasons: [],
+      summary: {
+        totalDays: 45,
+        usedDays: 0,
+        plannedDays: 0,
+        remainingDays: 45,
+        presentDays: 0,
+        lateDays: 0,
+        missionDays: 0,
+        serviceDays: 0,
+        formationDays: 0,
+        absentDays: 0,
+        byMotif: {},
+      },
+      records: [],
+    });
+    vi.mocked(personnelApi.planPersonnelLeaveRange).mockResolvedValue({
+      success: true,
+      count: 2,
+      skippedCount: 0,
+      savedDates: [`${year}-01-15`, `${year}-03-10`],
+    });
+    vi.mocked(personnelApi.clearPersonnelLeaveRange).mockResolvedValue({
+      success: true,
+      deletedCount: 1,
+    });
+
+    const queryClient = new QueryClient({
+      defaultOptions: { queries: { retry: false } },
+    });
+
+    render(
+      <QueryClientProvider client={queryClient}>
+        <MemoryRouter initialEntries={['/dashboard/hr/personnel/emp-1/calendar']}>
+          <Routes>
+            <Route
+              path="/dashboard/hr/personnel/:id/calendar"
+              element={<EmployeeAnnualCalendarPage />}
+            />
+          </Routes>
+        </MemoryRouter>
+      </QueryClientProvider>
+    );
+
+    const modeLabel = await screen.findByText('تحديد أيام مباشرة');
+    const modeBtn = modeLabel.closest('button') as HTMLButtonElement;
+    fireEvent.click(modeBtn);
+    expect(modeBtn).toHaveAttribute('aria-pressed', 'true');
+
+    const day1 = document.querySelector(`button[data-date="${year}-01-15"]`) as HTMLButtonElement;
+    const day2 = document.querySelector(`button[data-date="${year}-03-10"]`) as HTMLButtonElement;
+    expect(day1).toBeTruthy();
+    expect(day2).toBeTruthy();
+
+    fireEvent.click(day1);
+    fireEvent.click(day2);
+
+    expect(day1).toHaveAttribute('data-selected', 'true');
+    expect(day2).toHaveAttribute('data-selected', 'true');
+    expect(day1.className).toContain('ring-blue-600');
+    expect(day1.className).toContain('bg-blue-50');
+    expect(screen.getByText('تم تحديد 2 أيام')).toBeTruthy();
+
+    const actionBar = screen.getByRole('region', { name: 'شريط الإجراءات السريعة للأيام المحددة' });
+    const noteInput = within(actionBar).getByLabelText('ملاحظة اختيارية للأيام المحددة');
+    fireEvent.change(noteInput, { target: { value: 'موافقة رئيس المصلحة' } });
+
+    fireEvent.click(within(actionBar).getByText('إجازة شهرية').closest('button') as HTMLButtonElement);
+
+    await waitFor(() => {
+      expect(personnelApi.planPersonnelLeaveRange).toHaveBeenCalledWith('emp-1', {
+        dates: [`${year}-01-15`, `${year}-03-10`],
+        status: 'leave',
+        reason: 'conge_mensuel',
+        leaveReasonId: null,
+        skipWeekends: false,
+        note: 'موافقة رئيس المصلحة',
+        detailsMotif: { commentaire: 'موافقة رئيس المصلحة' },
+      });
+    });
+
+    await waitFor(() => {
+      expect(screen.queryByText('تم تحديد 2 أيام')).toBeNull();
+    });
+
+    // Re-select a day and test batch clear + clear selection control
+    fireEvent.click(day1);
+    expect(screen.getByText('تم تحديد 1 أيام')).toBeTruthy();
+    const actionBar2 = screen.getByRole('region', { name: 'شريط الإجراءات السريعة للأيام المحددة' });
+    fireEvent.click(within(actionBar2).getByText('إلغاء التخطيط').closest('button') as HTMLButtonElement);
+
+    await waitFor(() => {
+      expect(personnelApi.clearPersonnelLeaveRange).toHaveBeenCalledWith('emp-1', [`${year}-01-15`]);
+    });
+  }, 15000);
 });

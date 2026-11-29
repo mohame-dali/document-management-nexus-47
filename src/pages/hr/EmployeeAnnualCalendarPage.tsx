@@ -15,6 +15,7 @@ import PersonnelAvatar from '@/components/hr/PersonnelAvatar';
 import { EmployeeYearCalendarGrid } from '@/components/hr/EmployeeYearCalendarGrid';
 import { EmployeeLeavePlanModal } from '@/components/hr/EmployeeLeavePlanModal';
 import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
 import { EmptyState } from '@/components/ui/empty-state';
 import { toast } from 'sonner';
 import {
@@ -26,11 +27,16 @@ import {
   CalendarDays,
   CalendarPlus,
   CheckCircle2,
+  CheckSquare,
   ChevronLeft,
   ChevronRight,
   Clock,
+  Eraser,
+  HeartPulse,
+  Loader2,
   Printer,
   RefreshCw,
+  Trash2,
   UserCheck,
   X,
 } from 'lucide-react';
@@ -48,6 +54,11 @@ export const EmployeeAnnualCalendarPage: React.FC = () => {
   // Direct calendar range selection state
   const [anchorDate, setAnchorDate] = useState<string | null>(null);
   const [hoverDate, setHoverDate] = useState<string | null>(null);
+
+  // Direct multi-day checkbox selection mode state
+  const [checkboxMode, setCheckboxMode] = useState<boolean>(false);
+  const [selectedDates, setSelectedDates] = useState<string[]>([]);
+  const [batchNote, setBatchNote] = useState<string>('');
 
   // Planning modal state
   const [modalOpen, setModalOpen] = useState(false);
@@ -96,11 +107,15 @@ export const EmployeeAnnualCalendarPage: React.FC = () => {
 
   const planMutation = useMutation({
     mutationFn: (payload: PlanLeaveRangePayload) => planPersonnelLeaveRange(id!, payload),
-    onSuccess: (res) => {
+    onSuccess: (res, variables) => {
       invalidateAttendanceQueries();
       setModalOpen(false);
       setAnchorDate(null);
       setHoverDate(null);
+      if (Array.isArray(variables.dates) && variables.dates.length > 0) {
+        setSelectedDates([]);
+        setBatchNote('');
+      }
       toast.success(
         isRTL
           ? `تم حفظ التخطيط بنجاح (${res.count} يوم)`
@@ -119,13 +134,21 @@ export const EmployeeAnnualCalendarPage: React.FC = () => {
   });
 
   const clearMutation = useMutation({
-    mutationFn: ({ startDate, endDate }: { startDate: string; endDate: string }) =>
-      clearPersonnelLeaveRange(id!, startDate, endDate),
-    onSuccess: (res) => {
+    mutationFn: (arg: { startDate: string; endDate: string } | { dates: string[] }) => {
+      if ('dates' in arg) {
+        return clearPersonnelLeaveRange(id!, arg.dates);
+      }
+      return clearPersonnelLeaveRange(id!, arg.startDate, arg.endDate);
+    },
+    onSuccess: (res, variables) => {
       invalidateAttendanceQueries();
       setModalOpen(false);
       setAnchorDate(null);
       setHoverDate(null);
+      if ('dates' in variables) {
+        setSelectedDates([]);
+        setBatchNote('');
+      }
       toast.success(
         isRTL
           ? `تمت إزالة ${res.deletedCount} تسجيل`
@@ -147,6 +170,60 @@ export const EmployeeAnnualCalendarPage: React.FC = () => {
     setSelectedYear(nextYear);
     setAnchorDate(null);
     setHoverDate(null);
+    setSelectedDates([]);
+  };
+
+  const handleToggleCheckboxMode = () => {
+    setCheckboxMode((prev) => {
+      const next = !prev;
+      setAnchorDate(null);
+      setHoverDate(null);
+      if (!next) {
+        setSelectedDates([]);
+      }
+      return next;
+    });
+  };
+
+  const handleToggleDate = (iso: string) => {
+    setSelectedDates((prev) =>
+      prev.includes(iso) ? prev.filter((d) => d !== iso) : [...prev, iso].sort()
+    );
+  };
+
+  const handleClearSelection = () => {
+    setSelectedDates([]);
+  };
+
+  const handleBatchApply = async (
+    status: PlanLeaveRangePayload['status'],
+    reason?: string
+  ) => {
+    if (selectedDates.length === 0) return;
+    const sortedDates = [...selectedDates].sort();
+    const trimmedNote = batchNote.trim();
+    const payload: PlanLeaveRangePayload = {
+      dates: sortedDates,
+      status,
+      skipWeekends: false,
+      ...(trimmedNote ? { note: trimmedNote } : {}),
+    };
+    if (status !== 'present' && reason) {
+      payload.reason = reason;
+      const matchedReason = (calendarData?.leaveReasons || []).find(
+        (lr) => lr.code?.trim().toLowerCase() === reason.toLowerCase()
+      );
+      payload.leaveReasonId = matchedReason?._id || null;
+      if (trimmedNote) {
+        payload.detailsMotif = { commentaire: trimmedNote };
+      }
+    }
+    await planMutation.mutateAsync(payload);
+  };
+
+  const handleBatchClear = async () => {
+    if (selectedDates.length === 0) return;
+    await clearMutation.mutateAsync({ dates: [...selectedDates].sort() });
   };
 
   const openModalForRange = (startIso: string, endIso: string) => {
@@ -158,6 +235,10 @@ export const EmployeeAnnualCalendarPage: React.FC = () => {
   };
 
   const handleDayClick = (iso: string) => {
+    if (checkboxMode) {
+      handleToggleDate(iso);
+      return;
+    }
     if (!anchorDate) {
       setAnchorDate(iso);
       setHoverDate(iso);
@@ -204,6 +285,8 @@ export const EmployeeAnnualCalendarPage: React.FC = () => {
   const PrevIcon = isRTL ? ChevronRight : ChevronLeft;
   const NextIcon = isRTL ? ChevronLeft : ChevronRight;
   const BackIcon = isRTL ? ArrowRight : ArrowLeft;
+
+  const isBatchBusy = planMutation.isPending || clearMutation.isPending;
 
   if (isLoading) {
     return (
@@ -298,7 +381,7 @@ export const EmployeeAnnualCalendarPage: React.FC = () => {
   ];
 
   return (
-    <div className="space-y-4 text-start" dir={dir}>
+    <div className="space-y-4 text-start pb-6" dir={dir}>
       {/* Print-Only Institutional Header */}
       <div className="hidden print:block border-b-2 border-slate-800 pb-3 mb-3">
         <div className="flex items-start justify-between gap-4">
@@ -414,6 +497,35 @@ export const EmployeeAnnualCalendarPage: React.FC = () => {
               <NextIcon className="h-4 w-4" />
             </Button>
           </div>
+
+          <Button
+            type="button"
+            variant={checkboxMode ? 'default' : 'outline'}
+            size="sm"
+            aria-pressed={checkboxMode}
+            onClick={handleToggleCheckboxMode}
+            className={`h-9 px-3.5 text-xs font-bold rounded-lg gap-1.5 whitespace-nowrap shrink-0 transition-colors ${
+              checkboxMode
+                ? 'bg-blue-600 hover:bg-blue-700 text-white border-blue-600'
+                : 'border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800'
+            }`}
+          >
+            <CheckSquare className="h-4 w-4" />
+            <span>{isRTL ? 'تحديد أيام مباشرة' : 'Sélection rapide par cases'}</span>
+          </Button>
+
+          {selectedDates.length > 0 && (
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              onClick={handleClearSelection}
+              className="h-9 px-3 text-xs font-semibold border-blue-300 dark:border-blue-700 text-blue-700 dark:text-blue-300 hover:bg-blue-50 dark:hover:bg-blue-950/50 rounded-lg gap-1.5 whitespace-nowrap shrink-0"
+            >
+              <Eraser className="h-3.5 w-3.5" />
+              <span>{isRTL ? 'مسح التحديد' : 'Tout désélectionner'}</span>
+            </Button>
+          )}
 
           <Button
             type="button"
@@ -543,9 +655,44 @@ export const EmployeeAnnualCalendarPage: React.FC = () => {
         </div>
       </div>
 
-      {/* 3. Interactive Range Selection Hint / Active Selection Banner */}
+      {/* 3. Interactive Selection Hint / Legend Bar */}
       <div className="print:hidden">
-        {anchorDate ? (
+        {checkboxMode ? (
+          <div className="bg-blue-50/90 dark:bg-blue-950/40 border border-blue-300 dark:border-blue-700/60 rounded-xl px-4 py-2.5 flex flex-wrap items-center justify-between gap-3">
+            <div className="flex items-center gap-2 text-xs font-semibold text-blue-900 dark:text-blue-100 tabular-nums">
+              <CheckSquare className="h-4 w-4 text-blue-600 dark:text-blue-400 shrink-0" />
+              <span>
+                {isRTL
+                  ? 'وضع التحديد المباشر مفعّل — انقر على أي يوم في التقويم لتحديده أو إلغاء تحديده ثم اختر الإجراء من الشريط السفلي.'
+                  : 'Mode sélection rapide activé — cochez directement les jours souhaités puis appliquez une action depuis la barre inférieure.'}
+              </span>
+            </div>
+            <div className="flex items-center gap-2 shrink-0">
+              {selectedDates.length > 0 && (
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  onClick={handleClearSelection}
+                  className="h-8 px-2.5 text-xs border-blue-300 dark:border-blue-700 text-blue-800 dark:text-blue-200 bg-white dark:bg-slate-900 gap-1"
+                >
+                  <Eraser className="h-3.5 w-3.5" />
+                  <span>{isRTL ? 'مسح التحديد' : 'Tout désélectionner'}</span>
+                </Button>
+              )}
+              <Button
+                type="button"
+                variant="ghost"
+                size="sm"
+                onClick={handleToggleCheckboxMode}
+                className="h-8 px-2.5 text-xs text-slate-700 dark:text-slate-200 gap-1"
+              >
+                <X className="h-3.5 w-3.5" />
+                <span>{isRTL ? 'إنهاء التحديد' : 'Quitter le mode'}</span>
+              </Button>
+            </div>
+          </div>
+        ) : anchorDate ? (
           <div className="bg-sky-50/90 dark:bg-sky-950/40 border border-[#2c5282]/40 dark:border-sky-600/50 rounded-xl px-4 py-2.5 flex flex-wrap items-center justify-between gap-3">
             <div className="text-xs font-semibold text-[#1e3a5f] dark:text-sky-200 tabular-nums">
               {isRTL
@@ -591,8 +738,8 @@ export const EmployeeAnnualCalendarPage: React.FC = () => {
             </div>
             <span className="text-[11px] text-slate-500 dark:text-slate-400">
               {isRTL
-                ? 'انقر على يوم البداية ثم يوم النهاية لتخطيط فترة مباشرة'
-                : 'Cliquez une date de début puis de fin pour planifier une plage'}
+                ? 'انقر على يوم البداية ثم يوم النهاية لتخطيط فترة مباشرة، أو فعّل التحديد المباشر'
+                : 'Cliquez début puis fin pour planifier une plage, ou activez la sélection par cases'}
             </span>
           </div>
         )}
@@ -619,7 +766,119 @@ export const EmployeeAnnualCalendarPage: React.FC = () => {
         hoverDate={hoverDate}
         onHoverDate={setHoverDate}
         onDayClick={handleDayClick}
+        checkboxMode={checkboxMode}
+        selectedDates={selectedDates}
+        onToggleDate={handleToggleDate}
       />
+
+      {/* Sticky Floating Bottom Action Bar for Batch Multi-Day Assignment */}
+      {selectedDates.length > 0 && (
+        <div
+          role="region"
+          aria-label={isRTL ? 'شريط الإجراءات السريعة للأيام المحددة' : 'Barre d’actions rapides'}
+          className="print:hidden sticky bottom-4 z-40 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border border-blue-200 dark:border-blue-800/80 rounded-2xl p-3 sm:px-4 sm:py-3 shadow-[0_12px_32px_-8px_rgba(15,23,42,0.22)] flex flex-col gap-2.5"
+        >
+          <div className="flex flex-wrap items-center justify-between gap-2.5">
+            <div className="flex items-center gap-2.5">
+              <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-blue-50 dark:bg-blue-950/70 text-blue-800 dark:text-blue-200 border border-blue-200 dark:border-blue-800 text-xs font-extrabold tabular-nums">
+                <CheckSquare className="h-3.5 w-3.5 text-blue-600 dark:text-blue-400" />
+                <span>
+                  {isRTL
+                    ? `تم تحديد ${selectedDates.length} أيام`
+                    : `${selectedDates.length} jour(s) sélectionné(s)`}
+                </span>
+              </span>
+              <button
+                type="button"
+                disabled={isBatchBusy}
+                onClick={handleClearSelection}
+                className="text-xs font-semibold text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white underline-offset-2 hover:underline inline-flex items-center gap-1 disabled:opacity-50"
+              >
+                <X className="h-3.5 w-3.5" />
+                <span>{isRTL ? 'مسح التحديد' : 'Tout désélectionner'}</span>
+              </button>
+            </div>
+
+            <div className="flex items-center gap-2 w-full sm:w-auto sm:min-w-[240px] max-w-sm">
+              <Input
+                type="text"
+                value={batchNote}
+                onChange={(e) => setBatchNote(e.target.value)}
+                disabled={isBatchBusy}
+                maxLength={500}
+                placeholder={isRTL ? 'ملاحظة اختيارية...' : 'Note optionnelle...'}
+                aria-label={isRTL ? 'ملاحظة اختيارية للأيام المحددة' : 'Note optionnelle'}
+                className="h-8 text-xs bg-slate-50/80 dark:bg-slate-950 border-slate-300 dark:border-slate-700"
+              />
+              {isBatchBusy && (
+                <Loader2 className="h-4 w-4 animate-spin text-blue-600 dark:text-blue-400 shrink-0" />
+              )}
+            </div>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-1.5">
+            <Button
+              type="button"
+              size="sm"
+              disabled={isBatchBusy}
+              onClick={() => void handleBatchApply('leave', 'conge_mensuel')}
+              className="h-8 px-3 rounded-lg text-xs font-bold bg-violet-600 hover:bg-violet-700 text-white whitespace-nowrap"
+            >
+              {isRTL ? 'إجازة شهرية' : 'Congé mensuel'}
+            </Button>
+            <Button
+              type="button"
+              size="sm"
+              disabled={isBatchBusy}
+              onClick={() => void handleBatchApply('leave', 'conge_annuel')}
+              className="h-8 px-3 rounded-lg text-xs font-bold bg-indigo-600 hover:bg-indigo-700 text-white whitespace-nowrap"
+            >
+              {isRTL ? 'إجازة سنوية' : 'Congé annuel'}
+            </Button>
+            <Button
+              type="button"
+              size="sm"
+              disabled={isBatchBusy}
+              onClick={() => void handleBatchApply('mission', 'mission')}
+              className="h-8 px-3 rounded-lg text-xs font-bold bg-cyan-600 hover:bg-cyan-700 text-white gap-1 whitespace-nowrap"
+            >
+              <Briefcase className="h-3.5 w-3.5" />
+              <span>{isRTL ? 'مهمة رسمية' : 'Mission'}</span>
+            </Button>
+            <Button
+              type="button"
+              size="sm"
+              disabled={isBatchBusy}
+              onClick={() => void handleBatchApply('leave', 'conge_maladie')}
+              className="h-8 px-3 rounded-lg text-xs font-bold bg-amber-600 hover:bg-amber-700 text-white gap-1 whitespace-nowrap"
+            >
+              <HeartPulse className="h-3.5 w-3.5" />
+              <span>{isRTL ? 'إجازة مرضية' : 'Congé maladie'}</span>
+            </Button>
+            <Button
+              type="button"
+              size="sm"
+              disabled={isBatchBusy}
+              onClick={() => void handleBatchApply('present')}
+              className="h-8 px-3 rounded-lg text-xs font-bold bg-emerald-600 hover:bg-emerald-700 text-white gap-1 whitespace-nowrap"
+            >
+              <CheckCircle2 className="h-3.5 w-3.5" />
+              <span>{isRTL ? 'حاضر' : 'Présent'}</span>
+            </Button>
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              disabled={isBatchBusy}
+              onClick={() => void handleBatchClear()}
+              className="h-8 px-3 rounded-lg text-xs font-bold border-rose-300 bg-rose-50/80 text-rose-700 hover:bg-rose-100 dark:bg-rose-950/60 dark:border-rose-800 dark:text-rose-300 dark:hover:bg-rose-950 gap-1 whitespace-nowrap ms-auto"
+            >
+              <Trash2 className="h-3.5 w-3.5" />
+              <span>{isRTL ? 'إلغاء التخطيط' : 'Effacer'}</span>
+            </Button>
+          </div>
+        </div>
+      )}
 
       {/* Print-Only Signature Footer */}
       <div className="hidden print:flex items-center justify-between pt-6 mt-4 border-t border-slate-300 text-xs text-slate-700">

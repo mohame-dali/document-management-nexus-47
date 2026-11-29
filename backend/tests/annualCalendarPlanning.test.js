@@ -343,4 +343,65 @@ test('Annual Calendar & Leave Range Planning API', async (t) => {
     await clearPersonnelLeaveRange(deniedReq, deniedRes, (e) => { throw e; });
     assert.equal(deniedRes.statusCode, 403);
   });
+
+  await t.test('POST plan-leave supports explicit non-contiguous dates[] array (deduped & sorted)', async () => {
+    const req = {
+      params: { id: AGENT_LABO_ID },
+      user: { _id: ACTOR_ID, role: 'Admin', activeDepartment: RH_DEPT_ID },
+      body: {
+        dates: ['2026-08-12', '2026-07-03', '2026-07-09', '2026-07-03'],
+        status: 'leave',
+        reason: 'conge_maladie',
+        note: 'Certificat médical',
+      },
+    };
+    const res = makeRes();
+    await planPersonnelLeaveRange(req, res, (e) => { throw e; });
+
+    assert.equal(res.statusCode, 200);
+    assert.equal(res.body.success, true);
+    assert.equal(res.body.count, 3);
+    assert.deepEqual(res.body.savedDates, ['2026-07-03', '2026-07-09', '2026-08-12']);
+    assert.equal(capturedUpserts.length, 3);
+    assert.equal(capturedUpserts[0].update.$set.motif, 'conge_maladie');
+    assert.equal(capturedUpserts[0].update.$set.detailsMotif.commentaire, 'Certificat médical');
+  });
+
+  await t.test('POST plan-leave rejects empty or malformed dates[] array', async () => {
+    const emptyReq = {
+      params: { id: AGENT_LABO_ID },
+      user: { _id: ACTOR_ID, role: 'Admin', activeDepartment: RH_DEPT_ID },
+      body: { dates: [], status: 'present' },
+    };
+    const emptyRes = makeRes();
+    await planPersonnelLeaveRange(emptyReq, emptyRes, (e) => { throw e; });
+    assert.equal(emptyRes.statusCode, 400);
+
+    const invalidReq = {
+      params: { id: AGENT_LABO_ID },
+      user: { _id: ACTOR_ID, role: 'Admin', activeDepartment: RH_DEPT_ID },
+      body: { dates: ['2026-02-31'], status: 'present' },
+    };
+    const invalidRes = makeRes();
+    await planPersonnelLeaveRange(invalidReq, invalidRes, (e) => { throw e; });
+    assert.equal(invalidRes.statusCode, 400);
+  });
+
+  await t.test('DELETE plan-leave supports explicit non-contiguous dates[] array and enforces scope', async () => {
+    const req = {
+      params: { id: AGENT_LABO_ID },
+      user: { _id: ACTOR_ID, role: 'AdminDepartment', activeDepartment: RH_DEPT_ID },
+      isAdminRH: true,
+      body: { dates: ['2026-07-03', '2026-08-12'] },
+    };
+    const res = makeRes();
+    await clearPersonnelLeaveRange(req, res, (e) => { throw e; });
+
+    assert.equal(res.statusCode, 200);
+    assert.equal(res.body.success, true);
+    assert.equal(res.body.deletedCount, 3);
+    assert.equal(capturedDeletes.length, 1);
+    assert.equal(Array.isArray(capturedDeletes[0].$or), true);
+    assert.equal(capturedDeletes[0].$or.length, 2);
+  });
 });

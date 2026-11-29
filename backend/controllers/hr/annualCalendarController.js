@@ -376,6 +376,29 @@ const getPersonnelAnnualCalendar = async (req, res, next) => {
   }
 };
 
+const parseExplicitDatesList = (rawDates) => {
+  if (!Array.isArray(rawDates) || rawDates.length === 0) {
+    throw new Error('Liste de dates invalide');
+  }
+  if (rawDates.length > MAX_PLANNING_RANGE_DAYS) {
+    throw new Error(`La sélection ne peut pas dépasser ${MAX_PLANNING_RANGE_DAYS} jours`);
+  }
+  const uniqueMap = new Map();
+  for (const item of rawDates) {
+    if (typeof item !== 'string' || !item.trim()) {
+      throw new Error('Format de date invalide');
+    }
+    const utcDay = parseDateToUTCStartOfDay(item.trim());
+    const iso = utcDay.toISOString().split('T')[0];
+    if (!uniqueMap.has(iso)) {
+      uniqueMap.set(iso, utcDay);
+    }
+  }
+  return Array.from(uniqueMap.entries())
+    .sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0))
+    .map(([, dateObj]) => dateObj);
+};
+
 // @desc    Planifier une plage de congés / missions / présence pour un employé
 // @route   POST /api/hr/personnel/:id/plan-leave
 // @access  Private (Admin, Director/Directeur, AdminDepartment RH ou du département)
@@ -385,6 +408,7 @@ const planPersonnelLeaveRange = async (req, res, next) => {
     const {
       startDate,
       endDate,
+      dates: rawDates,
       status = 'leave',
       reason,
       motif,
@@ -393,37 +417,57 @@ const planPersonnelLeaveRange = async (req, res, next) => {
       note,
       detailsMotif: rawDetailsMotif,
       heureArrivee: rawHeureArrivee,
-      skipWeekends = true,
+      skipWeekends,
     } = req.body || {};
 
-    if (typeof startDate !== 'string' || !startDate.trim()) {
-      return res.status(400).json({ success: false, message: 'Date de début requise' });
-    }
-    const effectiveEndStr =
-      typeof endDate === 'string' && endDate.trim() ? endDate.trim() : startDate.trim();
-
+    const hasExplicitDates = rawDates !== undefined;
+    let targetDatesUTC = [];
     let startUTC;
     let endUTC;
-    try {
-      startUTC = parseDateToUTCStartOfDay(startDate);
-      endUTC = parseDateToUTCStartOfDay(effectiveEndStr);
-    } catch {
-      return res.status(400).json({ success: false, message: 'Format de date invalide' });
-    }
 
-    if (startUTC.getTime() > endUTC.getTime()) {
-      return res.status(400).json({
-        success: false,
-        message: 'La date de début doit être antérieure ou égale à la date de fin',
-      });
-    }
+    if (hasExplicitDates) {
+      try {
+        targetDatesUTC = parseExplicitDatesList(rawDates);
+      } catch (err) {
+        return res.status(400).json({
+          success: false,
+          message: err instanceof Error ? err.message : 'Format de date invalide',
+        });
+      }
+      startUTC = targetDatesUTC[0];
+      endUTC = targetDatesUTC[targetDatesUTC.length - 1];
+    } else {
+      if (typeof startDate !== 'string' || !startDate.trim()) {
+        return res.status(400).json({ success: false, message: 'Date de début requise' });
+      }
+      const effectiveEndStr =
+        typeof endDate === 'string' && endDate.trim() ? endDate.trim() : startDate.trim();
 
-    const totalCalendarDays = Math.floor((endUTC.getTime() - startUTC.getTime()) / 86400000) + 1;
-    if (totalCalendarDays > MAX_PLANNING_RANGE_DAYS) {
-      return res.status(400).json({
-        success: false,
-        message: `La plage ne peut pas dépasser ${MAX_PLANNING_RANGE_DAYS} jours`,
-      });
+      try {
+        startUTC = parseDateToUTCStartOfDay(startDate);
+        endUTC = parseDateToUTCStartOfDay(effectiveEndStr);
+      } catch {
+        return res.status(400).json({ success: false, message: 'Format de date invalide' });
+      }
+
+      if (startUTC.getTime() > endUTC.getTime()) {
+        return res.status(400).json({
+          success: false,
+          message: 'La date de début doit être antérieure ou égale à la date de fin',
+        });
+      }
+
+      const totalCalendarDays = Math.floor((endUTC.getTime() - startUTC.getTime()) / 86400000) + 1;
+      if (totalCalendarDays > MAX_PLANNING_RANGE_DAYS) {
+        return res.status(400).json({
+          success: false,
+          message: `La plage ne peut pas dépasser ${MAX_PLANNING_RANGE_DAYS} jours`,
+        });
+      }
+
+      for (let offset = 0; offset < totalCalendarDays; offset++) {
+        targetDatesUTC.push(new Date(startUTC.getTime() + offset * 86400000));
+      }
     }
 
     const access = await verifyPersonnelScope(req, id);
@@ -521,12 +565,12 @@ const planPersonnelLeaveRange = async (req, res, next) => {
       : normalizeDetailsMotif(rawDetailsMotif, sanitizedNote);
 
     const actorId = req.user._id || req.user.id;
-    const shouldSkipWeekends = Boolean(skipWeekends);
+    const shouldSkipWeekends =
+      skipWeekends === undefined ? !hasExplicitDates : Boolean(skipWeekends);
     const savedDates = [];
     let skippedCount = 0;
 
-    for (let offset = 0; offset < totalCalendarDays; offset++) {
-      const dayUTC = new Date(startUTC.getTime() + offset * 86400000);
+    for (const dayUTC of targetDatesUTC) {
       const dayYear = dayUTC.getUTCFullYear();
       const settings = await getSettingsForYear(dayYear);
       const weekendDays =
@@ -608,6 +652,8 @@ const planPersonnelLeaveRange = async (req, res, next) => {
       req.user,
       {
         personnelId: String(id),
+        mode: hasExplicitDates ? 'batch_dates' : 'range',
+        dates: hasExplicitDates ? savedDates : undefined,
         startDate: startUTC.toISOString().split('T')[0],
         endDate: endUTC.toISOString().split('T')[0],
         status: rawStatus,
@@ -629,12 +675,89 @@ const planPersonnelLeaveRange = async (req, res, next) => {
   }
 };
 
-// @desc    Supprimer des enregistrements planifiés sur un jour ou une plage de dates
+// @desc    Supprimer des enregistrements planifiés sur un jour, une plage de dates ou une liste de dates
 // @route   DELETE /api/hr/personnel/:id/plan-leave
 // @access  Private (Admin, Director/Directeur, AdminDepartment RH ou du département)
 const clearPersonnelLeaveRange = async (req, res, next) => {
   try {
     const { id } = req.params;
+    const rawDatesInput = req.body?.dates ?? req.query?.dates;
+    const hasExplicitDates = rawDatesInput !== undefined;
+
+    if (hasExplicitDates) {
+      const normalizedInputArray = Array.isArray(rawDatesInput)
+        ? rawDatesInput
+        : typeof rawDatesInput === 'string'
+        ? rawDatesInput
+            .split(',')
+            .map((s) => s.trim())
+            .filter(Boolean)
+        : null;
+
+      let targetDatesUTC;
+      try {
+        targetDatesUTC = parseExplicitDatesList(normalizedInputArray);
+      } catch (err) {
+        return res.status(400).json({
+          success: false,
+          message: err instanceof Error ? err.message : 'Format de date invalide',
+        });
+      }
+
+      const access = await verifyPersonnelScope(req, id);
+      if (access.errorStatus) {
+        return res.status(access.errorStatus).json({ success: false, message: access.errorMessage });
+      }
+
+      const dayRanges = targetDatesUTC.map((dayUTC) => ({
+        date: {
+          $gte: dayUTC,
+          $lte: new Date(
+            Date.UTC(
+              dayUTC.getUTCFullYear(),
+              dayUTC.getUTCMonth(),
+              dayUTC.getUTCDate(),
+              23,
+              59,
+              59,
+              999
+            )
+          ),
+        },
+      }));
+
+      const deleteResult = await Attendance.deleteMany({
+        personnelId: id,
+        $or: dayRanges,
+      });
+
+      const deletedCount = deleteResult?.deletedCount || 0;
+      const actorId = req.user._id || req.user.id;
+      const isoDates = targetDatesUTC.map((d) => d.toISOString().split('T')[0]);
+
+      await logAuditAction(
+        'attendance_range_clear',
+        'Attendance',
+        String(id),
+        actorId,
+        req.user,
+        {
+          personnelId: String(id),
+          mode: 'batch_dates',
+          dates: isoDates,
+          startDate: isoDates[0],
+          endDate: isoDates[isoDates.length - 1],
+          deletedCount,
+        }
+      );
+
+      return res.json({
+        success: true,
+        message: `${deletedCount} enregistrement(s) supprimé(s)`,
+        deletedCount,
+      });
+    }
+
     const rawStart = req.query?.startDate ?? req.body?.startDate;
     const rawEnd = req.query?.endDate ?? req.body?.endDate ?? rawStart;
 

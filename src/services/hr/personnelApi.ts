@@ -277,8 +277,9 @@ export interface AnnualCalendarData {
 }
 
 export interface PlanLeaveRangePayload {
-  startDate: string;
-  endDate: string;
+  startDate?: string;
+  endDate?: string;
+  dates?: string[];
   status: 'leave' | 'mission' | 'absent' | 'present' | 'late';
   reason?: string;
   leaveReasonId?: string | null;
@@ -308,11 +309,17 @@ export const planPersonnelLeaveRange = async (
 
 export const clearPersonnelLeaveRange = async (
   personnelId: string,
-  startDate: string,
+  startDateOrDates: string | string[],
   endDate?: string
 ): Promise<{ success: boolean; deletedCount: number }> => {
+  if (Array.isArray(startDateOrDates)) {
+    const response = await api.delete(`/personnel/${personnelId}/plan-leave`, {
+      data: { dates: startDateOrDates },
+    });
+    return response.data;
+  }
   const response = await api.delete(`/personnel/${personnelId}/plan-leave`, {
-    params: { startDate, endDate: endDate || startDate },
+    params: { startDate: startDateOrDates, endDate: endDate || startDateOrDates },
   });
   return response.data;
 };

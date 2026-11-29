@@ -1,4 +1,5 @@
 import React, { useMemo } from 'react';
+import { Check } from 'lucide-react';
 import { AttendanceRecord } from '@/services/attendanceService';
 import { LeaveReason } from '@/services/leaveReasonService';
 import { useDirection } from '@/i18n/useDirection';
@@ -69,6 +70,9 @@ interface EmployeeYearCalendarGridProps {
   hoverDate: string | null;
   onHoverDate: (iso: string | null) => void;
   onDayClick: (iso: string) => void;
+  checkboxMode?: boolean;
+  selectedDates?: string[];
+  onToggleDate?: (iso: string) => void;
 }
 
 export const EmployeeYearCalendarGrid: React.FC<EmployeeYearCalendarGridProps> = ({
@@ -81,6 +85,9 @@ export const EmployeeYearCalendarGrid: React.FC<EmployeeYearCalendarGridProps> =
   hoverDate,
   onHoverDate,
   onDayClick,
+  checkboxMode = false,
+  selectedDates = [],
+  onToggleDate,
 }) => {
   const { isRTL } = useDirection();
   const lang = isRTL ? 'ar' : 'fr';
@@ -89,6 +96,8 @@ export const EmployeeYearCalendarGrid: React.FC<EmployeeYearCalendarGridProps> =
     () => (weekendDays.length > 0 ? weekendDays : [0, 6]),
     [weekendDays]
   );
+
+  const selectedDatesSet = useMemo(() => new Set(selectedDates), [selectedDates]);
 
   const todayIso = useMemo(() => {
     const d = new Date();
@@ -126,10 +135,10 @@ export const EmployeeYearCalendarGrid: React.FC<EmployeeYearCalendarGridProps> =
   }, [leaveReasons]);
 
   const [previewStart, previewEnd] = useMemo(() => {
-    if (!anchorDate) return [null, null] as const;
+    if (checkboxMode || !anchorDate) return [null, null] as const;
     const target = hoverDate || anchorDate;
     return anchorDate <= target ? [anchorDate, target] : [target, anchorDate];
-  }, [anchorDate, hoverDate]);
+  }, [checkboxMode, anchorDate, hoverDate]);
 
   const months = useMemo(() => {
     return Array.from({ length: 12 }, (_, mIdx) => {
@@ -149,6 +158,7 @@ export const EmployeeYearCalendarGrid: React.FC<EmployeeYearCalendarGridProps> =
         category: DayCategory;
         tooltip: string;
         isWeekend: boolean;
+        isHoliday: boolean;
         record?: AttendanceRecord;
       }> = [];
 
@@ -160,6 +170,7 @@ export const EmployeeYearCalendarGrid: React.FC<EmployeeYearCalendarGridProps> =
           category: 'unrecorded',
           tooltip: '',
           isWeekend: false,
+          isHoliday: false,
         });
       }
 
@@ -168,8 +179,9 @@ export const EmployeeYearCalendarGrid: React.FC<EmployeeYearCalendarGridProps> =
         const weekday = new Date(Date.UTC(year, mIdx, d)).getUTCDay();
         const isWeekend = effectiveWeekendDays.includes(weekday);
         const holidayName = holidayMap.get(iso);
+        const isHoliday = Boolean(holidayName);
         const record = recordMap.get(iso);
-        const category = classifyAttendanceDay(record, isWeekend, Boolean(holidayName));
+        const category = classifyAttendanceDay(record, isWeekend, isHoliday);
 
         if (category === 'present' || category === 'late') presentCount++;
         else if (category === 'leave_monthly' || category === 'leave_annual') leaveCount++;
@@ -207,6 +219,7 @@ export const EmployeeYearCalendarGrid: React.FC<EmployeeYearCalendarGridProps> =
           category,
           tooltip,
           isWeekend,
+          isHoliday,
           record,
         });
       }
@@ -276,29 +289,44 @@ export const EmployeeYearCalendarGrid: React.FC<EmployeeYearCalendarGridProps> =
           <div className="grid grid-cols-7 gap-1">
             {month.cells.map((cell) => {
               if (!cell.dayNum || !cell.iso) {
-                return <div key={cell.key} className="h-7 sm:h-8" />;
+                return <div key={cell.key} className="h-8 sm:h-9" />;
               }
 
               const isToday = cell.iso === todayIso;
-              const isAnchor = anchorDate === cell.iso;
+              const isChecked = selectedDatesSet.has(cell.iso);
+              const isAnchor = !checkboxMode && anchorDate === cell.iso;
               const isInRange = Boolean(
-                previewStart &&
+                !checkboxMode &&
+                  previewStart &&
                   previewEnd &&
                   cell.iso >= previewStart &&
                   cell.iso <= previewEnd
               );
+              const isWorkday = !cell.isWeekend && !cell.isHoliday;
+              const showUncheckedBox = checkboxMode && !isChecked;
 
               return (
                 <button
                   key={cell.key}
                   type="button"
                   title={cell.tooltip}
+                  data-date={cell.iso}
+                  data-selected={isChecked ? 'true' : 'false'}
+                  aria-pressed={checkboxMode ? isChecked : undefined}
                   onMouseEnter={() => {
-                    if (anchorDate) onHoverDate(cell.iso);
+                    if (!checkboxMode && anchorDate) onHoverDate(cell.iso);
                   }}
-                  onClick={() => onDayClick(cell.iso!)}
-                  className={`relative h-7 sm:h-8 w-full rounded-md border text-xs font-semibold tabular-nums flex items-center justify-center transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2c5282] ${
-                    DAY_STYLE_MAP[cell.category]
+                  onClick={() => {
+                    if (checkboxMode && onToggleDate) {
+                      onToggleDate(cell.iso!);
+                    } else {
+                      onDayClick(cell.iso!);
+                    }
+                  }}
+                  className={`group relative h-8 sm:h-9 w-full rounded-md border text-xs font-semibold tabular-nums flex items-center justify-center transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2c5282] ${
+                    isChecked
+                      ? 'ring-2 ring-blue-600 bg-blue-50 text-blue-900 border-blue-400 dark:bg-blue-950/70 dark:text-blue-100 dark:ring-blue-400 dark:border-blue-500 z-10'
+                      : DAY_STYLE_MAP[cell.category]
                   } ${
                     isInRange
                       ? 'ring-2 ring-[#2c5282] dark:ring-sky-400 ring-offset-1 ring-offset-white dark:ring-offset-slate-900 z-10'
@@ -308,12 +336,34 @@ export const EmployeeYearCalendarGrid: React.FC<EmployeeYearCalendarGridProps> =
                       ? 'bg-[#2c5282] text-white border-[#2c5282] dark:bg-sky-600 dark:border-sky-500'
                       : ''
                   } ${
-                    isToday && !isAnchor
+                    isToday && !isAnchor && !isChecked
                       ? 'outline outline-2 outline-slate-900 dark:outline-white -outline-offset-2 font-extrabold'
                       : ''
                   }`}
                 >
                   <span>{cell.dayNum}</span>
+
+                  {/* Checked checkmark badge */}
+                  {isChecked && (
+                    <span
+                      aria-hidden="true"
+                      className="print:hidden absolute top-0.5 end-0.5 w-3.5 h-3.5 rounded-[3px] bg-blue-600 text-white flex items-center justify-center shadow-xs"
+                    >
+                      <Check className="h-2.5 w-2.5 stroke-[3]" />
+                    </span>
+                  )}
+
+                  {/* Subtle interactive checkbox cue in Direct Checkbox Mode */}
+                  {showUncheckedBox && (
+                    <span
+                      aria-hidden="true"
+                      className={`print:hidden absolute top-0.5 end-0.5 w-3 h-3 rounded-[3px] border bg-white/90 dark:bg-slate-900/90 transition-opacity ${
+                        isWorkday
+                          ? 'border-slate-300 dark:border-slate-600 opacity-85 group-hover:opacity-100 group-hover:border-blue-500'
+                          : 'border-slate-300/70 dark:border-slate-600/70 opacity-0 group-hover:opacity-100 group-hover:border-blue-500'
+                      }`}
+                    />
+                  )}
                 </button>
               );
             })}
