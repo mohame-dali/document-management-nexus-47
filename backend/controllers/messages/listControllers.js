@@ -1,4 +1,5 @@
 
+const mongoose = require('mongoose');
 const Message = require('../../models/Message');
 const ErrorResponse = require('../../utils/errorResponse');
 const { sanitizeSearchQuery } = require('../../utils/regexUtils');
@@ -245,10 +246,10 @@ exports.getConversation = async (req, res, next) => {
     const currentUserId = req.user._id;
     const targetUserId = req.params.userId;
 
-    if (!targetUserId) {
+    if (!targetUserId || !mongoose.Types.ObjectId.isValid(targetUserId)) {
       return res.status(400).json({
         success: false,
-        message: 'Target user ID is required'
+        message: 'معرّف المستخدم غير صالح'
       });
     }
 

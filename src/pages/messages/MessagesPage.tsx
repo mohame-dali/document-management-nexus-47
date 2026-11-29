@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { useState, useEffect, useMemo, useRef } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { 
   getMessages, 
@@ -23,6 +23,7 @@ import { Message, User } from '@/types';
 import { useAuth } from '@/contexts/AuthContext';
 import { useLanguage } from '@/contexts/LanguageProvider';
 import { useDirection } from '@/i18n/useDirection';
+import { getErrorMessage } from '@/utils/errorMessages';
 import ComposeMessage from '@/components/messages/ComposeMessage';
 import ContactsList from '@/components/messages/ContactsList';
 import MessageComposer from '@/components/messages/MessageComposer';
@@ -55,9 +56,11 @@ const MessagesPage: React.FC = () => {
   const [isSending, setIsSending] = useState<boolean>(false);
 
   const { currentUser } = useAuth();
-  const { t } = useLanguage();
+  const { t, language } = useLanguage();
   const { dir } = useDirection();
   const queryClient = useQueryClient();
+  const markingReadRef = useRef<Set<string>>(new Set());
+  const errorLang: 'ar' | 'fr' = language === 'fr' ? 'fr' : 'ar';
 
   const currentUserId = String(currentUser?._id || (currentUser as User & { id?: string })?.id || '');
 
@@ -104,9 +107,13 @@ const MessagesPage: React.FC = () => {
       let interlocutor: InterlocutorDetails | null = null;
 
       if (isSender) {
-        // If current user is sender, the interlocutor is the recipient
+        // If current user is sender, the interlocutor is the first non-self populated recipient
         if (Array.isArray(msg.recipients) && msg.recipients.length > 0) {
-          const rec = msg.recipients[0]?.user;
+          const recEntry = msg.recipients.find((r) => {
+            const u = r?.user;
+            return u && typeof u === 'object' && String(u._id) !== currentUserId;
+          }) || msg.recipients[0];
+          const rec = recEntry?.user;
           if (rec && typeof rec === 'object') {
             interlocutor = rec as InterlocutorDetails;
           }
@@ -208,8 +215,37 @@ const MessagesPage: React.FC = () => {
   // Mark single message as read
   const markAsReadMutation = useMutation({
     mutationFn: markAsRead,
-    onSuccess: () => {
+    onSuccess: (_updatedMsg, messageId) => {
+      let decremented = false;
+      queryClient.setQueryData<{ data?: Message[]; unreadCount?: number } | undefined>(
+        ['messages', 'all'],
+        (old) => {
+          if (!old || !Array.isArray(old.data)) return old;
+          const nextData = old.data.map((m) => {
+            if (m._id === messageId && !m.isRead) {
+              decremented = true;
+              return { ...m, isRead: true };
+            }
+            return m;
+          });
+          return {
+            ...old,
+            data: nextData,
+            unreadCount: decremented ? Math.max(0, (old.unreadCount || 0) - 1) : old.unreadCount,
+          };
+        }
+      );
+      if (decremented) {
+        queryClient.setQueryData<{ count?: number } | undefined>(
+          ['unread-messages-count'],
+          (old) => (old ? { ...old, count: Math.max(0, (old.count || 0) - 1) } : old)
+        );
+      }
       queryClient.invalidateQueries({ queryKey: ['messages'] });
+      queryClient.invalidateQueries({ queryKey: ['unread-messages-count'] });
+    },
+    onError: (_err, messageId) => {
+      markingReadRef.current.delete(messageId);
     }
   });
 
@@ -220,12 +256,14 @@ const MessagesPage: React.FC = () => {
       toast.success(t('messages.updated'), {
         description: t('messages.allMarkedAsRead')
       });
+      queryClient.setQueryData(['unread-messages-count'], { count: 0 });
       queryClient.invalidateQueries({ queryKey: ['messages'] });
+      queryClient.invalidateQueries({ queryKey: ['unread-messages-count'] });
       refetch();
     },
-    onError: () => {
+    onError: (err: unknown) => {
       toast.error(t('common.error'), {
-        description: t('messages.cannotUpdateReadStatus')
+        description: getErrorMessage(err, t('messages.cannotUpdateReadStatus'), errorLang)
       });
     }
   });
@@ -241,10 +279,11 @@ const MessagesPage: React.FC = () => {
             ? String(m.sender?._id) === currentUserId
             : String(m.sender) === currentUserId
         );
-        return !isSender && !m.isRead;
+        return !isSender && !m.isRead && !markingReadRef.current.has(m._id);
       });
 
       unreadMsgs.forEach((m: Message) => {
+        markingReadRef.current.add(m._id);
         markSingleAsRead(m._id);
       });
     }
@@ -252,6 +291,7 @@ const MessagesPage: React.FC = () => {
 
   const handleRefresh = () => {
     refetch();
+    queryClient.invalidateQueries({ queryKey: ['unread-messages-count'] });
     toast.success(t('messages.messagesUpdated'), {
       description: t('messages.messagesListUpdated')
     });
@@ -263,6 +303,8 @@ const MessagesPage: React.FC = () => {
   };
 
   const handleMessageSent = () => {
+    queryClient.invalidateQueries({ queryKey: ['messages'] });
+    queryClient.invalidateQueries({ queryKey: ['unread-messages-count'] });
     refetch();
     setIsComposing(false);
     setShowQuickComposer(false);
@@ -283,11 +325,15 @@ const MessagesPage: React.FC = () => {
   // Quick send from chat thread
   const handleSendMessageFromThread = async (content: string, files: File[]) => {
     if (!selectedConversation) return;
+    const trimmedContent = content.trim();
+    if (!trimmedContent && files.length === 0) return;
 
     try {
       setIsSending(true);
-      const lastMsg = selectedConversation.messages?.[selectedConversation.messages.length - 1];
-      const lastSubject = lastMsg?.subject;
+      const latestMsg = [...(selectedConversation.messages || [])].sort(
+        (a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
+      )[0];
+      const lastSubject = latestMsg?.subject;
       const subject = lastSubject
         ? (lastSubject.startsWith('Re: ') ? lastSubject : `Re: ${lastSubject}`)
         : t('messages.instantChat');
@@ -295,17 +341,17 @@ const MessagesPage: React.FC = () => {
       await sendMessage(
         [selectedConversation.interlocutorId],
         subject,
-        content,
+        trimmedContent,
         files.length > 0 ? files : undefined,
         'normal'
       );
 
       queryClient.invalidateQueries({ queryKey: ['messages'] });
+      queryClient.invalidateQueries({ queryKey: ['unread-messages-count'] });
       await refetch();
     } catch (err: unknown) {
-      const errorObj = err as { response?: { data?: { message?: string } }; message?: string };
       toast.error(t('common.error'), {
-        description: errorObj?.response?.data?.message || errorObj?.message || t('messages.sendError'),
+        description: getErrorMessage(err, t('messages.sendError'), errorLang),
       });
     } finally {
       setIsSending(false);

@@ -36,17 +36,22 @@ function resolveFilePath(filePath) {
     return fs.existsSync(filePath) ? filePath : null;
   }
 
+  const envUploadDir = process.env.UPLOAD_PATH || process.env.UPLOAD_DIR;
   // Relatif → essayer plusieurs racines
   const roots = [
+    envUploadDir ? path.resolve(envUploadDir) : null,
+    envUploadDir ? path.resolve(envUploadDir, 'attachments') : null,
     path.join(__dirname, '..'),           // backend/
     path.join(__dirname, '../..'),        // racine projet
     path.join(process.cwd(), 'backend'),  // process.cwd() backend
     process.cwd(),                        // process.cwd()
-  ];
+  ].filter(Boolean);
 
   for (const root of roots) {
-    const fullPath = path.join(root, filePath);
-    if (fs.existsSync(fullPath)) return fullPath;
+    const fullPath = path.resolve(root, filePath);
+    if (fullPath.startsWith(path.resolve(root) + path.sep) && fs.existsSync(fullPath)) {
+      return fullPath;
+    }
   }
 
   return null;
@@ -383,28 +388,24 @@ exports.restoreItem = async (req, res, next) => {
     }
 
     if (resolvedType === 'message') {
-      const message = await Message.findOne({
-        _id: id,
-        deletedBy: req.user._id,
-        permanentlyDeletedBy: { $ne: req.user._id }
-      });
-      if (!message) {
-        return next(new ErrorResponse(`الرسالة غير موجودة في سلة المهملات برمز ${id}`, 404));
-      }
-
-      await Message.updateOne(
+      const restoredMessage = await Message.findOneAndUpdate(
         {
           _id: id,
           deletedBy: req.user._id,
           permanentlyDeletedBy: { $ne: req.user._id }
         },
-        { $pull: { deletedBy: req.user._id } }
+        { $pull: { deletedBy: req.user._id } },
+        { new: true }
       );
+
+      if (!restoredMessage) {
+        return next(new ErrorResponse(`الرسالة غير موجودة في سلة المهملات برمز ${id}`, 404));
+      }
 
       return res.status(200).json({
         success: true,
         message: 'تم استرجاع الرسالة بنجاح',
-        data: message
+        data: restoredMessage
       });
     }
 
@@ -519,7 +520,14 @@ exports.permanentDelete = async (req, res, next) => {
       const isAlreadyPermanentlyDeleted = (message.permanentlyDeletedBy || []).some(
         dId => dId.toString() === currentUserId
       );
-      if (!isInUserTrash || isAlreadyPermanentlyDeleted) {
+      if (isInUserTrash && isAlreadyPermanentlyDeleted) {
+        return res.status(200).json({
+          success: true,
+          message: 'تم الحذف النهائي للرسالة بنجاح',
+          data: { deletedFilesCount: 0, hardDeleted: false }
+        });
+      }
+      if (!isInUserTrash) {
         return next(new ErrorResponse('الرسالة غير موجودة في سلة المهملات الخاصة بك', 400));
       }
 

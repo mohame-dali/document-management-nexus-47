@@ -55,10 +55,19 @@ router.put('/read-all', markAllAsRead);
 router.get('/attachments/:filename', async (req, res) => {
   try {
     const { filename } = req.params;
-    const UPLOAD_DIR = path.join(__dirname, '..', 'uploads', 'attachments');
+    const baseUploadDir = path.resolve(
+      process.env.UPLOAD_PATH || process.env.UPLOAD_DIR || path.join(__dirname, '..', 'uploads')
+    );
+    const UPLOAD_DIR = path.resolve(baseUploadDir, 'attachments');
 
     // Sécurité : nettoyer le nom pour éviter path traversal
-    const safeName = path.basename(filename);
+    const safeName = path.basename(String(filename || ''));
+    if (!safeName || safeName === '.' || safeName === '..') {
+      return res.status(400).json({
+        success: false,
+        error: 'اسم الملف غير صالح'
+      });
+    }
 
     // 1. Chercher le message correspondant dans la base de données
     const escapedName = safeName.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
@@ -79,7 +88,7 @@ router.get('/attachments/:filename', async (req, res) => {
 
     // 2. Vérifier que req.user._id est soit l'expéditeur (sender), soit dans les destinataires (recipients.user)
     const currentUserId = (req.user._id || req.user.id)?.toString();
-    const isSender = message.sender && message.sender.toString() === currentUserId;
+    const isSender = message.sender && (message.sender._id || message.sender).toString() === currentUserId;
     const isRecipient = Array.isArray(message.recipients) && message.recipients.some(r => {
       const rId = r.user?._id || r.user || r;
       return rId && rId.toString() === currentUserId;
@@ -93,8 +102,14 @@ router.get('/attachments/:filename', async (req, res) => {
       });
     }
 
-    // 3. Servir le fichier
-    let filePath = path.join(UPLOAD_DIR, safeName);
+    // 3. Servir le fichier avec confinement strict
+    let filePath = path.resolve(UPLOAD_DIR, safeName);
+    if (!filePath.startsWith(UPLOAD_DIR + path.sep)) {
+      return res.status(400).json({
+        success: false,
+        error: 'مسار الملف غير صالح'
+      });
+    }
 
     // Cas 1 : fichier trouvé directement (nom réel Multer)
     if (fs.existsSync(filePath)) {
@@ -104,7 +119,7 @@ router.get('/attachments/:filename', async (req, res) => {
     // Cas 2 : fallback — chercher par suffixe (ancien message avec originalName)
     if (fs.existsSync(UPLOAD_DIR)) {
       const files = getFilesList(UPLOAD_DIR);
-      const matching = files.find(f => 
+      const matching = files.find(f =>
         f === safeName ||                    // exact
         f.endsWith(`-${safeName}`) ||        // msg-xxx-logo.webp
         f.endsWith(`_${safeName}`) ||        // msg-xxx_logo.webp
@@ -112,9 +127,9 @@ router.get('/attachments/:filename', async (req, res) => {
       );
 
       if (matching) {
-        filePath = path.join(UPLOAD_DIR, matching);
-        if (fs.existsSync(filePath)) {
-          return res.sendFile(filePath);
+        const candidatePath = path.resolve(UPLOAD_DIR, matching);
+        if (candidatePath.startsWith(UPLOAD_DIR + path.sep) && fs.existsSync(candidatePath)) {
+          return res.sendFile(candidatePath);
         }
       }
     }

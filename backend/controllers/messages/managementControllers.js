@@ -1,9 +1,18 @@
 
+const mongoose = require('mongoose');
 const Message = require('../../models/Message');
 const User = require('../../models/User');
 const ErrorResponse = require('../../utils/errorResponse');
-const fs = require('fs');
-const path = require('path');
+const { removeFileSafe } = require('../../utils/fileSecurity');
+
+function cleanupUploadedFiles(files) {
+  if (!Array.isArray(files)) return;
+  files.forEach((file) => {
+    if (file && file.path) {
+      removeFileSafe(file.path);
+    }
+  });
+}
 
 // @desc    Send message (supports one-to-one and one-to-many, priority, attachments)
 // @route   POST /api/messages
@@ -11,75 +20,108 @@ const path = require('path');
 exports.sendMessage = async (req, res, next) => {
   try {
     const { recipientIds, subject, content, priority = 'normal' } = req.body;
-    
+
+    if (subject !== undefined && typeof subject !== 'string') {
+      cleanupUploadedFiles(req.files);
+      return next(new ErrorResponse('البيانات المدخلة غير صحيحة', 400));
+    }
+    if (content !== undefined && typeof content !== 'string') {
+      cleanupUploadedFiles(req.files);
+      return next(new ErrorResponse('البيانات المدخلة غير صحيحة', 400));
+    }
+
     // Validation adaptée (chat + email)
     // - recipientIds : obligatoire
     // - content OU fichiers : au moins l'un des deux
     // - subject : optionnel (auto-généré si absent)
-    const hasContent = content && typeof content === 'string' && content.trim().length > 0;
-    const hasFiles = req.files && req.files.length > 0;
+    const trimmedContent = typeof content === 'string' ? content.trim() : '';
+    const hasContent = trimmedContent.length > 0;
+    const hasFiles = Array.isArray(req.files) && req.files.length > 0;
 
     if (!recipientIds || (!hasContent && !hasFiles)) {
+      cleanupUploadedFiles(req.files);
       return next(
         new ErrorResponse('يرجى تحديد المستلمين ونص الرسالة أو مرفق', 400)
       );
     }
 
-    // Auto-générer subject si absent
-    let finalSubject = subject;
-    if (!finalSubject || (typeof finalSubject === 'string' && !finalSubject.trim())) {
-      finalSubject = hasContent
-        ? content.trim().substring(0, 60) + (content.trim().length > 60 ? '...' : '')
-        : 'مرفق';
-    } else if (typeof finalSubject === 'string') {
-      finalSubject = finalSubject.trim();
+    const trimmedSubject = typeof subject === 'string' ? subject.trim() : '';
+    if (trimmedSubject.length > 200) {
+      cleanupUploadedFiles(req.files);
+      return next(new ErrorResponse('لا يمكن أن يتجاوز الموضوع 200 حرف', 400));
     }
 
+    // Auto-générer subject si absent
+    const finalSubject = trimmedSubject
+      ? trimmedSubject
+      : hasContent
+        ? trimmedContent.substring(0, 60) + (trimmedContent.length > 60 ? '...' : '')
+        : 'مرفق';
+
     // Normaliser content
-    const finalContent = hasContent ? content.trim() : '';
-    
+    const finalContent = trimmedContent;
+
     // Parse and validate recipient IDs
-    let ids = [];
+    let rawIds = [];
     if (Array.isArray(recipientIds)) {
-      ids = recipientIds;
+      rawIds = recipientIds;
     } else if (typeof recipientIds === 'string') {
       try {
         const parsed = JSON.parse(recipientIds);
-        ids = Array.isArray(parsed) ? parsed : [recipientIds];
+        rawIds = Array.isArray(parsed) ? parsed : [recipientIds];
       } catch {
-        ids = recipientIds.includes(',') ? recipientIds.split(',').map(id => id.trim()) : [recipientIds];
+        rawIds = recipientIds.includes(',')
+          ? recipientIds.split(',').map(id => id.trim())
+          : [recipientIds];
       }
     }
-    
-    ids = ids.filter(Boolean);
-    
+
+    const ids = Array.from(
+      new Set(
+        rawIds
+          .map(id => String(id || '').trim())
+          .filter(id => Boolean(id) && mongoose.Types.ObjectId.isValid(id))
+      )
+    );
+
     if (ids.length === 0) {
+      cleanupUploadedFiles(req.files);
       return next(
         new ErrorResponse('يجب تحديد مستلم واحد على الأقل', 400)
       );
     }
-    
-    // Fetch all active recipients
-    const recipients = await User.find({ 
+
+    // Fetch all active non-deleted recipients
+    const recipients = await User.find({
       _id: { $in: ids },
-      isActive: true
+      isActive: true,
+      isDeleted: { $ne: true }
     }).populate('activeDepartment', 'name');
-    
-    if (recipients.length === 0) {
+
+    if (!recipients || recipients.length === 0) {
+      cleanupUploadedFiles(req.files);
       return next(
         new ErrorResponse('لم يتم العثور على مستلمين صالحين', 400)
       );
     }
-    
-    // Prepare recipients data
-    const recipientsData = recipients.map(recipient => ({
-      user: recipient._id,
-      read: false
-    }));
-    
+
+    // Deduplicate recipientsData by user ID
+    const seenRecipientIds = new Set();
+    const recipientsData = [];
+    recipients.forEach((recipient) => {
+      const idStr = recipient._id.toString();
+      if (!seenRecipientIds.has(idStr)) {
+        seenRecipientIds.add(idStr);
+        recipientsData.push({
+          user: recipient._id,
+          read: false
+        });
+      }
+    });
+
     // Handle file attachments
     let attachments = [];
-    if (req.files && req.files.length > 0) {
+    if (hasFiles) {
       attachments = req.files.map(file => ({
         filename: file.filename,               // ✅ nom réel sur disque (msg-xxx.ext)
         originalName: file.originalname,       // ✅ nom lisible (logo.webp)
@@ -88,17 +130,21 @@ exports.sendMessage = async (req, res, next) => {
         mimetype: file.mimetype
       }));
     }
-    
+
     // Check if cross-department
-    const senderDeptId = req.user.activeDepartment?._id ? req.user.activeDepartment._id.toString() : null;
+    const senderDeptId = req.user.activeDepartment
+      ? (req.user.activeDepartment._id || req.user.activeDepartment).toString()
+      : null;
     const isCrossDepartment = recipients.some(r => {
-      const rDeptId = r.activeDepartment?._id ? r.activeDepartment._id.toString() : null;
+      const rDeptId = r.activeDepartment
+        ? (r.activeDepartment._id || r.activeDepartment).toString()
+        : null;
       return rDeptId !== senderDeptId;
     });
-    
+
     // Valid priority values
     const validPriority = ['normal', 'high', 'urgent'].includes(priority) ? priority : 'normal';
-    
+
     // Create message
     const message = await Message.create({
       sender: req.user._id,
@@ -109,9 +155,10 @@ exports.sendMessage = async (req, res, next) => {
       attachments,
       messageType: recipientsData.length === 1 ? 'one-to-one' : 'one-to-many',
       crossDepartment: isCrossDepartment,
-      deletedBy: []
+      deletedBy: [],
+      permanentlyDeletedBy: []
     });
-    
+
     // Populate message for response
     const populatedMessage = await Message.findById(message._id)
       .populate({
@@ -130,40 +177,47 @@ exports.sendMessage = async (req, res, next) => {
           select: 'name'
         }
       });
-      
+
     const messageObj = populatedMessage.toObject ? populatedMessage.toObject() : populatedMessage;
     messageObj.isRead = true;
     messageObj.isSender = true;
     messageObj.recipientCount = recipientsData.length;
-    
+
     res.status(201).json({
       success: true,
       data: messageObj
     });
   } catch (err) {
+    cleanupUploadedFiles(req.files);
     console.error('Error sending message:', err);
     next(err);
   }
 };
 
-// @desc    Delete message (soft delete for user, or permanent if admin/all deleted)
+// @desc    Soft delete message for current user only (hides via deletedBy; purge happens from Trash)
 // @route   DELETE /api/messages/:id
 // @access  Private
 exports.deleteMessage = async (req, res, next) => {
   try {
     const userId = req.user._id;
+    if (!mongoose.Types.ObjectId.isValid(req.params.id)) {
+      return next(new ErrorResponse('معرّف الرسالة غير صالح', 400));
+    }
+
     const message = await Message.findById(req.params.id);
-    
+
     if (!message) {
       return next(
-        new ErrorResponse(`Message not found with id of ${req.params.id}`, 404)
+        new ErrorResponse('الرسالة غير موجودة', 404)
       );
     }
-    
-    const isSender = message.sender.toString() === userId.toString();
-    const isRecipient = message.recipients.some(
-      r => r.user && r.user.toString() === userId.toString()
-    );
+
+    const senderId = message.sender ? (message.sender._id || message.sender).toString() : null;
+    const isSender = senderId === userId.toString();
+    const isRecipient = Array.isArray(message.recipients) && message.recipients.some(r => {
+      const rId = r.user ? (r.user._id || r.user).toString() : (r ? r.toString() : null);
+      return rId === userId.toString();
+    });
     // TODO (DÉCISION PROPRIÉTAIRE): L'accès Admin/AdminTuningDesk aux messages privés d'autrui est désactivé par défaut.
     // Ne pas autoriser sans décision explicite du propriétaire.
     if (!isSender && !isRecipient) {
@@ -171,42 +225,19 @@ exports.deleteMessage = async (req, res, next) => {
         new ErrorResponse('غير مصرح لك بحذف هذه الرسالة', 403)
       );
     }
-    
-    // Tous les rôles : masquer le message pour soi via deletedBy
-    message.deletedBy = message.deletedBy || [];
-    if (!message.deletedBy.some(id => id.toString() === userId.toString())) {
-      message.deletedBy.push(userId);
-    }
-    
-    // Vérifier si tous les participants (expéditeur + destinataires) ont supprimé le message
-    const allPartyIds = [
-      message.sender.toString(),
-      ...message.recipients.map(r => (r.user ? r.user.toString() : r.toString()))
-    ];
-    const deletedByAll = allPartyIds.every(id => 
-      message.deletedBy.some(dId => dId.toString() === id)
+
+    // Soft delete strictly per-user via $addToSet on deletedBy.
+    // Hard deletion (and physical attachment removal) occurs ONLY via Trash purge
+    // once all active participants have permanently deleted the message.
+    await Message.findByIdAndUpdate(
+      req.params.id,
+      { $addToSet: { deletedBy: userId } },
+      { new: true }
     );
-    
-    // Suppression physique UNIQUEMENT si tous les participants ont supprimé le message
-    if (deletedByAll) {
-      // Nettoyage physique des pièces jointes
-      if (message.attachments && message.attachments.length > 0) {
-        message.attachments.forEach(attachment => {
-          if (attachment.path) {
-            const filePath = path.join(__dirname, '../..', attachment.path);
-            if (fs.existsSync(filePath)) {
-              try { fs.unlinkSync(filePath); } catch (e) { console.error(e); }
-            }
-          }
-        });
-      }
-      await message.deleteOne();
-    } else {
-      await message.save();
-    }
-    
+
     res.status(200).json({
       success: true,
+      message: 'تم نقل الرسالة إلى سلة المهملات',
       data: {}
     });
   } catch (err) {
@@ -220,30 +251,44 @@ exports.deleteMessage = async (req, res, next) => {
 exports.markAsRead = async (req, res, next) => {
   try {
     const userId = req.user._id;
-    let message = await Message.findById(req.params.id);
-    
+    if (!mongoose.Types.ObjectId.isValid(req.params.id)) {
+      return next(new ErrorResponse('معرّف الرسالة غير صالح', 400));
+    }
+
+    const message = await Message.findById(req.params.id);
+
     if (!message) {
       return next(
-        new ErrorResponse(`Message not found with id of ${req.params.id}`, 404)
+        new ErrorResponse('الرسالة غير موجودة', 404)
       );
     }
-    
-    const recipient = message.recipients.find(
-      r => r.user && r.user.toString() === userId.toString()
-    );
-    
+
+    const isHiddenForUser =
+      (message.deletedBy && message.deletedBy.some(id => id.toString() === userId.toString())) ||
+      (message.permanentlyDeletedBy && message.permanentlyDeletedBy.some(id => id.toString() === userId.toString()));
+    if (isHiddenForUser) {
+      return next(new ErrorResponse('الرسالة غير موجودة', 404));
+    }
+
+    const recipient = Array.isArray(message.recipients) && message.recipients.find(r => {
+      const rId = r.user ? (r.user._id || r.user).toString() : null;
+      return rId === userId.toString();
+    });
+
     // TODO (DÉCISION PROPRIÉTAIRE): L'accès Admin/AdminTuningDesk aux messages privés d'autrui est désactivé par défaut.
     // Ne pas autoriser sans décision explicite du propriétaire.
     if (recipient) {
-      recipient.read = true;
-      recipient.readAt = new Date();
-      await message.save();
+      if (!recipient.read) {
+        recipient.read = true;
+        recipient.readAt = new Date();
+        await message.save();
+      }
     } else {
       return next(
         new ErrorResponse('غير مصرح لك بتعديل حالة هذه الرسالة', 403)
       );
     }
-    
+
     const populated = await Message.findById(req.params.id)
       .populate({
         path: 'sender',
@@ -261,11 +306,14 @@ exports.markAsRead = async (req, res, next) => {
           select: 'name'
         }
       });
-      
+
     const messageObj = populated.toObject ? populated.toObject() : populated;
     messageObj.isRead = true;
-    messageObj.isSender = messageObj.sender && (messageObj.sender._id ? messageObj.sender._id.toString() : messageObj.sender.toString()) === userId.toString();
-    
+    messageObj.isSender = Boolean(
+      messageObj.sender &&
+      (messageObj.sender._id ? messageObj.sender._id.toString() : messageObj.sender.toString()) === userId.toString()
+    );
+
     res.status(200).json({
       success: true,
       data: messageObj

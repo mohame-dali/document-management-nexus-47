@@ -8,6 +8,7 @@ import {
 import { Button } from '@/components/ui/button';
 import { Download, ExternalLink, FileText, Loader2, AlertCircle } from 'lucide-react';
 import { useLanguage } from '@/contexts/LanguageProvider';
+import { useDirection } from '@/i18n/useDirection';
 
 interface AttachmentPreviewModalProps {
   isOpen: boolean;
@@ -24,7 +25,9 @@ export const AttachmentPreviewModal: React.FC<AttachmentPreviewModalProps> = ({
   fileUrl,
   localBlob = null,
 }) => {
-  const { t } = useLanguage();
+  const { t, language } = useLanguage();
+  const { dir } = useDirection();
+  const isFr = language === 'fr';
   const [blobUrl, setBlobUrl] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState<boolean>(false);
   const [error, setError] = useState<string | null>(null);
@@ -70,19 +73,19 @@ export const AttachmentPreviewModal: React.FC<AttachmentPreviewModalProps> = ({
     const fetchFile = async () => {
       try {
         const token = localStorage.getItem('token');
-        const apiBaseUrl = import.meta.env.VITE_API_URL || '';
+        const apiRoot = (import.meta.env.VITE_API_URL || '').replace(/\/api\/?$/, '').replace(/\/+$/, '');
 
         // Construire l'URL complète si relative
         let targetUrl = fileUrl;
         if (!targetUrl.startsWith('http://') && !targetUrl.startsWith('https://')) {
           if (targetUrl.startsWith('/api/')) {
-            targetUrl = `${apiBaseUrl}${targetUrl}`;
+            targetUrl = `${apiRoot}${targetUrl}`;
           } else if (targetUrl.startsWith('api/')) {
-            targetUrl = `${apiBaseUrl}/${targetUrl}`;
+            targetUrl = `${apiRoot}/${targetUrl}`;
           } else {
             // C'est un nom de fichier brut ou un chemin relatif Multer
             const diskName = targetUrl.split(/[/\\]/).pop() || targetUrl;
-            targetUrl = `${apiBaseUrl}/api/messages/attachments/${diskName}`;
+            targetUrl = `${apiRoot}/api/messages/attachments/${encodeURIComponent(diskName)}`;
           }
         }
 
@@ -94,10 +97,11 @@ export const AttachmentPreviewModal: React.FC<AttachmentPreviewModalProps> = ({
         const response = await fetch(targetUrl, {
           method: 'GET',
           headers,
+          credentials: 'include',
         });
 
         if (!response.ok) {
-          throw new Error(`HTTP ${response.status} : ${response.statusText}`);
+          throw new Error(t('messages.attachmentLoadError'));
         }
 
         const blob = await response.blob();
@@ -116,7 +120,7 @@ export const AttachmentPreviewModal: React.FC<AttachmentPreviewModalProps> = ({
       } catch (err: unknown) {
         if (!active) return;
         console.error('Erreur chargement aperçu pièce jointe:', err);
-        setError(err instanceof Error ? err.message : 'Erreur de chargement');
+        setError(err instanceof Error && err.message ? err.message : t('messages.attachmentLoadError'));
       } finally {
         if (active) setIsLoading(false);
       }
@@ -130,7 +134,7 @@ export const AttachmentPreviewModal: React.FC<AttachmentPreviewModalProps> = ({
         URL.revokeObjectURL(createdUrl);
       }
     };
-  }, [isOpen, fileUrl, localBlob, isPdf, isImage, extension]);
+  }, [isOpen, fileUrl, localBlob, isPdf, isImage, extension, t]);
 
   const handleDownload = () => {
     if (!blobUrl) return;
@@ -150,7 +154,7 @@ export const AttachmentPreviewModal: React.FC<AttachmentPreviewModalProps> = ({
 
   return (
     <Dialog open={isOpen} onOpenChange={(open) => !open && onClose()}>
-      <DialogContent className="w-[95vw] sm:max-w-4xl max-h-[92vh] flex flex-col p-4 sm:p-6 gap-3 bg-white dark:bg-slate-900 border-slate-200/80 dark:border-slate-800">
+      <DialogContent dir={dir} className="w-[95vw] sm:max-w-4xl max-h-[92vh] flex flex-col p-4 sm:p-6 gap-3 bg-white dark:bg-slate-900 border-slate-200/80 dark:border-slate-800">
         <DialogHeader className="flex flex-row items-center justify-between gap-4 border-b border-slate-200/80 dark:border-slate-800 pb-3 text-start">
           <div className="flex items-center gap-2 min-w-0 flex-1">
             <div className="p-1.5 bg-[#2c5282]/10 dark:bg-sky-950/60 text-[#2c5282] dark:text-sky-400 rounded-md shrink-0">
@@ -161,7 +165,11 @@ export const AttachmentPreviewModal: React.FC<AttachmentPreviewModalProps> = ({
                 {filename || t('common.preview')}
               </DialogTitle>
               <p className="text-xs text-slate-700 dark:text-slate-300">
-                {isPdf ? 'Document PDF' : isImage ? 'Image' : 'Fichier'}
+                {isPdf
+                  ? (isFr ? 'Document PDF' : 'وثيقة PDF')
+                  : isImage
+                    ? (isFr ? 'Image' : 'صورة')
+                    : (isFr ? 'Fichier' : 'ملف')}
               </p>
             </div>
           </div>
@@ -202,14 +210,18 @@ export const AttachmentPreviewModal: React.FC<AttachmentPreviewModalProps> = ({
           {isLoading && (
             <div className="flex flex-col items-center justify-center gap-3 py-12 text-slate-700 dark:text-slate-300">
               <Loader2 className="h-8 w-8 animate-spin text-[#2c5282] dark:text-sky-400" />
-              <p className="text-sm font-medium">Chargement de l'aperçu...</p>
+              <p className="text-sm font-medium">
+                {isFr ? "Chargement de l'aperçu..." : 'جاري تحميل المعاينة...'}
+              </p>
             </div>
           )}
 
           {!isLoading && error && (
             <div className="flex flex-col items-center justify-center gap-3 py-12 text-center px-4">
               <AlertCircle className="h-10 w-10 text-amber-500" />
-              <p className="text-sm font-medium text-slate-700 dark:text-slate-200">Impossible de charger l'aperçu</p>
+              <p className="text-sm font-medium text-slate-700 dark:text-slate-200">
+                {t('messages.attachmentLoadError')}
+              </p>
               <p className="text-xs text-slate-700 dark:text-slate-300 max-w-sm">{error}</p>
             </div>
           )}
@@ -238,10 +250,14 @@ export const AttachmentPreviewModal: React.FC<AttachmentPreviewModalProps> = ({
                 <div className="flex flex-col items-center justify-center gap-3 py-12 text-center px-4">
                   <FileText className="h-12 w-12 text-slate-700 dark:text-slate-300" />
                   <p className="text-sm font-medium text-slate-700 dark:text-slate-200">
-                    Aperçu non disponible pour ce type de fichier
+                    {isFr
+                      ? 'Aperçu non disponible pour ce type de fichier'
+                      : 'المعاينة غير متوفرة لهذا النوع من الملفات'}
                   </p>
                   <p className="text-xs text-slate-700 dark:text-slate-300">
-                    Vous pouvez télécharger le fichier pour l'ouvrir avec l'application appropriée.
+                    {isFr
+                      ? "Vous pouvez télécharger le fichier pour l'ouvrir avec l'application appropriée."
+                      : 'يمكنك تنزيل الملف لفتحه بالتطبيق المناسب.'}
                   </p>
                   <Button
                     type="button"

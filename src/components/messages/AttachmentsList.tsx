@@ -1,18 +1,81 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Download, FileText, File, ExternalLink, Loader2, Eye } from 'lucide-react';
 import { Message } from '@/types';
+import api from '@/services/apiService';
 import { downloadAttachment } from '@/services/messageService';
 import { toast } from 'sonner';
 import { getErrorMessage } from '@/utils/errorMessages';
 import { useLanguage } from '@/contexts/LanguageProvider';
 import { AttachmentPreviewModal } from './AttachmentPreviewModal';
 
+interface AuthenticatedAttachmentImageProps {
+  diskName: string;
+  alt: string;
+  className: string;
+  onClick: () => void;
+}
+
+const AuthenticatedAttachmentImage: React.FC<AuthenticatedAttachmentImageProps> = ({
+  diskName,
+  alt,
+  className,
+  onClick,
+}) => {
+  const [src, setSrc] = useState<string | null>(null);
+  const [failed, setFailed] = useState(false);
+
+  useEffect(() => {
+    let active = true;
+    let objectUrl: string | null = null;
+
+    if (!diskName) {
+      setFailed(true);
+      return;
+    }
+
+    api
+      .get(`/messages/attachments/${encodeURIComponent(diskName)}`, {
+        responseType: 'blob',
+      })
+      .then((res) => {
+        if (!active) return;
+        const blob = res.data instanceof Blob ? res.data : new Blob([res.data]);
+        objectUrl = URL.createObjectURL(blob);
+        setSrc(objectUrl);
+      })
+      .catch(() => {
+        if (active) setFailed(true);
+      });
+
+    return () => {
+      active = false;
+      if (objectUrl) {
+        URL.revokeObjectURL(objectUrl);
+      }
+    };
+  }, [diskName]);
+
+  if (failed || !src) {
+    return null;
+  }
+
+  return (
+    <img
+      src={src}
+      alt={alt}
+      className={className}
+      onClick={onClick}
+      onError={() => setFailed(true)}
+    />
+  );
+};
+
 interface AttachmentsListProps {
   attachments: Message['attachments'];
 }
 
 const AttachmentsList: React.FC<AttachmentsListProps> = ({ attachments }) => {
-  const { t } = useLanguage();
+  const { t, language } = useLanguage();
   const [downloadingIndex, setDownloadingIndex] = useState<number | null>(null);
   const [previewFile, setPreviewFile] = useState<{ url: string; name: string } | null>(null);
 
@@ -43,7 +106,9 @@ const AttachmentsList: React.FC<AttachmentsListProps> = ({ attachments }) => {
       await downloadAttachment(attachment, openInNewTab);
     } catch (error) {
       console.error('Erreur téléchargement pièce jointe:', error);
-      toast.error(getErrorMessage(error, t('messages.attachmentLoadError')));
+      toast.error(
+        getErrorMessage(error, t('messages.attachmentLoadError'), language === 'fr' ? 'fr' : 'ar')
+      );
     } finally {
       setDownloadingIndex(null);
     }
@@ -58,8 +123,6 @@ const AttachmentsList: React.FC<AttachmentsListProps> = ({ attachments }) => {
   const imageAttachments = attachments.filter(isAttachmentImage);
   const otherAttachments = attachments.filter(att => !isAttachmentImage(att));
 
-  const apiBaseUrl = import.meta.env.VITE_API_URL || '';
-
   const getDiskName = (att: AttachmentItem) => {
     return (att.path?.split(/[/\\]/).pop()) || att.filename || '';
   };
@@ -71,18 +134,14 @@ const AttachmentsList: React.FC<AttachmentsListProps> = ({ attachments }) => {
         <div className="grid grid-cols-2 gap-1 rounded-xl overflow-hidden max-w-[240px]">
           {imageAttachments.map((img, idx) => {
             const diskName = getDiskName(img);
-            const imgSrc = `${apiBaseUrl}/api/messages/attachments/${diskName}`;
             const displayName = img.originalName || img.filename || t('messages.imageAttachment');
             return (
               <div key={idx} className="relative group overflow-hidden bg-slate-200 dark:bg-slate-800">
-                <img
-                  src={imgSrc}
+                <AuthenticatedAttachmentImage
+                  diskName={diskName}
                   alt={displayName}
                   className="w-full h-24 object-cover cursor-pointer hover:opacity-90 transition-opacity"
                   onClick={() => setPreviewFile({ url: img.path || diskName, name: displayName })}
-                  onError={(e) => {
-                    (e.target as HTMLImageElement).style.display = 'none';
-                  }}
                 />
               </div>
             );
@@ -96,17 +155,13 @@ const AttachmentsList: React.FC<AttachmentsListProps> = ({ attachments }) => {
           {(() => {
             const img = imageAttachments[0];
             const diskName = getDiskName(img);
-            const imgSrc = `${apiBaseUrl}/api/messages/attachments/${diskName}`;
             const displayName = img.originalName || img.filename || t('messages.imageAttachment');
             return (
-              <img
-                src={imgSrc}
+              <AuthenticatedAttachmentImage
+                diskName={diskName}
                 alt={displayName}
                 className="w-full h-auto max-h-[220px] object-cover cursor-pointer hover:opacity-95 transition-opacity"
                 onClick={() => setPreviewFile({ url: img.path || diskName, name: displayName })}
-                onError={(e) => {
-                  (e.target as HTMLImageElement).style.display = 'none';
-                }}
               />
             );
           })()}

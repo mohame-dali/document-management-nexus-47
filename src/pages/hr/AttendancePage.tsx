@@ -356,7 +356,13 @@ export const AttendancePage: React.FC = () => {
           prev.map((r) => (r.personnel._id === id ? { ...r, hasSavedRecord: true } : r))
         );
         setRowSaveStatus((prev) => ({ ...prev, [id]: 'saved' }));
-        refetchBadges();
+        try {
+          if (typeof refetchBadges === 'function') {
+            void Promise.resolve(refetchBadges()).catch(() => {});
+          }
+        } catch {
+          // Non-blocking badge refresh
+        }
       } catch (err: unknown) {
         console.error('Erreur sauvegarde ligne:', err);
         setRowSaveStatus((prev) => ({ ...prev, [id]: 'error' }));
@@ -544,7 +550,13 @@ export const AttendancePage: React.FC = () => {
       });
       setAttendanceRows((prev) => prev.map((r) => ({ ...r, hasSavedRecord: true })));
       setRowSaveStatus(savedMap);
-      refetchBadges();
+      try {
+        if (typeof refetchBadges === 'function') {
+          void Promise.resolve(refetchBadges()).catch(() => {});
+        }
+      } catch {
+        // Non-blocking badge refresh
+      }
       toast.success(
         isRTL
           ? `تم تحديد وحفظ جميع الموظفين (${nextRows.length}) كحاضرين`

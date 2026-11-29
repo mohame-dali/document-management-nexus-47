@@ -11,8 +11,13 @@ import { sendMessage } from '@/services/messageService';
 import { User } from '@/types';
 import { useLanguage } from '@/contexts/LanguageProvider';
 import { useDirection } from '@/i18n/useDirection';
+import { getErrorMessage } from '@/utils/errorMessages';
 import ContactSelector from './ContactSelector';
 import { AttachmentPreviewModal } from './AttachmentPreviewModal';
+
+const ALLOWED_EXTENSIONS = ['.jpg', '.jpeg', '.png', '.gif', '.webp', '.pdf', '.doc', '.docx', '.xls', '.xlsx', '.ppt', '.pptx', '.txt', '.csv'];
+const MAX_SIZE_MB = 10;
+const MAX_FILES = 3;
 
 interface MessageComposerProps {
   onClose: () => void;
@@ -49,20 +54,44 @@ const MessageComposer: React.FC<MessageComposerProps> = ({
         description: t('messages.sentSuccess')
       });
       queryClient.invalidateQueries({ queryKey: ['messages'] });
+      queryClient.invalidateQueries({ queryKey: ['unread-messages-count'] });
       onMessageSent();
       onClose();
     },
     onError: (error: unknown) => {
-      const errorMsg = (error as { response?: { data?: { message?: string } } })?.response?.data?.message;
       toast.error(isRTL ? 'خطأ' : 'Erreur', {
-        description: errorMsg || t('messages.sendError'),
+        description: getErrorMessage(error, t('messages.sendError'), isRTL ? 'ar' : 'fr'),
       });
     }
   });
 
   const handleFileUpload = (event: React.ChangeEvent<HTMLInputElement>) => {
     const files = Array.from(event.target.files || []);
-    setAttachments(prev => [...prev, ...files]);
+    event.target.value = '';
+    if (!files.length) return;
+
+    if (attachments.length + files.length > MAX_FILES) {
+      toast.error(t('messages.maxFilesError', { max: MAX_FILES }));
+      return;
+    }
+
+    const validFiles: File[] = [];
+    for (const file of files) {
+      if (file.size > MAX_SIZE_MB * 1024 * 1024) {
+        toast.error(t('messages.fileTooLargeError', { name: file.name, maxSize: MAX_SIZE_MB }));
+        continue;
+      }
+      const ext = '.' + (file.name.split('.').pop()?.toLowerCase() || '');
+      if (!ALLOWED_EXTENSIONS.includes(ext)) {
+        toast.error(t('messages.unsupportedFileFormat', { name: file.name }));
+        continue;
+      }
+      validFiles.push(file);
+    }
+
+    if (validFiles.length > 0) {
+      setAttachments(prev => [...prev, ...validFiles].slice(0, MAX_FILES));
+    }
   };
 
   const removeAttachment = (index: number) => {
@@ -179,6 +208,7 @@ const MessageComposer: React.FC<MessageComposerProps> = ({
                   type="file"
                   id="quick-file-upload"
                   multiple
+                  accept="image/*,.pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.txt,.csv"
                   onChange={handleFileUpload}
                   className="hidden"
                 />

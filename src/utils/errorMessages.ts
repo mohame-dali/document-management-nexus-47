@@ -51,6 +51,15 @@ const BACKEND_MESSAGE_MAP: Record<string, string> = {
   'File too large': 'حجم الملف كبير جداً. الحد الأقصى 10 ميغابايت',
   'LIMIT_FILE_SIZE': 'حجم الملف كبير جداً. الحد الأقصى 10 ميغابايت',
 
+  // Messaging & Trash
+  'Target user ID is required': 'معرّف المستخدم المستهدف مطلوب',
+  'Message not found': 'الرسالة غير موجودة',
+  'Not authorized to access this message': 'غير مصرح لك بالوصول إلى هذه الرسالة',
+  'Resource not found': 'العنصر المطلوب غير موجود',
+  'Type de pièce jointe non autorisé ou contenu incohérent.': 'نوع المرفق غير مسموح به أو محتواه غير متطابق',
+  'Fichier rejeté pour raison de sécurité': 'تم رفض الملف لأسباب أمنية',
+  'Fichier rejeté : menace ou logiciel malveillant détecté.': 'تم رفض الملف: تم اكتشاف تهديد أمني',
+
   // Network
   'Network Error': 'خطأ في الاتصال بالشبكة',
   'Timeout': 'انتهت مدة الطلب. يرجى المحاولة مرة أخرى',
@@ -91,6 +100,27 @@ const BACKEND_MESSAGE_MAP_FR: Record<string, string> = {
   'Fichier trop volumineux': 'Fichier trop volumineux. Maximum 10 Mo.',
   'File too large': 'Fichier trop volumineux. Maximum 10 Mo.',
   'LIMIT_FILE_SIZE': 'Fichier trop volumineux. Maximum 10 Mo.',
+  'Target user ID is required': "L'identifiant du destinataire est requis",
+  'Message not found': 'Message introuvable',
+  'Not authorized to access this message': "Vous n'avez pas l'autorisation d'accéder à ce message",
+  'Resource not found': 'Ressource introuvable',
+  'يرجى تحديد المستلمين ونص الرسالة أو مرفق': 'Veuillez sélectionner des destinataires et saisir un message ou joindre un fichier',
+  'يرجى إدخال نص الرسالة أو إرفاق ملف': 'Veuillez saisir un message ou joindre un fichier',
+  'يجب تحديد مستلم واحد على الأقل': 'Veuillez sélectionner au moins un destinataire',
+  'لم يتم العثور على مستلمين صالحين': 'Aucun destinataire valide trouvé',
+  'معرّف الرسالة غير صالح': 'Identifiant de message invalide',
+  'معرّف المستخدم غير صالح': 'Identifiant utilisateur invalide',
+  'الرسالة غير موجودة في سلة المهملات الخاصة بك': 'Ce message est introuvable dans votre corbeille',
+  'الرسالة غير موجودة في سلة المهملات': 'Ce message est introuvable dans la corbeille',
+  'الرسالة غير موجودة': 'Message introuvable',
+  'الملف أو الرسالة غير موجودة': 'Fichier ou message introuvable',
+  'الملف غير موجود': 'Fichier introuvable',
+  'خطأ في التحميل': 'Erreur lors du téléchargement',
+  'غير مصرح لك بالوصول إلى هذه القطعة المرفقة': "Vous n'avez pas l'autorisation d'accéder à cette pièce jointe",
+  'غير مصرح لك بالوصول إلى هذه الرسالة': "Vous n'avez pas l'autorisation d'accéder à ce message",
+  'غير مصرح لك بحذف هذه الرسالة': "Vous n'avez pas l'autorisation de supprimer ce message",
+  'غير مصرح لك بتعديل حالة هذه الرسالة': "Vous n'avez pas l'autorisation de modifier le statut de ce message",
+  'لا يمكن أن يتجاوز الموضوع 200 حرف': "L'objet ne peut pas dépasser 200 caractères",
   'Network Error': 'Erreur de connexion réseau',
   'Timeout': 'Délai de requête dépassé. Veuillez réessayer',
 };
@@ -153,6 +183,11 @@ export function getErrorMessage(
     // If already matches target language script, return as-is
     if (language === 'ar' && /[\u0600-\u06FF]/.test(backendMsg)) {
       return backendMsg;
+    }
+
+    // Avoid showing raw untranslated Arabic messages when UI is in French
+    if (language === 'fr' && /[\u0600-\u06FF]/.test(backendMsg)) {
+      return fallbackMessage || defaultFallback;
     }
 
     // Return raw backend message (fallback)

@@ -9,7 +9,18 @@ import { useAuth } from '@/contexts/AuthContext';
 import PersonnelAvatar from '@/components/hr/PersonnelAvatar';
 import AttachmentsList from '@/components/messages/AttachmentsList';
 import { useLanguage } from '@/contexts/LanguageProvider';
+import { useDirection } from '@/i18n/useDirection';
 import { formatTime as formatClockTime } from '@/utils/formatDate';
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from '@/components/ui/alert-dialog';
 
 export interface MessageBubbleProps {
   message: Message;
@@ -17,26 +28,31 @@ export interface MessageBubbleProps {
 }
 
 export const MessageBubble: React.FC<MessageBubbleProps> = ({ message, isOwn }) => {
-  const { t } = useLanguage();
+  const { t, language } = useLanguage();
+  const { dir } = useDirection();
   const queryClient = useQueryClient();
   const { currentUser } = useAuth();
   const [isDeleting, setIsDeleting] = useState(false);
+  const [confirmOpen, setConfirmOpen] = useState(false);
 
   const formatTime = (dateStr?: string | Date): string => {
     return formatClockTime(dateStr, false, '');
   };
 
-  const handleDelete = async (e: React.MouseEvent) => {
-    e.stopPropagation();
-    if (!confirm(t('messages.confirmDeleteSingle'))) return;
+  const handleConfirmDelete = async () => {
     setIsDeleting(true);
     try {
       await deleteMessage(message._id);
-      toast.success(`✅ ${t('messages.messageDeleted')}`);
+      toast.success(t('messages.messageDeleted'));
+      setConfirmOpen(false);
       queryClient.invalidateQueries({ queryKey: ['messages'] });
       queryClient.invalidateQueries({ queryKey: ['conversation'] });
+      queryClient.invalidateQueries({ queryKey: ['unread-messages-count'] });
+      queryClient.invalidateQueries({ queryKey: ['trash'] });
     } catch (error) {
-      toast.error(`❌ ${t('messages.deleteError')}`, { description: getErrorMessage(error) });
+      toast.error(t('messages.deleteError'), {
+        description: getErrorMessage(error, t('messages.deleteError'), language === 'fr' ? 'fr' : 'ar'),
+      });
     } finally {
       setIsDeleting(false);
     }
@@ -78,25 +94,26 @@ export const MessageBubble: React.FC<MessageBubbleProps> = ({ message, isOwn }) 
             : 'bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 border border-slate-200/80 dark:border-slate-800 rounded-2xl rounded-ee-sm shadow-2xs'
         }`}
       >
-        {/* Delete button (hover/focus, 44x44 touch target with visual badge) */}
-        {isOwnMessage && (
-          <button
-            type="button"
-            onClick={handleDelete}
-            disabled={isDeleting}
-            aria-label={t('messages.delete')}
-            className="absolute -top-4 -end-4 opacity-0 group-hover:opacity-100 focus-visible:opacity-100 w-11 h-11 min-w-[44px] min-h-[44px] rounded-full flex items-center justify-center transition-opacity z-10"
-            title={t('messages.delete')}
-          >
-            <span className="w-7 h-7 rounded-full bg-red-600 hover:bg-red-700 text-white flex items-center justify-center shadow-md ring-2 ring-white dark:ring-slate-950">
-              {isDeleting ? (
-                <Loader2 className="w-3.5 h-3.5 animate-spin" />
-              ) : (
-                <Trash2 className="w-3.5 h-3.5" />
-              )}
-            </span>
-          </button>
-        )}
+        {/* Per-user soft-delete button (hover/focus, 44x44 touch target) */}
+        <button
+          type="button"
+          onClick={(e) => {
+            e.stopPropagation();
+            setConfirmOpen(true);
+          }}
+          disabled={isDeleting}
+          aria-label={t('messages.delete')}
+          className="absolute -top-4 -end-4 opacity-0 group-hover:opacity-100 focus-visible:opacity-100 w-11 h-11 min-w-[44px] min-h-[44px] rounded-full flex items-center justify-center transition-opacity z-10"
+          title={t('messages.delete')}
+        >
+          <span className="w-7 h-7 rounded-full bg-red-600 hover:bg-red-700 text-white flex items-center justify-center shadow-md ring-2 ring-white dark:ring-slate-950">
+            {isDeleting ? (
+              <Loader2 className="w-3.5 h-3.5 animate-spin" />
+            ) : (
+              <Trash2 className="w-3.5 h-3.5" />
+            )}
+          </span>
+        </button>
 
         {/* Text content */}
         {message.content && (
@@ -129,6 +146,36 @@ export const MessageBubble: React.FC<MessageBubbleProps> = ({ message, isOwn }) 
           )}
         </div>
       </div>
+
+      {/* Confirmation Dialog for Per-User Soft Delete */}
+      <AlertDialog open={confirmOpen} onOpenChange={(open) => !isDeleting && setConfirmOpen(open)}>
+        <AlertDialogContent dir={dir} className="text-start bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800">
+          <AlertDialogHeader className="text-start">
+            <AlertDialogTitle className="text-base font-bold text-slate-900 dark:text-slate-100">
+              {t('messages.delete')}
+            </AlertDialogTitle>
+            <AlertDialogDescription className="text-sm text-slate-600 dark:text-slate-300">
+              {t('messages.confirmDeleteSingle')}
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter className="flex-row-reverse justify-start gap-2 sm:justify-start">
+            <AlertDialogAction
+              onClick={(e) => {
+                e.preventDefault();
+                void handleConfirmDelete();
+              }}
+              disabled={isDeleting}
+              className="bg-red-600 hover:bg-red-700 text-white"
+            >
+              {isDeleting ? <Loader2 className="w-4 h-4 animate-spin me-1.5" /> : null}
+              {t('messages.delete')}
+            </AlertDialogAction>
+            <AlertDialogCancel disabled={isDeleting}>
+              {t('messages.cancel')}
+            </AlertDialogCancel>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </div>
   );
 };

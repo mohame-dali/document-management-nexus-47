@@ -85,6 +85,7 @@ const TrashPage: React.FC = () => {
     queryClient.invalidateQueries({ queryKey: ['folder-hierarchy'] });
     queryClient.invalidateQueries({ queryKey: ['messages'] });
     queryClient.invalidateQueries({ queryKey: ['messages-count'] });
+    queryClient.invalidateQueries({ queryKey: ['unread-messages-count'] });
   };
 
   // Restore mutation

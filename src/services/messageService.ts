@@ -1,31 +1,5 @@
-import axios from 'axios';
+import api from './apiService';
 import { Message } from '@/types';
-
-const API_URL = import.meta.env.VITE_API_URL || '/api';
-
-// Create axios instance with proper configuration
-const api = axios.create({
-  baseURL: API_URL,
-  withCredentials: true,
-});
-
-// Add token to requests
-api.interceptors.request.use((config) => {
-  const token = localStorage.getItem('token');
-  if (token) {
-    config.headers.Authorization = `Bearer ${token}`;
-  }
-  return config;
-});
-
-// Handle response errors
-api.interceptors.response.use(
-  (response) => response,
-  (error) => {
-    console.error('Message API Error:', error.response?.data || error.message);
-    return Promise.reject(error);
-  }
-);
 
 export const getMessages = async (type?: 'inbox' | 'sent' | 'all'): Promise<{ 
   data: Message[]; 
@@ -65,39 +39,34 @@ export const sendMessage = async (
 ): Promise<Message> => {
   try {
     const formData = new FormData();
-    
+
     // Handle recipientIds - ensure it's an array
     if (Array.isArray(recipientIds)) {
       recipientIds.forEach(id => formData.append('recipientIds', id));
     } else {
       formData.append('recipientIds', recipientIds as string);
     }
-    
+
     formData.append('subject', subject);
     formData.append('content', content);
     if (priority) {
       formData.append('priority', priority);
     }
-    
+
     if (attachments && attachments.length > 0) {
       attachments.forEach(file => {
         formData.append('attachments', file);
       });
     }
-    
-    const response = await api.post('/messages', formData, {
-      headers: {
-        'Content-Type': 'multipart/form-data',
-      },
-    });
-    
+
+    const response = await api.post('/messages', formData);
+
     return response.data.data || response.data;
   } catch (error) {
     console.error('Error sending message:', error);
     throw error;
   }
 };
-
 
 export const markAsRead = async (messageId: string): Promise<Message> => {
   try {
@@ -118,7 +87,6 @@ export const markAllAsRead = async (): Promise<{ success: boolean; updated: numb
     throw error;
   }
 };
-
 
 export const deleteMessage = async (messageId: string): Promise<void> => {
   try {
@@ -191,8 +159,8 @@ export const downloadAttachment = async (attachment: MessageAttachmentItem, open
       throw new Error('Nom de fichier manquant');
     }
 
-    // Fetch the file with auth headers and arraybuffer/blob responseType
-    const response = await api.get(`/messages/attachments/${filename}`, {
+    // Fetch the file with auth headers and blob responseType
+    const response = await api.get(`/messages/attachments/${encodeURIComponent(filename)}`, {
       responseType: 'blob',
     });
 
