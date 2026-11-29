@@ -1,22 +1,14 @@
 import React, { useState, useEffect, useMemo, useRef } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { 
-  getMessages, 
+import {
+  getMessages,
   sendMessage,
-  markAsRead, 
-  markAllAsRead, 
+  markAsRead,
+  markAllAsRead,
 } from '@/services/messageService';
+import { getOrganizationSettings } from '@/services/organizationSettingsService';
 import { Button } from '@/components/ui/button';
-import { 
-  Inbox, 
-  Send, 
-  Users, 
-  Plus, 
-  RefreshCw, 
-  MessageSquare, 
-  MailCheck,
-  AlertCircle
-} from 'lucide-react';
+import { RefreshCw, AlertCircle } from 'lucide-react';
 import { EmptyState } from '@/components/ui/empty-state';
 import { toast } from 'sonner';
 import { Message, User } from '@/types';
@@ -25,15 +17,17 @@ import { useLanguage } from '@/contexts/LanguageProvider';
 import { useDirection } from '@/i18n/useDirection';
 import { getErrorMessage } from '@/utils/errorMessages';
 import ComposeMessage from '@/components/messages/ComposeMessage';
-import ContactsList from '@/components/messages/ContactsList';
-import MessageComposer from '@/components/messages/MessageComposer';
-import CrossRoleMessagingInfo from '@/components/messages/CrossRoleMessagingInfo';
-import ConversationList from '@/components/messages/ConversationList';
-import ConversationThread, { ConversationData } from '@/components/messages/ConversationThread';
-
-type ActiveTab = 'inbox' | 'sent' | 'contacts';
-type MessageFilter = 'all' | 'unread' | 'oneToOne' | 'group';
-const MESSAGE_TABS: ActiveTab[] = ['inbox', 'sent', 'contacts'];
+import ConversationList, { SidebarFilter } from '@/components/messages/ConversationList';
+import ConversationThread, {
+  ConversationData,
+  ConversationParticipant,
+} from '@/components/messages/ConversationThread';
+import NewConversationModal from '@/components/messages/NewConversationModal';
+import {
+  DepartmentInput,
+  getMessageDepartmentTheme,
+  getMessagingUserDisplayName,
+} from '@/utils/messageDepartmentTheme';
 
 interface InterlocutorDetails {
   _id: string;
@@ -42,17 +36,18 @@ interface InterlocutorDetails {
   prenom?: string;
   role?: string;
   photo?: string | null;
-  department?: string | { name?: string };
+  activeDepartment?: DepartmentInput | string | null;
+  department?: DepartmentInput | string | null;
 }
 
 const MessagesPage: React.FC = () => {
-  const [activeTab, setActiveTab] = useState<ActiveTab>('inbox');
-  const [messageFilter, setMessageFilter] = useState<MessageFilter>('all');
+  const [sidebarFilter, setSidebarFilter] = useState<SidebarFilter>('all');
   const [selectedConversationId, setSelectedConversationId] = useState<string | null>(null);
+  const [draftConversation, setDraftConversation] = useState<ConversationData | null>(null);
   const [mobileShowThread, setMobileShowThread] = useState<boolean>(false);
-  const [isComposing, setIsComposing] = useState<boolean>(false);
+  const [isDirectoryOpen, setIsDirectoryOpen] = useState<boolean>(false);
+  const [isComposingFormal, setIsComposingFormal] = useState<boolean>(false);
   const [composeRecipients, setComposeRecipients] = useState<User[]>([]);
-  const [showQuickComposer, setShowQuickComposer] = useState<boolean>(false);
   const [isSending, setIsSending] = useState<boolean>(false);
 
   const { currentUser } = useAuth();
@@ -62,21 +57,30 @@ const MessagesPage: React.FC = () => {
   const markingReadRef = useRef<Set<string>>(new Set());
   const errorLang: 'ar' | 'fr' = language === 'fr' ? 'fr' : 'ar';
 
-  const currentUserId = String(currentUser?._id || (currentUser as User & { id?: string })?.id || '');
+  const currentUserId = String(
+    currentUser?._id || (currentUser as User & { id?: string })?.id || ''
+  );
+
+  // Load organization settings for localized department badges (RH, LABO, Direction, BO)
+  const { data: orgSettings } = useQuery({
+    queryKey: ['organization-settings'],
+    queryFn: () => getOrganizationSettings().catch(() => null),
+    staleTime: 1000 * 60 * 5,
+  });
 
   // Load all messages (inbox + sent)
-  const { 
-    data: messagesResponse, 
-    isLoading, 
+  const {
+    data: messagesResponse,
+    isLoading,
     isError,
-    isFetching, 
-    refetch, 
+    isFetching,
+    refetch,
   } = useQuery({
     queryKey: ['messages', 'all'],
     queryFn: () => getMessages('all'),
     retry: 2,
-    staleTime: 1000 * 30, // 30 seconds
-    refetchInterval: 60 * 1000, // 1 minute
+    staleTime: 1000 * 30,
+    refetchInterval: 60 * 1000,
     refetchIntervalInBackground: false,
   });
 
@@ -84,133 +88,222 @@ const MessagesPage: React.FC = () => {
     return Array.isArray(messagesResponse?.data) ? messagesResponse.data : [];
   }, [messagesResponse?.data]);
 
-  const messageStats = {
-    totalMessages: messagesResponse?.count || messages.length || 0,
-    unreadCount: messagesResponse?.unreadCount || 0,
-    oneToOneCount: messagesResponse?.oneToOneCount || 0,
-    groupCount: messagesResponse?.groupCount || 0
-  };
+  const totalUnreadMessagesCount = messagesResponse?.unreadCount || 0;
 
-  // Group messages into conversations by interlocutor
+  // Group messages into 1-on-1 or group conversations
   const allConversations = useMemo(() => {
     if (!messages.length) return [];
 
     const convMap = new Map<string, ConversationData>();
 
     messages.forEach((msg: Message) => {
-      const isSender = msg.isSender ?? (
-        typeof msg.sender === 'object'
+      const isSender =
+        msg.isSender ??
+        (typeof msg.sender === 'object'
           ? String(msg.sender?._id) === currentUserId
-          : String(msg.sender) === currentUserId
-      );
+          : String(msg.sender) === currentUserId);
 
-      let interlocutor: InterlocutorDetails | null = null;
+      const isGroupMessage =
+        msg.messageType === 'one-to-many' ||
+        (Array.isArray(msg.recipients) && msg.recipients.length > 1);
 
-      if (isSender) {
-        // If current user is sender, the interlocutor is the first non-self populated recipient
-        if (Array.isArray(msg.recipients) && msg.recipients.length > 0) {
-          const recEntry = msg.recipients.find((r) => {
-            const u = r?.user;
-            return u && typeof u === 'object' && String(u._id) !== currentUserId;
-          }) || msg.recipients[0];
-          const rec = recEntry?.user;
-          if (rec && typeof rec === 'object') {
-            interlocutor = rec as InterlocutorDetails;
-          }
-        }
-      } else {
-        // If current user received it, the interlocutor is the sender
-        if (msg.sender && typeof msg.sender === 'object') {
-          interlocutor = msg.sender as InterlocutorDetails;
+      const otherParticipantsMap = new Map<string, InterlocutorDetails>();
+
+      if (msg.sender && typeof msg.sender === 'object') {
+        const s = msg.sender as unknown as InterlocutorDetails;
+        if (s._id && String(s._id) !== currentUserId) {
+          otherParticipantsMap.set(String(s._id), s);
         }
       }
 
-      if (!interlocutor) return;
+      if (Array.isArray(msg.recipients)) {
+        msg.recipients.forEach((recEntry) => {
+          const rec = recEntry?.user;
+          if (rec && typeof rec === 'object') {
+            const u = rec as unknown as InterlocutorDetails;
+            if (u._id && String(u._id) !== currentUserId) {
+              otherParticipantsMap.set(String(u._id), u);
+            }
+          }
+        });
+      }
 
-      const interlocutorId = String(interlocutor._id);
-      if (!interlocutorId || interlocutorId === currentUserId) return;
+      const otherParticipants = Array.from(otherParticipantsMap.values());
+      if (otherParticipants.length === 0) return;
 
-      const interlocutorName = interlocutor.nom && interlocutor.prenom
-        ? `${interlocutor.prenom} ${interlocutor.nom}`
-        : (interlocutor.username || t('header.user'));
+      const sortedOtherIds = otherParticipants.map((p) => String(p._id)).sort();
+      const isGroup = isGroupMessage && sortedOtherIds.length > 1;
+      const convKey = isGroup ? `group:${sortedOtherIds.join('_')}` : sortedOtherIds[0];
 
-      const interlocutorRole = interlocutor.role;
-      const interlocutorPhoto = interlocutor.photo;
-      const interlocutorUsername = interlocutor.username;
-      const interlocutorDepartment = typeof interlocutor.department === 'object'
-        ? interlocutor.department?.name
-        : interlocutor.department;
+      const primaryInterlocutor = otherParticipants[0];
+      const primaryDeptObj =
+        primaryInterlocutor.activeDepartment || primaryInterlocutor.department || null;
+
+      let convTitle = '';
+      let convDeptObj: DepartmentInput | string | null = primaryDeptObj;
+      let convDeptName =
+        typeof primaryDeptObj === 'object' && primaryDeptObj !== null
+          ? primaryDeptObj.name
+          : typeof primaryDeptObj === 'string'
+            ? primaryDeptObj
+            : undefined;
+
+      if (isGroup) {
+        const participantNames = otherParticipants.map((p) =>
+          getMessagingUserDisplayName(p, p.username || t('header.user'))
+        );
+        // Check if all other participants share one department
+        const deptKeys = new Set(
+          otherParticipants.map((p) => {
+            const d = p.activeDepartment || p.department;
+            if (!d) return '';
+            return typeof d === 'object' ? String(d._id || d.name || '') : String(d);
+          })
+        );
+        if (deptKeys.size === 1 && !deptKeys.has('')) {
+          const sharedTheme = getMessageDepartmentTheme(
+            convDeptObj,
+            primaryInterlocutor.role,
+            orgSettings,
+            errorLang
+          );
+          convTitle = sharedTheme.label
+            ? `${t('messages.groupThreadPrefix')}: ${sharedTheme.label}`
+            : participantNames.slice(0, 3).join('، ');
+        } else {
+          convDeptObj = null;
+          convDeptName = undefined;
+          convTitle =
+            participantNames.length > 3
+              ? `${participantNames.slice(0, 2).join('، ')} +${participantNames.length - 2}`
+              : participantNames.join('، ');
+        }
+      } else {
+        convTitle = getMessagingUserDisplayName(
+          primaryInterlocutor,
+          primaryInterlocutor.username || t('header.user')
+        );
+      }
 
       const isUnread = !isSender && !msg.isRead;
+      const hasAttachment = Array.isArray(msg.attachments) && msg.attachments.length > 0;
+      const previewText = msg.content?.trim() || msg.subject?.trim() || '';
 
-      if (!convMap.has(interlocutorId)) {
-        convMap.set(interlocutorId, {
-          interlocutorId,
-          interlocutorName,
-          interlocutorRole,
-          interlocutorPhoto,
-          interlocutorUsername,
-          interlocutorDepartment,
-          lastMessage: msg.content || msg.subject || '',
+      const participantsList: ConversationParticipant[] = otherParticipants.map((p) => ({
+        _id: String(p._id),
+        username: p.username,
+        nom: p.nom,
+        prenom: p.prenom,
+        role: p.role,
+        photo: p.photo,
+        department: p.activeDepartment || p.department,
+      }));
+
+      if (!convMap.has(convKey)) {
+        convMap.set(convKey, {
+          interlocutorId: convKey,
+          interlocutorName: convTitle,
+          interlocutorRole: isGroup ? undefined : primaryInterlocutor.role,
+          interlocutorPhoto: isGroup ? null : primaryInterlocutor.photo,
+          interlocutorUsername: isGroup ? undefined : primaryInterlocutor.username,
+          interlocutorDepartment: convDeptName,
+          interlocutorDeptObj: convDeptObj,
+          isGroup,
+          participantIds: sortedOtherIds,
+          participants: participantsList,
+          lastMessage: previewText,
+          lastMessageHasAttachment: hasAttachment,
           lastMessageTime: msg.createdAt,
           unreadCount: isUnread ? 1 : 0,
           messages: [msg],
         });
       } else {
-        const existing = convMap.get(interlocutorId)!;
+        const existing = convMap.get(convKey)!;
         existing.messages.push(msg);
         if (isUnread) {
           existing.unreadCount = (existing.unreadCount || 0) + 1;
         }
-        if (new Date(msg.createdAt).getTime() > new Date(existing.lastMessageTime || 0).getTime()) {
-          existing.lastMessage = msg.content || msg.subject || '';
+        if (
+          new Date(msg.createdAt).getTime() >
+          new Date(existing.lastMessageTime || 0).getTime()
+        ) {
+          existing.lastMessage = previewText;
+          existing.lastMessageHasAttachment = hasAttachment;
           existing.lastMessageTime = msg.createdAt;
         }
       }
     });
 
-    // Sort: unread first, then by latest message date descending
+    // Sort: unread first, then latest message descending
     return Array.from(convMap.values()).sort((a, b) => {
       if ((a.unreadCount || 0) > 0 && (b.unreadCount || 0) === 0) return -1;
       if ((a.unreadCount || 0) === 0 && (b.unreadCount || 0) > 0) return 1;
-      return new Date(b.lastMessageTime || 0).getTime() - new Date(a.lastMessageTime || 0).getTime();
-    });
-  }, [messages, currentUserId, t]);
-
-  // Filter conversations according to active tab and inline filter pill
-  const conversations = useMemo(() => {
-    const isGroupMsg = (m: Message) =>
-      m.messageType === 'one-to-many' ||
-      (Array.isArray(m.recipients) && m.recipients.length > 1);
-
-    let base = allConversations;
-    if (activeTab === 'sent') {
-      base = base.filter((conv) =>
-        conv.messages.some((m: Message) => {
-          if (m.isSender !== undefined) return m.isSender;
-          const senderId = typeof m.sender === 'object' ? m.sender?._id : m.sender;
-          return String(senderId) === currentUserId;
-        })
+      return (
+        new Date(b.lastMessageTime || 0).getTime() -
+        new Date(a.lastMessageTime || 0).getTime()
       );
-    }
+    });
+  }, [messages, currentUserId, t, orgSettings, errorLang]);
 
-    if (messageFilter === 'unread') {
-      return base.filter((conv) => (conv.unreadCount || 0) > 0);
-    }
-    if (messageFilter === 'oneToOne') {
-      return base.filter((conv) => conv.messages.some((m: Message) => !isGroupMsg(m)));
-    }
-    if (messageFilter === 'group') {
-      return base.filter((conv) => conv.messages.some((m: Message) => isGroupMsg(m)));
-    }
-    return base;
-  }, [allConversations, activeTab, currentUserId, messageFilter]);
+  const unreadConversationsCount = useMemo(
+    () => allConversations.filter((c) => (c.unreadCount || 0) > 0).length,
+    [allConversations]
+  );
 
-  // Selected conversation object
+  const groupConversationsCount = useMemo(
+    () => allConversations.filter((c) => Boolean(c.isGroup)).length,
+    [allConversations]
+  );
+
+  // Filter conversations according to active sidebar pill
+  const conversations = useMemo(() => {
+    if (sidebarFilter === 'unread') {
+      return allConversations.filter((conv) => (conv.unreadCount || 0) > 0);
+    }
+    if (sidebarFilter === 'group') {
+      return allConversations.filter((conv) => Boolean(conv.isGroup));
+    }
+    return allConversations;
+  }, [allConversations, sidebarFilter]);
+
+  // Auto-select most recent conversation on initial load (when conversations exist)
+  useEffect(() => {
+    if (isLoading) return;
+
+    const existsInList =
+      selectedConversationId &&
+      (allConversations.some((c) => c.interlocutorId === selectedConversationId) ||
+        draftConversation?.interlocutorId === selectedConversationId);
+
+    if (!existsInList) {
+      if (conversations.length > 0) {
+        setSelectedConversationId(conversations[0].interlocutorId);
+      } else if (allConversations.length > 0) {
+        setSelectedConversationId(allConversations[0].interlocutorId);
+      } else {
+        setSelectedConversationId(null);
+      }
+    }
+  }, [isLoading, allConversations, conversations, selectedConversationId, draftConversation]);
+
+  // Clear draft once real persisted thread appears
+  useEffect(() => {
+    if (
+      draftConversation &&
+      allConversations.some((c) => c.interlocutorId === draftConversation.interlocutorId)
+    ) {
+      setDraftConversation(null);
+    }
+  }, [allConversations, draftConversation]);
+
+  // Selected conversation object (persisted or draft)
   const selectedConversation = useMemo(() => {
     if (!selectedConversationId) return null;
-    return allConversations.find((c) => c.interlocutorId === selectedConversationId) || null;
-  }, [allConversations, selectedConversationId]);
+    return (
+      allConversations.find((c) => c.interlocutorId === selectedConversationId) ||
+      (draftConversation?.interlocutorId === selectedConversationId ? draftConversation : null)
+    );
+  }, [allConversations, selectedConversationId, draftConversation]);
 
   // Mark single message as read
   const markAsReadMutation = useMutation({
@@ -231,7 +324,9 @@ const MessagesPage: React.FC = () => {
           return {
             ...old,
             data: nextData,
-            unreadCount: decremented ? Math.max(0, (old.unreadCount || 0) - 1) : old.unreadCount,
+            unreadCount: decremented
+              ? Math.max(0, (old.unreadCount || 0) - 1)
+              : old.unreadCount,
           };
         }
       );
@@ -246,7 +341,7 @@ const MessagesPage: React.FC = () => {
     },
     onError: (_err, messageId) => {
       markingReadRef.current.delete(messageId);
-    }
+    },
   });
 
   // Mark all messages as read
@@ -254,7 +349,7 @@ const MessagesPage: React.FC = () => {
     mutationFn: markAllAsRead,
     onSuccess: () => {
       toast.success(t('messages.updated'), {
-        description: t('messages.allMarkedAsRead')
+        description: t('messages.allMarkedAsRead'),
       });
       queryClient.setQueryData(['unread-messages-count'], { count: 0 });
       queryClient.invalidateQueries({ queryKey: ['messages'] });
@@ -263,22 +358,22 @@ const MessagesPage: React.FC = () => {
     },
     onError: (err: unknown) => {
       toast.error(t('common.error'), {
-        description: getErrorMessage(err, t('messages.cannotUpdateReadStatus'), errorLang)
+        description: getErrorMessage(err, t('messages.cannotUpdateReadStatus'), errorLang),
       });
-    }
+    },
   });
 
   const { mutate: markSingleAsRead } = markAsReadMutation;
 
-  // When a conversation with unread messages is selected, automatically mark them as read
+  // Automatically mark unread messages in the active conversation as read
   useEffect(() => {
     if (selectedConversation && (selectedConversation.unreadCount || 0) > 0) {
       const unreadMsgs = selectedConversation.messages.filter((m: Message) => {
-        const isSender = m.isSender ?? (
-          typeof m.sender === 'object'
+        const isSender =
+          m.isSender ??
+          (typeof m.sender === 'object'
             ? String(m.sender?._id) === currentUserId
-            : String(m.sender) === currentUserId
-        );
+            : String(m.sender) === currentUserId);
         return !isSender && !m.isRead && !markingReadRef.current.has(m._id);
       });
 
@@ -293,40 +388,131 @@ const MessagesPage: React.FC = () => {
     refetch();
     queryClient.invalidateQueries({ queryKey: ['unread-messages-count'] });
     toast.success(t('messages.messagesUpdated'), {
-      description: t('messages.messagesListUpdated')
+      description: t('messages.messagesListUpdated'),
     });
   };
 
-  const handleComposeMessage = (recipients: User[] = []) => {
+  const handleStartDirectChat = (user: User) => {
+    const existingConv = allConversations.find(
+      (c) => !c.isGroup && c.interlocutorId === String(user._id)
+    );
+    if (existingConv) {
+      setDraftConversation(null);
+      setSelectedConversationId(existingConv.interlocutorId);
+      setMobileShowThread(true);
+      return;
+    }
+
+    const displayName = getMessagingUserDisplayName(user, user.username);
+    const deptObj = user.activeDepartment || null;
+    const draft: ConversationData = {
+      interlocutorId: String(user._id),
+      interlocutorName: displayName,
+      interlocutorRole: user.role,
+      interlocutorPhoto: user.photo,
+      interlocutorUsername: user.username,
+      interlocutorDepartment:
+        deptObj && typeof deptObj === 'object' ? deptObj.name : undefined,
+      interlocutorDeptObj: deptObj,
+      isGroup: false,
+      participantIds: [String(user._id)],
+      participants: [
+        {
+          _id: String(user._id),
+          username: user.username,
+          nom: user.nom,
+          prenom: user.prenom,
+          role: user.role,
+          photo: user.photo,
+          department: deptObj,
+        },
+      ],
+      messages: [],
+    };
+    setDraftConversation(draft);
+    setSelectedConversationId(draft.interlocutorId);
+    setMobileShowThread(true);
+  };
+
+  const handleStartGroupChat = (users: User[], groupLabel?: string) => {
+    const uniqueUsers = users.filter((u) => String(u._id) !== currentUserId);
+    if (uniqueUsers.length === 0) return;
+    if (uniqueUsers.length === 1) {
+      handleStartDirectChat(uniqueUsers[0]);
+      return;
+    }
+
+    const sortedIds = uniqueUsers.map((u) => String(u._id)).sort();
+    const convKey = `group:${sortedIds.join('_')}`;
+
+    const existingConv = allConversations.find((c) => c.interlocutorId === convKey);
+    if (existingConv) {
+      setDraftConversation(null);
+      setSelectedConversationId(existingConv.interlocutorId);
+      setMobileShowThread(true);
+      return;
+    }
+
+    const names = uniqueUsers.map((u) => getMessagingUserDisplayName(u, u.username));
+    const title = groupLabel
+      ? `${t('messages.groupThreadPrefix')}: ${groupLabel}`
+      : names.length > 3
+        ? `${names.slice(0, 2).join('، ')} +${names.length - 2}`
+        : names.join('، ');
+
+    const sharedDeptObj =
+      uniqueUsers[0]?.activeDepartment &&
+      uniqueUsers.every(
+        (u) => u.activeDepartment?._id === uniqueUsers[0]?.activeDepartment?._id
+      )
+        ? uniqueUsers[0].activeDepartment
+        : null;
+
+    const draft: ConversationData = {
+      interlocutorId: convKey,
+      interlocutorName: title,
+      interlocutorDepartment: sharedDeptObj?.name,
+      interlocutorDeptObj: sharedDeptObj,
+      isGroup: true,
+      participantIds: sortedIds,
+      participants: uniqueUsers.map((u) => ({
+        _id: String(u._id),
+        username: u.username,
+        nom: u.nom,
+        prenom: u.prenom,
+        role: u.role,
+        photo: u.photo,
+        department: u.activeDepartment,
+      })),
+      messages: [],
+    };
+
+    setDraftConversation(draft);
+    setSelectedConversationId(convKey);
+    setMobileShowThread(true);
+  };
+
+  const handleOpenFormalCompose = (recipients: User[] = []) => {
     setComposeRecipients(recipients);
-    setIsComposing(true);
+    setIsComposingFormal(true);
   };
 
   const handleMessageSent = () => {
     queryClient.invalidateQueries({ queryKey: ['messages'] });
     queryClient.invalidateQueries({ queryKey: ['unread-messages-count'] });
     refetch();
-    setIsComposing(false);
-    setShowQuickComposer(false);
+    setIsComposingFormal(false);
   };
 
-  const handleSelectUserFromContacts = (user: User) => {
-    const existingConv = allConversations.find((c) => c.interlocutorId === user._id);
-    if (existingConv) {
-      setSelectedConversationId(user._id);
-      setMobileShowThread(true);
-      setActiveTab('inbox');
-    } else {
-      setComposeRecipients([user]);
-      setIsComposing(true);
-    }
-  };
-
-  // Quick send from chat thread
   const handleSendMessageFromThread = async (content: string, files: File[]) => {
     if (!selectedConversation) return;
     const trimmedContent = content.trim();
     if (!trimmedContent && files.length === 0) return;
+
+    const targetRecipientIds =
+      selectedConversation.participantIds && selectedConversation.participantIds.length > 0
+        ? selectedConversation.participantIds
+        : [selectedConversation.interlocutorId];
 
     try {
       setIsSending(true);
@@ -335,11 +521,13 @@ const MessagesPage: React.FC = () => {
       )[0];
       const lastSubject = latestMsg?.subject;
       const subject = lastSubject
-        ? (lastSubject.startsWith('Re: ') ? lastSubject : `Re: ${lastSubject}`)
+        ? lastSubject.startsWith('Re: ')
+          ? lastSubject
+          : `Re: ${lastSubject}`
         : t('messages.instantChat');
 
       await sendMessage(
-        [selectedConversation.interlocutorId],
+        targetRecipientIds,
         subject,
         trimmedContent,
         files.length > 0 ? files : undefined,
@@ -358,337 +546,111 @@ const MessagesPage: React.FC = () => {
     }
   };
 
-  const filterPills: { key: MessageFilter; label: string; count: number }[] = [
-    { key: 'all', label: t('messages.filterAll'), count: messageStats.totalMessages },
-    { key: 'unread', label: t('messages.filterUnread'), count: messageStats.unreadCount },
-    { key: 'oneToOne', label: t('messages.filterOneToOne'), count: messageStats.oneToOneCount },
-    { key: 'group', label: t('messages.filterGroup'), count: messageStats.groupCount },
-  ];
+  const handleConversationDeleted = (deletedId: string) => {
+    if (draftConversation?.interlocutorId === deletedId) {
+      setDraftConversation(null);
+    }
+    setMobileShowThread(false);
+    setSelectedConversationId(null);
+  };
 
-  const isEmptyInbox = allConversations.length === 0 && !isLoading && activeTab === 'inbox' && messageFilter === 'all';
-
-  return (
-    <div dir={dir} className="min-h-[calc(100vh-4rem)] bg-slate-50/70 dark:bg-slate-950 p-3 sm:p-4 lg:p-5 text-start">
-      {/* Compact Top Header Bar */}
-      <div className="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-xl px-4 py-3 mb-2.5 shadow-xs">
-        <div className="flex flex-col md:flex-row md:items-center justify-between gap-2.5">
-          {/* Title & Subtitle */}
-          <div className="flex items-center gap-2.5 min-w-0">
-            <div className="p-2 bg-slate-100 dark:bg-slate-800 rounded-lg text-slate-700 dark:text-slate-200 shrink-0">
-              <MessageSquare className="h-4 w-4" />
-            </div>
-            <div className="min-w-0">
-              <div className="flex items-center gap-2 flex-wrap">
-                <h1 className="text-base font-bold text-slate-900 dark:text-slate-100 leading-tight">
-                  {t('messages.title')}
-                </h1>
-                {messageStats.unreadCount > 0 && (
-                  <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-xs font-semibold bg-[#FFCB56] text-[#78350f] border border-[#FFD758] tabular-nums">
-                    {messageStats.unreadCount} {t('messages.unread')}
-                  </span>
-                )}
-              </div>
-              <p className="text-[13px] text-slate-600 dark:text-slate-300 truncate">
-                {t('messages.pageSubtitle')}
-              </p>
-            </div>
-          </div>
-
-          {/* Top Actions */}
-          <div className="flex flex-wrap items-center gap-2 shrink-0">
-            <Button
-              onClick={() => handleComposeMessage()}
-              className="h-9 px-3.5 text-xs font-semibold rounded-lg bg-slate-900 hover:bg-slate-800 dark:bg-slate-100 dark:hover:bg-slate-200 text-white dark:text-slate-900 transition-colors duration-200 flex items-center gap-1.5 whitespace-nowrap shrink-0"
-            >
-              <Plus className="h-3.5 w-3.5" />
-              <span>{t('messages.newMessage')}</span>
-            </Button>
-
-            {messageStats.unreadCount > 0 && (
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={() => markAllAsReadMutation.mutate()}
-                disabled={markAllAsReadMutation.isPending}
-                aria-label={t('messages.markAllAsRead')}
-                className="h-9 px-2.5 text-xs rounded-lg border-[#FFCB56] bg-[#FFD758]/15 dark:bg-amber-500/15 dark:border-amber-500/40 text-[#78350f] dark:text-amber-300 hover:bg-[#FFD758]/30 dark:hover:bg-amber-500/25 transition-colors duration-200 flex items-center gap-1.5 font-medium whitespace-nowrap shrink-0"
-                title={t('messages.markAllAsRead')}
-              >
-                <MailCheck className="h-3.5 w-3.5" />
-                <span className="hidden sm:inline">{t('messages.markAllAsRead')}</span>
-              </Button>
-            )}
-
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={handleRefresh}
-              disabled={isLoading || isFetching}
-              className="h-9 px-2.5 text-xs rounded-lg border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors duration-200 flex items-center gap-1.5 whitespace-nowrap shrink-0"
-            >
-              <RefreshCw className={`h-3.5 w-3.5 ${(isLoading || isFetching) ? 'animate-spin' : ''}`} />
-              <span className="hidden sm:inline">{t('messages.refresh')}</span>
-            </Button>
-          </div>
-        </div>
-
-        {/* Unified Toolbar: View Tabs + Compact Inline Filter Pills */}
-        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-2.5 mt-2.5 pt-2.5 border-t border-slate-100 dark:border-slate-800">
-          <div
-            role="tablist"
-            aria-label={t('messages.title')}
-            className="flex items-center gap-1.5 flex-wrap"
-          >
-            <button
-              id="messages-tab-inbox"
-              type="button"
-              role="tab"
-              aria-selected={activeTab === 'inbox' && !isComposing}
-              aria-controls="messages-tabpanel"
-              tabIndex={activeTab === 'inbox' ? 0 : -1}
-              onClick={() => {
-                setActiveTab('inbox');
-                setIsComposing(false);
-              }}
-              onKeyDown={(e) => {
-                const isRtl = document.documentElement.dir === 'rtl';
-                const idx = 0;
-                let nextIdx: number | null = null;
-                if (e.key === 'ArrowRight') nextIdx = isRtl ? (idx - 1 + MESSAGE_TABS.length) % MESSAGE_TABS.length : (idx + 1) % MESSAGE_TABS.length;
-                else if (e.key === 'ArrowLeft') nextIdx = isRtl ? (idx + 1) % MESSAGE_TABS.length : (idx - 1 + MESSAGE_TABS.length) % MESSAGE_TABS.length;
-                else if (e.key === 'Home') nextIdx = 0;
-                else if (e.key === 'End') nextIdx = MESSAGE_TABS.length - 1;
-                if (nextIdx !== null) {
-                  e.preventDefault();
-                  const next = MESSAGE_TABS[nextIdx];
-                  setActiveTab(next);
-                  setIsComposing(false);
-                  document.getElementById(`messages-tab-${next}`)?.focus();
-                }
-              }}
-              className={`h-9 px-3 text-xs font-medium rounded-lg transition-colors duration-200 flex items-center gap-2 whitespace-nowrap shrink-0 ${
-                activeTab === 'inbox' && !isComposing
-                  ? 'bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-900 shadow-2xs'
-                  : 'text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-slate-900 dark:hover:text-white'
-              }`}
-            >
-              <Inbox className="h-3.5 w-3.5" />
-              <span>{t('messages.conversationsAndInbox')}</span>
-              {messageStats.unreadCount > 0 && (
-                <span className="px-1.5 py-0.5 rounded-md text-xs font-bold bg-[#FFCB56] text-[#78350f] tabular-nums">
-                  {messageStats.unreadCount}
-                </span>
-              )}
-            </button>
-
-            <button
-              id="messages-tab-sent"
-              type="button"
-              role="tab"
-              aria-selected={activeTab === 'sent' && !isComposing}
-              aria-controls="messages-tabpanel"
-              tabIndex={activeTab === 'sent' ? 0 : -1}
-              onClick={() => {
-                setActiveTab('sent');
-                setIsComposing(false);
-              }}
-              onKeyDown={(e) => {
-                const isRtl = document.documentElement.dir === 'rtl';
-                const idx = 1;
-                let nextIdx: number | null = null;
-                if (e.key === 'ArrowRight') nextIdx = isRtl ? (idx - 1 + MESSAGE_TABS.length) % MESSAGE_TABS.length : (idx + 1) % MESSAGE_TABS.length;
-                else if (e.key === 'ArrowLeft') nextIdx = isRtl ? (idx + 1) % MESSAGE_TABS.length : (idx - 1 + MESSAGE_TABS.length) % MESSAGE_TABS.length;
-                else if (e.key === 'Home') nextIdx = 0;
-                else if (e.key === 'End') nextIdx = MESSAGE_TABS.length - 1;
-                if (nextIdx !== null) {
-                  e.preventDefault();
-                  const next = MESSAGE_TABS[nextIdx];
-                  setActiveTab(next);
-                  setIsComposing(false);
-                  document.getElementById(`messages-tab-${next}`)?.focus();
-                }
-              }}
-              className={`h-9 px-3 text-xs font-medium rounded-lg transition-colors duration-200 flex items-center gap-2 whitespace-nowrap shrink-0 ${
-                activeTab === 'sent' && !isComposing
-                  ? 'bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-900 shadow-2xs'
-                  : 'text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-slate-900 dark:hover:text-white'
-              }`}
-            >
-              <Send className="h-3.5 w-3.5" />
-              <span>{t('messages.sentTab')}</span>
-            </button>
-
-            <button
-              id="messages-tab-contacts"
-              type="button"
-              role="tab"
-              aria-selected={activeTab === 'contacts' && !isComposing}
-              aria-controls="messages-tabpanel"
-              tabIndex={activeTab === 'contacts' ? 0 : -1}
-              onClick={() => {
-                setActiveTab('contacts');
-                setIsComposing(false);
-              }}
-              onKeyDown={(e) => {
-                const isRtl = document.documentElement.dir === 'rtl';
-                const idx = 2;
-                let nextIdx: number | null = null;
-                if (e.key === 'ArrowRight') nextIdx = isRtl ? (idx - 1 + MESSAGE_TABS.length) % MESSAGE_TABS.length : (idx + 1) % MESSAGE_TABS.length;
-                else if (e.key === 'ArrowLeft') nextIdx = isRtl ? (idx + 1) % MESSAGE_TABS.length : (idx - 1 + MESSAGE_TABS.length) % MESSAGE_TABS.length;
-                else if (e.key === 'Home') nextIdx = 0;
-                else if (e.key === 'End') nextIdx = MESSAGE_TABS.length - 1;
-                if (nextIdx !== null) {
-                  e.preventDefault();
-                  const next = MESSAGE_TABS[nextIdx];
-                  setActiveTab(next);
-                  setIsComposing(false);
-                  document.getElementById(`messages-tab-${next}`)?.focus();
-                }
-              }}
-              className={`h-9 px-3 text-xs font-medium rounded-lg transition-colors duration-200 flex items-center gap-2 whitespace-nowrap shrink-0 ${
-                activeTab === 'contacts' && !isComposing
-                  ? 'bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-900 shadow-2xs'
-                  : 'text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-slate-900 dark:hover:text-white'
-              }`}
-            >
-              <Users className="h-3.5 w-3.5" />
-              <span>{t('messages.contactsDirectory')}</span>
-            </button>
-          </div>
-
-          {/* Compact Inline Count Filter Pills */}
-          <div
-            role="group"
-            aria-label={t('messages.filterAria')}
-            className="flex items-center gap-1.5 flex-wrap"
-          >
-            {filterPills.map((pill) => {
-              const isActive = messageFilter === pill.key && activeTab !== 'contacts' && !isComposing;
-              return (
-                <button
-                  key={pill.key}
-                  type="button"
-                  onClick={() => {
-                    setMessageFilter(pill.key);
-                    if (activeTab === 'contacts') {
-                      setActiveTab('inbox');
-                    }
-                    setIsComposing(false);
-                  }}
-                  aria-pressed={isActive}
-                  className={`h-8 px-2.5 rounded-full text-xs font-medium transition-colors duration-150 inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 border ${
-                    isActive
-                      ? 'bg-slate-900 text-white border-slate-900 dark:bg-slate-100 dark:text-slate-900 dark:border-slate-100'
-                      : 'bg-slate-100/70 text-slate-700 border-slate-200/80 hover:bg-slate-200/70 dark:bg-slate-800/70 dark:text-slate-300 dark:border-slate-700 dark:hover:bg-slate-800'
-                  }`}
-                >
-                  <span>{pill.label}</span>
-                  <span
-                    className={`px-1.5 py-0.2 rounded-full text-[11px] font-semibold tabular-nums ${
-                      isActive
-                        ? 'bg-white/20 text-white dark:bg-slate-900/15 dark:text-slate-900'
-                        : 'bg-white text-slate-600 dark:bg-slate-900/80 dark:text-slate-300'
-                    }`}
-                  >
-                    {pill.count}
-                  </span>
-                </button>
-              );
-            })}
-          </div>
-        </div>
-      </div>
-
-      {/* Role Messaging Info Banner */}
-      <CrossRoleMessagingInfo />
-
-      {/* Main View Area */}
-      {isComposing ? (
+  if (isComposingFormal) {
+    return (
+      <div dir={dir} className="-my-1.5 sm:-my-2 md:-my-4 min-h-[calc(100vh-4.5rem)] text-start">
         <ComposeMessage
-          onClose={() => setIsComposing(false)}
+          onClose={() => setIsComposingFormal(false)}
           onMessageSent={handleMessageSent}
           initialRecipients={composeRecipients}
         />
-      ) : (
-        <div
-          id="messages-tabpanel"
-          role="tabpanel"
-          aria-labelledby={`messages-tab-${activeTab}`}
-        >
-          {activeTab === 'contacts' ? (
-            <ContactsList
-              onSelectUser={handleSelectUserFromContacts}
-              onComposeMessage={handleComposeMessage}
-            />
-          ) : isError ? (
-            <EmptyState
-              icon={<AlertCircle className="h-6 w-6 text-[#b91c1c] dark:text-red-400" />}
-              title={t('messages.error.title')}
-              description={t('messages.error.description')}
-              className="border-red-200 dark:border-red-900/60 bg-red-50/40 dark:bg-red-950/30"
-              action={
-                <Button
-                  type="button"
-                  onClick={() => refetch()}
-                  className="h-10 px-5 bg-slate-900 hover:bg-slate-800 dark:bg-slate-100 dark:hover:bg-slate-200 text-white dark:text-slate-900 text-sm font-semibold rounded-lg inline-flex items-center gap-2"
-                >
-                  <RefreshCw className="h-4 w-4" />
-                  <span>{t('common.retry')}</span>
-                </Button>
-              }
-            />
-          ) : (
-            /* Modern 2-Column Chat Layout */
-            <div className="flex h-[calc(100vh-13.5rem)] md:h-[calc(100vh-12.5rem)] min-h-[520px] border border-slate-200/80 dark:border-slate-800 rounded-xl overflow-hidden bg-white dark:bg-slate-900 shadow-xs">
-              {/* Left Column: Conversations List (35%) */}
-              <div
-                className={`w-full md:w-[35%] lg:w-[34%] border-e border-slate-200/80 dark:border-slate-800 flex-col min-h-0 ${
-                  mobileShowThread || isEmptyInbox ? 'hidden md:flex' : 'flex'
-                }`}
-              >
-                <ConversationList
-                  conversations={conversations}
-                  selectedId={selectedConversationId}
-                  onSelect={(id) => {
-                    setSelectedConversationId(id);
-                    setMobileShowThread(true);
-                  }}
-                  loading={isLoading}
-                  hasAnyConversations={allConversations.length > 0 || messageFilter !== 'all' || activeTab !== 'inbox'}
-                />
-              </div>
+      </div>
+    );
+  }
 
-              {/* Right Column: Chat Thread & Bubbles (65%) */}
-              <div
-                className={`flex-1 flex-col min-w-0 min-h-0 ${
-                  mobileShowThread || isEmptyInbox ? 'flex' : 'hidden md:flex'
-                }`}
+  return (
+    <div
+      dir={dir}
+      className="-my-1.5 sm:-my-2 md:-my-4 h-[calc(100vh-4.5rem)] min-h-[520px] flex flex-col text-start"
+    >
+      {isError ? (
+        <div className="flex-1 flex items-center justify-center bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-xl shadow-xs p-6">
+          <EmptyState
+            icon={<AlertCircle className="h-6 w-6 text-rose-600 dark:text-rose-400" />}
+            title={t('messages.error.title')}
+            description={t('messages.error.description')}
+            className="border-0 bg-transparent"
+            action={
+              <Button
+                type="button"
+                onClick={() => refetch()}
+                className="h-9 px-4 bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold rounded-lg inline-flex items-center gap-2"
               >
-                <ConversationThread
-                  conversation={selectedConversation}
-                  currentUserId={currentUserId}
-                  onSendMessage={handleSendMessageFromThread}
-                  onBack={() => setMobileShowThread(false)}
-                  onNewMessage={() => handleComposeMessage()}
-                  onOpenContacts={() => {
-                    setActiveTab('contacts');
-                    setIsComposing(false);
-                  }}
-                  isSending={isSending}
-                />
-              </div>
-            </div>
-          )}
+                <RefreshCw className="h-3.5 w-3.5" />
+                <span>{t('common.retry')}</span>
+              </Button>
+            }
+          />
+        </div>
+      ) : (
+        <div className="flex-1 flex h-full min-h-0 border border-slate-200/80 dark:border-slate-800 rounded-xl overflow-hidden bg-white dark:bg-slate-900 shadow-xs">
+          {/* Conversation Sidebar (w-full md:w-[350px]) */}
+          <aside
+            className={`w-full md:w-[350px] shrink-0 border-e border-slate-200/80 dark:border-slate-800 flex-col min-h-0 ${
+              mobileShowThread ? 'hidden md:flex' : 'flex'
+            }`}
+          >
+            <ConversationList
+              conversations={conversations}
+              allConversationsCount={allConversations.length}
+              unreadConversationsCount={unreadConversationsCount}
+              groupConversationsCount={groupConversationsCount}
+              totalUnreadMessagesCount={totalUnreadMessagesCount}
+              activeFilter={sidebarFilter}
+              onFilterChange={setSidebarFilter}
+              selectedId={selectedConversationId}
+              onSelect={(id) => {
+                setSelectedConversationId(id);
+                setMobileShowThread(true);
+              }}
+              onNewConversation={() => setIsDirectoryOpen(true)}
+              onMarkAllRead={() => markAllAsReadMutation.mutate()}
+              onRefresh={handleRefresh}
+              isMarkingAllRead={markAllAsReadMutation.isPending}
+              isRefreshing={isFetching}
+              loading={isLoading}
+              hasAnyConversations={allConversations.length > 0 || sidebarFilter !== 'all'}
+              orgSettings={orgSettings}
+            />
+          </aside>
+
+          {/* Active Thread Canvas (flex-1) */}
+          <section
+            className={`flex-1 flex-col min-w-0 min-h-0 ${
+              mobileShowThread ? 'flex' : 'hidden md:flex'
+            }`}
+          >
+            <ConversationThread
+              conversation={selectedConversation}
+              currentUserId={currentUserId}
+              orgSettings={orgSettings}
+              onSendMessage={handleSendMessageFromThread}
+              onBack={() => setMobileShowThread(false)}
+              onNewMessage={() => setIsDirectoryOpen(true)}
+              onConversationDeleted={handleConversationDeleted}
+              isSending={isSending}
+            />
+          </section>
         </div>
       )}
 
-      {/* Quick Composer Modal if opened */}
-      {showQuickComposer && (
-        <MessageComposer
-          onClose={() => setShowQuickComposer(false)}
-          onMessageSent={handleMessageSent}
-        />
-      )}
+      {/* Searchable Contact & Department Directory Modal */}
+      <NewConversationModal
+        open={isDirectoryOpen}
+        onOpenChange={setIsDirectoryOpen}
+        orgSettings={orgSettings}
+        onStartDirectChat={handleStartDirectChat}
+        onStartGroupChat={handleStartGroupChat}
+        onOpenFormalCompose={handleOpenFormalCompose}
+      />
     </div>
   );
 };

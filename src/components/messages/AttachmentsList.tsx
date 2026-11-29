@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Download, FileText, File, ExternalLink, Loader2, Eye } from 'lucide-react';
+import { Download, FileText, FileSpreadsheet, File, ExternalLink, Loader2, Eye } from 'lucide-react';
 import { Message } from '@/types';
 import api from '@/services/apiService';
 import { downloadAttachment } from '@/services/messageService';
@@ -55,8 +55,12 @@ const AuthenticatedAttachmentImage: React.FC<AuthenticatedAttachmentImageProps> 
     };
   }, [diskName]);
 
-  if (failed || !src) {
+  if (failed) {
     return null;
+  }
+
+  if (!src) {
+    return <div className="w-full h-24 animate-pulse bg-slate-200/80 dark:bg-slate-800/80 rounded-lg" />;
   }
 
   return (
@@ -72,9 +76,13 @@ const AuthenticatedAttachmentImage: React.FC<AuthenticatedAttachmentImageProps> 
 
 interface AttachmentsListProps {
   attachments: Message['attachments'];
+  variant?: 'outgoing' | 'incoming';
 }
 
-const AttachmentsList: React.FC<AttachmentsListProps> = ({ attachments }) => {
+const AttachmentsList: React.FC<AttachmentsListProps> = ({
+  attachments,
+  variant = 'incoming',
+}) => {
   const { t, language } = useLanguage();
   const [downloadingIndex, setDownloadingIndex] = useState<number | null>(null);
   const [previewFile, setPreviewFile] = useState<{ url: string; name: string } | null>(null);
@@ -83,12 +91,37 @@ const AttachmentsList: React.FC<AttachmentsListProps> = ({ attachments }) => {
     return null;
   }
 
-  const getFileIcon = (filename?: string) => {
-    const extension = filename?.split('.').pop()?.toLowerCase();
-    if (['pdf', 'doc', 'docx', 'txt', 'rtf'].includes(extension || '')) {
-      return <FileText className="h-4 w-4 text-[#2c5282] dark:text-sky-400" />;
+  const getFileBadge = (filename?: string) => {
+    const extension = filename?.split('.').pop()?.toLowerCase() || '';
+    if (extension === 'pdf') {
+      return (
+        <div className="w-9 h-9 rounded-lg bg-rose-50 dark:bg-rose-950/60 border border-rose-200 dark:border-rose-800/60 flex flex-col items-center justify-center shrink-0">
+          <FileText className="h-4 w-4 text-rose-600 dark:text-rose-400" />
+          <span className="text-[8px] font-bold uppercase tracking-wider text-rose-700 dark:text-rose-300 leading-none mt-0.5">
+            PDF
+          </span>
+        </div>
+      );
     }
-    return <File className="h-4 w-4 text-slate-700 dark:text-slate-300" />;
+    if (['doc', 'docx', 'txt', 'rtf'].includes(extension)) {
+      return (
+        <div className="w-9 h-9 rounded-lg bg-blue-50 dark:bg-blue-950/60 border border-blue-200 dark:border-blue-800/60 flex items-center justify-center shrink-0">
+          <FileText className="h-4 w-4 text-blue-600 dark:text-blue-400" />
+        </div>
+      );
+    }
+    if (['xls', 'xlsx', 'csv'].includes(extension)) {
+      return (
+        <div className="w-9 h-9 rounded-lg bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-200 dark:border-emerald-800/60 flex items-center justify-center shrink-0">
+          <FileSpreadsheet className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />
+        </div>
+      );
+    }
+    return (
+      <div className="w-9 h-9 rounded-lg bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 flex items-center justify-center shrink-0">
+        <File className="h-4 w-4 text-slate-600 dark:text-slate-300" />
+      </div>
+    );
   };
 
   const formatFileSize = (bytes?: number): string => {
@@ -121,22 +154,27 @@ const AttachmentsList: React.FC<AttachmentsListProps> = ({ attachments }) => {
   };
 
   const imageAttachments = attachments.filter(isAttachmentImage);
-  const otherAttachments = attachments.filter(att => !isAttachmentImage(att));
+  const otherAttachments = attachments.filter((att) => !isAttachmentImage(att));
 
   const getDiskName = (att: AttachmentItem) => {
-    return (att.path?.split(/[/\\]/).pop()) || att.filename || '';
+    return att.path?.split(/[/\\]/).pop() || att.filename || '';
   };
+
+  const cardSurfaceClass =
+    variant === 'outgoing'
+      ? 'bg-white/95 dark:bg-slate-900/95 border border-white/25 dark:border-slate-700 text-slate-900 dark:text-slate-100'
+      : 'bg-slate-50/90 dark:bg-slate-950/70 border border-slate-200/80 dark:border-slate-800 text-slate-900 dark:text-slate-100';
 
   return (
     <div className="space-y-2 mt-1">
-      {/* 1. Images multiples (grid 2 colonnes style Messenger) */}
+      {/* 1. Multiple Images Grid */}
       {imageAttachments.length > 1 && (
-        <div className="grid grid-cols-2 gap-1 rounded-xl overflow-hidden max-w-[240px]">
+        <div className="grid grid-cols-2 gap-1.5 rounded-xl overflow-hidden max-w-[260px]">
           {imageAttachments.map((img, idx) => {
             const diskName = getDiskName(img);
             const displayName = img.originalName || img.filename || t('messages.imageAttachment');
             return (
-              <div key={idx} className="relative group overflow-hidden bg-slate-200 dark:bg-slate-800">
+              <div key={idx} className="relative group overflow-hidden rounded-lg bg-slate-200 dark:bg-slate-800">
                 <AuthenticatedAttachmentImage
                   diskName={diskName}
                   alt={displayName}
@@ -149,9 +187,9 @@ const AttachmentsList: React.FC<AttachmentsListProps> = ({ attachments }) => {
         </div>
       )}
 
-      {/* 2. Image seule (arrondie, max-w-[220px]) */}
+      {/* 2. Single Image Thumbnail */}
       {imageAttachments.length === 1 && (
-        <div className="rounded-xl overflow-hidden max-w-[220px] max-h-[220px] bg-slate-200 dark:bg-slate-800 shadow-xs">
+        <div className="rounded-xl overflow-hidden max-w-[240px] max-h-[220px] bg-slate-200 dark:bg-slate-800 border border-black/10 dark:border-white/10">
           {(() => {
             const img = imageAttachments[0];
             const diskName = getDiskName(img);
@@ -168,9 +206,9 @@ const AttachmentsList: React.FC<AttachmentsListProps> = ({ attachments }) => {
         </div>
       )}
 
-      {/* 3. Documents (PDF, Word, etc.) */}
+      {/* 3. Document Cards (PDF in rose/red, Docs, Sheets) */}
       {otherAttachments.length > 0 && (
-        <div className="space-y-1.5 pt-1">
+        <div className="space-y-1.5">
           {otherAttachments.map((att, idx) => {
             const globalIndex = attachments.indexOf(att);
             const isCurrentDownloading = downloadingIndex === globalIndex;
@@ -179,18 +217,16 @@ const AttachmentsList: React.FC<AttachmentsListProps> = ({ attachments }) => {
             return (
               <div
                 key={idx}
-                className="flex items-center justify-between p-2 bg-white/95 dark:bg-slate-900/90 border border-slate-200/80 dark:border-slate-800 rounded-lg text-xs shadow-2xs gap-2"
+                className={`flex items-center justify-between p-2 rounded-xl text-xs gap-2.5 shadow-2xs ${cardSurfaceClass}`}
               >
-                <div className="flex items-center gap-2 min-w-0 flex-1">
-                  <div className="p-1.5 bg-slate-100 dark:bg-slate-800 rounded-md shrink-0">
-                    {getFileIcon(displayName)}
-                  </div>
+                <div className="flex items-center gap-2.5 min-w-0 flex-1">
+                  {getFileBadge(displayName)}
                   <div className="min-w-0 flex-1 text-start">
-                    <p className="font-medium text-slate-800 dark:text-slate-100 truncate" title={displayName}>
+                    <p className="font-semibold text-slate-900 dark:text-slate-100 truncate" title={displayName}>
                       {displayName}
                     </p>
                     {att.size ? (
-                      <p className="text-[13px] text-slate-700 dark:text-slate-300 tabular-nums">
+                      <p className="text-[11px] text-slate-500 dark:text-slate-400 tabular-nums mt-0.5">
                         {formatFileSize(att.size)}
                       </p>
                     ) : null}
@@ -204,37 +240,37 @@ const AttachmentsList: React.FC<AttachmentsListProps> = ({ attachments }) => {
                       const diskName = getDiskName(att);
                       setPreviewFile({
                         url: att.path || diskName,
-                        name: displayName
+                        name: displayName,
                       });
                     }}
                     aria-label={t('common.preview')}
-                    className="h-9 w-9 inline-flex items-center justify-center text-slate-700 dark:text-slate-300 hover:text-[#2c5282] dark:hover:text-sky-400 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-md transition-colors"
+                    className="h-8 w-8 inline-flex items-center justify-center text-slate-600 dark:text-slate-300 hover:text-blue-600 dark:hover:text-blue-400 hover:bg-slate-200/60 dark:hover:bg-slate-800 rounded-lg transition-colors"
                     title={t('common.preview')}
                   >
-                    <Eye className="h-4 w-4" />
+                    <Eye className="h-3.5 w-3.5" />
                   </button>
                   <button
                     type="button"
                     onClick={() => handleDownload(att, globalIndex, true)}
                     disabled={isCurrentDownloading}
                     aria-label={t('common.view')}
-                    className="h-9 w-9 inline-flex items-center justify-center text-slate-700 dark:text-slate-300 hover:text-[#2c5282] dark:hover:text-sky-400 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-md transition-colors"
+                    className="h-8 w-8 inline-flex items-center justify-center text-slate-600 dark:text-slate-300 hover:text-blue-600 dark:hover:text-blue-400 hover:bg-slate-200/60 dark:hover:bg-slate-800 rounded-lg transition-colors"
                     title={t('common.view')}
                   >
-                    <ExternalLink className="h-4 w-4" />
+                    <ExternalLink className="h-3.5 w-3.5" />
                   </button>
                   <button
                     type="button"
                     onClick={() => handleDownload(att, globalIndex, false)}
                     disabled={isCurrentDownloading}
                     aria-label={t('common.download')}
-                    className="h-9 w-9 inline-flex items-center justify-center text-[#2c5282] dark:text-sky-400 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-md transition-colors"
+                    className="h-8 w-8 inline-flex items-center justify-center text-blue-600 dark:text-blue-400 hover:bg-blue-50 dark:hover:bg-blue-950/50 rounded-lg transition-colors"
                     title={t('common.download')}
                   >
                     {isCurrentDownloading ? (
-                      <Loader2 className="h-4 w-4 animate-spin" />
+                      <Loader2 className="h-3.5 w-3.5 animate-spin" />
                     ) : (
-                      <Download className="h-4 w-4" />
+                      <Download className="h-3.5 w-3.5" />
                     )}
                   </button>
                 </div>
@@ -244,7 +280,7 @@ const AttachmentsList: React.FC<AttachmentsListProps> = ({ attachments }) => {
         </div>
       )}
 
-      {/* Modale d'aperçu de pièce jointe (PDF, Image, etc.) */}
+      {/* Attachment Preview Modal */}
       <AttachmentPreviewModal
         isOpen={!!previewFile}
         onClose={() => setPreviewFile(null)}
