@@ -404,4 +404,26 @@ test('Annual Calendar & Leave Range Planning API', async (t) => {
     assert.equal(Array.isArray(capturedDeletes[0].$or), true);
     assert.equal(capturedDeletes[0].$or.length, 2);
   });
+
+  await t.test('AuditLog Mongoose schema accepts attendance_range_plan and attendance_range_clear actions', () => {
+    const planLog = new AuditLog({
+      action: 'attendance_range_plan',
+      entityType: 'Attendance',
+      entityId: AGENT_LABO_ID,
+      userId: new mongoose.Types.ObjectId(),
+      userDetails: { username: 'rh.manager', role: 'AdminDepartment' },
+      details: { count: 3, status: 'absent', reason: 'conge_annuel' },
+    });
+    const clearLog = new AuditLog({
+      action: 'attendance_range_clear',
+      entityType: 'Attendance',
+      entityId: AGENT_LABO_ID,
+      userId: new mongoose.Types.ObjectId(),
+      userDetails: { username: 'rh.manager', role: 'AdminDepartment' },
+      details: { deletedCount: 2 },
+    });
+
+    assert.equal(planLog.validateSync(), undefined);
+    assert.equal(clearLog.validateSync(), undefined);
+  });
 });

@@ -24,6 +24,8 @@ const AuditLogSchema = new mongoose.Schema({
       'PERMANENT_DELETE',
       'EMPTY_TRASH',
       'attendance_batch_save',
+      'attendance_range_plan',
+      'attendance_range_clear',
       'presence_settings_balance_change',
       'personnel_create',
       'personnel_update',
@@ -38,7 +40,12 @@ const AuditLogSchema = new mongoose.Schema({
       'attendance_declaration_reject',
       'rh_stage_create',
       'rh_stage_update',
-      'rh_stage_delete'
+      'rh_stage_delete',
+      'folder_move',
+      'document_folder_assigned',
+      'documents_batch_moved',
+      'backup_policy_update',
+      'backup_create'
     ]
   },
   entityType: {

@@ -129,6 +129,21 @@ describe('auditFormatter', () => {
 
     expect(getAuditActionMeta('PERMANENT_DELETE').tone).toBe('danger');
     expect(getAuditActionMeta('attendance_batch_save').tone).toBe('success');
+    expect(getAuditActionMeta('attendance_range_plan').labelAr).toBe('تخطيط إجازة / وضعية من التقويم السنوي');
+    expect(getAuditActionMeta('attendance_range_plan').labelFr).toBe('Planification de congé / statut annuel');
+    expect(getAuditActionMeta('attendance_range_clear').labelAr).toBe('إلغاء تخطيط من التقويم السنوي');
+    expect(getAuditActionMeta('attendance_range_clear').labelFr).toBe('Suppression de planification annuelle');
+
+    expect(
+      formatAuditSummary(
+        {
+          action: 'attendance_range_plan',
+          entityType: 'Attendance',
+          details: { mode: 'batch_dates', count: 3, status: 'absent', reason: 'conge_annuel' },
+        },
+        'ar'
+      )
+    ).toContain('3 أيام محددة');
   });
 });
 

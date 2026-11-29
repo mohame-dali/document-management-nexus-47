@@ -77,8 +77,8 @@ const ACTION_DEFINITIONS: AuditActionMeta[] = [
   { value: 'EMPTY_TRASH', labelAr: 'إفراغ سلة المحذوفات', labelFr: 'Vidage de la corbeille', tone: 'danger', icon: 'trash' },
 
   { value: 'attendance_batch_save', labelAr: 'تسجيل الحضور الجماعي', labelFr: 'Saisie groupée de présence', tone: 'success', icon: 'calendar' },
-  { value: 'attendance_range_plan', labelAr: 'تخطيط إجازة / مهمة', labelFr: 'Planification de congé / mission', tone: 'info', icon: 'calendar' },
-  { value: 'attendance_range_clear', labelAr: 'إلغاء تخطيط أيام', labelFr: 'Annulation de planification', tone: 'danger', icon: 'trash' },
+  { value: 'attendance_range_plan', labelAr: 'تخطيط إجازة / وضعية من التقويم السنوي', labelFr: 'Planification de congé / statut annuel', tone: 'info', icon: 'calendar' },
+  { value: 'attendance_range_clear', labelAr: 'إلغاء تخطيط من التقويم السنوي', labelFr: 'Suppression de planification annuelle', tone: 'danger', icon: 'trash' },
   { value: 'presence_settings_balance_change', labelAr: 'تعديل رصيد الإجازات', labelFr: 'Modification du solde annuel', tone: 'warning', icon: 'sliders' },
 
   { value: 'personnel_create', labelAr: 'إضافة موظف', labelFr: 'Ajout d’agent', tone: 'success', icon: 'plus' },
@@ -97,6 +97,12 @@ const ACTION_DEFINITIONS: AuditActionMeta[] = [
   { value: 'rh_stage_create', labelAr: 'إضافة تربص', labelFr: 'Création de stage', tone: 'success', icon: 'plus' },
   { value: 'rh_stage_update', labelAr: 'تحديث تربص', labelFr: 'Mise à jour de stage', tone: 'info', icon: 'edit' },
   { value: 'rh_stage_delete', labelAr: 'حذف تربص', labelFr: 'Suppression de stage', tone: 'danger', icon: 'trash' },
+
+  { value: 'folder_move', labelAr: 'نقل مجلد', labelFr: 'Déplacement de dossier', tone: 'info', icon: 'folder' },
+  { value: 'document_folder_assigned', labelAr: 'تصنيف مستند في مجلد', labelFr: 'Affectation de dossier', tone: 'info', icon: 'folder' },
+  { value: 'documents_batch_moved', labelAr: 'نقل جماعي للمستندات', labelFr: 'Déplacement groupé de documents', tone: 'info', icon: 'folder' },
+  { value: 'backup_policy_update', labelAr: 'تحديث سياسة النسخ الاحتياطي', labelFr: 'Mise à jour politique de sauvegarde', tone: 'warning', icon: 'sliders' },
+  { value: 'backup_create', labelAr: 'إنشاء نسخة احتياطية', labelFr: 'Création de sauvegarde', tone: 'success', icon: 'database' },
 
   { value: 'REINDEX', labelAr: 'إعادة فهرسة البحث', labelFr: 'Réindexation de recherche', tone: 'view', icon: 'refresh' },
   { value: 'BACKUP_CREATE', labelAr: 'إنشاء نسخة احتياطية', labelFr: 'Création de sauvegarde', tone: 'success', icon: 'database' },
