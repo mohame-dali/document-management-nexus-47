@@ -150,13 +150,39 @@ const GlobalSearch: React.FC = () => {
       ? currentUser?.activeDepartment?._id
       : currentUser?.activeDepartment;
 
+  const activeDeptObj =
+    typeof currentUser?.activeDepartment === 'object' && currentUser?.activeDepartment !== null
+      ? currentUser.activeDepartment
+      : null;
+
+  const isRHByName = (() => {
+    if (!activeDeptObj) return false;
+    const norm = (v?: string | null) => String(v || '').trim().toLowerCase();
+    const name = norm(activeDeptObj.name);
+    const code = norm((activeDeptObj as { code?: string }).code);
+    const desc = norm(activeDeptObj.description);
+    return (
+      code === 'rh' ||
+      code === 'hr' ||
+      name === 'rh' ||
+      name === 'hr' ||
+      name.includes('ressources humaines') ||
+      name.includes('human resources') ||
+      name.includes('الموارد البشرية') ||
+      desc.includes('(rh)') ||
+      desc.includes('(hr)')
+    );
+  })();
+
   const canAccessHR =
     currentUser?.role === 'Director' ||
+    String(currentUser?.role || '') === 'Directeur' ||
     currentUser?.role === 'Admin' ||
     (currentUser?.role === 'AdminDepartment' &&
-      Boolean(rhDepartmentId) &&
-      Boolean(userActiveDeptId) &&
-      String(userActiveDeptId) === String(rhDepartmentId));
+      ((Boolean(rhDepartmentId) &&
+        Boolean(userActiveDeptId) &&
+        String(userActiveDeptId) === String(rhDepartmentId)) ||
+        isRHByName));
 
   // Listen for Ctrl+K / Cmd+K open event
   useEffect(() => {

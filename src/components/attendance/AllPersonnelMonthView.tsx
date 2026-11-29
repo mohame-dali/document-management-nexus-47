@@ -46,6 +46,7 @@ interface AllPersonnelMonthViewProps {
   leaveReasons: LeaveReason[];
   isLoading: boolean;
   departments: Array<{ _id: string; name: string }>;
+  allowAllOption?: boolean;
   selectedDepartment: string;
   onDepartmentChange: (deptId: string) => void;
   searchQuery: string;
@@ -75,6 +76,7 @@ export const AllPersonnelMonthView: React.FC<AllPersonnelMonthViewProps> = ({
   leaveReasons,
   isLoading,
   departments,
+  allowAllOption = true,
   selectedDepartment,
   onDepartmentChange,
   searchQuery,
@@ -239,13 +241,25 @@ export const AllPersonnelMonthView: React.FC<AllPersonnelMonthViewProps> = ({
             <SelectTrigger className="h-9 text-xs border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 dark:text-slate-100 rounded-lg">
               <div className="flex items-center gap-1.5 truncate">
                 <Building2 className="h-3.5 w-3.5 text-slate-700 dark:text-slate-300" />
-                <SelectValue placeholder={isRTL ? 'كل الأقسام والمصالح' : 'Tous les départements'} />
+                <SelectValue
+                  placeholder={
+                    allowAllOption
+                      ? isRTL
+                        ? 'جميع الأقسام'
+                        : 'Tous les départements'
+                      : isRTL
+                      ? 'اختر القسم'
+                      : 'Choisir le département'
+                  }
+                />
               </div>
             </SelectTrigger>
             <SelectContent dir={dir}>
-              <SelectItem value="all" className="text-xs">
-                {isRTL ? 'كل الأقسام والمصالح' : 'Tous les départements'}
-              </SelectItem>
+              {allowAllOption && (
+                <SelectItem value="all" className="text-xs">
+                  {isRTL ? 'جميع الأقسام' : 'Tous les départements'}
+                </SelectItem>
+              )}
               {departments.map((dept) => (
                 <SelectItem key={dept._id} value={dept._id} className="text-xs">
                   {dept.name}

@@ -32,9 +32,13 @@ const makeUser = (role: User['role'], activeDepartment: string): User =>
   }) as unknown as User;
 
 describe('resolveFrontendAttendanceScope', () => {
-  it('grants Admin and Director access to all departments and the "all" option', () => {
-    for (const role of ['Admin', 'Director'] as const) {
-      const scope = resolveFrontendAttendanceScope(makeUser(role, 'dept-rh'), departments, orgSettings);
+  it('grants Admin and Director/Directeur access to all departments and the "all" option', () => {
+    for (const role of ['Admin', 'Director', 'Directeur'] as const) {
+      const scope = resolveFrontendAttendanceScope(
+        makeUser(role as User['role'], 'dept-rh'),
+        departments,
+        orgSettings
+      );
       expect(scope.isFullMultiDeptRole).toBe(true);
       expect(scope.allowAllOption).toBe(true);
       expect(scope.defaultDepartmentId).toBe('all');
@@ -47,7 +51,7 @@ describe('resolveFrontendAttendanceScope', () => {
     }
   });
 
-  it('restricts AdminDepartment of RH (rh_manager) exclusively to RH, Bureau Directeur, and Bureau dOrdre', () => {
+  it('grants AdminDepartment of RH (rh_manager) full access to all departments and the "all" option', () => {
     const scope = resolveFrontendAttendanceScope(
       makeUser('AdminDepartment', 'dept-rh'),
       departments,
@@ -56,14 +60,14 @@ describe('resolveFrontendAttendanceScope', () => {
 
     expect(scope.isFullMultiDeptRole).toBe(false);
     expect(scope.isRHManager).toBe(true);
-    expect(scope.allowAllOption).toBe(false);
-    expect(scope.defaultDepartmentId).toBe('dept-rh');
+    expect(scope.allowAllOption).toBe(true);
+    expect(scope.defaultDepartmentId).toBe('all');
     expect(scope.visibleDepartments.map((d) => d._id)).toEqual([
       'dept-rh',
       'dept-bd',
       'dept-bo',
+      'dept-labo',
     ]);
-    expect(scope.visibleDepartments.some((d) => d._id === 'dept-labo')).toBe(false);
   });
 
   it('restricts standard AdminDepartment (LABO) exclusively to LABO and Bureau Directeur', () => {
@@ -85,19 +89,30 @@ describe('resolveFrontendAttendanceScope', () => {
     expect(scope.visibleDepartments.some((d) => d._id === 'dept-bo')).toBe(false);
   });
 
-  it('falls back to department metadata when OrganizationSettings IDs are null', () => {
-    const scope = resolveFrontendAttendanceScope(
-      makeUser('AdminDepartment', 'dept-rh'),
-      departments,
-      null
-    );
-
-    expect(scope.isRHManager).toBe(true);
-    expect(scope.allowAllOption).toBe(false);
-    expect(scope.visibleDepartments.map((d) => d._id)).toEqual([
+  it('falls back to RH/HR/Arabic/French department metadata when OrganizationSettings IDs are null', () => {
+    for (const activeDept of [
       'dept-rh',
-      'dept-bd',
-      'dept-bo',
-    ]);
+      { _id: 'dept-hr-meta', name: 'HR', code: 'HR' },
+      { _id: 'dept-ar-meta', name: 'الموارد البشرية' },
+      { _id: 'dept-fr-meta', name: 'Ressources Humaines' },
+    ]) {
+      const user = {
+        ...makeUser('AdminDepartment', 'dept-rh'),
+        activeDepartment: activeDept,
+      } as unknown as User;
+
+      const scope = resolveFrontendAttendanceScope(user, departments, null);
+
+      expect(scope.isRHManager).toBe(true);
+      expect(scope.allowAllOption).toBe(true);
+      expect(scope.defaultDepartmentId).toBe('all');
+      expect(scope.visibleDepartments.map((d) => d._id)).toEqual([
+        'dept-rh',
+        'dept-bd',
+        'dept-bo',
+        'dept-labo',
+      ]);
+    }
   });
 });
+

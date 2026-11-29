@@ -23,7 +23,9 @@ import {
   AttendanceRecord,
 } from '@/services/attendanceService';
 import { getDepartments } from '@/services/departmentService';
+import { getOrganizationSettings } from '@/services/organizationSettingsService';
 import { getLeaveReasons, LeaveReason } from '@/services/leaveReasonService';
+import { resolveFrontendAttendanceScope } from '@/utils/attendanceScope';
 import { Department } from '@/types';
 import { useAttendanceExport } from '@/hooks/useAttendanceExport';
 
@@ -41,8 +43,6 @@ export const AllPersonnelSituationPage: React.FC = () => {
   const { dir, isRTL } = useDirection();
   const todayIso = useMemo(() => new Date().toISOString().split('T')[0], []);
   const now = useMemo(() => new Date(), []);
-
-  const canManageLeaveReasons = ['Admin', 'AdminDepartment'].includes(currentUser?.role || '');
 
   // États principaux
   const [viewMode, setViewMode] = useState<ViewMode>('day');
@@ -67,12 +67,61 @@ export const AllPersonnelSituationPage: React.FC = () => {
     exportYearlyReport,
   } = useAttendanceExport();
 
-  // 1. Départements
-  const { data: departments = [] } = useQuery<Department[]>({
+  // 1. Départements & Paramètres organisation (résolution du périmètre)
+  const { data: departments = [], isFetched: departmentsFetched } = useQuery<Department[]>({
     queryKey: ['departments'],
     queryFn: getDepartments,
     staleTime: 10 * 60 * 1000,
   });
+
+  const { data: orgSettings = null, isFetched: orgSettingsFetched } = useQuery({
+    queryKey: ['organization-settings'],
+    queryFn: () => getOrganizationSettings().catch(() => null),
+    staleTime: 5 * 60 * 1000,
+  });
+
+  const metadataLoaded = departmentsFetched && orgSettingsFetched;
+
+  const {
+    isFullMultiDeptRole,
+    isRHManager,
+    allowAllOption,
+    visibleDepartments,
+    defaultDepartmentId,
+  } = useMemo(
+    () => resolveFrontendAttendanceScope(currentUser, departments, orgSettings),
+    [currentUser, departments, orgSettings]
+  );
+
+  const canManageLeaveReasons = currentUser?.role === 'Admin' || isRHManager;
+
+  useEffect(() => {
+    if (!metadataLoaded) return;
+    if (allowAllOption) {
+      if (!selectedDepartment) {
+        setSelectedDepartment('all');
+      }
+      return;
+    }
+    const allowedIds = new Set(visibleDepartments.map((d) => String(d._id)));
+    const isCurrentAllowed =
+      selectedDepartment &&
+      selectedDepartment !== 'all' &&
+      (allowedIds.size === 0 || allowedIds.has(String(selectedDepartment)));
+    if (!isCurrentAllowed && defaultDepartmentId) {
+      setSelectedDepartment(defaultDepartmentId);
+    }
+  }, [metadataLoaded, allowAllOption, visibleDepartments, defaultDepartmentId, selectedDepartment]);
+
+  const effectiveDeptParam = allowAllOption
+    ? selectedDepartment === 'all'
+      ? undefined
+      : selectedDepartment
+    : selectedDepartment && selectedDepartment !== 'all'
+      ? selectedDepartment
+      : defaultDepartmentId || undefined;
+
+  const isScopeReady = isFullMultiDeptRole || metadataLoaded;
 
   // 2. Motifs de congé actifs
   const { data: leaveReasons = [] } = useQuery<LeaveReason[]>({
@@ -87,13 +136,9 @@ export const AllPersonnelSituationPage: React.FC = () => {
     isLoading: isLoadingDay,
     refetch: refetchDay,
   } = useQuery({
-    queryKey: ['attendance-all-daily', selectedDate, selectedDepartment],
-    queryFn: () =>
-      getDailyAttendance(
-        selectedDate,
-        selectedDepartment === 'all' ? undefined : selectedDepartment
-      ),
-    enabled: viewMode === 'day',
+    queryKey: ['attendance-all-daily', selectedDate, effectiveDeptParam ?? 'all'],
+    queryFn: () => getDailyAttendance(selectedDate, effectiveDeptParam),
+    enabled: viewMode === 'day' && isScopeReady,
     staleTime: 60 * 1000,
   });
 
@@ -118,13 +163,12 @@ export const AllPersonnelSituationPage: React.FC = () => {
     isLoading: isLoadingWeek,
     refetch: refetchWeek,
   } = useQuery({
-    queryKey: ['attendance-all-week', weekDates.join(','), selectedDepartment],
+    queryKey: ['attendance-all-week', weekDates.join(','), effectiveDeptParam ?? 'all'],
     queryFn: async () => {
-      const dept = selectedDepartment === 'all' ? undefined : selectedDepartment;
-      const promises = weekDates.map((d) => getDailyAttendance(d, dept));
+      const promises = weekDates.map((d) => getDailyAttendance(d, effectiveDeptParam));
       return await Promise.all(promises);
     },
-    enabled: viewMode === 'week',
+    enabled: viewMode === 'week' && isScopeReady,
     staleTime: 60 * 1000,
   });
 
@@ -134,15 +178,15 @@ export const AllPersonnelSituationPage: React.FC = () => {
     isLoading: isLoadingMonth,
     refetch: refetchMonth,
   } = useQuery({
-    queryKey: ['attendance-all-monthly-report', currentYear, currentMonth, selectedDepartment, reportPage],
+    queryKey: ['attendance-all-monthly-report', currentYear, currentMonth, effectiveDeptParam ?? 'all', reportPage],
     queryFn: () =>
       getMonthlyReport(
         currentYear,
         currentMonth,
-        selectedDepartment === 'all' ? undefined : selectedDepartment,
+        effectiveDeptParam,
         reportPage
       ),
-    enabled: viewMode === 'month',
+    enabled: viewMode === 'month' && isScopeReady,
     staleTime: 2 * 60 * 1000,
   });
 
@@ -152,14 +196,14 @@ export const AllPersonnelSituationPage: React.FC = () => {
     isLoading: isLoadingYear,
     refetch: refetchYear,
   } = useQuery({
-    queryKey: ['attendance-all-yearly-report', currentYear, selectedDepartment, reportPage],
+    queryKey: ['attendance-all-yearly-report', currentYear, effectiveDeptParam ?? 'all', reportPage],
     queryFn: () =>
       getYearlyReport(
         currentYear,
-        selectedDepartment === 'all' ? undefined : selectedDepartment,
+        effectiveDeptParam,
         reportPage
       ),
-    enabled: viewMode === 'year',
+    enabled: viewMode === 'year' && isScopeReady,
     staleTime: 5 * 60 * 1000,
   });
 
@@ -583,7 +627,8 @@ export const AllPersonnelSituationPage: React.FC = () => {
           records={filteredDayRecords}
           leaveReasons={leaveReasons}
           isLoading={isLoadingDay}
-          departments={departments}
+          departments={allowAllOption ? departments : visibleDepartments}
+          allowAllOption={allowAllOption}
           selectedDepartment={selectedDepartment}
           onDepartmentChange={setSelectedDepartment}
           selectedStatus={selectedStatus}
@@ -601,7 +646,8 @@ export const AllPersonnelSituationPage: React.FC = () => {
           attendanceMap={weekAttendanceMap}
           leaveReasons={leaveReasons}
           isLoading={isLoadingWeek}
-          departments={departments}
+          departments={allowAllOption ? departments : visibleDepartments}
+          allowAllOption={allowAllOption}
           selectedDepartment={selectedDepartment}
           onDepartmentChange={setSelectedDepartment}
           searchQuery={searchQuery}
@@ -631,7 +677,8 @@ export const AllPersonnelSituationPage: React.FC = () => {
               records={filteredMonthRecords}
               leaveReasons={leaveReasons}
               isLoading={isLoadingMonth}
-              departments={departments}
+              departments={allowAllOption ? departments : visibleDepartments}
+              allowAllOption={allowAllOption}
               selectedDepartment={selectedDepartment}
               onDepartmentChange={setSelectedDepartment}
               searchQuery={searchQuery}
@@ -702,7 +749,8 @@ export const AllPersonnelSituationPage: React.FC = () => {
               records={filteredYearRecords}
               leaveReasons={leaveReasons}
               isLoading={isLoadingYear}
-              departments={departments}
+              departments={allowAllOption ? departments : visibleDepartments}
+              allowAllOption={allowAllOption}
               selectedDepartment={selectedDepartment}
               onDepartmentChange={setSelectedDepartment}
               searchQuery={searchQuery}

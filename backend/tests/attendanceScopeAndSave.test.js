@@ -253,7 +253,7 @@ test('Attendance Scope & Save Behavior', async (t) => {
     }
   });
 
-  await t.test('rh_manager (AdminDepartment of RH) only sees RH, BD, BO and NEVER LABO', async () => {
+  await t.test('rh_manager (AdminDepartment of RH) sees all departments including LABO and can filter by LABO', async () => {
     const req = {
       user: { _id: ACTOR_ID, role: 'AdminDepartment', activeDepartment: RH_DEPT_ID },
       isAdminRH: true,
@@ -262,25 +262,43 @@ test('Attendance Scope & Save Behavior', async (t) => {
     const res = makeRes();
     await getDailyAttendance(req, res, (e) => { throw e; });
     assert.equal(res.statusCode, 200);
-    assert.equal(res.body.count, 3);
+    assert.equal(res.body.count, 4);
     const ids = res.body.data.map((r) => r.personnel._id);
     assert.ok(ids.includes(AGENT_RH_ID));
     assert.ok(ids.includes(AGENT_BD_ID));
     assert.ok(ids.includes(AGENT_BO_ID));
-    assert.ok(!ids.includes(AGENT_LABO_ID));
+    assert.ok(ids.includes(AGENT_LABO_ID));
 
-    // Explicitly requesting LABO departmentId must be rejected with 403
-    const forbiddenReq = {
+    // Explicitly requesting LABO departmentId is allowed for rh_manager (200 OK)
+    const laboReq = {
       user: { _id: ACTOR_ID, role: 'AdminDepartment', activeDepartment: RH_DEPT_ID },
       isAdminRH: true,
       query: { date: '2026-04-10', departmentId: LABO_DEPT_ID },
     };
-    const forbiddenRes = makeRes();
-    await getDailyAttendance(forbiddenReq, forbiddenRes, (e) => { throw e; });
-    assert.equal(forbiddenRes.statusCode, 403);
+    const laboRes = makeRes();
+    await getDailyAttendance(laboReq, laboRes, (e) => { throw e; });
+    assert.equal(laboRes.statusCode, 200);
+    assert.equal(laboRes.body.count, 1);
+    assert.equal(laboRes.body.data[0].personnel._id, AGENT_LABO_ID);
+
+    // RH/HR/الموارد البشرية/Ressources Humaines metadata matching works even without isAdminRH flag
+    for (const meta of [
+      { _id: RH_DEPT_ID, name: 'HR', code: 'HR' },
+      { _id: RH_DEPT_ID, name: 'الموارد البشرية' },
+      { _id: RH_DEPT_ID, name: 'Ressources Humaines' },
+    ]) {
+      const metaReq = {
+        user: { _id: ACTOR_ID, role: 'AdminDepartment', activeDepartment: meta },
+        query: { date: '2026-04-10' },
+      };
+      const metaRes = makeRes();
+      await getDailyAttendance(metaReq, metaRes, (e) => { throw e; });
+      assert.equal(metaRes.statusCode, 200);
+      assert.equal(metaRes.body.count, 4);
+    }
   });
 
-  await t.test('Monthly report controller enforces same RH/BD/BO scope for rh_manager', async () => {
+  await t.test('Monthly report controller grants full organization headcount to rh_manager across all departments', async () => {
     const reqAll = {
       user: { _id: ACTOR_ID, role: 'AdminDepartment', activeDepartment: RH_DEPT_ID },
       query: { year: '2026', month: '4' },
@@ -289,10 +307,10 @@ test('Attendance Scope & Save Behavior', async (t) => {
     await getMonthlyAttendanceSheet(reqAll, resAll, (e) => { throw e; });
     assert.equal(resAll.statusCode, 200);
     const ids = resAll.body.data.records.map((r) => r.personnel._id);
-    assert.ok(!ids.includes(AGENT_LABO_ID));
-    assert.equal(ids.length, 3);
-    assert.equal(resAll.body.data.totalPersonnel, 3);
-    assert.equal(resAll.body.data.department.name, "RH + Bureau Directeur + Bureau d'Ordre");
+    assert.ok(ids.includes(AGENT_LABO_ID));
+    assert.equal(ids.length, 4);
+    assert.equal(resAll.body.data.totalPersonnel, 4);
+    assert.equal(resAll.body.data.department, null);
 
     const reqLabo = {
       user: { _id: ACTOR_ID, role: 'AdminDepartment', activeDepartment: RH_DEPT_ID },
@@ -300,7 +318,9 @@ test('Attendance Scope & Save Behavior', async (t) => {
     };
     const resLabo = makeRes();
     await getMonthlyAttendanceSheet(reqLabo, resLabo, (e) => { throw e; });
-    assert.equal(resLabo.statusCode, 403);
+    assert.equal(resLabo.statusCode, 200);
+    assert.equal(resLabo.body.data.totalPersonnel, 1);
+    assert.equal(resLabo.body.data.records[0].personnel._id, AGENT_LABO_ID);
   });
 
   await t.test('Standard AdminDepartment (LABO) only sees LABO and Bureau Directeur', async () => {
@@ -387,18 +407,33 @@ test('Attendance Scope & Save Behavior', async (t) => {
     assert.equal(capturedUpserts[3].update.$set.detailsMotif.commentaire, 'Congé annuel validé');
   });
 
-  await t.test('rh_manager cannot save attendance for LABO personnel (returns 403)', async () => {
-    const req = {
+  await t.test('rh_manager can save attendance for LABO personnel (200), while non-RH LABO manager cannot save for BO personnel (403)', async () => {
+    const rhReq = {
       user: { _id: ACTOR_ID, role: 'AdminDepartment', activeDepartment: RH_DEPT_ID },
       isAdminRH: true,
+      ip: '127.0.0.1',
       body: {
         date: '2026-04-10',
         entries: [{ personnelId: AGENT_LABO_ID, statut: 'present' }],
       },
     };
-    const res = makeRes();
-    await saveBatchAttendance(req, res, (e) => { throw e; });
-    assert.equal(res.statusCode, 403);
+    const rhRes = makeRes();
+    await saveBatchAttendance(rhReq, rhRes, (e) => { throw e; });
+    assert.equal(rhRes.statusCode, 200);
+    assert.equal(capturedUpserts.length, 1);
+
+    capturedUpserts.length = 0;
+
+    const laboForbiddenReq = {
+      user: { _id: ACTOR_ID, role: 'AdminDepartment', activeDepartment: LABO_DEPT_ID },
+      body: {
+        date: '2026-04-10',
+        entries: [{ personnelId: AGENT_BO_ID, statut: 'present' }],
+      },
+    };
+    const laboForbiddenRes = makeRes();
+    await saveBatchAttendance(laboForbiddenReq, laboForbiddenRes, (e) => { throw e; });
+    assert.equal(laboForbiddenRes.statusCode, 403);
     assert.equal(capturedUpserts.length, 0);
   });
 

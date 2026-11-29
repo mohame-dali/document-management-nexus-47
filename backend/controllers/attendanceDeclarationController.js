@@ -5,6 +5,7 @@ const Personnel = require('../models/Personnel');
 const LeaveReason = require('../models/LeaveReason');
 const PresenceSettings = require('../models/PresenceSettings');
 const OrganizationSettings = require('../models/OrganizationSettings');
+const { hasFullHRVisibility } = require('../utils/rhAuthHelper');
 
 const SYSTEM_MOTIFS = [
   'conge_annuel',
@@ -113,26 +114,11 @@ const getUTCDayRange = (dateInput) => {
  */
 const canUserSeeAllDepartments = async (req) => {
   if (!req.user) return false;
-  const role = req.user.role;
-  if (role === 'Admin' || role === 'Director') {
-    return true;
+  try {
+    return await hasFullHRVisibility(req.user);
+  } catch (e) {
+    return false;
   }
-  if (role === 'AdminDepartment') {
-    try {
-      const settings = await OrganizationSettings.findOne();
-      const rhDeptId = settings?.rhDepartmentId?.toString();
-      const userDept = req.user.activeDepartment;
-      const userDeptId = (userDept?._id || userDept)?.toString();
-      const isRH = Boolean(rhDeptId && userDeptId && userDeptId === rhDeptId);
-
-      if (isRH) {
-        return true;
-      }
-    } catch (e) {
-      // Ignorer erreur de lecture settings
-    }
-  }
-  return false;
 };
 
 // @desc    Déclarer sa présence ou absence

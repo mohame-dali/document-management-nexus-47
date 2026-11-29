@@ -10,7 +10,12 @@ const User = require('../models/User');
 const OrganizationSettings = require('../models/OrganizationSettings');
 const { sanitizeSearchQuery } = require('../utils/regexUtils');
 const { logAuditAction } = require('../utils/auditLogger');
-const { extractId } = require('../utils/rhAuthHelper');
+const {
+  extractId,
+  isRHAdminDepartment,
+  isDirectorRole,
+  hasFullHRVisibility
+} = require('../utils/rhAuthHelper');
 const {
   seedInitialAffectationIfEmpty,
   recordCareerTransition
@@ -19,13 +24,8 @@ const {
 // Helper pour vérifier si l'utilisateur est un chef de département non-RH
 const isNonRHAdminDepartment = async (user) => {
   if (!user || user.role !== 'AdminDepartment') return false;
-  const settings = await OrganizationSettings.findOne();
-  const rhDeptId = settings?.rhDepartmentId?.toString();
-  const userDeptId = (user.activeDepartment?._id || user.activeDepartment)?.toString();
-  if (rhDeptId && userDeptId && rhDeptId === userDeptId) {
-    return false; // Chef de département RH
-  }
-  return true; // Chef d'un autre département (non-RH)
+  const isRH = await isRHAdminDepartment(user);
+  return !isRH;
 };
 
 // @desc    Créer une nouvelle fiche de personnel
@@ -290,17 +290,7 @@ exports.getPersonnelList = async (req, res, next) => {
 
     const query = { isDeleted: { $ne: true } };
 
-    const isAdminOrDirector = Boolean(req.user && ['Admin', 'Director'].includes(req.user.role));
-    let isRH = false;
-
-    if (req.user && req.user.role === 'AdminDepartment') {
-      const settings = await OrganizationSettings.findOne();
-      const rhDeptId = settings?.rhDepartmentId?.toString();
-      const userDeptId = (req.user.activeDepartment?._id || req.user.activeDepartment)?.toString();
-      isRH = Boolean(rhDeptId && userDeptId && userDeptId === rhDeptId);
-    }
-
-    const hasFullHRAccess = isAdminOrDirector || isRH;
+    const hasFullHRAccess = await hasFullHRVisibility(req.user);
 
     // Si l'utilisateur n'est pas Admin/Director/RH : restreindre à son département actif
     if (!hasFullHRAccess) {
@@ -311,7 +301,10 @@ exports.getPersonnelList = async (req, res, next) => {
         // Aucun département rattaché (ex: AdminTuningDesk) : aucun accès aux fiches personnelles
         query._id = null;
       }
-    } else if (req.query.activeDepartment) {
+    } else if (
+      req.query.activeDepartment &&
+      !['all', 'ALL'].includes(String(req.query.activeDepartment))
+    ) {
       query.activeDepartment = req.query.activeDepartment;
     }
 
@@ -1086,7 +1079,7 @@ exports.linkUserToPersonnel = async (req, res, next) => {
     if (user.role !== 'AdminTuningDesk' && personnel.activeDepartment) {
       user.activeDepartment = personnel.activeDepartment;
       const deptIdStr = personnel.activeDepartment.toString();
-      if (user.role === 'User' || user.role === 'Director') {
+      if (user.role === 'User' || isDirectorRole(user.role)) {
         user.departments = [personnel.activeDepartment];
       } else {
         const deptExists = (user.departments || []).some(

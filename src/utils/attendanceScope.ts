@@ -31,12 +31,17 @@ export const isRHDeptMeta = (dept?: DeptLike | null): boolean => {
   const code = normalizeText(dept?.code);
   return (
     code === 'rh' ||
+    code === 'hr' ||
     name === 'rh' ||
+    name === 'hr' ||
     name === 'ressources humaines' ||
+    name === 'human resources' ||
     name === 'الموارد البشرية' ||
     name.includes('ressources humaines') ||
+    name.includes('human resources') ||
     name.includes('الموارد البشرية') ||
-    desc.includes('(rh)')
+    desc.includes('(rh)') ||
+    desc.includes('(hr)')
   );
 };
 
@@ -95,19 +100,23 @@ export function resolveFrontendAttendanceScope(
   departments: Department[],
   orgSettings: OrganizationSettings | null
 ): FrontendAttendanceScope {
-  const userRole = currentUser?.role;
+  const userRole = String(currentUser?.role || '').trim();
+  const normalizedRole = userRole.toLowerCase();
   const userDeptId = extractEntityId(currentUser?.activeDepartment);
   const activeDeptObj =
     currentUser?.activeDepartment && typeof currentUser.activeDepartment === 'object'
       ? (currentUser.activeDepartment as DeptLike)
       : departments.find((d) => String(d._id) === String(userDeptId)) || null;
 
-  const isFullMultiDeptRole = userRole === 'Admin' || userRole === 'Director';
+  const isFullMultiDeptRole =
+    normalizedRole === 'admin' ||
+    normalizedRole === 'director' ||
+    normalizedRole === 'directeur';
 
   if (isFullMultiDeptRole) {
     return {
       isFullMultiDeptRole: true,
-      isRHManager: userRole === 'Admin',
+      isRHManager: normalizedRole === 'admin',
       allowAllOption: true,
       userDeptId,
       visibleDepartments: departments,
@@ -117,7 +126,6 @@ export function resolveFrontendAttendanceScope(
 
   let rhDeptId = extractEntityId(orgSettings?.rhDepartmentId);
   let bdDeptId = extractEntityId(orgSettings?.bureauDirecteurDepartmentId);
-  let boDeptId = extractEntityId(orgSettings?.bureauOrdreDepartmentId);
 
   if (!rhDeptId) {
     const found = departments.find(isRHDeptMeta);
@@ -127,27 +135,27 @@ export function resolveFrontendAttendanceScope(
     const found = departments.find(isBureauDirecteurMeta);
     if (found) bdDeptId = String(found._id);
   }
-  if (!boDeptId) {
-    const found = departments.find(isBureauOrdreMeta);
-    if (found) boDeptId = String(found._id);
-  }
 
   if (userRole === 'AdminDepartment') {
     const isRHManager = Boolean(
       (userDeptId && rhDeptId && String(userDeptId) === String(rhDeptId)) ||
-        (!rhDeptId && activeDeptObj && isRHDeptMeta(activeDeptObj))
+        (activeDeptObj && isRHDeptMeta(activeDeptObj))
     );
 
-    const allowedIds = new Set<string>();
     if (isRHManager) {
-      if (userDeptId) allowedIds.add(String(userDeptId));
-      if (rhDeptId) allowedIds.add(String(rhDeptId));
-      if (bdDeptId) allowedIds.add(String(bdDeptId));
-      if (boDeptId) allowedIds.add(String(boDeptId));
-    } else {
-      if (userDeptId) allowedIds.add(String(userDeptId));
-      if (bdDeptId) allowedIds.add(String(bdDeptId));
+      return {
+        isFullMultiDeptRole: false,
+        isRHManager: true,
+        allowAllOption: true,
+        userDeptId,
+        visibleDepartments: departments,
+        defaultDepartmentId: 'all',
+      };
     }
+
+    const allowedIds = new Set<string>();
+    if (userDeptId) allowedIds.add(String(userDeptId));
+    if (bdDeptId) allowedIds.add(String(bdDeptId));
 
     const visibleDepartments = departments
       .filter((d) => allowedIds.has(String(d._id)))
@@ -165,7 +173,7 @@ export function resolveFrontendAttendanceScope(
 
     return {
       isFullMultiDeptRole: false,
-      isRHManager,
+      isRHManager: false,
       allowAllOption: false,
       userDeptId,
       visibleDepartments,

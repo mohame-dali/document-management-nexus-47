@@ -11,6 +11,7 @@ import { LanguageProvider } from './contexts/LanguageProvider';
 import { DepartmentProvider } from './components/department/DepartmentContext';
 import ProtectedRoute from './components/ProtectedRoute';
 import { getOrganizationSettings } from './services/hr/personnelApi';
+import { isRHDeptMeta } from './utils/attendanceScope';
 import DashboardLayout from './components/layouts/DashboardLayout';
 import {
   MailHubLayout,
@@ -133,7 +134,7 @@ const HRProtectedRoute = ({ children }: { children: React.ReactNode }) => {
     return <Navigate to="/" replace />;
   }
 
-  if (['Admin', 'Director'].includes(currentUser.role)) {
+  if (['Admin', 'Director', 'Directeur'].includes(String(currentUser.role || ''))) {
     return <>{children}</>;
   }
 
@@ -146,11 +147,16 @@ const HRProtectedRoute = ({ children }: { children: React.ReactNode }) => {
       typeof currentUser.activeDepartment === 'object' && currentUser.activeDepartment !== null
         ? currentUser.activeDepartment._id
         : currentUser.activeDepartment;
+    const activeDeptObj =
+      typeof currentUser.activeDepartment === 'object' && currentUser.activeDepartment !== null
+        ? currentUser.activeDepartment
+        : null;
 
     if (
-      Boolean(rhDepartmentId) &&
-      Boolean(userActiveDeptId) &&
-      String(userActiveDeptId) === String(rhDepartmentId)
+      (Boolean(rhDepartmentId) &&
+        Boolean(userActiveDeptId) &&
+        String(userActiveDeptId) === String(rhDepartmentId)) ||
+      (activeDeptObj && isRHDeptMeta(activeDeptObj))
     ) {
       return <>{children}</>;
     }

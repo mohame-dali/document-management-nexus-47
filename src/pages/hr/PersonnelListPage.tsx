@@ -9,6 +9,7 @@ import { Department } from '@/types';
 import { useAuth } from '@/contexts/AuthContext';
 import { useDirection } from '@/i18n/useDirection';
 import { getErrorMessage } from '@/utils/errorMessages';
+import { resolveFrontendAttendanceScope } from '@/utils/attendanceScope';
 import PersonnelStatusBadge from '@/components/hr/PersonnelStatusBadge';
 import PersonnelAvatar from '@/components/hr/PersonnelAvatar';
 import {
@@ -84,35 +85,43 @@ export const PersonnelListPage: React.FC = () => {
   const [showCreateUserModal, setShowCreateUserModal] = useState(false);
 
   // Récupération des paramètres de l'organisation pour vérifier le département RH
-  const { data: orgSettings } = useQuery({
+  const { data: orgSettings, isFetched: orgSettingsFetched } = useQuery({
     queryKey: ['organization-settings'],
     queryFn: getOrganizationSettings,
   });
 
-  const rhDeptRaw = orgSettings?.rhDepartmentId;
-  const rhDepartmentId = (typeof rhDeptRaw === 'object' && rhDeptRaw !== null)
-    ? rhDeptRaw._id?.toString()
-    : rhDeptRaw?.toString();
+  // Requête API pour les départements
+  const { data: departments = [], isFetched: departmentsFetched } = useQuery<Department[]>({
+    queryKey: ['departments'],
+    queryFn: getDepartments,
+  });
 
-  const userDeptRaw = currentUser?.activeDepartment;
-  const userDeptId = (typeof userDeptRaw === 'object' && userDeptRaw !== null)
-    ? userDeptRaw._id?.toString()
-    : userDeptRaw?.toString();
+  const {
+    isRHManager,
+    allowAllOption,
+    visibleDepartments,
+    defaultDepartmentId,
+  } = React.useMemo(
+    () => resolveFrontendAttendanceScope(currentUser, departments, orgSettings ?? null),
+    [currentUser, departments, orgSettings]
+  );
 
-  const isRHManager = 
-    currentUser?.role === 'AdminDepartment' && 
-    Boolean(rhDepartmentId) && 
-    userDeptId === rhDepartmentId;
+  // Verrouiller le filtre départemental si l'utilisateur n'a pas l'accès multi-départements
+  React.useEffect(() => {
+    if (!orgSettingsFetched || !departmentsFetched) return;
+    if (allowAllOption) return;
+    const allowedIds = new Set(visibleDepartments.map((d) => String(d._id)));
+    const isCurrentAllowed =
+      departmentFilter !== 'ALL' &&
+      (allowedIds.size === 0 || allowedIds.has(String(departmentFilter)));
+    if (!isCurrentAllowed && defaultDepartmentId && defaultDepartmentId !== 'all') {
+      setDepartmentFilter(defaultDepartmentId);
+    }
+  }, [orgSettingsFetched, departmentsFetched, allowAllOption, visibleDepartments, defaultDepartmentId, departmentFilter]);
 
   // Droits utilisateurs (Admin ou Responsable RH)
   const canAddPersonnel = currentUser?.role === 'Admin' || isRHManager;
   const canDeletePersonnel = currentUser?.role === 'Admin' || isRHManager;
-
-  // Requête API pour les départements
-  const { data: departments = [] } = useQuery<Department[]>({
-    queryKey: ['departments'],
-    queryFn: getDepartments,
-  });
 
   // Paramètres de la requête API Personnel
   const queryParams: PersonnelFilters = {
@@ -210,7 +219,9 @@ export const PersonnelListPage: React.FC = () => {
             <span className="text-slate-300 dark:text-slate-700">·</span>
             <span>
               {isRTL ? 'الأقسام:' : 'Départements :'}{' '}
-              <strong className="font-bold text-slate-900 dark:text-slate-100">{departments.length}</strong>
+              <strong className="font-bold text-slate-900 dark:text-slate-100">
+                {allowAllOption ? departments.length : visibleDepartments.length}
+              </strong>
             </span>
           </div>
 
@@ -301,8 +312,10 @@ export const PersonnelListPage: React.FC = () => {
                 <SelectValue placeholder={t('personnel.filters.departmentPlaceholder')} />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="ALL" className="text-sm py-2 font-medium">{t('personnel.filters.allDepartments')}</SelectItem>
-                {departments.map((dept) => (
+                {allowAllOption && (
+                  <SelectItem value="ALL" className="text-sm py-2 font-medium">{t('personnel.filters.allDepartments')}</SelectItem>
+                )}
+                {(allowAllOption ? departments : visibleDepartments).map((dept) => (
                   <SelectItem key={dept._id} value={dept._id} className="text-sm py-2">
                     {dept.name}
                   </SelectItem>

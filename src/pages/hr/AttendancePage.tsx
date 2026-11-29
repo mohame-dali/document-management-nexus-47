@@ -117,9 +117,8 @@ export const AttendancePage: React.FC = () => {
   const pendingRowsRef = useRef<Map<string, AgentAttendanceRow>>(new Map());
 
   // Périmètre départemental strict :
-  // - Admin / Director : tous les départements + option « جميع الأقسام »
-  // - AdminDepartment (RH) : RH + Bureau Directeur + Bureau d'Ordre uniquement
-  // - AdminDepartment (autre) : propre département + Bureau Directeur uniquement
+  // - Admin / Director / Directeur / AdminDepartment (RH) : tous les départements + option « جميع الأقسام »
+  // - AdminDepartment (autre, ex: LABO, QT) : propre département + Bureau Directeur uniquement
   const {
     isFullMultiDeptRole,
     allowAllOption,

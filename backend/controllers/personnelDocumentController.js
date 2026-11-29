@@ -4,6 +4,7 @@ const Personnel = require('../models/Personnel');
 const IncomingDocument = require('../models/IncomingDocument');
 const OutgoingDocument = require('../models/OutgoingDocument');
 const OrganizationSettings = require('../models/OrganizationSettings');
+const { isRHDeptMeta, isDirectorRole, isRHAdminDepartment } = require('../utils/rhAuthHelper');
 
 // Helper pour récupérer les types d'association valides configurés
 const getValidAssociationTypes = async () => {
@@ -17,10 +18,13 @@ const getValidAssociationTypes = async () => {
 // Helper pour vérifier si le département correspond au département RH
 const isRHDepartment = async (dept) => {
   if (!dept) return false;
+  if (typeof dept === 'object' && isRHDeptMeta(dept)) return true;
   const deptId = (dept._id || dept).toString();
   const settings = await OrganizationSettings.findOne();
-  if (!settings || !settings.rhDepartmentId) return false;
-  return settings.rhDepartmentId.toString() === deptId;
+  if (settings?.rhDepartmentId && settings.rhDepartmentId.toString() === deptId) {
+    return true;
+  }
+  return false;
 };
 
 // Helpers d'extraction et de vérification d'accès départemental
@@ -47,9 +51,9 @@ const getUserDepartmentIds = (user) => {
 
 const hasGlobalHRAccess = async (user) => {
   if (!user) return false;
-  if (['Admin', 'Director'].includes(user.role)) return true;
+  if (user.role === 'Admin' || isDirectorRole(user.role)) return true;
   if (user.role === 'AdminDepartment') {
-    return isRHDepartment(user.activeDepartment);
+    return isRHAdminDepartment(user);
   }
   return false;
 };

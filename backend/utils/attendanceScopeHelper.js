@@ -21,20 +21,7 @@ const normalizeText = (value) =>
     .toLowerCase()
     .replace(/[’'`]/g, "'");
 
-const isRHDeptMeta = (dept) => {
-  const name = normalizeText(dept?.name);
-  const desc = normalizeText(dept?.description);
-  const code = normalizeText(dept?.code);
-  return (
-    code === 'rh' ||
-    name === 'rh' ||
-    name === 'ressources humaines' ||
-    name === 'الموارد البشرية' ||
-    name.includes('ressources humaines') ||
-    name.includes('الموارد البشرية') ||
-    desc.includes('(rh)')
-  );
-};
+const { isRHDeptMeta, isDirectorRole } = require('./rhAuthHelper');
 
 const isBureauDirecteurMeta = (dept) => {
   const name = normalizeText(dept?.name);
@@ -79,8 +66,8 @@ const isBureauOrdreMeta = (dept) => {
 
 /**
  * Résout les périmètres départementaux pour le module Présence :
- * - Admin / Director : accès complet multi-départements (isUnrestricted = true)
- * - AdminDepartment (RH) : accès restreint exclusivement à [RH, Bureau Directeur (DG/BD), Bureau d'Ordre (BO)]
+ * - Admin / Director / Directeur : accès complet multi-départements (isUnrestricted = true)
+ * - AdminDepartment (RH) : accès complet multi-départements dans le module RH/Présence (isUnrestricted = true, isRHManager = true)
  * - AdminDepartment (autre, ex: LABO, QT) : accès restreint exclusivement à [propre département, Bureau Directeur]
  * - Autres rôles : aucun accès collectif (allowedDepartmentIds = [])
  */
@@ -136,7 +123,7 @@ const resolveAttendanceDepartmentScope = async (req) => {
   const role = user.role;
   const userDeptId = extractId(user.activeDepartment) || extractId(req.userRestrictedToDepartment);
 
-  if (role === 'Admin' || role === 'Director') {
+  if (role === 'Admin' || isDirectorRole(role)) {
     return {
       isUnrestricted: true,
       isRHManager: role === 'Admin',
@@ -157,23 +144,28 @@ const resolveAttendanceDepartmentScope = async (req) => {
     const isRHManager = Boolean(
       req.isAdminRH === true ||
       (userDeptId && rhDeptId && userDeptId === rhDeptId) ||
-      (!rhDeptId && activeDeptObj && isRHDeptMeta(activeDeptObj))
+      (activeDeptObj && isRHDeptMeta(activeDeptObj))
     );
 
-    const allowedSet = new Set();
     if (isRHManager) {
-      if (userDeptId) allowedSet.add(userDeptId);
-      if (rhDeptId) allowedSet.add(rhDeptId);
-      if (bdDeptId) allowedSet.add(bdDeptId);
-      if (boDeptId) allowedSet.add(boDeptId);
-    } else {
-      if (userDeptId) allowedSet.add(userDeptId);
-      if (bdDeptId) allowedSet.add(bdDeptId);
+      return {
+        isUnrestricted: true,
+        isRHManager: true,
+        allowedDepartmentIds: null,
+        userDeptId,
+        rhDeptId,
+        bdDeptId,
+        boDeptId,
+      };
     }
+
+    const allowedSet = new Set();
+    if (userDeptId) allowedSet.add(userDeptId);
+    if (bdDeptId) allowedSet.add(bdDeptId);
 
     return {
       isUnrestricted: false,
-      isRHManager,
+      isRHManager: false,
       allowedDepartmentIds: Array.from(allowedSet),
       userDeptId,
       rhDeptId,

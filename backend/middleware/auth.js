@@ -3,6 +3,7 @@ const jwt = require('jsonwebtoken');
 const User = require('../models/User');
 const ErrorResponse = require('../utils/errorResponse');
 const OrganizationSettings = require('../models/OrganizationSettings');
+const { isRHAdminDepartment, isDirectorRole } = require('../utils/rhAuthHelper');
 
 // Protect routes
 exports.protect = async (req, res, next) => {
@@ -174,28 +175,15 @@ exports.checkRHAccess = async (req, res, next) => {
 
     const { role } = req.user;
 
-    // b. Si role === 'Admin' ou 'Director' → next() (accès autorisé en lecture ; écriture protégée par authorize() sur les routes)
-    if (['Admin', 'Director'].includes(role)) {
+    // b. Si role === 'Admin', 'Director' ou 'Directeur' → next() (accès autorisé en lecture ; écriture protégée par authorize() sur les routes)
+    if (role === 'Admin' || isDirectorRole(role)) {
       return next();
     }
 
-    // d. Si role === 'AdminDepartment' :
+    // d. Si role === 'AdminDepartment' : vérifier appartenance RH via settings.rhDepartmentId ou métadonnées RH/HR
     if (role === 'AdminDepartment') {
-      const settings = await OrganizationSettings.findOne();
-      if (!settings || !settings.rhDepartmentId) {
-        return res.status(403).json({
-          success: false,
-          message: "Le département RH n'est pas encore configuré"
-        });
-      }
-
-      const rhDeptId = settings.rhDepartmentId.toString();
-      const userActiveDept = req.user.activeDepartment;
-      const userActiveDeptId = userActiveDept
-        ? (userActiveDept._id ? userActiveDept._id.toString() : userActiveDept.toString())
-        : null;
-
-      if (userActiveDeptId && userActiveDeptId === rhDeptId) {
+      const isRH = await isRHAdminDepartment(req.user);
+      if (isRH) {
         return next();
       }
 

@@ -31,6 +31,7 @@ import FolderSidebar from '@/components/folders/FolderSidebar';
 import { useHubBadges } from '@/hooks/useHubBadges';
 import { useServerConnection } from '@/hooks/useServerConnection';
 import { isExecutiveDashboardUser } from '@/utils/roleUtils';
+import { isRHDeptMeta } from '@/utils/attendanceScope';
 
 const Sidebar = () => {
   const { currentUser } = useAuth();
@@ -63,15 +64,22 @@ const Sidebar = () => {
     ? currentUser?.activeDepartment?._id
     : currentUser?.activeDepartment;
 
+  const activeDeptObj =
+    typeof currentUser?.activeDepartment === 'object' && currentUser?.activeDepartment !== null
+      ? currentUser.activeDepartment
+      : null;
+
   // Accès RH restreint selon LOT 8 :
-  // Visible pour Admin, Director, et AdminDepartment UNIQUEMENT si son département actif est rhDepartmentId
+  // Visible pour Admin, Director/Directeur, et AdminDepartment rattaché au département RH
   const canAccessHR =
     currentUser?.role === 'Director' ||
+    String(currentUser?.role || '') === 'Directeur' ||
     currentUser?.role === 'Admin' ||
     (currentUser?.role === 'AdminDepartment' &&
-      Boolean(rhDepartmentId) &&
-      Boolean(userActiveDeptId) &&
-      String(userActiveDeptId) === String(rhDepartmentId));
+      ((Boolean(rhDepartmentId) &&
+        Boolean(userActiveDeptId) &&
+        String(userActiveDeptId) === String(rhDepartmentId)) ||
+        Boolean(activeDeptObj && isRHDeptMeta(activeDeptObj))));
 
   const canAccessDashboard = isExecutiveDashboardUser(currentUser);
 

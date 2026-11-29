@@ -9,7 +9,10 @@ import {
   DeclarationFilters,
 } from '@/services/attendanceDeclarationService';
 import { getDepartments } from '@/services/departmentService';
+import { getOrganizationSettings, OrganizationSettings } from '@/services/organizationSettingsService';
 import { getLeaveReasons, LeaveReason } from '@/services/leaveReasonService';
+import { useAuth } from '@/contexts/AuthContext';
+import { resolveFrontendAttendanceScope } from '@/utils/attendanceScope';
 import { Department } from '@/types';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -58,6 +61,7 @@ import { getErrorMessage } from '@/utils/errorMessages';
 import { formatDateWithWeekday, formatShortDate } from '@/utils/formatDate';
 
 export const AttendanceDeclarationsPage: React.FC = () => {
+  const { currentUser } = useAuth();
   const { t } = useTranslation();
   const { dir, isRTL } = useDirection();
 
@@ -71,6 +75,8 @@ export const AttendanceDeclarationsPage: React.FC = () => {
 
   // Données de référence
   const [departments, setDepartments] = useState<Department[]>([]);
+  const [orgSettings, setOrgSettings] = useState<OrganizationSettings | null>(null);
+  const [metadataLoaded, setMetadataLoaded] = useState(false);
   const [leaveReasons, setLeaveReasons] = useState<LeaveReason[]>([]);
 
   // Filtres
@@ -102,14 +108,22 @@ export const AttendanceDeclarationsPage: React.FC = () => {
     adminComment: '',
   });
 
-  // Chargement des départements et des motifs
+  // Chargement des départements, paramètres organisation et motifs
   useEffect(() => {
-    getDepartments()
-      .then((data) => setDepartments(Array.isArray(data) ? data : []))
-      .catch((e) => console.error('Erreur chargement départements:', e));
+    let active = true;
+    Promise.all([
+      getDepartments().catch(() => []),
+      getOrganizationSettings().catch(() => null),
+    ]).then(([depts, settings]) => {
+      if (!active) return;
+      setDepartments(Array.isArray(depts) ? depts : []);
+      setOrgSettings(settings);
+      setMetadataLoaded(true);
+    });
 
     getLeaveReasons()
       .then((res: unknown) => {
+        if (!active) return;
         if (Array.isArray(res)) {
           setLeaveReasons(res);
         } else if (res && typeof res === 'object' && 'data' in res && Array.isArray((res as { data: LeaveReason[] }).data)) {
@@ -117,7 +131,33 @@ export const AttendanceDeclarationsPage: React.FC = () => {
         }
       })
       .catch((e) => console.error('Erreur chargement motifs:', e));
+
+    return () => {
+      active = false;
+    };
   }, []);
+
+  const {
+    allowAllOption,
+    visibleDepartments,
+    defaultDepartmentId,
+  } = useMemo(
+    () => resolveFrontendAttendanceScope(currentUser, departments, orgSettings),
+    [currentUser, departments, orgSettings]
+  );
+
+  useEffect(() => {
+    if (!metadataLoaded) return;
+    if (allowAllOption) return;
+    const allowedIds = new Set(visibleDepartments.map((d) => String(d._id)));
+    const isCurrentAllowed =
+      departmentFilter &&
+      departmentFilter !== 'all' &&
+      (allowedIds.size === 0 || allowedIds.has(String(departmentFilter)));
+    if (!isCurrentAllowed && defaultDepartmentId && defaultDepartmentId !== 'all') {
+      setDepartmentFilter(defaultDepartmentId);
+    }
+  }, [metadataLoaded, allowAllOption, visibleDepartments, defaultDepartmentId, departmentFilter]);
 
   // Chargement des déclarations
   const fetchDeclarations = useCallback(async () => {
@@ -495,11 +535,25 @@ export const AttendanceDeclarationsPage: React.FC = () => {
               }}
             >
               <SelectTrigger className="h-10 border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 dark:text-slate-100 rounded-lg text-sm">
-                <SelectValue placeholder="كل الأقسام / المصالح" />
+                <SelectValue
+                  placeholder={
+                    allowAllOption
+                      ? isRTL
+                        ? 'جميع الأقسام'
+                        : 'Tous les départements'
+                      : isRTL
+                      ? 'اختر القسم'
+                      : 'Choisir le département'
+                  }
+                />
               </SelectTrigger>
               <SelectContent dir={dir}>
-                <SelectItem value="all">كل الأقسام والمصالح</SelectItem>
-                {departments.map((dept) => (
+                {allowAllOption && (
+                  <SelectItem value="all">
+                    {isRTL ? 'جميع الأقسام' : 'Tous les départements'}
+                  </SelectItem>
+                )}
+                {(allowAllOption ? departments : visibleDepartments).map((dept) => (
                   <SelectItem key={dept._id} value={dept._id}>
                     {dept.name}
                   </SelectItem>

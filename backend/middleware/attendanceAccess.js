@@ -1,10 +1,10 @@
-const OrganizationSettings = require('../models/OrganizationSettings');
+const { isRHAdminDepartment, isDirectorRole, extractId } = require('../utils/rhAuthHelper');
 
 /**
  * Middleware de contrôle d'accès pour le module Suivi de Présence
  * 
- * - Admin / Director : Accès complet (tous départements, configuration, rapports - Director lecture seule)
- * - AdminDepartment (du département RH) : Accès complet (Admin RH)
+ * - Admin / Director / Directeur : Accès complet (tous départements, configuration, rapports - Director lecture seule)
+ * - AdminDepartment (du département RH) : Accès complet multi-départements (Admin RH)
  * - AdminDepartment (autre département) : Accès restreint à son département actif (req.userRestrictedToDepartment)
  * - User (agent) : Accès autorisé en lecture seule à son propre calendrier et solde
  */
@@ -27,7 +27,7 @@ const checkAttendanceAccess = async (req, res, next) => {
     }
 
     // 1b. Direction : lecture globale de tous les départements (lecture seule, sans prérogatives de modification RH)
-    if (role === 'Director') {
+    if (isDirectorRole(role)) {
       req.userRestrictedToDepartment = null;
       req.isAdminRH = false;
       return next();
@@ -36,21 +36,19 @@ const checkAttendanceAccess = async (req, res, next) => {
     // 2. Chef de département (AdminDepartment)
     if (role === 'AdminDepartment') {
       try {
-        const settings = await OrganizationSettings.findOne();
-        const rhDeptId = settings?.rhDepartmentId?.toString();
-        const activeDeptId = (req.user.activeDepartment?._id || req.user.activeDepartment)?.toString();
+        const isRH = await isRHAdminDepartment(req.user);
 
         // Si ce chef de département est rattaché au département RH, il a les prérogatives AdminRH
-        if (rhDeptId && activeDeptId === rhDeptId) {
+        if (isRH) {
           req.userRestrictedToDepartment = null;
           req.isAdminRH = true;
         } else {
           // Chef d'un autre département : restreint à son propre département
-          req.userRestrictedToDepartment = req.user.activeDepartment?._id || req.user.activeDepartment;
+          req.userRestrictedToDepartment = extractId(req.user.activeDepartment);
           req.isAdminRH = false;
         }
       } catch (err) {
-        req.userRestrictedToDepartment = req.user.activeDepartment?._id || req.user.activeDepartment;
+        req.userRestrictedToDepartment = extractId(req.user.activeDepartment);
         req.isAdminRH = false;
       }
       return next();
