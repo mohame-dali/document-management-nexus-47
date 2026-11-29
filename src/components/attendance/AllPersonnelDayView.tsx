@@ -24,6 +24,7 @@ import { PersonnelAvatar } from '@/components/hr/PersonnelAvatar';
 import AttendanceStatusBadge from './AttendanceStatusBadge';
 import { formatDateWithWeekday } from '@/utils/formatDate';
 import { useDirection } from '@/i18n/useDirection';
+import { localizeDepartmentName, localizeRoleOrPoste } from '@/utils/hrLocalization';
 import { TableSkeleton } from '@/components/ui/TableSkeleton';
 import { EmptyState } from '@/components/ui/empty-state';
 
@@ -89,13 +90,15 @@ export const AllPersonnelDayView: React.FC<AllPersonnelDayViewProps> = ({
     onDateChange(new Date().toISOString().split('T')[0]);
   };
 
+  const uiLang = isRTL ? 'ar' : 'fr';
+
   const getDepartmentName = (dept: unknown): string => {
     if (!dept) return '-';
     if (typeof dept === 'object' && 'name' in (dept as Record<string, unknown>)) {
-      return String((dept as { name: string }).name);
+      return localizeDepartmentName(String((dept as { name: string }).name), uiLang) || '-';
     }
     const found = departments.find((d) => d._id === String(dept));
-    return found?.name || '-';
+    return found?.name ? localizeDepartmentName(found.name, uiLang) : '-';
   };
 
   return (
@@ -188,7 +191,7 @@ export const AllPersonnelDayView: React.FC<AllPersonnelDayViewProps> = ({
               )}
               {departments.map((dept) => (
                 <SelectItem key={dept._id} value={dept._id} className="text-xs">
-                  {dept.name}
+                  {localizeDepartmentName(dept.name, uiLang)}
                 </SelectItem>
               ))}
             </SelectContent>
@@ -269,7 +272,7 @@ export const AllPersonnelDayView: React.FC<AllPersonnelDayViewProps> = ({
                     </td>
 
                     <td className="py-2.5 px-3 text-slate-600 dark:text-slate-300">
-                      {p.poste || '-'}
+                      {p.poste ? localizeRoleOrPoste(p.poste, uiLang) : '-'}
                     </td>
 
                     <td className="py-2.5 px-3">

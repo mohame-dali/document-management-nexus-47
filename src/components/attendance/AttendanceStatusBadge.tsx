@@ -2,6 +2,7 @@ import React from 'react';
 import { LeaveReason } from '@/services/leaveReasonService';
 import { Check } from 'lucide-react';
 import { useDirection } from '@/i18n/useDirection';
+import { localizeLeaveReason } from '@/utils/hrLocalization';
 
 export interface AttendanceStatusBadgeProps {
   statut?: 'present' | 'absent' | 'unrecorded' | string | null;
@@ -67,9 +68,11 @@ export const AttendanceStatusBadge: React.FC<AttendanceStatusBadgeProps> = ({
 
   // 3. Absent avec motif
   const reason = leaveReasons.find((r) => r.code === motif);
-  const label =
-    (isRTL ? reason?.labelAr : reason?.labelFr || reason?.labelAr) ||
-    (motif ? motif.replace(/_/g, ' ') : isRTL ? 'غائب' : 'Absent');
+  const label = localizeLeaveReason(
+    motif,
+    { labelAr: reason?.labelAr, labelFr: reason?.labelFr },
+    isRTL ? 'ar' : 'fr'
+  );
   const baseColor = reason?.color || '#c2410c';
   const isDeductible = impacteSolde ?? reason?.impacteSolde ?? false;
 

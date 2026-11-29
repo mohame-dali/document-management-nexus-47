@@ -12,6 +12,7 @@ module.exports = {
   
   // Detail controllers 
   getIncomingDocument: detailControllers.getIncomingDocument,
+  reindexIncomingDocument: detailControllers.reindexIncomingDocument,
   
   // Management controllers
   createIncomingDocument: managementControllers.createIncomingDocument,

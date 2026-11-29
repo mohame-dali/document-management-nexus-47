@@ -19,6 +19,11 @@ import {
 import { LeaveReason } from '@/services/leaveReasonService';
 import { PersonnelAvatar } from '@/components/hr/PersonnelAvatar';
 import { useDirection } from '@/i18n/useDirection';
+import {
+  localizeDepartmentName,
+  localizeLeaveReason,
+  localizeRoleOrPoste,
+} from '@/utils/hrLocalization';
 import { TableSkeleton } from '@/components/ui/TableSkeleton';
 import { EmptyState } from '@/components/ui/empty-state';
 
@@ -101,22 +106,23 @@ export const AllPersonnelMonthView: React.FC<AllPersonnelMonthViewProps> = ({
     onYearMonthChange(now.getFullYear(), now.getMonth() + 1);
   };
 
+  const uiLang = isRTL ? 'ar' : 'fr';
+
   const getDepartmentName = useCallback(
     (dept: unknown): string => {
       if (!dept) return '-';
       if (typeof dept === 'object' && 'name' in (dept as Record<string, unknown>)) {
-        return String((dept as { name: string }).name);
+        return localizeDepartmentName(String((dept as { name: string }).name), uiLang) || '-';
       }
       const found = departments.find((d) => d._id === String(dept));
-      return found?.name || '-';
+      return found?.name ? localizeDepartmentName(found.name, uiLang) : '-';
     },
-    [departments]
+    [departments, uiLang]
   );
 
   const getMotifLabel = (code: string) => {
     const r = leaveReasons.find((reason) => reason.code === code);
-    if (!r) return code;
-    return isRTL ? r.labelAr : r.labelFr || r.labelAr;
+    return localizeLeaveReason(code, { labelAr: r?.labelAr, labelFr: r?.labelFr }, uiLang);
   };
 
   const sortedRecords = useMemo(() => {
@@ -262,7 +268,7 @@ export const AllPersonnelMonthView: React.FC<AllPersonnelMonthViewProps> = ({
               )}
               {departments.map((dept) => (
                 <SelectItem key={dept._id} value={dept._id} className="text-xs">
-                  {dept.name}
+                  {localizeDepartmentName(dept.name, uiLang)}
                 </SelectItem>
               ))}
             </SelectContent>
@@ -346,7 +352,7 @@ export const AllPersonnelMonthView: React.FC<AllPersonnelMonthViewProps> = ({
                             {p.nom} {p.prenom}
                           </div>
                           <div className="text-[13px] text-slate-700 dark:text-slate-300 font-mono tabular-nums">
-                            {p.poste || p.cin || '-'}
+                            {p.poste ? localizeRoleOrPoste(p.poste, uiLang) : p.cin || '-'}
                           </div>
                         </div>
                       </div>

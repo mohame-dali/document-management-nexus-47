@@ -73,6 +73,7 @@ import DocumentAuditDrawer, { LifecycleFallbackStep } from '@/components/audit/D
 import PersonnelAssociatedToDocument from '@/components/hr/PersonnelAssociatedToDocument';
 import DocumentAIAssistant from '@/components/ai/DocumentAIAssistant';
 import MailLifecycleStepper from '@/components/documents/MailLifecycleStepper';
+import DocumentIndexingStatusBar from '@/components/documents/DocumentIndexingStatusBar';
 
 const ViewOutgoingDocument: React.FC = () => {
   const { id } = useParams<{ id: string }>();
@@ -129,6 +130,7 @@ const ViewOutgoingDocument: React.FC = () => {
   const canEdit = isAdminTuningDesk || isAdmin;
   const canDelete = isAdminTuningDesk || isAdmin;
   const canOrganizeDocuments = (isAdminDepartment || isAdmin) && !isBureauOrdreUser;
+  const canReindex = isAdmin || isAdminDepartment || isAdminTuningDesk || isBureauOrdreUser;
 
   // 1. Fetch main outgoing document
   const { 
@@ -896,6 +898,13 @@ const ViewOutgoingDocument: React.FC = () => {
                 <Calendar className="h-3.5 w-3.5 text-[#2c5282] dark:text-blue-300 shrink-0" />
                 <span>{t('documents.viewOutgoing.badge.issueDate')} <bdi dir={dateDir}>{formatLongDate(document.issueDate, dateLang)}</bdi></span>
               </div>
+
+              <DocumentIndexingStatusBar
+                documentId={document._id}
+                documentType="outgoing"
+                document={document}
+                canReindex={canReindex}
+              />
             </div>
 
             {/* Subject Callout */}

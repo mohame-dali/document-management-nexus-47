@@ -3,6 +3,7 @@ const express = require('express');
 const {
   getIncomingDocuments,
   getIncomingDocument,
+  reindexIncomingDocument,
   createIncomingDocument,
   updateIncomingDocument,
   deleteIncomingDocument,
@@ -88,6 +89,12 @@ router.post('/:id/answer',
   uploadDocument,
   auditDocumentActivity('document_update'), 
   addAnswer
+);
+
+router.post('/:id/reindex',
+  authorize('Admin', 'AdminDepartment', 'AdminTuningDesk'),
+  auditDocumentActivity('document_update'),
+  reindexIncomingDocument
 );
 
 module.exports = router;

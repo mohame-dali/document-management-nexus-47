@@ -7,6 +7,7 @@ import { getDepartments } from '@/services/departmentService';
 import { getOrganizationSettings, OrganizationSettings } from '@/services/organizationSettingsService';
 import { resolveFrontendAttendanceScope } from '@/utils/attendanceScope';
 import { getErrorMessage } from '@/utils/errorMessages';
+import { localizeDepartmentName } from '@/utils/hrLocalization';
 import { Department } from '@/types';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -90,23 +91,24 @@ export const MonthlyAttendanceReport: React.FC = () => {
   );
 
   const scopedDepartmentLabel = useMemo(() => {
+    const uiLang = isAr ? 'ar' : 'fr';
     if (allowAllOption) return undefined;
     const selectedObj = visibleDepartments.find(
       (d) => String(d._id) === String(selectedDepartment)
     );
-    if (selectedObj?.name) return selectedObj.name;
+    if (selectedObj?.name) return localizeDepartmentName(selectedObj.name, uiLang);
     if (visibleDepartments.length > 0) {
-      return visibleDepartments.map((d) => d.name).join(' + ');
+      return visibleDepartments.map((d) => localizeDepartmentName(d.name, uiLang)).join(' + ');
     }
     const activeDeptName =
       typeof currentUser?.activeDepartment === 'object'
         ? (currentUser.activeDepartment as { name?: string })?.name
         : undefined;
-    if (activeDeptName) return activeDeptName;
+    if (activeDeptName) return localizeDepartmentName(activeDeptName, uiLang);
     if (isRHManager) {
       return isAr
-        ? 'الموارد البشرية (RH) + مكتب المدير ومكتب الضبط'
-        : 'RH + Bureau Directeur & BO';
+        ? 'الموارد البشرية + مكتب المدير ومكتب الضبط'
+        : 'Ressources Humaines + Bureau Directeur & Bureau d’Ordre';
     }
     return isAr ? 'القسم المخصص' : 'Département assigné';
   }, [allowAllOption, visibleDepartments, selectedDepartment, currentUser, isRHManager, isAr]);
@@ -340,8 +342,12 @@ export const MonthlyAttendanceReport: React.FC = () => {
                 type="text"
                 disabled
                 value={
-                  (typeof currentUser?.activeDepartment === 'object'
-                    ? (currentUser.activeDepartment as { name?: string })?.name
+                  (typeof currentUser?.activeDepartment === 'object' &&
+                  (currentUser.activeDepartment as { name?: string })?.name
+                    ? localizeDepartmentName(
+                        (currentUser.activeDepartment as { name?: string }).name,
+                        isAr ? 'ar' : 'fr'
+                      )
                     : '') || (isAr ? 'القسم المخصص' : 'Département assigné')
                 }
                 className="h-10 border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/70 text-slate-700 dark:text-slate-300 rounded-lg text-sm cursor-not-allowed"
@@ -372,7 +378,7 @@ export const MonthlyAttendanceReport: React.FC = () => {
                   )}
                   {visibleDepartments.map((dept) => (
                     <SelectItem key={dept._id} value={dept._id}>
-                      {dept.name}
+                      {localizeDepartmentName(dept.name, isAr ? 'ar' : 'fr')}
                     </SelectItem>
                   ))}
                 </SelectContent>

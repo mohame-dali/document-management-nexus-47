@@ -58,6 +58,7 @@ import DocumentAuditDrawer, { LifecycleFallbackStep } from '@/components/audit/D
 import PersonnelAssociatedToDocument from '@/components/hr/PersonnelAssociatedToDocument';
 import DocumentAIAssistant from '@/components/ai/DocumentAIAssistant';
 import MailLifecycleStepper from '@/components/documents/MailLifecycleStepper';
+import DocumentIndexingStatusBar from '@/components/documents/DocumentIndexingStatusBar';
 import { useLanguage } from '@/contexts/LanguageProvider';
 
 const ViewIncomingDocument: React.FC = () => {
@@ -114,6 +115,7 @@ const ViewIncomingDocument: React.FC = () => {
   const canOrganizeDocuments = (isAdminDepartment || isAdmin) && !isBureauOrdreUser;
   const canAssignOrRespond = isAdminDepartment || isAdmin || isAdminTuningDesk;
   const canAssignResponsible = (isAdminDepartment || isAdmin) && !isBureauOrdreUser;
+  const canReindex = isAdmin || isAdminDepartment || isAdminTuningDesk || isBureauOrdreUser;
 
   // 1. Fetch main incoming document
   const { 
@@ -797,6 +799,13 @@ const ViewIncomingDocument: React.FC = () => {
                 <Clock className="h-3.5 w-3.5 text-slate-600 dark:text-slate-300 shrink-0" />
                 <span>{t('documents.viewIncoming.badge.registeredOn', { date: formatDateTime(document.createdAt, dateLang) })}</span>
               </div>
+
+              <DocumentIndexingStatusBar
+                documentId={document._id}
+                documentType="incoming"
+                document={document}
+                canReindex={canReindex}
+              />
             </div>
 
             <div className="space-y-1.5">

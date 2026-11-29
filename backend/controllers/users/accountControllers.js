@@ -1,4 +1,5 @@
 
+const mongoose = require('mongoose');
 const User = require('../../models/User');
 const Personnel = require('../../models/Personnel');
 const ErrorResponse = require('../../utils/errorResponse');
@@ -198,6 +199,54 @@ exports.resetPassword = async (req, res, next) => {
     });
   } catch (err) {
     console.error('Reset password error:', err);
+    next(err);
+  }
+};
+
+// @desc    Unlock a user account locked after consecutive failed login attempts
+// @route   PUT /api/users/:id/unlock
+// @access  Private/Admin
+exports.unlockUser = async (req, res, next) => {
+  try {
+    if (!req.user || req.user.role !== 'Admin') {
+      return next(
+        new ErrorResponse('Not authorized to unlock user accounts', 403)
+      );
+    }
+
+    const targetId = String(req.params.id || '');
+    if (!targetId || !mongoose.Types.ObjectId.isValid(targetId)) {
+      return next(new ErrorResponse('Invalid user ID format', 400));
+    }
+
+    const existing = await User.findOne({
+      _id: targetId,
+      isDeleted: { $ne: true },
+    });
+
+    if (!existing) {
+      return next(
+        new ErrorResponse(`User not found with id of ${targetId}`, 404)
+      );
+    }
+
+    const updatedUser = await User.findOneAndUpdate(
+      { _id: targetId, isDeleted: { $ne: true } },
+      { $set: { failedLoginAttempts: 0, lockUntil: null } },
+      { new: true }
+    )
+      .select('-password')
+      .populate('departments')
+      .populate('activeDepartment')
+      .populate('createdBy', 'username');
+
+    return res.status(200).json({
+      success: true,
+      data: updatedUser,
+      message: 'User account unlocked successfully',
+    });
+  } catch (err) {
+    console.error('Unlock user error:', err);
     next(err);
   }
 };

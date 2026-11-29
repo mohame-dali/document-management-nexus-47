@@ -15,6 +15,8 @@ export interface User {
   isActive: boolean;
   isDeleted?: boolean;
   deletedAt?: string | null;
+  failedLoginAttempts?: number;
+  lockUntil?: string | null;
   createdAt: string;
   personnelId?: string | null;
 }
@@ -64,6 +66,19 @@ export interface Folder {
   documentCount?: number;
 }
 
+export interface DocumentIndexingInfo {
+  overallStatus: 'indexed' | 'pending' | 'failed';
+  ocrStatus: 'pending' | 'processing' | 'completed' | 'failed' | null;
+  ocrError?: string | null;
+  hasOcrText: boolean;
+  hasScannedFile: boolean;
+  ragIndexed: boolean;
+  indexError?: string | null;
+  lastIndexedAt?: string | null;
+  embeddingModel?: string | null;
+  embeddingDimension?: number | null;
+}
+
 export interface IncomingDocument {
   _id: string;
   serialNumber: number;
@@ -83,6 +98,8 @@ export interface IncomingDocument {
   ocrError?: string | null;
   isIndexed?: boolean;
   indexError?: string | null;
+  lastIndexAttempt?: string | null;
+  indexingInfo?: DocumentIndexingInfo;
   status?: string;
   referenceId?: string | null;
   assignedTo: Array<{
@@ -116,6 +133,8 @@ export interface OutgoingDocument {
   ocrError?: string | null;
   isIndexed?: boolean;
   indexError?: string | null;
+  lastIndexAttempt?: string | null;
+  indexingInfo?: DocumentIndexingInfo;
   scannedDocument?: string;
   currentVersion?: number;
   reference?: IncomingDocument | string | null;

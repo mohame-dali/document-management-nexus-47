@@ -1,7 +1,8 @@
-
 const OutgoingDocument = require('../../models/OutgoingDocument');
 const IncomingDocument = require('../../models/IncomingDocument');
+const SemanticIndex = require('../../models/SemanticIndex');
 const ErrorResponse = require('../../utils/errorResponse');
+const { buildIndexingInfo, reindexDocumentRecord } = require('../../utils/documentIndexingHelper');
 const mongoose = require('mongoose');
 
 function extractId(value) {
@@ -16,6 +17,25 @@ function extractId(value) {
     }
   }
   return String(value);
+}
+
+async function findPopulatedOutgoingById(id) {
+  return OutgoingDocument.findById(id)
+    .populate('folder')
+    .populate('reference')
+    .populate('createdBy', 'username');
+}
+
+async function attachOutgoingIndexingInfo(document) {
+  const plain = document.toObject ? document.toObject() : { ...document };
+  const semanticRecord = await SemanticIndex.findOne({
+    documentType: 'outgoing',
+    documentId: document._id,
+  })
+    .select('indexedAt embeddingDimension embeddingModel')
+    .lean();
+  plain.indexingInfo = buildIndexingInfo(plain, semanticRecord);
+  return plain;
 }
 
 // @desc    Get single outgoing document
@@ -43,10 +63,7 @@ exports.getOutgoingDocument = async (req, res, next) => {
 
     console.log('Fetching outgoing document with ID:', documentId);
 
-    const document = await OutgoingDocument.findById(documentId)
-      .populate('folder')
-      .populate('reference')
-      .populate('createdBy', 'username');
+    const document = await findPopulatedOutgoingById(documentId);
 
     if (!document || document.isDeleted) {
       return next(
@@ -60,9 +77,10 @@ exports.getOutgoingDocument = async (req, res, next) => {
     // Director, AdminTuningDesk and Admin have access to all documents
     if (req.user.role === 'Director' || req.user.role === 'AdminTuningDesk' || req.user.role === 'Admin') {
       console.log(`${req.user.role} has full access to all documents`);
+      const payload = await attachOutgoingIndexingInfo(document);
       return res.status(200).json({
         success: true,
-        data: document
+        data: payload
       });
     }
 
@@ -115,12 +133,37 @@ exports.getOutgoingDocument = async (req, res, next) => {
       );
     }
 
+    const payload = await attachOutgoingIndexingInfo(document);
     res.status(200).json({
       success: true,
-      data: document
+      data: payload
     });
   } catch (err) {
     console.error('Error in getOutgoingDocument:', err);
+    next(err);
+  }
+};
+
+// @desc    Retry OCR extraction and semantic RAG indexing on an outgoing document
+// @route   POST /api/outgoing-documents/:id/reindex
+// @access  Private (Admin, AdminDepartment, AdminTuningDesk)
+exports.reindexOutgoingDocument = async (req, res, next) => {
+  try {
+    const result = await reindexDocumentRecord({
+      Model: OutgoingDocument,
+      docType: 'outgoing',
+      documentId: req.params.id,
+      user: req.user,
+      fetchUpdatedDoc: findPopulatedOutgoingById,
+    });
+
+    return res.status(200).json({
+      success: true,
+      data: result.document,
+      indexingInfo: result.indexingInfo,
+    });
+  } catch (err) {
+    console.error('Error in reindexOutgoingDocument:', err);
     next(err);
   }
 };

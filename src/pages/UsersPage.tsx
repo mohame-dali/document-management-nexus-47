@@ -1,7 +1,7 @@
 import React, { useState, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { getUsers, deleteUser, deactivateUser, restoreUser, permanentDeleteUser } from '@/services/userService';
+import { getUsers, deleteUser, deactivateUser, restoreUser, permanentDeleteUser, unlockUser } from '@/services/userService';
 import { getDepartments } from '@/services/departmentService';
 import { 
   Table, 
@@ -39,7 +39,9 @@ import {
   UserX,
   MoreHorizontal,
   Loader2,
-  AlertCircle
+  AlertCircle,
+  Lock,
+  Unlock
 } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '@/contexts/AuthContext';
@@ -215,6 +217,28 @@ const UsersPage: React.FC = () => {
     }
   });
 
+  const unlockMutation = useMutation({
+    mutationFn: unlockUser,
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['users'] });
+      toast.success(t('users.unlock.success'));
+    },
+    onError: (error: unknown) => {
+      console.error('Error unlocking user:', error);
+      const errData =
+        error && typeof error === 'object' && 'response' in error
+          ? (error as { response?: { data?: { message?: string; error?: string } } }).response?.data
+          : undefined;
+      toast.error(errData?.message || errData?.error || t('users.unlock.error'));
+    },
+  });
+
+  const isUserLocked = (user: User): boolean => {
+    if (user.isDeleted || !user.lockUntil) return false;
+    const lockTime = new Date(user.lockUntil).getTime();
+    return Number.isFinite(lockTime) && lockTime > Date.now();
+  };
+
   const handleDeleteClick = (id: string) => {
     setUserToDelete(id);
     setShowDeleteDialog(true);
@@ -299,6 +323,7 @@ const UsersPage: React.FC = () => {
       // Status filter
       if (statusFilter === 'ACTIVE' && !user.isActive) return false;
       if (statusFilter === 'INACTIVE' && user.isActive) return false;
+      if (statusFilter === 'LOCKED' && !isUserLocked(user)) return false;
 
       return true;
     });
@@ -582,6 +607,7 @@ const UsersPage: React.FC = () => {
                 <SelectItem value="ALL" className="text-base py-2 font-medium">{t('users.filters.allStatuses')}</SelectItem>
                 <SelectItem value="ACTIVE" className="text-base py-2">{t('users.filters.activeOnly')}</SelectItem>
                 <SelectItem value="INACTIVE" className="text-base py-2">{t('users.filters.inactiveOnly')}</SelectItem>
+                <SelectItem value="LOCKED" className="text-base py-2">{t('users.filters.lockedOnly')}</SelectItem>
               </SelectContent>
             </Select>
           </div>
@@ -785,14 +811,26 @@ const UsersPage: React.FC = () => {
                           <span>{t('users.status.deleted', 'Supprimé')}</span>
                         </span>
                       ) : (
-                        <span className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold ${
-                          user.isActive 
-                            ? 'bg-emerald-50/90 dark:bg-emerald-950/50 text-emerald-800 dark:text-emerald-200 border border-emerald-200/80 dark:border-emerald-800/70' 
-                            : 'bg-red-50/90 dark:bg-red-950/50 text-red-800 dark:text-red-200 border border-red-200/80 dark:border-red-800/70'
-                        }`}>
-                          <span className={`w-1.5 h-1.5 rounded-full ${user.isActive ? 'bg-emerald-600 dark:bg-emerald-400' : 'bg-red-500 dark:bg-red-400'}`}></span>
-                          <span>{user.isActive ? t('users.status.active') : t('users.status.inactive')}</span>
-                        </span>
+                        <div className="flex flex-wrap items-center gap-1.5">
+                          <span className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold ${
+                            user.isActive 
+                              ? 'bg-emerald-50/90 dark:bg-emerald-950/50 text-emerald-800 dark:text-emerald-200 border border-emerald-200/80 dark:border-emerald-800/70' 
+                              : 'bg-red-50/90 dark:bg-red-950/50 text-red-800 dark:text-red-200 border border-red-200/80 dark:border-red-800/70'
+                          }`}>
+                            <span className={`w-1.5 h-1.5 rounded-full ${user.isActive ? 'bg-emerald-600 dark:bg-emerald-400' : 'bg-red-500 dark:bg-red-400'}`}></span>
+                            <span>{user.isActive ? t('users.status.active') : t('users.status.inactive')}</span>
+                          </span>
+                          {isUserLocked(user) && (
+                            <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-bold bg-amber-100/90 dark:bg-amber-950/60 text-amber-900 dark:text-amber-200 border border-amber-300/80 dark:border-amber-800/70 tabular-nums">
+                              <Lock className="w-3 h-3 text-amber-700 dark:text-amber-300 shrink-0" />
+                              <span>
+                                {t('users.status.lockedBadge', {
+                                  attempts: Math.min(Math.max(user.failedLoginAttempts ?? 5, 5), 5),
+                                })}
+                              </span>
+                            </span>
+                          )}
+                        </div>
                       )}
                     </TableCell>
 
@@ -842,6 +880,27 @@ const UsersPage: React.FC = () => {
                           )
                         ) : (
                           <>
+                            {/* 1-click Admin unlock for locked accounts */}
+                            {isAdmin && isUserLocked(user) && (
+                              <Button
+                                type="button"
+                                variant="outline"
+                                size="sm"
+                                onClick={() => unlockMutation.mutate(user._id)}
+                                disabled={unlockMutation.isPending && unlockMutation.variables === user._id}
+                                aria-label={t('users.unlock.button')}
+                                title={t('users.unlock.tooltip')}
+                                className="h-11 min-h-[44px] px-3 border-amber-300 dark:border-amber-700 bg-amber-50 dark:bg-amber-950/50 text-amber-900 dark:text-amber-200 hover:bg-amber-100 dark:hover:bg-amber-900/60 rounded font-semibold inline-flex items-center gap-1.5 whitespace-nowrap"
+                              >
+                                {unlockMutation.isPending && unlockMutation.variables === user._id ? (
+                                  <Loader2 className="h-4 w-4 animate-spin" />
+                                ) : (
+                                  <Unlock className="h-4 w-4" />
+                                )}
+                                <span>{t('users.unlock.button')}</span>
+                              </Button>
+                            )}
+
                             {/* Edit & Password options */}
                             {canEditUser(user) && (
                               <DropdownMenu>

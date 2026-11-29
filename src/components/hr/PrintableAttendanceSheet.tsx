@@ -2,6 +2,13 @@ import React, { useMemo } from 'react';
 import { Button } from '@/components/ui/button';
 import { Printer } from 'lucide-react';
 import { formatShortDate } from '@/utils/formatDate';
+import {
+  HrUiLanguage,
+  localizeDepartmentName,
+  localizeLeaveReason,
+  localizeMonthName,
+  localizeRoleOrPoste,
+} from '@/utils/hrLocalization';
 import './PrintableAttendanceSheet.css';
 
 export interface MonthlyDayEntry {
@@ -161,6 +168,8 @@ export const PrintableAttendanceSheet: React.FC<PrintableAttendanceSheetProps> =
     return `${baseOrigin}${cleanPath}`;
   }, [organization?.logoAdministration]);
 
+  const uiLang: HrUiLanguage = isAr ? 'ar' : 'fr';
+
   const legendItems = useMemo(() => {
     const items: Array<{ symbol: string; labelAr: string }> = [{ symbol: 'ح', labelAr: 'حاضر' }];
     const seen = new Set<string>(['ح']);
@@ -169,7 +178,14 @@ export const PrintableAttendanceSheet: React.FC<PrintableAttendanceSheetProps> =
       leaveReasons.forEach((lr) => {
         if (!seen.has(lr.symbol)) {
           seen.add(lr.symbol);
-          items.push({ symbol: lr.symbol, labelAr: lr.labelAr });
+          items.push({
+            symbol: lr.symbol,
+            labelAr: localizeLeaveReason(
+              lr.code,
+              { labelAr: lr.labelAr, labelFr: lr.labelFr },
+              'ar'
+            ),
+          });
         }
       });
     } else {
@@ -184,11 +200,11 @@ export const PrintableAttendanceSheet: React.FC<PrintableAttendanceSheetProps> =
     return items;
   }, [leaveReasons]);
 
-  const monthNameAr = ARABIC_MONTH_NAMES[month] || String(month);
-  const monthNameFr = FRENCH_MONTH_NAMES[month] || String(month);
+  const monthNameAr = localizeMonthName(month, 'ar') || ARABIC_MONTH_NAMES[month] || String(month);
+  const monthNameFr = localizeMonthName(month, 'fr') || FRENCH_MONTH_NAMES[month] || String(month);
   const printedDateStr = useMemo(() => formatShortDate(new Date()), []);
   const displayDepartmentName =
-    department?.name ||
+    (department?.name ? localizeDepartmentName(department.name, uiLang) : '') ||
     scopedDepartmentLabel ||
     (isAr ? 'جميع الأقسام والمصالح' : 'Tous les départements');
 
@@ -390,7 +406,8 @@ export const PrintableAttendanceSheet: React.FC<PrintableAttendanceSheetProps> =
               ) : (
                 records.map((item, idx) => {
                   const p = item.personnel;
-                  const subtitle = p.posteActuel || p.poste || p.cin || '';
+                  const rawPoste = p.posteActuel || p.poste || '';
+                  const subtitle = rawPoste ? localizeRoleOrPoste(rawPoste, uiLang) : (p.cin || '');
                   const absencesCount = item.totals.absenceInjustifiee + item.totals.otherAbsence;
 
                   return (
@@ -419,8 +436,15 @@ export const PrintableAttendanceSheet: React.FC<PrintableAttendanceSheetProps> =
                         const isHoliday = holidaySet.has(day);
                         const isNonWorking = isWeekend || isHoliday;
 
+                        const localizedMotif = entry
+                          ? localizeLeaveReason(
+                              entry.motif,
+                              { labelAr: entry.motifLabelAr, labelFr: entry.motifLabelFr },
+                              uiLang
+                            )
+                          : '';
                         const tooltip = entry
-                          ? `${entry.statut === 'present' ? (isAr ? 'حاضر' : 'Présent') : entry.motifLabelAr || entry.motif || (isAr ? 'غائب' : 'Absent')}${
+                          ? `${entry.statut === 'present' ? (isAr ? 'حاضر' : 'Présent') : localizedMotif}${
                               entry.heureArrivee ? ` - ${entry.heureArrivee}` : ''
                             }`
                           : undefined;

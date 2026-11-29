@@ -24,6 +24,7 @@ module.exports = {
   // Account controllers
   deactivateUser: accountControllers.deactivateUser,
   resetPassword: accountControllers.resetPassword,
+  unlockUser: accountControllers.unlockUser,
   
   // Photo controllers
   uploadPhoto: photoControllers.uploadPhoto

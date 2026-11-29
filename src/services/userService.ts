@@ -176,6 +176,17 @@ export const resetUserPassword = async (id: string, newPassword?: string): Promi
   }
 };
 
+// Unlock user account locked after failed login attempts
+export const unlockUser = async (id: string): Promise<User> => {
+  try {
+    const response = await api.put(`/users/${id}/unlock`);
+    return response.data.data || response.data;
+  } catch (error) {
+    console.error('Error unlocking user:', error);
+    throw error;
+  }
+};
+
 // Update user password function (new)
 export const updateUserPassword = async (id: string, newPassword: string): Promise<void> => {
   try {

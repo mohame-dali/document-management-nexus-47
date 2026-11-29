@@ -59,6 +59,7 @@ import { Link } from 'react-router-dom';
 import { ArrowRight, ArrowLeft } from 'lucide-react';
 import { getErrorMessage } from '@/utils/errorMessages';
 import { formatDateWithWeekday, formatShortDate } from '@/utils/formatDate';
+import { localizeDepartmentName, localizeLeaveReason } from '@/utils/hrLocalization';
 
 export const AttendanceDeclarationsPage: React.FC = () => {
   const { currentUser } = useAuth();
@@ -383,10 +384,15 @@ export const AttendanceDeclarationsPage: React.FC = () => {
     }
     const lrId = typeof decl.leaveReasonId === 'object' && decl.leaveReasonId !== null ? (decl.leaveReasonId as LeaveReason)._id : decl.leaveReasonId;
     const found = leaveReasons.find((r) => r.code === decl.motif || r._id === lrId);
+    const label = localizeLeaveReason(
+      decl.motif,
+      { labelAr: found?.labelAr, labelFr: found?.labelFr },
+      isRTL ? 'ar' : 'fr'
+    );
     return (
       <span className="inline-flex items-center gap-1 text-amber-800 dark:text-amber-300 font-medium">
         <UserX className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400" />
-        {found ? (isRTL ? found.labelAr : found.labelFr || found.labelAr) : decl.motif || (isRTL ? 'غياب مبرر' : 'Absence')}
+        {label}
       </span>
     );
   };
@@ -555,7 +561,7 @@ export const AttendanceDeclarationsPage: React.FC = () => {
                 )}
                 {(allowAllOption ? departments : visibleDepartments).map((dept) => (
                   <SelectItem key={dept._id} value={dept._id}>
-                    {dept.name}
+                    {localizeDepartmentName(dept.name, isRTL ? 'ar' : 'fr')}
                   </SelectItem>
                 ))}
               </SelectContent>
@@ -640,7 +646,7 @@ export const AttendanceDeclarationsPage: React.FC = () => {
                             </div>
                             <div className="text-xs text-slate-700 dark:text-slate-300 flex items-center gap-2">
                               {pers?.matricule && <span className="tabular-nums">{pers.matricule}</span>}
-                              {dept?.name && <span>• {dept.name}</span>}
+                              {dept?.name && <span>• {localizeDepartmentName(dept.name, isRTL ? 'ar' : 'fr')}</span>}
                             </div>
                           </div>
                         </div>
@@ -964,7 +970,11 @@ export const AttendanceDeclarationsPage: React.FC = () => {
                     <SelectContent dir={dir}>
                       {leaveReasons.map((r) => (
                         <SelectItem key={r._id} value={r.code}>
-                          {r.labelAr}
+                          {localizeLeaveReason(
+                            r.code,
+                            { labelAr: r.labelAr, labelFr: r.labelFr },
+                            isRTL ? 'ar' : 'fr'
+                          )}
                         </SelectItem>
                       ))}
                     </SelectContent>

@@ -1,6 +1,8 @@
+import { HrUiLanguage, localizeDepartmentName } from '@/utils/hrLocalization';
+
 /**
- * Maps department IDs to their Arabic labels based on 
- * OrganizationSettings roles.
+ * Maps department IDs to their localized labels based on
+ * OrganizationSettings roles and HR localization dictionary.
  */
 
 interface DepartmentLike {
@@ -26,45 +28,51 @@ const extractId = (val: unknown): string => {
 };
 
 /**
- * Get the Arabic label for a department.
+ * Get the localized label for a department.
  * Priority:
- *   1. If department is BO → "مكتب الضبط"
- *   2. If department is Direction → "الإدارة العامة"
- *   3. If department is RH → "الموارد البشرية"
- *   4. Otherwise → dept.name (raw name)
+ *   1. If department is BO → "مكتب الضبط" / "Bureau d'Ordre"
+ *   2. If department is Direction → "الإدارة العامة" / "Direction Générale"
+ *   3. If department is RH → "الموارد البشرية" / "Ressources Humaines"
+ *   4. Otherwise → localizeDepartmentName(dept.name, lang)
  */
 export function getDepartmentLabel(
   department: DepartmentLike | string | null | undefined,
-  settings: OrgSettingsLike | null | undefined
+  settings: OrgSettingsLike | null | undefined,
+  lang: HrUiLanguage = 'ar'
 ): string {
   if (!department) return '—';
 
   // If department is just an ID string without name
   if (typeof department === 'string') {
-    if (!settings) return department;
     const id = department.toString();
-    if (id === extractId(settings.bureauOrdreDepartmentId)) return 'مكتب الضبط';
-    if (id === extractId(settings.bureauDirecteurDepartmentId)) return 'الإدارة العامة';
-    if (id === extractId(settings.rhDepartmentId)) return 'الموارد البشرية';
-    return department;
+    if (settings) {
+      if (id === extractId(settings.bureauOrdreDepartmentId)) {
+        return lang === 'ar' ? 'مكتب الضبط' : "Bureau d'Ordre";
+      }
+      if (id === extractId(settings.bureauDirecteurDepartmentId)) {
+        return lang === 'ar' ? 'الإدارة العامة' : 'Direction Générale';
+      }
+      if (id === extractId(settings.rhDepartmentId)) {
+        return lang === 'ar' ? 'الموارد البشرية' : 'Ressources Humaines';
+      }
+    }
+    return localizeDepartmentName(department, lang) || department;
   }
 
   const id = extractId(department._id);
-  const rawName = department.name || '—';
+  const rawName = department.name || '';
 
-  if (!settings) return rawName;
+  if (settings) {
+    if (id && id === extractId(settings.bureauOrdreDepartmentId)) {
+      return lang === 'ar' ? 'مكتب الضبط' : "Bureau d'Ordre";
+    }
+    if (id && id === extractId(settings.bureauDirecteurDepartmentId)) {
+      return lang === 'ar' ? 'الإدارة العامة' : 'Direction Générale';
+    }
+    if (id && id === extractId(settings.rhDepartmentId)) {
+      return lang === 'ar' ? 'الموارد البشرية' : 'Ressources Humaines';
+    }
+  }
 
-  // Match against org settings
-  if (id && id === extractId(settings.bureauOrdreDepartmentId)) {
-    return 'مكتب الضبط';
-  }
-  if (id && id === extractId(settings.bureauDirecteurDepartmentId)) {
-    return 'الإدارة العامة';
-  }
-  if (id && id === extractId(settings.rhDepartmentId)) {
-    return 'الموارد البشرية';
-  }
-
-  // Fallback: use raw name
-  return rawName;
+  return localizeDepartmentName(rawName, lang) || '—';
 }

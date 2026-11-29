@@ -21,6 +21,11 @@ import { formatDateWithWeekday } from '@/utils/formatDate';
 import { getErrorMessage } from '@/utils/errorMessages';
 import { resolveFrontendAttendanceScope } from '@/utils/attendanceScope';
 import {
+  localizeDepartmentName,
+  localizeLeaveReason,
+  localizeRoleOrPoste,
+} from '@/utils/hrLocalization';
+import {
   Calendar,
   Building2,
   Users,
@@ -848,9 +853,12 @@ export const AttendancePage: React.FC = () => {
               <div className="h-9 px-3 border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/70 text-slate-700 dark:text-slate-300 rounded-lg text-xs flex items-center gap-2">
                 <Building2 className="h-3.5 w-3.5 shrink-0" />
                 <span className="truncate">
-                  {typeof currentUser?.activeDepartment === 'object'
-                    ? (currentUser.activeDepartment as { name?: string })?.name ||
-                      (isRTL ? 'القسم المخصص' : 'Département assigné')
+                  {typeof currentUser?.activeDepartment === 'object' &&
+                  (currentUser.activeDepartment as { name?: string })?.name
+                    ? localizeDepartmentName(
+                        (currentUser.activeDepartment as { name?: string }).name,
+                        isRTL ? 'ar' : 'fr'
+                      )
                     : isRTL
                     ? 'القسم المخصص'
                     : 'Département assigné'}
@@ -882,7 +890,7 @@ export const AttendancePage: React.FC = () => {
                   )}
                   {visibleDepartments.map((d) => (
                     <SelectItem key={d._id} value={d._id}>
-                      {d.name}
+                      {localizeDepartmentName(d.name, isRTL ? 'ar' : 'fr')}
                     </SelectItem>
                   ))}
                 </SelectContent>
@@ -968,14 +976,16 @@ export const AttendancePage: React.FC = () => {
                           {row.personnel.poste && (
                             <>
                               {row.personnel.cin && <span>·</span>}
-                              <span className="truncate max-w-[180px]">{row.personnel.poste}</span>
+                              <span className="truncate max-w-[180px]">
+                                {localizeRoleOrPoste(row.personnel.poste, isRTL ? 'ar' : 'fr')}
+                              </span>
                             </>
                           )}
                           {row.personnel.activeDepartment && (
                             <>
                               <span>·</span>
                               <span className="text-slate-700 dark:text-slate-300 font-medium">
-                                {row.personnel.activeDepartment.name}
+                                {localizeDepartmentName(row.personnel.activeDepartment.name, isRTL ? 'ar' : 'fr')}
                               </span>
                             </>
                           )}
@@ -1127,7 +1137,11 @@ export const AttendancePage: React.FC = () => {
                             <SelectContent className="max-h-60" dir={dir}>
                               {reasonsPool.map((lr) => (
                                 <SelectItem key={lr._id} value={lr.code} className="text-xs py-1.5">
-                                  {isRTL ? lr.labelAr : lr.labelFr || lr.labelAr}
+                                  {localizeLeaveReason(
+                                    lr.code,
+                                    { labelAr: lr.labelAr, labelFr: lr.labelFr },
+                                    isRTL ? 'ar' : 'fr'
+                                  )}
                                 </SelectItem>
                               ))}
                             </SelectContent>

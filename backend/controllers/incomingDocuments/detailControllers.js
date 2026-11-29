@@ -1,7 +1,33 @@
 const IncomingDocument = require('../../models/IncomingDocument');
 const OrganizationSettings = require('../../models/OrganizationSettings');
+const SemanticIndex = require('../../models/SemanticIndex');
 const ErrorResponse = require('../../utils/errorResponse');
+const { buildIndexingInfo, reindexDocumentRecord } = require('../../utils/documentIndexingHelper');
 const mongoose = require('mongoose');
+
+async function findPopulatedIncomingById(id) {
+  return IncomingDocument.findById(id)
+    .populate('assignedTo.id')
+    .populate({
+      path: 'responsibleUser',
+      select: 'username role photo personnelId',
+      populate: { path: 'personnelId', select: 'nom prenom poste' }
+    })
+    .populate('answer')
+    .populate('folder');
+}
+
+async function attachIncomingIndexingInfo(document) {
+  const plain = document.toObject ? document.toObject() : { ...document };
+  const semanticRecord = await SemanticIndex.findOne({
+    documentType: 'incoming',
+    documentId: document._id,
+  })
+    .select('indexedAt embeddingDimension embeddingModel')
+    .lean();
+  plain.indexingInfo = buildIndexingInfo(plain, semanticRecord);
+  return plain;
+}
 
 // @desc    Get single incoming document
 // @route   GET /api/incoming-documents/:id
@@ -25,15 +51,7 @@ exports.getIncomingDocument = async (req, res, next) => {
       );
     }
     
-    const document = await IncomingDocument.findById(documentId)
-      .populate('assignedTo.id')
-      .populate({
-        path: 'responsibleUser',
-        select: 'username role photo personnelId',
-        populate: { path: 'personnelId', select: 'nom prenom poste' }
-      })
-      .populate('answer') // This will populate the full outgoing document
-      .populate('folder');
+    const document = await findPopulatedIncomingById(documentId);
     
     if (!document || document.isDeleted) {
       return next(
@@ -43,9 +61,10 @@ exports.getIncomingDocument = async (req, res, next) => {
     
     // Director, Admin and AdminTuningDesk have access to all documents
     if (req.user.role === 'Director' || req.user.role === 'Admin' || req.user.role === 'AdminTuningDesk') {
+      const payload = await attachIncomingIndexingInfo(document);
       return res.status(200).json({
         success: true,
-        data: document
+        data: payload
       });
     }
     
@@ -65,9 +84,10 @@ exports.getIncomingDocument = async (req, res, next) => {
           : null;
 
         if (bureauOrdreId && userActiveDeptId === bureauOrdreId) {
+          const payload = await attachIncomingIndexingInfo(document);
           return res.status(200).json({
             success: true,
-            data: document
+            data: payload
           });
         }
 
@@ -93,9 +113,10 @@ exports.getIncomingDocument = async (req, res, next) => {
         );
       }
 
+      const payload = await attachIncomingIndexingInfo(document);
       return res.status(200).json({
         success: true,
-        data: document
+        data: payload
       });
     }
     
@@ -104,6 +125,30 @@ exports.getIncomingDocument = async (req, res, next) => {
     );
   } catch (err) {
     console.error('Error in getIncomingDocument:', err);
+    next(err);
+  }
+};
+
+// @desc    Retry OCR extraction and semantic RAG indexing on an incoming document
+// @route   POST /api/incoming-documents/:id/reindex
+// @access  Private (Admin, AdminDepartment, AdminTuningDesk)
+exports.reindexIncomingDocument = async (req, res, next) => {
+  try {
+    const result = await reindexDocumentRecord({
+      Model: IncomingDocument,
+      docType: 'incoming',
+      documentId: req.params.id,
+      user: req.user,
+      fetchUpdatedDoc: findPopulatedIncomingById,
+    });
+
+    return res.status(200).json({
+      success: true,
+      data: result.document,
+      indexingInfo: result.indexingInfo,
+    });
+  } catch (err) {
+    console.error('Error in reindexIncomingDocument:', err);
     next(err);
   }
 };

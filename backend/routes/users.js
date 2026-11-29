@@ -11,6 +11,7 @@ const {
   permanentDeleteUser,
   deactivateUser,
   resetPassword,
+  unlockUser,
   uploadPhoto
 } = require('../controllers/users');
 const { getOnlineUsers, heartbeat } = require('../controllers/users/onlineControllers');
@@ -87,6 +88,12 @@ router.put('/:id/resetpassword',
   authorize('Admin'),
   auditDocumentActivity('user_update'), 
   resetPassword
+);
+
+router.put('/:id/unlock',
+  authorize('Admin'),
+  auditDocumentActivity('user_update'),
+  unlockUser
 );
 
 router.put('/:id/password', 

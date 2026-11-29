@@ -1,5 +1,5 @@
 import axios from 'axios';
-import { IncomingDocument, OutgoingDocument } from '@/types';
+import { DocumentIndexingInfo, IncomingDocument, OutgoingDocument } from '@/types';
 
 const API_URL = import.meta.env.VITE_API_URL || '/api';
 
@@ -464,6 +464,16 @@ export const assignIncomingToFolder = async (documentId: string, folderId: strin
   }
 };
 
+export const reindexIncomingDocument = async (
+  documentId: string
+): Promise<{ data: IncomingDocument; indexingInfo?: DocumentIndexingInfo }> => {
+  const response = await api.post(`/incoming-documents/${documentId}/reindex`);
+  return {
+    data: response.data.data || response.data,
+    indexingInfo: response.data.indexingInfo,
+  };
+};
+
 // Outgoing Documents API calls with server-side filters, sort & pagination
 export const getOutgoingDocuments = async (filters?: { 
   department?: string; 
@@ -609,6 +619,16 @@ export const assignOutgoingToFolder = async (documentId: string, folderId: strin
     console.error(`Error assigning outgoing document ${documentId} to folder:`, error);
     throw error;
   }
+};
+
+export const reindexOutgoingDocument = async (
+  documentId: string
+): Promise<{ data: OutgoingDocument; indexingInfo?: DocumentIndexingInfo }> => {
+  const response = await api.post(`/outgoing-documents/${documentId}/reindex`);
+  return {
+    data: response.data.data || response.data,
+    indexingInfo: response.data.indexingInfo,
+  };
 };
 
 // Backward compatibility functions for existing code

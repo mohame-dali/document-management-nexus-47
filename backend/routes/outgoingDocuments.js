@@ -3,6 +3,7 @@ const express = require('express');
 const {
   getOutgoingDocuments,
   getOutgoingDocument,
+  reindexOutgoingDocument,
   createOutgoingDocument,
   updateOutgoingDocument,
   deleteOutgoingDocument,
@@ -65,6 +66,12 @@ router.put('/:id/folder',
   checkDepartmentAccess(),
   auditDocumentActivity('document_moved_to_folder'), 
   assignToFolder
+);
+
+router.post('/:id/reindex',
+  authorize('Admin', 'AdminDepartment', 'AdminTuningDesk'),
+  auditDocumentActivity('document_update'),
+  reindexOutgoingDocument
 );
 
 module.exports = router;
