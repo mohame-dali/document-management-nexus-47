@@ -2,6 +2,7 @@ const mongoose = require('mongoose');
 
 const SYSTEM_MOTIFS = [
   'conge_annuel',
+  'conge_mensuel',
   'absence_injustifiee',
   'recuperation',
   'conge_exceptionnel',
@@ -14,7 +15,8 @@ const SYSTEM_MOTIFS = [
   'detachement_externe',
   'disponibilite',
   'greve',
-  'sans_solde'
+  'sans_solde',
+  'conge_sans_solde'
 ];
 
 const attendanceSchema = new mongoose.Schema({

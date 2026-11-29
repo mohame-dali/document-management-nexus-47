@@ -28,6 +28,7 @@ import {
   Printer,
   Building2,
   History,
+  CalendarDays,
 } from 'lucide-react';
 import { formatLongDate } from '@/utils/formatDate';
 import PersonnelDocumentsList from '@/components/hr/PersonnelDocumentsList';
@@ -296,6 +297,15 @@ export const PersonnelDetailPage: React.FC = () => {
           >
             {isRTL ? <ArrowRight className="w-5 h-5" /> : <ArrowLeft className="w-5 h-5" />}
             <span>العودة للقائمة</span>
+          </Button>
+
+          <Button
+            variant="outline"
+            onClick={() => navigate(`/dashboard/hr/personnel/${personnel._id}/calendar`)}
+            className="h-11 px-4 text-base font-semibold text-[#2c5282] dark:text-sky-300 border-slate-300 dark:border-slate-700 hover:bg-sky-50/70 dark:hover:bg-sky-950/40 rounded-lg flex items-center gap-2 whitespace-nowrap shrink-0"
+          >
+            <CalendarDays className="w-5 h-5" />
+            <span>{isRTL ? 'التقويم السنوي' : 'Calendrier annuel'}</span>
           </Button>
 
           <Button

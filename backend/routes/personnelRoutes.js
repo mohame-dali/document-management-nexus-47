@@ -13,6 +13,12 @@ const {
   uploadPersonnelPhotoFile
 } = require('../controllers/personnelController');
 
+const {
+  getPersonnelAnnualCalendar,
+  planPersonnelLeaveRange,
+  clearPersonnelLeaveRange
+} = require('../controllers/hr/annualCalendarController');
+
 const { protect, authorize, checkRHAccess } = require('../middleware/auth');
 const { uploadPersonnelPhoto } = require('../middleware/upload');
 
@@ -30,6 +36,17 @@ router.get('/personnel/en-attente', checkRHAccess, getPersonnelEnAttente);
 
 // Lier un compte utilisateur à une fiche de personnel (LOT 7bis)
 router.post('/personnel/:personnelId/link-user', authorize('Admin', 'AdminDepartment'), checkRHAccess, linkUserToPersonnel);
+
+// Calendrier annuel et planification multi-jours d'un employé (contrôle périmètre RH/département dans le contrôleur)
+router.get(
+  '/personnel/:id/annual-calendar',
+  authorize('Admin', 'Director', 'Directeur', 'AdminDepartment'),
+  getPersonnelAnnualCalendar
+);
+router
+  .route('/personnel/:id/plan-leave')
+  .post(authorize('Admin', 'Director', 'Directeur', 'AdminDepartment'), planPersonnelLeaveRange)
+  .delete(authorize('Admin', 'Director', 'Directeur', 'AdminDepartment'), clearPersonnelLeaveRange);
 
 // Téléversement de photo pour une fiche de personnel (réservé RH - placé avant /personnel/:id)
 router.put(

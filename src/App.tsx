@@ -56,6 +56,7 @@ import BackupSettingsPage from './pages/settings/BackupSettingsPage';
 import PersonnelListPage from './pages/hr/PersonnelListPage';
 import PersonnelFormPage from './pages/hr/PersonnelFormPage';
 import PersonnelDetailPage from './pages/hr/PersonnelDetailPage';
+import EmployeeAnnualCalendarPage from './pages/hr/EmployeeAnnualCalendarPage';
 import MyProfilePage from './pages/hr/MyProfilePage';
 import LeaveReasonsManagementPage from './pages/hr/LeaveReasonsManagementPage';
 import AttendancePage from './pages/hr/AttendancePage';
@@ -264,6 +265,7 @@ function App() {
                             </ProtectedRoute>
                           } />
                           <Route path="personnel/:id" element={<PersonnelDetailPage />} />
+                          <Route path="personnel/:id/calendar" element={<EmployeeAnnualCalendarPage />} />
                           <Route path="personnel/:id/edit" element={
                             <ProtectedRoute allowedRoles={['Admin', 'AdminDepartment']}>
                               <PersonnelFormPage />

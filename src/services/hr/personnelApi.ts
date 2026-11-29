@@ -1,5 +1,7 @@
 import axios from 'axios';
 import { Personnel, PersonnelFilters, PersonnelListResponse, PersonnelDocument } from '@/types/hr';
+import { AttendanceEntryDetails, AttendanceRecord } from '@/services/attendanceService';
+import { LeaveReason } from '@/services/leaveReasonService';
 
 const API_URL = import.meta.env.VITE_API_URL || '/api';
 
@@ -228,4 +230,91 @@ export const setRhDepartment = async (data: {
     throw error;
   }
 };
+
+export interface AnnualCalendarSummary {
+  totalDays: number;
+  usedDays: number;
+  plannedDays: number;
+  remainingDays: number;
+  presentDays: number;
+  lateDays: number;
+  missionDays: number;
+  serviceDays: number;
+  formationDays: number;
+  absentDays: number;
+  byMotif: Record<string, number>;
+}
+
+export interface AnnualCalendarPersonnelInfo {
+  _id: string;
+  nom: string;
+  prenom: string;
+  cin?: string;
+  matricule?: string;
+  grade?: string;
+  poste?: string;
+  posteActuel?: string;
+  photo?: string;
+  statut: string;
+  activeDepartment?: { _id: string; name: string; code?: string } | null;
+}
+
+export interface AnnualCalendarSettings {
+  annee: number;
+  soldeAnnuelDefaut: number;
+  motifsDeductibles: string[];
+  joursWeekend: number[];
+  joursFeries: Array<{ date: string; libelle?: string; description?: string }>;
+}
+
+export interface AnnualCalendarData {
+  personnel: AnnualCalendarPersonnelInfo;
+  year: number;
+  settings: AnnualCalendarSettings;
+  leaveReasons: LeaveReason[];
+  summary: AnnualCalendarSummary;
+  records: AttendanceRecord[];
+}
+
+export interface PlanLeaveRangePayload {
+  startDate: string;
+  endDate: string;
+  status: 'leave' | 'mission' | 'absent' | 'present' | 'late';
+  reason?: string;
+  leaveReasonId?: string | null;
+  note?: string;
+  heureArrivee?: string;
+  detailsMotif?: AttendanceEntryDetails;
+  skipWeekends?: boolean;
+}
+
+export const getPersonnelAnnualCalendar = async (
+  personnelId: string,
+  year: number
+): Promise<AnnualCalendarData> => {
+  const response = await api.get(`/personnel/${personnelId}/annual-calendar`, {
+    params: { year },
+  });
+  return response.data.data;
+};
+
+export const planPersonnelLeaveRange = async (
+  personnelId: string,
+  payload: PlanLeaveRangePayload
+): Promise<{ success: boolean; count: number; skippedCount: number; savedDates: string[] }> => {
+  const response = await api.post(`/personnel/${personnelId}/plan-leave`, payload);
+  return response.data;
+};
+
+export const clearPersonnelLeaveRange = async (
+  personnelId: string,
+  startDate: string,
+  endDate?: string
+): Promise<{ success: boolean; deletedCount: number }> => {
+  const response = await api.delete(`/personnel/${personnelId}/plan-leave`, {
+    params: { startDate, endDate: endDate || startDate },
+  });
+  return response.data;
+};
+
 

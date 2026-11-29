@@ -43,6 +43,7 @@ import {
   Briefcase,
   Loader2,
   FileText,
+  CalendarDays,
 } from 'lucide-react';
 import { DailyAttendancePrintModal } from '@/components/hr/DailyAttendancePrintModal';
 import {
@@ -1109,7 +1110,13 @@ export const AttendancePage: React.FC = () => {
                       <div className="min-w-0">
                         <div className="flex items-center gap-2">
                           <h3 className="text-sm font-bold text-slate-900 dark:text-slate-100 truncate">
-                            {row.personnel.nom} {row.personnel.prenom}
+                            <Link
+                              to={`/dashboard/hr/personnel/${row.personnel._id}/calendar`}
+                              className="hover:text-[#2c5282] dark:hover:text-sky-400 hover:underline transition-colors"
+                              title={isRTL ? 'التقويم السنوي والإجازات' : 'Calendrier annuel & congés'}
+                            >
+                              {row.personnel.nom} {row.personnel.prenom}
+                            </Link>
                           </h3>
 
                           {saveStatus === 'saving' ? (
@@ -1272,6 +1279,20 @@ export const AttendancePage: React.FC = () => {
                         }`}
                       >
                         <MessageSquare className="h-4 w-4" />
+                      </Button>
+
+                      {/* Annual Calendar Link */}
+                      <Button
+                        asChild
+                        variant="ghost"
+                        size="sm"
+                        title={isRTL ? 'التقويم السنوي والإجازات' : 'Calendrier annuel & congés'}
+                        aria-label={isRTL ? 'التقويم السنوي والإجازات' : 'Calendrier annuel & congés'}
+                        className="h-8 w-8 p-0 rounded-md shrink-0 text-[#2c5282] dark:text-sky-300 hover:bg-sky-50 dark:hover:bg-sky-950/50"
+                      >
+                        <Link to={`/dashboard/hr/personnel/${row.personnel._id}/calendar`}>
+                          <CalendarDays className="h-4 w-4" />
+                        </Link>
                       </Button>
                     </div>
                   </div>

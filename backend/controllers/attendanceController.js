@@ -10,6 +10,7 @@ const { extractId, resolveAttendanceDepartmentScope } = require('../utils/attend
 // 4 Motifs par défaut qui impactent le solde annuel de 45 jours
 const DEFAULT_DEDUCTIBLE_MOTIFS = [
   'conge_annuel',
+  'conge_mensuel',
   'absence_injustifiee',
   'recuperation',
   'conge_exceptionnel'
@@ -17,6 +18,7 @@ const DEFAULT_DEDUCTIBLE_MOTIFS = [
 
 const SYSTEM_MOTIFS = [
   'conge_annuel',
+  'conge_mensuel',
   'absence_injustifiee',
   'recuperation',
   'conge_exceptionnel',
@@ -29,7 +31,8 @@ const SYSTEM_MOTIFS = [
   'detachement_externe',
   'disponibilite',
   'greve',
-  'sans_solde'
+  'sans_solde',
+  'conge_sans_solde'
 ];
 
 const toTrimmedString = (value) => (typeof value === 'string' ? value.trim() : '');

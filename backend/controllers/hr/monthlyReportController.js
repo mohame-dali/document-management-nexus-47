@@ -16,6 +16,7 @@ const getDayCodeSymbol = (statut, motif) => {
 
   const symbolMap = {
     conge_annuel: 'ع.س',
+    conge_mensuel: 'ع.ش',
     conge_maladie: 'م',
     conge_exceptionnel: 'ع.إ',
     conge_maternite: 'أ',
@@ -28,7 +29,8 @@ const getDayCodeSymbol = (statut, motif) => {
     detachement_externe: 'إل',
     disponibilite: 'إس.ت',
     greve: 'إض',
-    sans_solde: 'ب.ر'
+    sans_solde: 'ب.ر',
+    conge_sans_solde: 'ب.ر'
   };
 
   return symbolMap[motif] || 'غ';

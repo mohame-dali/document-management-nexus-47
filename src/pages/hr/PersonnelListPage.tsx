@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, Link } from 'react-router-dom';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { getPersonnelList, deletePersonnel, getOrganizationSettings } from '@/services/hr/personnelApi';
 import { getDepartments } from '@/services/departmentService';
@@ -56,6 +56,7 @@ import {
   CheckCircle,
   AlertCircle,
   Clock,
+  CalendarDays,
 } from 'lucide-react';
 import { toast } from 'sonner';
 import { InlineCreateUserModal } from '@/components/hr/InlineCreateUserModal';
@@ -429,7 +430,13 @@ export const PersonnelListPage: React.FC = () => {
                             size="sm"
                           />
                           <div>
-                            <div>{p.nom} {p.prenom}</div>
+                            <Link
+                              to={`/dashboard/hr/personnel/${p._id}/calendar`}
+                              className="hover:text-[#2c5282] dark:hover:text-sky-400 hover:underline transition-colors"
+                              title={isRTL ? 'فتح التقويم السنوي وتخطيط الإجازات' : 'Ouvrir le calendrier annuel'}
+                            >
+                              {p.nom} {p.prenom}
+                            </Link>
                             {p.telephone && (
                               <div className="text-xs text-slate-700 dark:text-slate-300 font-normal tabular-nums" dir="ltr">
                                 {p.telephone}
@@ -492,6 +499,18 @@ export const PersonnelListPage: React.FC = () => {
                       {/* Actions */}
                       <TableCell className="py-3 px-4 text-center">
                         <div className="flex items-center justify-center gap-1.5">
+                          {/* التقويم السنوي والإجازات */}
+                          <Button
+                            variant="ghost"
+                            size="sm"
+                            onClick={() => navigate(`/dashboard/hr/personnel/${p._id}/calendar`)}
+                            title={isRTL ? 'التقويم السنوي والإجازات' : 'Calendrier annuel & congés'}
+                            aria-label={isRTL ? 'التقويم السنوي والإجازات' : 'Calendrier annuel & congés'}
+                            className="h-11 w-11 p-0 text-[#2c5282] dark:text-sky-300 hover:text-[#1e3a5f] hover:bg-sky-50/90 dark:hover:bg-sky-950/50 rounded-lg"
+                          >
+                            <CalendarDays className="w-4 h-4" />
+                          </Button>
+
                           {/* Voir détail */}
                           <Button
                             variant="ghost"
