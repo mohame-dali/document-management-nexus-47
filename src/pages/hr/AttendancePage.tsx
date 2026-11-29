@@ -42,7 +42,9 @@ import {
   MessageSquare,
   Briefcase,
   Loader2,
+  FileText,
 } from 'lucide-react';
+import { DailyAttendancePrintModal } from '@/components/hr/DailyAttendancePrintModal';
 import {
   getDailyAttendance,
   saveBatchAttendance,
@@ -117,6 +119,7 @@ export const AttendancePage: React.FC = () => {
   const [bulkSaving, setBulkSaving] = useState<boolean>(false);
   const [rowSaveStatus, setRowSaveStatus] = useState<Record<string, 'saving' | 'saved' | 'error'>>({});
   const [expandedNoteIds, setExpandedNoteIds] = useState<Record<string, boolean>>({});
+  const [isDailyPrintOpen, setIsDailyPrintOpen] = useState<boolean>(false);
 
   const inFlightRowsRef = useRef<Set<string>>(new Set());
   const pendingRowsRef = useRef<Map<string, AgentAttendanceRow>>(new Map());
@@ -604,7 +607,7 @@ export const AttendancePage: React.FC = () => {
     });
   }, [attendanceRows, searchQuery, statusFilter, getRowPillMode]);
 
-  // Statistiques compactes
+  // Statistiques et pourcentages du jour
   const stats = useMemo(() => {
     let presents = 0;
     let lates = 0;
@@ -621,15 +624,44 @@ export const AttendancePage: React.FC = () => {
       else leaveMissions++;
     });
 
+    const total = attendanceRows.length;
+    const toPct = (count: number) => (total > 0 ? Math.round((count / total) * 100) : 0);
+
     return {
-      total: attendanceRows.length,
+      total,
       presents,
       lates,
       absents,
       leaveMissions,
       saved,
+      attendanceRatePct: toPct(presents + lates),
+      presentPct: toPct(presents),
+      latePct: toPct(lates),
+      absentPct: toPct(absents),
+      leaveMissionPct: toPct(leaveMissions),
     };
   }, [attendanceRows, getRowPillMode]);
+
+  const activeDepartmentPrintLabel = useMemo(() => {
+    const uiLang = isRTL ? 'ar' : 'fr';
+    if (allowAllOption && selectedDepartment === 'all') {
+      return isRTL ? 'جميع الأقسام والمصالح' : 'Tous les départements';
+    }
+    const foundDept =
+      visibleDepartments.find((d) => String(d._id) === String(selectedDepartment)) ||
+      departments.find((d) => String(d._id) === String(selectedDepartment));
+    if (foundDept?.name) {
+      return localizeDepartmentName(foundDept.name, uiLang);
+    }
+    const activeDeptName =
+      typeof currentUser?.activeDepartment === 'object'
+        ? (currentUser.activeDepartment as { name?: string })?.name
+        : undefined;
+    if (activeDeptName) {
+      return localizeDepartmentName(activeDeptName, uiLang);
+    }
+    return isRTL ? 'جميع الأقسام' : 'Tous les départements';
+  }, [allowAllOption, selectedDepartment, visibleDepartments, departments, currentUser, isRTL]);
 
   // Listes de motifs pour « غائب » vs « إجازة / مهمة »
   const absenceOnlyReasons = useMemo(() => {
@@ -663,99 +695,212 @@ export const AttendancePage: React.FC = () => {
 
   return (
     <div className="space-y-3.5 text-start px-1 sm:px-2 max-w-full" dir={dir}>
-      {/* 1. Single-Row Compact KPI Strip + Secondary HR Actions */}
-      <div className="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-lg px-4 sm:px-5 py-3 flex flex-wrap items-center justify-between gap-3 shadow-xs print:hidden">
-        <div className="flex flex-wrap items-center gap-1.5 text-xs tabular-nums">
-          <button
-            type="button"
-            onClick={() => setStatusFilter('all')}
-            className={`px-2.5 py-1 rounded-md font-medium transition-colors whitespace-nowrap ${
-              statusFilter === 'all'
-                ? 'bg-[#2c5282] dark:bg-sky-700 text-white font-bold'
-                : 'text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800'
-            }`}
-          >
-            {isRTL ? 'الكل' : 'Tous'} ({stats.total})
-          </button>
-          <button
-            type="button"
-            onClick={() => setStatusFilter(statusFilter === 'present' ? 'all' : 'present')}
-            className={`px-2.5 py-1 rounded-md font-medium transition-colors whitespace-nowrap ${
-              statusFilter === 'present'
-                ? 'bg-emerald-700 text-white font-bold'
-                : 'text-emerald-700 dark:text-emerald-400 hover:bg-emerald-50 dark:hover:bg-emerald-950/40'
-            }`}
-          >
-            {isRTL ? 'حاضر' : 'Présent'} ({stats.presents})
-          </button>
-          <button
-            type="button"
-            onClick={() => setStatusFilter(statusFilter === 'late' ? 'all' : 'late')}
-            className={`px-2.5 py-1 rounded-md font-medium transition-colors whitespace-nowrap ${
-              statusFilter === 'late'
-                ? 'bg-amber-600 text-white font-bold'
-                : 'text-amber-700 dark:text-amber-400 hover:bg-amber-50 dark:hover:bg-amber-950/40'
-            }`}
-          >
-            {isRTL ? 'متأخر' : 'En retard'} ({stats.lates})
-          </button>
-          <button
-            type="button"
-            onClick={() => setStatusFilter(statusFilter === 'absent' ? 'all' : 'absent')}
-            className={`px-2.5 py-1 rounded-md font-medium transition-colors whitespace-nowrap ${
-              statusFilter === 'absent'
-                ? 'bg-red-700 text-white font-bold'
-                : 'text-red-700 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-950/40'
-            }`}
-          >
-            {isRTL ? 'غائب' : 'Absent'} ({stats.absents})
-          </button>
-          <button
-            type="button"
-            onClick={() => setStatusFilter(statusFilter === 'leave_mission' ? 'all' : 'leave_mission')}
-            className={`px-2.5 py-1 rounded-md font-medium transition-colors whitespace-nowrap ${
-              statusFilter === 'leave_mission'
-                ? 'bg-indigo-700 text-white font-bold'
-                : 'text-indigo-700 dark:text-indigo-400 hover:bg-indigo-50 dark:hover:bg-indigo-950/40'
-            }`}
-          >
-            {isRTL ? 'إجازة / مهمة' : 'Congé / Mission'} ({stats.leaveMissions})
-          </button>
+      {/* 1. Header Actions Toolbar + Interactive 5-Card Daily Summary KPI Strip */}
+      <div className="space-y-2.5 print:hidden">
+        <div className="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-lg px-4 sm:px-5 py-2.5 flex flex-wrap items-center justify-between gap-3 shadow-xs">
+          <div className="flex flex-wrap items-center gap-2 text-xs text-slate-600 dark:text-slate-300">
+            <span className="font-semibold text-slate-900 dark:text-slate-100">
+              {isRTL ? 'ملخص الحضور اليومي' : 'Synthèse du jour'}
+            </span>
+            <span aria-hidden="true" className="text-slate-300 dark:text-slate-700">·</span>
+            <span className="tabular-nums">
+              {isRTL
+                ? `نسبة الحضور: ${stats.attendanceRatePct}%`
+                : `Taux de présence : ${stats.attendanceRatePct}%`}
+            </span>
+            <span aria-hidden="true" className="text-slate-300 dark:text-slate-700">·</span>
+            <span className="tabular-nums">
+              {isRTL
+                ? `مسجل اليوم: ${stats.saved}/${stats.total}`
+                : `Enregistrés : ${stats.saved}/${stats.total}`}
+            </span>
+          </div>
 
-          <span className="hidden md:inline-flex items-center text-slate-500 dark:text-slate-400 ms-2">
-            · {isRTL ? `مسجل اليوم: ${stats.saved}/${stats.total}` : `Enregistrés : ${stats.saved}/${stats.total}`}
-          </span>
+          <div className="flex flex-wrap items-center gap-2 max-w-full">
+            <Button
+              asChild
+              variant="outline"
+              size="sm"
+              className="h-9 px-3 border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 rounded-lg text-xs font-medium gap-1.5 whitespace-nowrap shrink-0"
+            >
+              <Link to="/dashboard/hr/attendance-declarations">
+                <ClipboardList className="h-3.5 w-3.5 text-amber-600 dark:text-amber-400" />
+                <span>{isRTL ? 'الإعلانات المعلقة' : 'Déclarations'}</span>
+                {pendingDeclarations > 0 && (
+                  <span className="inline-flex items-center justify-center min-w-[18px] h-[18px] px-1 text-[11px] font-bold bg-amber-100 dark:bg-amber-900/70 text-amber-800 dark:text-amber-200 rounded-full tabular-nums">
+                    {pendingDeclarations}
+                  </span>
+                )}
+              </Link>
+            </Button>
+
+            <Button
+              type="button"
+              size="sm"
+              onClick={() => setIsDailyPrintOpen(true)}
+              disabled={loading}
+              className="h-9 px-3.5 bg-[#2c5282] hover:bg-[#1e3a5f] dark:bg-sky-700 dark:hover:bg-sky-600 text-white rounded-lg text-xs font-bold gap-1.5 whitespace-nowrap shrink-0"
+            >
+              <FileText className="h-3.5 w-3.5" />
+              <span>{isRTL ? 'ورقة الحضور اليومية' : 'Fiche du jour'}</span>
+            </Button>
+
+            <Button
+              asChild
+              variant="outline"
+              size="sm"
+              className="h-9 px-3 border-slate-300 dark:border-slate-700 text-[#2c5282] dark:text-sky-300 hover:bg-sky-50 dark:hover:bg-sky-950/50 rounded-lg text-xs font-medium gap-1.5 whitespace-nowrap shrink-0"
+            >
+              <Link to="/dashboard/hr/attendance/report">
+                <Printer className="h-3.5 w-3.5" />
+                <span>{isRTL ? 'طباعة الكشف الشهري' : 'Fiche mensuelle'}</span>
+              </Link>
+            </Button>
+          </div>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2 max-w-full">
-          <Button
-            asChild
-            variant="outline"
-            size="sm"
-            className="h-9 px-3 border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 rounded-lg text-xs font-medium gap-1.5 whitespace-nowrap shrink-0"
+        {/* 5 Interactive KPI Filter Cards */}
+        <div
+          role="region"
+          aria-label={isRTL ? 'تصفية حسب حالة الحضور' : 'Filtrer par statut de présence'}
+          className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2.5"
+        >
+          {/* 1. All / الكل */}
+          <button
+            type="button"
+            aria-pressed={statusFilter === 'all'}
+            onClick={() => setStatusFilter('all')}
+            className={`text-start rounded-lg border px-3.5 py-2.5 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2c5282] ${
+              statusFilter === 'all'
+                ? 'bg-sky-50/70 dark:bg-sky-950/35 border-[#2c5282] dark:border-sky-500 ring-1 ring-[#2c5282]/30'
+                : 'bg-white dark:bg-slate-900 border-slate-200/80 dark:border-slate-800 hover:border-slate-300 dark:hover:border-slate-700'
+            }`}
           >
-            <Link to="/dashboard/hr/attendance-declarations">
-              <ClipboardList className="h-3.5 w-3.5 text-amber-600 dark:text-amber-400" />
-              <span>{isRTL ? 'الإعلانات المعلقة' : 'Déclarations'}</span>
-              {pendingDeclarations > 0 && (
-                <span className="inline-flex items-center justify-center min-w-[18px] h-[18px] px-1 text-[11px] font-bold bg-amber-100 dark:bg-amber-900/70 text-amber-800 dark:text-amber-200 rounded-full tabular-nums">
-                  {pendingDeclarations}
-                </span>
-              )}
-            </Link>
-          </Button>
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-xs font-semibold text-slate-600 dark:text-slate-300">
+                {isRTL ? 'الكل' : 'Tous'}
+              </span>
+              <Users className="h-4 w-4 text-[#2c5282] dark:text-sky-400 shrink-0" />
+            </div>
+            <div className="mt-1.5 flex items-baseline justify-between gap-2 tabular-nums">
+              <span className="text-xl font-extrabold font-mono text-slate-900 dark:text-slate-100">
+                {stats.total}
+              </span>
+              <span className="text-xs font-semibold text-[#2c5282] dark:text-sky-300">
+                {stats.attendanceRatePct}% {isRTL ? 'حضور' : 'présence'}
+              </span>
+            </div>
+          </button>
 
-          <Button
-            asChild
-            variant="outline"
-            size="sm"
-            className="h-9 px-3 border-slate-300 dark:border-slate-700 text-[#2c5282] dark:text-sky-300 hover:bg-sky-50 dark:hover:bg-sky-950/50 rounded-lg text-xs font-medium gap-1.5 whitespace-nowrap shrink-0"
+          {/* 2. Present / حاضر */}
+          <button
+            type="button"
+            aria-pressed={statusFilter === 'present'}
+            onClick={() => setStatusFilter(statusFilter === 'present' ? 'all' : 'present')}
+            className={`text-start rounded-lg border px-3.5 py-2.5 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600 ${
+              statusFilter === 'present'
+                ? 'bg-emerald-50/80 dark:bg-emerald-950/35 border-emerald-600 dark:border-emerald-500 ring-1 ring-emerald-600/30'
+                : 'bg-white dark:bg-slate-900 border-slate-200/80 dark:border-slate-800 hover:border-emerald-300 dark:hover:border-emerald-800'
+            }`}
           >
-            <Link to="/dashboard/hr/attendance/report">
-              <Printer className="h-3.5 w-3.5" />
-              <span>{isRTL ? 'طباعة الكشف الشهري' : 'Fiche mensuelle'}</span>
-            </Link>
-          </Button>
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-xs font-semibold text-emerald-800 dark:text-emerald-300">
+                {isRTL ? 'حاضر' : 'Présent'}
+              </span>
+              <CheckCircle2 className="h-4 w-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
+            </div>
+            <div className="mt-1.5 flex items-baseline justify-between gap-2 tabular-nums">
+              <span className="text-xl font-extrabold font-mono text-emerald-900 dark:text-emerald-100">
+                {stats.presents}
+              </span>
+              <span className="text-xs font-medium text-emerald-700 dark:text-emerald-300">
+                {stats.presentPct}%
+              </span>
+            </div>
+          </button>
+
+          {/* 3. Late / متأخر */}
+          <button
+            type="button"
+            aria-pressed={statusFilter === 'late'}
+            onClick={() => setStatusFilter(statusFilter === 'late' ? 'all' : 'late')}
+            className={`text-start rounded-lg border px-3.5 py-2.5 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-600 ${
+              statusFilter === 'late'
+                ? 'bg-amber-50/80 dark:bg-amber-950/35 border-amber-600 dark:border-amber-500 ring-1 ring-amber-600/30'
+                : 'bg-white dark:bg-slate-900 border-slate-200/80 dark:border-slate-800 hover:border-amber-300 dark:hover:border-amber-800'
+            }`}
+          >
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-xs font-semibold text-amber-800 dark:text-amber-300">
+                {isRTL ? 'متأخر' : 'En retard'}
+              </span>
+              <Clock className="h-4 w-4 text-amber-600 dark:text-amber-400 shrink-0" />
+            </div>
+            <div className="mt-1.5 flex items-baseline justify-between gap-2 tabular-nums">
+              <span className="text-xl font-extrabold font-mono text-amber-900 dark:text-amber-100">
+                {stats.lates}
+              </span>
+              <span className="text-xs font-medium text-amber-700 dark:text-amber-300">
+                {stats.latePct}%
+              </span>
+            </div>
+          </button>
+
+          {/* 4. Absent / غائب */}
+          <button
+            type="button"
+            aria-pressed={statusFilter === 'absent'}
+            onClick={() => setStatusFilter(statusFilter === 'absent' ? 'all' : 'absent')}
+            className={`text-start rounded-lg border px-3.5 py-2.5 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-600 ${
+              statusFilter === 'absent'
+                ? 'bg-red-50/80 dark:bg-red-950/35 border-red-600 dark:border-red-500 ring-1 ring-red-600/30'
+                : 'bg-white dark:bg-slate-900 border-slate-200/80 dark:border-slate-800 hover:border-red-300 dark:hover:border-red-800'
+            }`}
+          >
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-xs font-semibold text-red-800 dark:text-red-300">
+                {isRTL ? 'غائب' : 'Absent'}
+              </span>
+              <XCircle className="h-4 w-4 text-red-600 dark:text-red-400 shrink-0" />
+            </div>
+            <div className="mt-1.5 flex items-baseline justify-between gap-2 tabular-nums">
+              <span className="text-xl font-extrabold font-mono text-red-900 dark:text-red-100">
+                {stats.absents}
+              </span>
+              <span className="text-xs font-medium text-red-700 dark:text-red-300">
+                {stats.absentPct}%
+              </span>
+            </div>
+          </button>
+
+          {/* 5. Leave & Mission / إجازة ومهمة */}
+          <button
+            type="button"
+            aria-pressed={statusFilter === 'leave_mission'}
+            onClick={() =>
+              setStatusFilter(statusFilter === 'leave_mission' ? 'all' : 'leave_mission')
+            }
+            className={`col-span-2 sm:col-span-1 text-start rounded-lg border px-3.5 py-2.5 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 ${
+              statusFilter === 'leave_mission'
+                ? 'bg-indigo-50/80 dark:bg-indigo-950/35 border-indigo-600 dark:border-indigo-500 ring-1 ring-indigo-600/30'
+                : 'bg-white dark:bg-slate-900 border-slate-200/80 dark:border-slate-800 hover:border-indigo-300 dark:hover:border-indigo-800'
+            }`}
+          >
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-xs font-semibold text-indigo-800 dark:text-indigo-300">
+                {isRTL ? 'إجازة ومهمة' : 'Congé & Mission'}
+              </span>
+              <Briefcase className="h-4 w-4 text-indigo-600 dark:text-indigo-400 shrink-0" />
+            </div>
+            <div className="mt-1.5 flex items-baseline justify-between gap-2 tabular-nums">
+              <span className="text-xl font-extrabold font-mono text-indigo-900 dark:text-indigo-100">
+                {stats.leaveMissions}
+              </span>
+              <span className="text-xs font-medium text-indigo-700 dark:text-indigo-300">
+                {stats.leaveMissionPct}%
+              </span>
+            </div>
+          </button>
         </div>
       </div>
 
@@ -900,8 +1045,8 @@ export const AttendancePage: React.FC = () => {
         </div>
       </div>
 
-      {/* 3. Fluid Daily Attendance Matrix */}
-      <div className="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-lg overflow-hidden shadow-xs">
+      {/* 3. Fluid Daily Attendance Matrix with Sticky Header */}
+      <div className="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-lg overflow-x-clip shadow-xs print:hidden">
         {loading ? (
           <TableSkeleton rows={6} columns={4} />
         ) : filteredRows.length === 0 ? (
@@ -916,7 +1061,19 @@ export const AttendancePage: React.FC = () => {
             }
           />
         ) : (
-          <div className="divide-y divide-slate-100 dark:divide-slate-800">
+          <>
+            <div className="sticky top-0 z-10 flex items-center justify-between gap-3 px-4 py-2.5 bg-slate-50/95 dark:bg-slate-900/95 backdrop-blur-sm border-b border-slate-200 dark:border-slate-800 rounded-t-lg text-xs font-bold text-slate-700 dark:text-slate-300">
+              <span>
+                {isRTL ? 'الموظف والقسم' : 'Employé & Département'}
+                <span className="ms-2 font-normal text-slate-500 dark:text-slate-400 tabular-nums">
+                  ({filteredRows.length}/{attendanceRows.length})
+                </span>
+              </span>
+              <span className="hidden lg:inline">
+                {isRTL ? 'حالة الحضور والملاحظات' : 'Statut du jour & Observations'}
+              </span>
+            </div>
+            <div className="divide-y divide-slate-100 dark:divide-slate-800">
             {filteredRows.map((row) => {
               const originalIndex = attendanceRows.findIndex(
                 (r) => r.personnel._id === row.personnel._id
@@ -1282,9 +1439,30 @@ export const AttendancePage: React.FC = () => {
                 </div>
               );
             })}
-          </div>
+            </div>
+          </>
         )}
       </div>
+
+      {/* Live A4 Portrait Daily Attendance Print Preview Modal */}
+      <DailyAttendancePrintModal
+        open={isDailyPrintOpen}
+        onOpenChange={setIsDailyPrintOpen}
+        selectedDate={selectedDate}
+        departmentLabel={activeDepartmentPrintLabel}
+        organization={orgSettings}
+        rows={attendanceRows}
+        summary={{
+          total: stats.total,
+          presents: stats.presents,
+          lates: stats.lates,
+          absents: stats.absents,
+          leaveMissions: stats.leaveMissions,
+        }}
+        leaveReasons={leaveReasons}
+        language={isRTL ? 'ar' : 'fr'}
+        getRowPillMode={getRowPillMode}
+      />
     </div>
   );
 };
