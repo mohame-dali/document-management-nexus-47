@@ -1,8 +1,3 @@
-@page daily-a4-portrait {
-  size: A4 portrait;
-  margin: 10mm;
-}
-
 .daily-attendance-print-table {
   width: 100%;
   border-collapse: collapse;
@@ -27,9 +22,11 @@
   html,
   body.daily-attendance-print-active {
     background: #ffffff !important;
+    background-color: #ffffff !important;
     color: #0f172a !important;
     width: 100% !important;
     height: auto !important;
+    min-height: 0 !important;
     margin: 0 !important;
     padding: 0 !important;
     overflow: visible !important;
@@ -37,74 +34,72 @@
     print-color-adjust: exact !important;
   }
 
-  /* Hide entire app chrome, toasts, floating widgets, and backdrop when printing Daily Sheet modal */
-  body.daily-attendance-print-active #root,
-  body.daily-attendance-print-active [data-sonner-toaster],
-  body.daily-attendance-print-active [data-floating-ai-chat],
-  body.daily-attendance-print-active [data-responsible-overlay],
-  body.daily-attendance-print-active .no-print,
-  body.daily-attendance-print-active .print\:hidden {
+  /* Hide app root, Radix portals/backdrops, toasts, and floating widgets; only #daily-attendance-print-sheet prints */
+  body.daily-attendance-print-active > :not(#daily-attendance-print-sheet) {
     display: none !important;
   }
 
-  /* Hide Radix Dialog overlay and default top-right close icon button */
-  body.daily-attendance-print-active [data-radix-portal] > div:not([data-daily-print-dialog]),
-  body.daily-attendance-print-active [data-daily-print-dialog] > button {
-    display: none !important;
-  }
-
-  /* Unwrap Radix DialogContent into normal document flow for clean A4 multi-page printing */
-  body.daily-attendance-print-active [data-daily-print-dialog] {
+  body.daily-attendance-print-active #daily-attendance-print-sheet {
+    display: block !important;
     position: static !important;
     inset: auto !important;
-    left: auto !important;
-    top: auto !important;
-    transform: none !important;
     width: 100% !important;
     max-width: 100% !important;
-    max-height: none !important;
     height: auto !important;
-    overflow: visible !important;
-    border: none !important;
-    box-shadow: none !important;
-    padding: 0 !important;
-    margin: 0 !important;
-    background: #ffffff !important;
-    border-radius: 0 !important;
-    display: block !important;
-  }
-
-  body.daily-attendance-print-active .daily-attendance-print-viewport {
-    max-height: none !important;
-    overflow: visible !important;
-    padding: 0 !important;
-    background: #ffffff !important;
-  }
-
-  body.daily-attendance-print-active .daily-attendance-print-sheet {
-    page: daily-a4-portrait;
-    width: 100% !important;
-    max-width: 100% !important;
     min-height: 0 !important;
+    overflow: visible !important;
     margin: 0 !important;
     padding: 0 !important;
     border: none !important;
     box-shadow: none !important;
     background: #ffffff !important;
+    background-color: #ffffff !important;
+    color: #0f172a !important;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
   }
 
-  body.daily-attendance-print-active .daily-attendance-print-table {
-    font-size: 10.5px !important;
-  }
-
-  body.daily-attendance-print-active .daily-attendance-print-table th,
-  body.daily-attendance-print-active .daily-attendance-print-table td {
-    border: 1px solid #0f172a !important;
-    padding: 4px 6px !important;
-  }
-
-  body.daily-attendance-print-active .daily-attendance-print-footer {
+  body.daily-attendance-print-active #daily-attendance-print-sheet .daily-attendance-print-header {
+    display: block !important;
+    padding-bottom: 8px !important;
+    margin-bottom: 0 !important;
     break-inside: avoid;
     page-break-inside: avoid;
+  }
+
+  body.daily-attendance-print-active #daily-attendance-print-sheet .daily-attendance-print-summary {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  body.daily-attendance-print-active #daily-attendance-print-sheet .daily-attendance-print-table {
+    width: 100% !important;
+    font-size: 10px !important;
+    line-height: 1.25 !important;
+  }
+
+  body.daily-attendance-print-active #daily-attendance-print-sheet .daily-attendance-print-table th,
+  body.daily-attendance-print-active #daily-attendance-print-sheet .daily-attendance-print-table td {
+    border: 1px solid #0f172a !important;
+    padding: 3px 5px !important;
+    height: auto !important;
+  }
+
+  body.daily-attendance-print-active #daily-attendance-print-sheet .daily-attendance-print-footer {
+    margin-top: 8px !important;
+    padding-top: 8px !important;
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  body.daily-attendance-print-active #daily-attendance-print-sheet .daily-attendance-print-signatures {
+    padding-top: 4px !important;
+    padding-bottom: 0 !important;
+    gap: 16px !important;
+  }
+
+  body.daily-attendance-print-active #daily-attendance-print-sheet .daily-attendance-print-signature-box {
+    min-height: 64px !important;
+    padding: 8px !important;
   }
 }

@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, afterEach } from 'vitest';
-import { render, screen, fireEvent } from '@testing-library/react';
+import { render, screen, fireEvent, within } from '@testing-library/react';
 import {
   DailyAttendancePrintModal,
   DailyPrintableAttendanceRow,
@@ -46,13 +46,14 @@ const mockGetRowPillMode = (row: DailyPrintableAttendanceRow) => {
 describe('DailyAttendancePrintModal', () => {
   afterEach(() => {
     document.body.classList.remove('daily-attendance-print-active');
+    document.getElementById('daily-attendance-page-rule')?.remove();
     vi.restoreAllMocks();
   });
 
-  it('renders localized Arabic official daily sheet and triggers window.print on click', () => {
+  it('renders localized Arabic official daily sheet in an isolated print portal and triggers window.print on click', () => {
     const printSpy = vi.spyOn(window, 'print').mockImplementation(() => {});
 
-    render(
+    const { unmount } = render(
       <DailyAttendancePrintModal
         open={true}
         onOpenChange={() => {}}
@@ -73,15 +74,29 @@ describe('DailyAttendancePrintModal', () => {
       />
     );
 
-    expect(screen.getByText('ورقة الحضور اليومية للموظفين')).toBeInTheDocument();
-    expect(screen.getByText('المركز الوطني للتوثيق')).toBeInTheDocument();
-    expect(screen.getByText('مكتب المدير')).toBeInTheDocument();
-    expect(screen.getByText('رئيس المخبر')).toBeInTheDocument();
-    expect(screen.getByText('إجازة شهرية')).toBeInTheDocument();
-    expect(screen.getByText('متأخر (08:45)')).toBeInTheDocument();
-    expect(screen.getByText('رئيس مصلحة الموارد البشرية')).toBeInTheDocument();
-    expect(screen.getByText('تأشيرة المدير')).toBeInTheDocument();
-    expect(screen.getByText('الإمضاء')).toBeInTheDocument();
+    const printSheet = document.getElementById('daily-attendance-print-sheet');
+    expect(printSheet).not.toBeNull();
+    expect(printSheet?.parentElement).toBe(document.body);
+    expect(printSheet).toHaveClass('hidden', 'print:block', 'bg-white');
+    expect(printSheet).toHaveAttribute('dir', 'rtl');
+
+    const dialog = document.querySelector('[data-daily-print-dialog="true"]');
+    expect(dialog).toHaveClass('print:hidden');
+    expect(dialog?.contains(printSheet!)).toBe(false);
+
+    const pageStyle = document.getElementById('daily-attendance-page-rule');
+    expect(pageStyle?.textContent).toContain('size: A4 portrait');
+
+    const scoped = within(printSheet!);
+    expect(scoped.getByText('ورقة الحضور اليومية للموظفين')).toBeInTheDocument();
+    expect(scoped.getByText('المركز الوطني للتوثيق')).toBeInTheDocument();
+    expect(scoped.getByText('مكتب المدير')).toBeInTheDocument();
+    expect(scoped.getByText('رئيس المخبر')).toBeInTheDocument();
+    expect(scoped.getByText('إجازة شهرية')).toBeInTheDocument();
+    expect(scoped.getByText('متأخر (08:45)')).toBeInTheDocument();
+    expect(scoped.getByText('رئيس مصلحة الموارد البشرية')).toBeInTheDocument();
+    expect(scoped.getByText('تأشيرة المدير')).toBeInTheDocument();
+    expect(scoped.getByText('الإمضاء')).toBeInTheDocument();
     expect(document.body.textContent).not.toContain('conge mensul');
     expect(document.body.textContent).not.toContain('bureau director');
     expect(document.body.textContent).not.toContain('chef labo');
@@ -89,9 +104,13 @@ describe('DailyAttendancePrintModal', () => {
 
     fireEvent.click(screen.getByRole('button', { name: /طباعة الآن/i }));
     expect(printSpy).toHaveBeenCalledTimes(1);
+
+    unmount();
+    expect(document.getElementById('daily-attendance-page-rule')).toBeNull();
+    expect(document.body.classList.contains('daily-attendance-print-active')).toBe(false);
   });
 
-  it('renders localized French official daily sheet in LTR', () => {
+  it('renders localized French official daily sheet in LTR inside the isolated print portal', () => {
     render(
       <DailyAttendancePrintModal
         open={true}
@@ -113,13 +132,18 @@ describe('DailyAttendancePrintModal', () => {
       />
     );
 
-    expect(screen.getByText('Fiche de Présence Journalière du Personnel')).toBeInTheDocument();
-    expect(screen.getByText('Bureau Directeur')).toBeInTheDocument();
-    expect(screen.getByText('Chef de laboratoire')).toBeInTheDocument();
-    expect(screen.getByText('Congé mensuel')).toBeInTheDocument();
-    expect(screen.getByText('En retard (08:45)')).toBeInTheDocument();
-    expect(screen.getByText('Chef de Service RH')).toBeInTheDocument();
-    expect(screen.getByText('Visa de la Direction')).toBeInTheDocument();
-    expect(screen.getByText('Signature')).toBeInTheDocument();
+    const printSheet = document.getElementById('daily-attendance-print-sheet');
+    expect(printSheet).not.toBeNull();
+    expect(printSheet).toHaveAttribute('dir', 'ltr');
+
+    const scoped = within(printSheet!);
+    expect(scoped.getByText('Fiche de Présence Journalière du Personnel')).toBeInTheDocument();
+    expect(scoped.getByText('Bureau Directeur')).toBeInTheDocument();
+    expect(scoped.getByText('Chef de laboratoire')).toBeInTheDocument();
+    expect(scoped.getByText('Congé mensuel')).toBeInTheDocument();
+    expect(scoped.getByText('En retard (08:45)')).toBeInTheDocument();
+    expect(scoped.getByText('Chef de Service RH')).toBeInTheDocument();
+    expect(scoped.getByText('Visa de la Direction')).toBeInTheDocument();
+    expect(scoped.getByText('Signature')).toBeInTheDocument();
   });
 });

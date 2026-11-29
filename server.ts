@@ -35,6 +35,7 @@ mongoose.connection.on('error', (err: Error) => {
   console.error('[Database] Erreur connexion MongoDB:', err.message);
 });
 
+const externalPortEnv = process.env.PORT;
 dotenv.config({ path: path.join(__dirname, 'backend', '.env') });
 dotenv.config(); // Fallback vers .env racine si présent
 
@@ -433,7 +434,7 @@ const portFromArgs = portArg
   : portArgIndex !== -1
   ? parseInt(process.argv[portArgIndex + 1], 10)
   : undefined;
-const PORT = Number(portFromArgs || (process.env.PORT && process.env.PORT !== '8080' ? process.env.PORT : 3000));
+const PORT = Number(portFromArgs || (externalPortEnv && externalPortEnv !== '8080' ? externalPortEnv : 3000));
 
 // Vérification de la disponibilité des modèles IA GGUF (ALLaM 7B & BGE-M3) au démarrage
 function checkAIModels() {
@@ -500,18 +501,31 @@ async function start() {
       });
     }
 
+    let listenRetries = 0;
+    const maxListenRetries = 5;
+
+    const listenOnPort = () => {
+      httpServer.listen(PORT, '0.0.0.0', () => {
+        console.log(`Server running on http://0.0.0.0:${PORT}`);
+        checkAIModels();
+      });
+    };
+
     httpServer.on('error', (err: NodeJS.ErrnoException) => {
-      if (err.code === 'EADDRINUSE') {
-        console.error(`🔴 Port ${PORT} already in use. Waiting or retry.`);
+      if (err.code === 'EADDRINUSE' && listenRetries < maxListenRetries) {
+        listenRetries += 1;
+        console.warn(`⚠️ Port ${PORT} already in use. Retrying (${listenRetries}/${maxListenRetries})...`);
+        setTimeout(listenOnPort, 1000);
+      } else if (err.code === 'EADDRINUSE') {
+        console.error(`🔴 Port ${PORT} still in use after ${maxListenRetries} attempts. Exiting.`);
+        process.exit(1);
       } else {
         console.error('Server error:', err);
+        process.exit(1);
       }
     });
 
-    httpServer.listen(PORT, '0.0.0.0', () => {
-      console.log(`Server running on http://0.0.0.0:${PORT}`);
-      checkAIModels();
-    });
+    listenOnPort();
   } catch (err: unknown) {
     console.error('Fatal startup error:', err);
     process.exit(1);
