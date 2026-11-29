@@ -6,15 +6,15 @@ const API_URL = import.meta.env.VITE_API_URL || '/api';
 export interface AuditLog {
   _id: string;
   action: string;
-  entityType: 'document' | 'folder' | 'user';
+  entityType: string;
   entityId: string;
-  userId: string;
+  userId: string | { _id: string; username?: string; role?: string };
   userDetails: {
     username: string;
     role: string;
   };
   details: Record<string, unknown>;
-  createdAt: Date;
+  createdAt: Date | string;
   ipAddress?: string;
 }
 

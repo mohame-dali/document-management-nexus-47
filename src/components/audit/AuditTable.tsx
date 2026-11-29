@@ -1,9 +1,8 @@
-
-import React from 'react';
+import React, { useState } from 'react';
 import { formatShortDate, formatTime } from '@/utils/formatDate';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { 
+import {
   Table,
   TableBody,
   TableCell,
@@ -11,119 +10,123 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/table';
-import { ScrollArea } from '@/components/ui/scroll-area';
-import { 
+import {
+  Activity,
+  Briefcase,
+  Calendar,
+  Camera,
+  Check,
+  ChevronDown,
+  ChevronUp,
   Clock,
-  User,
-  FileText,
-  Folder,
-  Shield,
-  Eye,
+  Code2,
+  Database,
   Download,
   Edit,
-  Trash2,
+  Eye,
+  FileText,
+  Folder,
+  FolderMinus,
+  Link2,
+  Lock,
+  LogIn,
+  LogOut,
+  Mail,
   Plus,
-  Activity,
-  type LucideIcon
+  RefreshCw,
+  RotateCcw,
+  Shield,
+  Sliders,
+  Trash2,
+  Unlock,
+  Unlink,
+  User,
+  Users,
+  X,
+  type LucideIcon,
 } from 'lucide-react';
 import type { AuditLog } from '@/services/auditService';
+import { useDirection } from '@/i18n/useDirection';
+import {
+  formatAuditSummary,
+  getAuditActionMeta,
+  getAuditEntityMeta,
+  getToneBadgeClasses,
+  localizeUserRole,
+  type AuditIconKey,
+} from '@/utils/auditFormatter';
 
 interface AuditTableProps {
   auditLogs: AuditLog[];
   isLoading: boolean;
 }
 
+const ACTION_ICON_COMPONENTS: Record<AuditIconKey, LucideIcon> = {
+  plus: Plus,
+  edit: Edit,
+  trash: Trash2,
+  eye: Eye,
+  download: Download,
+  folder: Folder,
+  'folder-minus': FolderMinus,
+  user: User,
+  login: LogIn,
+  logout: LogOut,
+  lock: Lock,
+  unlock: Unlock,
+  shield: Shield,
+  calendar: Calendar,
+  check: Check,
+  x: X,
+  refresh: RefreshCw,
+  restore: RotateCcw,
+  link: Link2,
+  unlink: Unlink,
+  camera: Camera,
+  sliders: Sliders,
+  database: Database,
+};
+
+const ENTITY_ICON_COMPONENTS = {
+  document: FileText,
+  folder: Folder,
+  user: User,
+  trash: Trash2,
+  message: Mail,
+  personnel: Users,
+  calendar: Calendar,
+  settings: Sliders,
+  stage: Briefcase,
+  shield: Shield,
+} as const;
+
 const AuditTable: React.FC<AuditTableProps> = ({ auditLogs, isLoading }) => {
-  const getActionIcon = (action: string) => {
-    const iconMap: Record<string, LucideIcon> = {
-      'document_create': Plus,
-      'document_update': Edit,
-      'document_delete': Trash2,
-      'document_view': Eye,
-      'document_download': Download,
-      'folder_create': Plus,
-      'folder_update': Edit,
-      'folder_delete': Trash2,
-      'user_create': Plus,
-      'user_update': Edit,
-      'user_delete': Trash2,
-      'user_login': User,
-      'user_logout': User,
-    };
-    
-    return iconMap[action] || Shield;
-  };
+  const { lang, dir } = useDirection();
+  const isAr = lang === 'ar';
+  const [expandedRows, setExpandedRows] = useState<Record<string, boolean>>({});
 
-  const getActionColor = (action: string) => {
-    if (action.includes('create')) return 'bg-emerald-50 text-emerald-700 border-emerald-200 hover:bg-emerald-100';
-    if (action.includes('update') || action.includes('move')) return 'bg-blue-50 text-blue-700 border-blue-200 hover:bg-blue-100';
-    if (action.includes('delete')) return 'bg-red-50 text-red-700 border-red-200 hover:bg-red-100';
-    if (action.includes('view') || action.includes('download')) return 'bg-purple-50 text-purple-700 border-purple-200 hover:bg-purple-100';
-    if (action.includes('login') || action.includes('logout')) return 'bg-amber-50 text-amber-700 border-amber-200 hover:bg-amber-100';
-    return 'bg-gray-50 text-gray-700 border-gray-200 hover:bg-gray-100';
-  };
-
-  const getEntityIcon = (entityType: string) => {
-    switch (entityType) {
-      case 'document': return FileText;
-      case 'folder': return Folder;
-      case 'user': return User;
-      default: return Shield;
-    }
-  };
-
-  const getEntityColor = (entityType: string) => {
-    switch (entityType) {
-      case 'document': return 'bg-blue-50 text-blue-700 border-blue-200 hover:bg-blue-100';
-      case 'folder': return 'bg-yellow-50 text-yellow-700 border-yellow-200 hover:bg-yellow-100';
-      case 'user': return 'bg-green-50 text-green-700 border-green-200 hover:bg-green-100';
-      default: return 'bg-gray-50 text-gray-700 border-gray-200 hover:bg-gray-100';
-    }
-  };
-
-  const formatActionText = (action: string) => {
-    const actionMap: Record<string, string> = {
-      'document_create': 'إنشاء مستند',
-      'document_update': 'تحديث مستند',
-      'document_delete': 'حذف مستند',
-      'document_view': 'عرض مستند',
-      'document_download': 'تحميل مستند',
-      'document_moved_to_folder': 'نقل مستند إلى مجلد',
-      'document_removed_from_folder': 'إزالة مستند من مجلد',
-      'folder_create': 'إنشاء مجلد',
-      'folder_update': 'تحديث مجلد',
-      'folder_delete': 'حذف مجلد',
-      'user_create': 'إنشاء مستخدم',
-      'user_update': 'تحديث مستخدم',
-      'user_delete': 'حذف مستخدم',
-      'user_login': 'تسجيل دخول',
-      'user_logout': 'تسجيل خروج',
-    };
-    
-    return actionMap[action] || action.replace(/_/g, ' ');
-  };
-
-  const formatEntityType = (entityType: string) => {
-    const entityMap: Record<string, string> = {
-      'document': 'مستند',
-      'folder': 'مجلد',
-      'user': 'مستخدم',
-    };
-    
-    return entityMap[entityType] || entityType;
+  const toggleRowDetails = (id: string) => {
+    setExpandedRows((prev) => ({
+      ...prev,
+      [id]: !prev[id],
+    }));
   };
 
   if (isLoading) {
     return (
-      <div className="rounded border border-gray-200 bg-white shadow-sm">
+      <div className="rounded-lg border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-sm" dir={dir}>
         <div className="p-12 text-center">
-          <div className="relative mx-auto mb-6 h-10 w-10">
-            <div className="absolute inset-0 rounded-full border-4 border-gray-200"></div>
-            <div className="absolute inset-0 animate-spin rounded-full border-4 border-transparent border-t-primary"></div>
+          <div className="relative mx-auto mb-5 h-10 w-10">
+            <div className="absolute inset-0 rounded-full border-4 border-slate-200 dark:border-slate-700" />
+            <div className="absolute inset-0 animate-spin rounded-full border-4 border-transparent border-t-[#2c5282] dark:border-t-blue-400" />
           </div>
-          <div className="space-y-2">
-            <h3 className="text-lg font-semibold text-gray-700">جاري التحميل...</h3>
-            <p className="text-sm text-slate-700 dark:text-slate-300">يتم تحميل سجل التدقيق، يرجى الانتظار</p>
+          <div className="space-y-1.5">
+            <h3 className="text-base font-semibold text-slate-800 dark:text-slate-100">
+              {isAr ? 'جاري التحميل...' : 'Chargement en cours...'}
+            </h3>
+            <p className="text-sm text-slate-600 dark:text-slate-400">
+              {isAr ? 'يتم تحميل سجل التدقيق، يرجى الانتظار' : 'Chargement du journal d’audit, veuillez patienter'}
+            </p>
           </div>
         </div>
       </div>
@@ -132,14 +135,20 @@ const AuditTable: React.FC<AuditTableProps> = ({ auditLogs, isLoading }) => {
 
   if (!auditLogs?.length) {
     return (
-      <div className="rounded border border-gray-200 bg-white shadow-sm">
+      <div className="rounded-lg border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-sm" dir={dir}>
         <div className="p-12 text-center">
-          <div className="mx-auto mb-6 rounded-full bg-gray-100 p-4 w-fit">
-            <Shield className="h-8 w-8 text-slate-700 dark:text-slate-300" />
+          <div className="mx-auto mb-5 rounded-full bg-slate-100 dark:bg-slate-800 p-4 w-fit">
+            <Shield className="h-8 w-8 text-slate-500 dark:text-slate-400" />
           </div>
-          <div className="space-y-2">
-            <h3 className="text-lg font-semibold text-gray-700">لا توجد سجلات</h3>
-            <p className="text-sm text-slate-700 dark:text-slate-300">لم يتم العثور على سجلات تدقيق للمعايير المحددة</p>
+          <div className="space-y-1.5">
+            <h3 className="text-base font-semibold text-slate-800 dark:text-slate-100">
+              {isAr ? 'لا توجد سجلات' : 'Aucun enregistrement'}
+            </h3>
+            <p className="text-sm text-slate-600 dark:text-slate-400">
+              {isAr
+                ? 'لم يتم العثور على سجلات تدقيق للمعايير المحددة'
+                : 'Aucune entrée d’audit trouvée pour les critères sélectionnés'}
+            </p>
           </div>
         </div>
       </div>
@@ -147,144 +156,182 @@ const AuditTable: React.FC<AuditTableProps> = ({ auditLogs, isLoading }) => {
   }
 
   return (
-    <div className="rounded border border-gray-200 bg-white shadow-sm overflow-hidden">
-      <ScrollArea className="h-[600px]">
+    <div
+      className="rounded-lg border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-sm overflow-hidden print:border-slate-300 print:shadow-none"
+      dir={dir}
+    >
+      <div className="max-h-[640px] overflow-auto print:max-h-none print:overflow-visible">
         <Table>
-          <TableHeader className="sticky top-0 z-10">
-            <TableRow className="bg-[#f8fafc] hover:bg-[#edf2f7] border-b border-[#e2e8f0]">
-              <TableHead className="text-right font-bold text-gray-800 py-4 px-6">
-                <div className="flex items-center gap-2 justify-end">
-                  <Clock className="h-4 w-4 text-gray-600" />
-                  الوقت والتاريخ
+          <TableHeader className="sticky top-0 z-10 bg-slate-50/95 dark:bg-slate-800/95 backdrop-blur border-b border-slate-200 dark:border-slate-700 print:static print:bg-slate-100">
+            <TableRow className="hover:bg-transparent">
+              <TableHead className="text-start font-bold text-slate-800 dark:text-slate-100 py-3.5 px-4 whitespace-nowrap">
+                <div className="flex items-center gap-1.5">
+                  <Clock className="h-3.5 w-3.5 text-slate-500" />
+                  {isAr ? 'الوقت والتاريخ' : 'Date et heure'}
                 </div>
               </TableHead>
-              <TableHead className="text-right font-bold text-gray-800 py-4 px-6">
-                <div className="flex items-center gap-2 justify-end">
-                  <Activity className="h-4 w-4 text-gray-600" />
-                  العملية
+              <TableHead className="text-start font-bold text-slate-800 dark:text-slate-100 py-3.5 px-4 whitespace-nowrap">
+                <div className="flex items-center gap-1.5">
+                  <Activity className="h-3.5 w-3.5 text-slate-500" />
+                  {isAr ? 'العملية' : 'Action'}
                 </div>
               </TableHead>
-              <TableHead className="text-right font-bold text-gray-800 py-4 px-6">
-                <div className="flex items-center gap-2 justify-end">
-                  <FileText className="h-4 w-4 text-gray-600" />
-                  نوع الكيان
+              <TableHead className="text-start font-bold text-slate-800 dark:text-slate-100 py-3.5 px-4 whitespace-nowrap">
+                <div className="flex items-center gap-1.5">
+                  <FileText className="h-3.5 w-3.5 text-slate-500" />
+                  {isAr ? 'نوع الكيان' : 'Entité'}
                 </div>
               </TableHead>
-              <TableHead className="text-right font-bold text-gray-800 py-4 px-6">
-                <div className="flex items-center gap-2 justify-end">
-                  <User className="h-4 w-4 text-gray-600" />
-                  المستخدم
+              <TableHead className="text-start font-bold text-slate-800 dark:text-slate-100 py-3.5 px-4 whitespace-nowrap">
+                <div className="flex items-center gap-1.5">
+                  <User className="h-3.5 w-3.5 text-slate-500" />
+                  {isAr ? 'المستخدم' : 'Utilisateur'}
                 </div>
               </TableHead>
-              <TableHead className="text-right font-bold text-gray-800 py-4 px-6">
-                <div className="flex items-center gap-2 justify-end">
-                  <Shield className="h-4 w-4 text-gray-600" />
-                  التفاصيل
+              <TableHead className="text-start font-bold text-slate-800 dark:text-slate-100 py-3.5 px-4 min-w-[260px]">
+                <div className="flex items-center gap-1.5">
+                  <Shield className="h-3.5 w-3.5 text-slate-500" />
+                  {isAr ? 'التفاصيل' : 'Détails'}
                 </div>
               </TableHead>
-              <TableHead className="text-right font-bold text-gray-800 py-4 px-6">
-                عنوان IP
+              <TableHead className="text-start font-bold text-slate-800 dark:text-slate-100 py-3.5 px-4 whitespace-nowrap">
+                {isAr ? 'عنوان IP' : 'Adresse IP'}
               </TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
             {auditLogs.map((log, index) => {
-              const ActionIcon = getActionIcon(log.action);
-              const EntityIcon = getEntityIcon(log.entityType);
-              
+              const actionMeta = getAuditActionMeta(log.action);
+              const entityMeta = getAuditEntityMeta(log.entityType);
+              const ActionIcon = ACTION_ICON_COMPONENTS[actionMeta.icon] || Shield;
+              const EntityIcon = ENTITY_ICON_COMPONENTS[entityMeta.icon] || Shield;
+
+              const hasDetails =
+                Boolean(log.details && Object.keys(log.details).length > 0) ||
+                Boolean(log.entityId && log.entityId !== 'none' && log.entityId !== 'bulk');
+              const isExpanded = Boolean(expandedRows[log._id]);
+              const summaryText = formatAuditSummary(log, isAr ? 'ar' : 'fr');
+
+              const rawPayload = {
+                entityId: log.entityId,
+                action: log.action,
+                entityType: log.entityType,
+                details: log.details || {},
+              };
+
               return (
-                <TableRow 
-                  key={log._id} 
-                  className={`
-                    transition-all duration-200 ease-in-out
-                    hover:bg-[#f7fafc]
-                    hover:shadow-sm
-                    ${index % 2 === 0 ? 'bg-white' : 'bg-gray-50/30'}
-                    border-b border-gray-100 group
-                  `}
+                <TableRow
+                  key={log._id}
+                  className={`transition-colors hover:bg-slate-50/90 dark:hover:bg-slate-800/60 ${
+                    index % 2 === 0
+                      ? 'bg-white dark:bg-slate-900'
+                      : 'bg-slate-50/40 dark:bg-slate-900/50'
+                  } border-b border-slate-100 dark:border-slate-800/80`}
                 >
-                  <TableCell className="text-right py-5 px-6">
-                    <div className="flex items-center gap-3 justify-end">
-                      <div className="text-right space-y-1 tabular-nums">
-                        <div className="font-semibold text-sm text-gray-900 group-hover:text-blue-700 transition-colors tabular-nums">
-                          <bdi dir="ltr">{formatShortDate(log.createdAt)}</bdi>
-                        </div>
-                        <div className="text-xs text-slate-700 dark:text-slate-300 font-medium tabular-nums">
-                          <bdi dir="ltr">{formatTime(log.createdAt, true)}</bdi>
-                        </div>
+                  <TableCell className="text-start py-3.5 px-4 align-top whitespace-nowrap">
+                    <div className="space-y-0.5 tabular-nums">
+                      <div className="font-semibold text-xs text-slate-900 dark:text-slate-100">
+                        <bdi dir="ltr">{formatShortDate(log.createdAt)}</bdi>
                       </div>
-                      <div className="p-2 rounded-full bg-[#ebf4ff] border border-blue-200 shadow-sm group-hover:shadow-sm transition-all duration-200">
-                        <Clock className="h-4 w-4 text-blue-600" />
+                      <div className="text-xs text-slate-500 dark:text-slate-400">
+                        <bdi dir="ltr">{formatTime(log.createdAt, true)}</bdi>
                       </div>
                     </div>
                   </TableCell>
-                  
-                  <TableCell className="text-right py-5 px-6">
-                    <Badge 
-                      variant="outline" 
-                      className={`
-                        ${getActionColor(log.action)} 
-                        flex items-center gap-2 w-fit font-medium px-3 py-1.5 text-xs
-                        shadow-sm transition-all duration-200 hover:shadow-sm
-                      `}
+
+                  <TableCell className="text-start py-3.5 px-4 align-top whitespace-nowrap">
+                    <Badge
+                      variant="outline"
+                      className={`${getToneBadgeClasses(actionMeta.tone)} inline-flex items-center gap-1.5 font-medium px-2.5 py-1 text-xs`}
                     >
-                      <ActionIcon className="h-3.5 w-3.5" />
-                      {formatActionText(log.action)}
+                      <ActionIcon className="h-3.5 w-3.5 shrink-0" />
+                      <span>{isAr ? actionMeta.labelAr : actionMeta.labelFr}</span>
                     </Badge>
                   </TableCell>
-                  
-                  <TableCell className="text-right py-5 px-6">
-                    <Badge 
-                      variant="outline" 
-                      className={`
-                        ${getEntityColor(log.entityType)} 
-                        flex items-center gap-2 w-fit font-medium px-3 py-1.5 text-xs
-                        shadow-sm transition-all duration-200 hover:shadow-sm
-                      `}
+
+                  <TableCell className="text-start py-3.5 px-4 align-top whitespace-nowrap">
+                    <div className="flex flex-col items-start gap-1">
+                      <Badge
+                        variant="outline"
+                        className={`${getToneBadgeClasses(entityMeta.tone)} inline-flex items-center gap-1.5 font-medium px-2.5 py-1 text-xs`}
+                      >
+                        <EntityIcon className="h-3.5 w-3.5 shrink-0" />
+                        <span>{isAr ? entityMeta.labelAr : entityMeta.labelFr}</span>
+                      </Badge>
+                    </div>
+                  </TableCell>
+
+                  <TableCell className="text-start py-3.5 px-4 align-top whitespace-nowrap">
+                    <div className="space-y-0.5">
+                      <div className="text-sm font-semibold text-slate-900 dark:text-slate-100">
+                        {log.userDetails?.username || (isAr ? 'مستخدم غير معروف' : 'Utilisateur inconnu')}
+                      </div>
+                      <div className="text-xs text-slate-500 dark:text-slate-400">
+                        {localizeUserRole(log.userDetails?.role, isAr ? 'ar' : 'fr')}
+                      </div>
+                    </div>
+                  </TableCell>
+
+                  <TableCell className="text-start py-3.5 px-4 align-top">
+                    <div className="space-y-2 max-w-md">
+                      <p className="text-sm text-slate-800 dark:text-slate-200 leading-snug font-medium">
+                        {summaryText}
+                      </p>
+
+                      {hasDetails && (
+                        <div className="print:hidden">
+                          <Button
+                            type="button"
+                            variant="ghost"
+                            size="sm"
+                            onClick={() => toggleRowDetails(log._id)}
+                            aria-expanded={isExpanded}
+                            className="h-6 px-2 text-[11px] font-medium text-slate-600 dark:text-slate-400 hover:text-[#2c5282] dark:hover:text-blue-300 hover:bg-slate-100 dark:hover:bg-slate-800 inline-flex items-center gap-1.5"
+                          >
+                            <Code2 className="h-3 w-3" />
+                            <span>
+                              {isExpanded
+                                ? isAr
+                                  ? 'إخفاء التفاصيل التقنية'
+                                  : 'Masquer JSON'
+                                : isAr
+                                ? 'عرض التفاصيل التقنية'
+                                : 'JSON'}
+                            </span>
+                            {isExpanded ? (
+                              <ChevronUp className="h-3 w-3" />
+                            ) : (
+                              <ChevronDown className="h-3 w-3" />
+                            )}
+                          </Button>
+
+                          {isExpanded && (
+                            <pre
+                              dir="ltr"
+                              className="mt-1.5 rounded-md border border-slate-200 dark:border-slate-700 bg-slate-950 text-slate-100 p-2.5 text-[11px] font-mono whitespace-pre-wrap break-words leading-relaxed overflow-x-auto"
+                            >
+                              {JSON.stringify(rawPayload, null, 2)}
+                            </pre>
+                          )}
+                        </div>
+                      )}
+                    </div>
+                  </TableCell>
+
+                  <TableCell className="text-start py-3.5 px-4 align-top whitespace-nowrap">
+                    <span
+                      dir="ltr"
+                      className="inline-block rounded bg-slate-100 dark:bg-slate-800 px-2 py-1 text-xs font-mono text-slate-700 dark:text-slate-300 border border-slate-200/80 dark:border-slate-700 tabular-nums"
                     >
-                      <EntityIcon className="h-3.5 w-3.5" />
-                      {formatEntityType(log.entityType)}
-                    </Badge>
-                  </TableCell>
-                  
-                  <TableCell className="text-right py-5 px-6">
-                    <div className="bg-[#f8fafc] rounded p-3 border border-[#e2e8f0] group-hover:bg-[#ebf4ff] group-hover:border-blue-200 transition-all duration-200">
-                      <div className="text-sm font-semibold text-gray-900 group-hover:text-blue-700 transition-colors">
-                        {log.userDetails.username}
-                      </div>
-                      <div className="text-xs text-slate-700 dark:text-slate-300 mt-1 font-medium">
-                        {log.userDetails.role}
-                      </div>
-                    </div>
-                  </TableCell>
-                  
-                  <TableCell className="text-right py-5 px-6">
-                    {log.details && Object.keys(log.details).length > 0 ? (
-                      <div className="bg-gray-50 border border-gray-200 rounded p-3 max-w-xs group-hover:bg-blue-50 group-hover:border-blue-200 transition-all duration-200">
-                        <pre className="text-xs text-gray-700 whitespace-pre-wrap break-words font-mono leading-relaxed">
-                          {JSON.stringify(log.details, null, 2)}
-                        </pre>
-                      </div>
-                    ) : (
-                      <div className="bg-gray-50 border border-gray-200 rounded p-3 text-center">
-                        <span className="text-slate-700 dark:text-slate-300 text-xs font-medium">لا توجد تفاصيل</span>
-                      </div>
-                    )}
-                  </TableCell>
-                  
-                  <TableCell className="text-right py-5 px-6">
-                    <div className="bg-[#f8fafc] rounded p-2.5 border border-[#e2e8f0] group-hover:bg-[#edf2f7] transition-all duration-200">
-                      <span className="text-xs text-gray-700 font-mono font-medium group-hover:text-[#2c5282] transition-colors">
-                        {log.ipAddress || 'غير متوفر'}
-                      </span>
-                    </div>
+                      {log.ipAddress || (isAr ? 'غير متوفر' : 'N/A')}
+                    </span>
                   </TableCell>
                 </TableRow>
               );
             })}
           </TableBody>
         </Table>
-      </ScrollArea>
+      </div>
     </div>
   );
 };
