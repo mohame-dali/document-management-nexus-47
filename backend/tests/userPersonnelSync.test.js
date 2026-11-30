@@ -22,7 +22,11 @@ const {
   createUser,
   updateUser,
   deleteUser,
+  restoreUser,
+  permanentDeleteUser,
 } = require('../controllers/users/managementControllers');
+const { getUsers } = require('../controllers/users/listControllers');
+const { getUser } = require('../controllers/users/detailControllers');
 const { deactivateUser } = require('../controllers/users/accountControllers');
 const {
   getTrash,
@@ -305,13 +309,13 @@ test('createPersonnel and updatePersonnel reject duplicate non-empty emailPerson
   );
 });
 
-test('User deactivation/reactivation and updateUser sync Personnel.statut (actif <-> inactif) while preserving link and checking username !== cin', async () => {
+test('User deactivation/reactivation and updateUser by Admin sync Personnel.statut (actif <-> inactif) while preserving link and checking username !== cin', async () => {
   const userId = new mongoose.Types.ObjectId();
   const personnelId = new mongoose.Types.ObjectId();
   const rhDeptId = new mongoose.Types.ObjectId();
-  const rhManagerId = new mongoose.Types.ObjectId();
+  const sysAdminId = new mongoose.Types.ObjectId();
 
-  // 1. deactivateUser -> reactivateUser
+  // 1. deactivateUser -> reactivateUser (Admin only)
   const personnelUpdates = [];
   await withStubs(
     [
@@ -344,7 +348,7 @@ test('User deactivation/reactivation and updateUser sync Personnel.statut (actif
         {
           params: { id: String(userId) },
           body: { isActive: true },
-          user: { _id: rhManagerId, role: 'AdminDepartment', activeDepartment: rhDeptId },
+          user: { _id: sysAdminId, role: 'Admin', username: 'sysadmin' },
         },
         resReactivate,
         (err) => { nextErr = err; }
@@ -400,7 +404,7 @@ test('User deactivation/reactivation and updateUser sync Personnel.statut (actif
         {
           params: { id: String(userId) },
           body: { isActive: false },
-          user: { _id: rhManagerId, role: 'AdminDepartment', activeDepartment: rhDeptId, username: 'rh_manager' },
+          user: { _id: sysAdminId, role: 'Admin', username: 'sysadmin' },
         },
         res,
         (err) => { nextErr = err; }
@@ -432,7 +436,7 @@ test('User deactivation/reactivation and updateUser sync Personnel.statut (actif
         {
           params: { id: String(userId) },
           body: { username: 'CD998877' },
-          user: { _id: rhManagerId, role: 'AdminDepartment', activeDepartment: rhDeptId, username: 'rh_manager' },
+          user: { _id: sysAdminId, role: 'Admin', username: 'sysadmin' },
         },
         res,
         (err) => { nextErr = err; }
@@ -444,11 +448,12 @@ test('User deactivation/reactivation and updateUser sync Personnel.statut (actif
   );
 });
 
-test('RBAC boundaries: RH AdminDepartment manages employee accounts across departments, Admin cannot be linked/mutated as HR employee, and non-RH AdminDepartment is blocked from HR/Trash', async () => {
+test('RBAC boundaries: User Management is strictly Admin-only (RH/Director/non-RH blocked), Admin cannot be linked/mutated as HR employee, and RH retains full HR access', async () => {
   const rhDeptId = new mongoose.Types.ObjectId();
   const qtDeptId = new mongoose.Types.ObjectId();
   const rhManagerUser = { _id: new mongoose.Types.ObjectId(), role: 'AdminDepartment', activeDepartment: rhDeptId, username: 'rh_mgr' };
   const nonRhManagerUser = { _id: new mongoose.Types.ObjectId(), role: 'AdminDepartment', activeDepartment: qtDeptId, username: 'qt_mgr' };
+  const directorUser = { _id: new mongoose.Types.ObjectId(), role: 'Director', username: 'director' };
   const techAdminUser = { _id: new mongoose.Types.ObjectId(), role: 'Admin', username: 'sysadmin' };
 
   const adminTargetId = new mongoose.Types.ObjectId();
@@ -481,7 +486,7 @@ test('RBAC boundaries: RH AdminDepartment manages employee accounts across depar
     }
   );
 
-  // 2. Admin cannot be created with personnelId (403), and RH manager cannot create an Admin user (403)
+  // 2. Admin cannot be created with personnelId (403), and RH manager / Director are blocked (403) from createUser
   await withStubs(
     [
       [OrganizationSettings, 'findOne', () => createChainableQuery({ rhDepartmentId: rhDeptId })],
@@ -501,21 +506,23 @@ test('RBAC boundaries: RH AdminDepartment manages employee accounts across depar
       assert.equal(resAdminLink.statusCode, 403);
       assert.equal(resAdminLink.body.code, 'ADMIN_TECHNICAL_ONLY');
 
-      let err2 = null;
-      await createUser(
-        {
-          body: { username: 'rh_tries_admin', password: 'Password1!', role: 'Admin' },
-          user: rhManagerUser,
-        },
-        createMockRes(),
-        (e) => { err2 = e; }
-      );
-      assert.ok(err2);
-      assert.equal(err2.statusCode, 403);
+      for (const actor of [rhManagerUser, directorUser]) {
+        let errRole = null;
+        await createUser(
+          {
+            body: { username: 'blocked_user', password: 'Password1!', role: 'User' },
+            user: actor,
+          },
+          createMockRes(),
+          (e) => { errRole = e; }
+        );
+        assert.ok(errRole);
+        assert.equal(errRole.statusCode, 403);
+      }
     }
   );
 
-  // 3. RH manager CAN create an operational User in another department (QT) linked to Personnel
+  // 3. System Admin CAN create an operational User in another department (QT) linked to Personnel
   await withStubs(
     [
       [OrganizationSettings, 'findOne', () => createChainableQuery({ rhDepartmentId: rhDeptId })],
@@ -552,7 +559,7 @@ test('RBAC boundaries: RH AdminDepartment manages employee accounts across depar
             activeDepartment: String(qtDeptId),
             personnelId: String(personnelId),
           },
-          user: rhManagerUser,
+          user: techAdminUser,
         },
         res,
         (e) => { nextErr = e; }
@@ -563,12 +570,17 @@ test('RBAC boundaries: RH AdminDepartment manages employee accounts across depar
     }
   );
 
-  // 4. RH manager is blocked (403) from updatePersonnel on Personnel linked to Admin, updateUser on Admin, deactivateUser on Admin, deleteUser on Admin
+  // 4. RH manager is blocked (403) from updatePersonnel on Personnel linked to Admin, AND blocked from all User Management operations (even for non-Admin users)
   await withStubs(
     [
       [OrganizationSettings, 'findOne', () => createChainableQuery({ rhDepartmentId: rhDeptId })],
       [Personnel, 'findOne', () => createChainableQuery({ _id: personnelId, userId: adminTargetId, isDeleted: false })],
-      [User, 'findOne', () => createChainableQuery({ _id: adminTargetId, username: 'sysadmin', role: 'Admin', departments: [], isDeleted: false })],
+      [User, 'findOne', (query) => {
+        if (query && String(query._id) === String(adminTargetId)) {
+          return createChainableQuery({ _id: adminTargetId, username: 'sysadmin', role: 'Admin', departments: [], isDeleted: false });
+        }
+        return createChainableQuery({ _id: employeeUserId, username: 'qt_chef', role: 'User', departments: [qtDeptId], isDeleted: false });
+      }],
     ],
     async () => {
       const resUpdatePers = createMockRes();
@@ -582,33 +594,59 @@ test('RBAC boundaries: RH AdminDepartment manages employee accounts across depar
       assert.equal(resUpdatePers.statusCode, 403);
       assert.equal(resUpdatePers.body.code, 'ADMIN_TECHNICAL_ONLY');
 
-      let errUpdUser = null;
-      await updateUser(
-        { params: { id: String(adminTargetId) }, body: { username: 'renamed' }, user: rhManagerUser },
-        createMockRes(),
-        (e) => { errUpdUser = e; }
-      );
-      assert.equal(errUpdUser?.statusCode, 403);
+      for (const actor of [rhManagerUser, directorUser, nonRhManagerUser]) {
+        let errList = null;
+        await getUsers({ baseUrl: '/api/users', path: '/', originalUrl: '/api/users', query: {}, user: actor }, createMockRes(), (e) => { errList = e; });
+        assert.equal(errList?.statusCode, 403);
 
-      let errDeact = null;
-      await deactivateUser(
-        { params: { id: String(adminTargetId) }, body: { isActive: false }, user: rhManagerUser },
-        createMockRes(),
-        (e) => { errDeact = e; }
-      );
-      assert.equal(errDeact?.statusCode, 403);
+        let errDetail = null;
+        await getUser({ params: { id: String(employeeUserId) }, user: actor }, createMockRes(), (e) => { errDetail = e; });
+        assert.equal(errDetail?.statusCode, 403);
 
-      let errDel = null;
-      await deleteUser(
-        { params: { id: String(adminTargetId) }, user: rhManagerUser },
-        createMockRes(),
-        (e) => { errDel = e; }
-      );
-      assert.equal(errDel?.statusCode, 403);
+        let errUpdUser = null;
+        await updateUser(
+          { params: { id: String(employeeUserId) }, body: { username: 'renamed' }, user: actor },
+          createMockRes(),
+          (e) => { errUpdUser = e; }
+        );
+        assert.equal(errUpdUser?.statusCode, 403);
+
+        let errDeact = null;
+        await deactivateUser(
+          { params: { id: String(employeeUserId) }, body: { isActive: false }, user: actor },
+          createMockRes(),
+          (e) => { errDeact = e; }
+        );
+        assert.equal(errDeact?.statusCode, 403);
+
+        let errDel = null;
+        await deleteUser(
+          { params: { id: String(employeeUserId) }, user: actor },
+          createMockRes(),
+          (e) => { errDel = e; }
+        );
+        assert.equal(errDel?.statusCode, 403);
+
+        let errRestore = null;
+        await restoreUser(
+          { params: { id: String(employeeUserId) }, user: actor },
+          createMockRes(),
+          (e) => { errRestore = e; }
+        );
+        assert.equal(errRestore?.statusCode, 403);
+
+        let errPermDel = null;
+        await permanentDeleteUser(
+          { params: { id: String(employeeUserId) }, user: actor },
+          createMockRes(),
+          (e) => { errPermDel = e; }
+        );
+        assert.equal(errPermDel?.statusCode, 403);
+      }
     }
   );
 
-  // 5. Non-RH AdminDepartment is blocked (403) on checkRHAccess, createUser, and all /api/trash Personnel operations, whereas RH manager can restore trashed Personnel across departments
+  // 5. Non-RH AdminDepartment is blocked (403) on checkRHAccess and all /api/trash Personnel operations, whereas RH manager retains checkRHAccess and can restore trashed Personnel across departments
   await withStubs(
     [
       [OrganizationSettings, 'findOne', () => createChainableQuery({ rhDepartmentId: rhDeptId })],
@@ -623,21 +661,17 @@ test('RBAC boundaries: RH AdminDepartment manages employee accounts across depar
       })],
     ],
     async () => {
-      // checkRHAccess blocks non-RH AdminDepartment
-      const rhGateRes = createMockRes();
-      let rhGateCalledNext = false;
-      await checkRHAccess({ user: nonRhManagerUser }, rhGateRes, () => { rhGateCalledNext = true; });
-      assert.equal(rhGateCalledNext, false);
-      assert.equal(rhGateRes.statusCode, 403);
+      // checkRHAccess blocks non-RH AdminDepartment and allows RH manager
+      const rhGateBlockedRes = createMockRes();
+      let rhGateBlockedNext = false;
+      await checkRHAccess({ user: nonRhManagerUser }, rhGateBlockedRes, () => { rhGateBlockedNext = true; });
+      assert.equal(rhGateBlockedNext, false);
+      assert.equal(rhGateBlockedRes.statusCode, 403);
 
-      // createUser blocks non-RH AdminDepartment
-      let nonRhCreateErr = null;
-      await createUser(
-        { body: { username: 'qt_user', password: 'Password1!', role: 'User' }, user: nonRhManagerUser },
-        createMockRes(),
-        (e) => { nonRhCreateErr = e; }
-      );
-      assert.equal(nonRhCreateErr?.statusCode, 403);
+      const rhGateAllowedRes = createMockRes();
+      let rhGateAllowedNext = false;
+      await checkRHAccess({ user: rhManagerUser }, rhGateAllowedRes, () => { rhGateAllowedNext = true; });
+      assert.equal(rhGateAllowedNext, true);
 
       // Trash get/restore/permanentDelete/empty blocks non-RH AdminDepartment for personnel
       let errTrashGet = null;

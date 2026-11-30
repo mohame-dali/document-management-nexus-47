@@ -1,11 +1,9 @@
 import React, { useState } from 'react';
-import { useParams, useNavigate, Link } from 'react-router-dom';
+import { useParams, useNavigate, Link, Navigate } from 'react-router-dom';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { getUser, updateUser, uploadUserPhoto } from '@/services/userService';
 import { getDepartments } from '@/services/departmentService';
-import { getOrganizationSettings } from '@/services/hr/personnelApi';
 import { useAuth } from '@/contexts/AuthContext';
-import { isRHManagerUser } from '@/utils/attendanceScope';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
 import { Avatar, AvatarImage, AvatarFallback } from '@/components/ui/avatar';
@@ -23,28 +21,21 @@ const EditUser: React.FC = () => {
   const { currentUser } = useAuth();
   const [photoFile, setPhotoFile] = useState<File | null>(null);
   
+  const isAdmin = currentUser?.role === 'Admin';
+
   const { data: user, isLoading: userLoading } = useQuery({
     queryKey: ['users', id],
     queryFn: () => id ? getUser(id) : Promise.reject('No user ID provided'),
-    enabled: !!id,
+    enabled: Boolean(id) && isAdmin,
     refetchInterval: 30000,
-  });
-  
-  const { data: orgSettings, isLoading: orgLoading } = useQuery({
-    queryKey: ['organization-settings'],
-    queryFn: getOrganizationSettings,
-    staleTime: 5 * 60 * 1000,
-    enabled: currentUser?.role === 'AdminDepartment',
   });
 
   const { data: departments, isLoading: departmentsLoading } = useQuery({
     queryKey: ['departments'],
     queryFn: getDepartments,
+    enabled: isAdmin,
     refetchInterval: 60000,
   });
-
-  const isAdmin = currentUser?.role === 'Admin';
-  const isRHManager = isRHManagerUser(currentUser, orgSettings);
   
   const updateMutation = useMutation({
     mutationFn: (data: UserFormData) => id ? updateUser(id, data) : Promise.reject('No user ID provided'),
@@ -108,8 +99,7 @@ const EditUser: React.FC = () => {
   };
 
   const canEditUser = () => {
-    if (!currentUser || !user) return false;
-    return isAdmin || (isRHManager && user.role !== 'Admin');
+    return Boolean(currentUser && user && isAdmin);
   };
 
   const getPhotoUrl = (photoPath: string) => {
@@ -119,22 +109,18 @@ const EditUser: React.FC = () => {
     const cleanPath = photoPath.startsWith('/') ? photoPath : `/${photoPath}`;
     return `${baseUrl}${cleanPath}`;
   };
-  
-  if (userLoading || departmentsLoading || (currentUser?.role === 'AdminDepartment' && orgLoading)) {
+
+  if (!isAdmin) {
+    return <Navigate to="/403" replace />;
+  }
+
+  if (userLoading || departmentsLoading) {
     return (
       <div className="flex items-center justify-center min-h-[400px] w-full" dir="rtl">
         <div className="flex flex-col items-center gap-4 p-8 bg-white border border-[#e2e8f0] rounded">
           <div className="animate-spin rounded-full h-10 w-10 border-t-2 border-b-2 border-[#2c5282]"></div>
           <p className="text-base text-gray-600 font-medium">جاري تحميل بيانات المستخدم...</p>
         </div>
-      </div>
-    );
-  }
-
-  if (!isAdmin && !isRHManager) {
-    return (
-      <div className="p-8 text-center text-red-600 font-semibold" dir="rtl">
-        Accès refusé — Seul l'administrateur système ou le responsable RH peut modifier des comptes
       </div>
     );
   }

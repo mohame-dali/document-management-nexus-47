@@ -11,7 +11,7 @@ import { LanguageProvider } from './contexts/LanguageProvider';
 import { DepartmentProvider } from './components/department/DepartmentContext';
 import ProtectedRoute from './components/ProtectedRoute';
 import { getOrganizationSettings } from './services/hr/personnelApi';
-import { isRHDeptMeta, isRHManagerUser } from './utils/attendanceScope';
+import { isRHDeptMeta } from './utils/attendanceScope';
 import DashboardLayout from './components/layouts/DashboardLayout';
 import {
   MailHubLayout,
@@ -168,20 +168,12 @@ const HRProtectedRoute = ({ children }: { children: React.ReactNode }) => {
   return <Navigate to="/403" replace />;
 };
 
-/** Garde Hub Administration : Admin/Director complets, Responsable RH (/admin/users*), Bureau d'Ordre (/admin/document-options*) */
+/** Garde Hub Administration : Admin/Director complets, Bureau d'Ordre (/admin/document-options*) */
 const AdminHubProtectedRoute = ({ children }: { children: React.ReactNode }) => {
   const { currentUser, loading } = useAuth();
   const location = useLocation();
-  const isDeptAdmin = currentUser?.role === 'AdminDepartment';
 
-  const { data: orgSettings, isLoading: orgLoading } = useQuery({
-    queryKey: ['organization-settings'],
-    queryFn: getOrganizationSettings,
-    staleTime: 5 * 60 * 1000,
-    enabled: Boolean(isDeptAdmin),
-  });
-
-  if (loading || (isDeptAdmin && orgLoading)) {
+  if (loading) {
     return (
       <div className="flex items-center justify-center min-h-screen">
         <div className="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-primary"></div>
@@ -198,14 +190,6 @@ const AdminHubProtectedRoute = ({ children }: { children: React.ReactNode }) => 
     return <>{children}</>;
   }
 
-  if (isRHManagerUser(currentUser, orgSettings)) {
-    const normalizedPath = location.pathname.replace(/\/+$/, '');
-    if (normalizedPath === '/dashboard/admin' || normalizedPath.startsWith('/dashboard/admin/users')) {
-      return <>{children}</>;
-    }
-    return <Navigate to="/403" replace />;
-  }
-
   if (role === 'AdminTuningDesk') {
     if (location.pathname.startsWith('/dashboard/admin/document-options')) {
       return <>{children}</>;
@@ -216,35 +200,17 @@ const AdminHubProtectedRoute = ({ children }: { children: React.ReactNode }) => 
   return <Navigate to="/403" replace />;
 };
 
-/** Garde création/édition utilisateurs : Admin ou Responsable RH (AdminDepartment RH) */
-const AdminOrRHUserManageProtectedRoute = ({ children }: { children: React.ReactNode }) => {
-  const { currentUser, loading } = useAuth();
-  const isDeptAdmin = currentUser?.role === 'AdminDepartment';
-
-  const { data: orgSettings, isLoading: orgLoading } = useQuery({
-    queryKey: ['organization-settings'],
-    queryFn: getOrganizationSettings,
-    staleTime: 5 * 60 * 1000,
-    enabled: Boolean(isDeptAdmin),
-  });
-
-  if (loading || (isDeptAdmin && orgLoading)) {
-    return (
-      <div className="flex items-center justify-center min-h-screen">
-        <div className="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-primary"></div>
-      </div>
-    );
+/** Redirection par défaut de l'index /dashboard/admin selon le rôle autorisé */
+const AdminHubIndexRedirect = () => {
+  const { currentUser } = useAuth();
+  const role = String(currentUser?.role || '');
+  if (role === 'Admin') {
+    return <Navigate to="/dashboard/admin/users" replace />;
   }
-
-  if (!currentUser) {
-    return <Navigate to="/" replace />;
+  if (role === 'AdminTuningDesk') {
+    return <Navigate to="/dashboard/admin/document-options" replace />;
   }
-
-  if (currentUser.role === 'Admin' || isRHManagerUser(currentUser, orgSettings)) {
-    return <>{children}</>;
-  }
-
-  return <Navigate to="/403" replace />;
+  return <Navigate to="/dashboard/admin/departments" replace />;
 };
 
 function App() {
@@ -407,17 +373,21 @@ function App() {
                             <AdminHubLayout />
                           </AdminHubProtectedRoute>
                         }>
-                          <Route index element={<Navigate to="/dashboard/admin/users" replace />} />
-                          <Route path="users" element={<UsersPage />} />
+                          <Route index element={<AdminHubIndexRedirect />} />
+                          <Route path="users" element={
+                            <ProtectedRoute allowedRoles={['Admin']}>
+                              <UsersPage />
+                            </ProtectedRoute>
+                          } />
                           <Route path="users/create" element={
-                            <AdminOrRHUserManageProtectedRoute>
+                            <ProtectedRoute allowedRoles={['Admin']}>
                               <CreateUser />
-                            </AdminOrRHUserManageProtectedRoute>
+                            </ProtectedRoute>
                           } />
                           <Route path="users/edit/:id" element={
-                            <AdminOrRHUserManageProtectedRoute>
+                            <ProtectedRoute allowedRoles={['Admin']}>
                               <EditUser />
-                            </AdminOrRHUserManageProtectedRoute>
+                            </ProtectedRoute>
                           } />
                           <Route path="departments" element={
                             <ProtectedRoute allowedRoles={['Admin', 'Director']}>
@@ -522,7 +492,7 @@ function App() {
                           ENABLE_REDIRECTS ? (
                             <Navigate to="/dashboard/admin/users" replace />
                           ) : (
-                            <ProtectedRoute>
+                            <ProtectedRoute allowedRoles={['Admin']}>
                               <UsersPage />
                             </ProtectedRoute>
                           )
@@ -531,18 +501,18 @@ function App() {
                           ENABLE_REDIRECTS ? (
                             <Navigate to="/dashboard/admin/users/create" replace />
                           ) : (
-                            <AdminOrRHUserManageProtectedRoute>
+                            <ProtectedRoute allowedRoles={['Admin']}>
                               <CreateUser />
-                            </AdminOrRHUserManageProtectedRoute>
+                            </ProtectedRoute>
                           )
                         } />
                         <Route path="users/edit/:id" element={
                           ENABLE_REDIRECTS ? (
                             <RedirectWithId toPrefix="/dashboard/admin/users/edit" />
                           ) : (
-                            <AdminOrRHUserManageProtectedRoute>
+                            <ProtectedRoute allowedRoles={['Admin']}>
                               <EditUser />
-                            </AdminOrRHUserManageProtectedRoute>
+                            </ProtectedRoute>
                           )
                         } />
                         

@@ -37,14 +37,13 @@ import { useSetupStatus } from '@/hooks/useSetupStatus';
 import LanguageSwitcher from '@/components/common/LanguageSwitcher';
 import GlobalSearch from '@/components/navigation/GlobalSearch';
 import { resolveSafeLogoUrl } from '@/utils/logoUrl';
-import { isRHDeptMeta } from '@/utils/attendanceScope';
 
 const Header = () => {
   const { currentUser, logout } = useAuth();
   const { toggle } = useSidebar();
   const { t, language } = useLanguage();
   const navigate = useNavigate();
-  const { nomAdmin, settings: orgSettings, rhDeptId } = useSetupStatus();
+  const { nomAdmin, settings: orgSettings } = useSetupStatus();
   const isRTL = language !== 'fr';
   const safeLogoUrl = React.useMemo(
     () => resolveSafeLogoUrl(orgSettings?.logoAdministration),
@@ -82,19 +81,6 @@ const Header = () => {
   };
 
   if (!currentUser) return null;
-
-  const userActiveDeptId =
-    typeof currentUser.activeDepartment === 'object' && currentUser.activeDepartment !== null
-      ? currentUser.activeDepartment._id
-      : currentUser.activeDepartment;
-  const activeDeptObj =
-    typeof currentUser.activeDepartment === 'object' && currentUser.activeDepartment !== null
-      ? currentUser.activeDepartment
-      : null;
-  const isRHManager =
-    currentUser.role === 'AdminDepartment' &&
-    ((Boolean(rhDeptId) && Boolean(userActiveDeptId) && String(userActiveDeptId) === String(rhDeptId)) ||
-      Boolean(activeDeptObj && isRHDeptMeta(activeDeptObj)));
 
   // Priorité 1 : photo fiche Personnel, Priorité 2 : photo User
   const photoSource = myProfile?.photo || currentUser?.photo;
@@ -217,23 +203,15 @@ const Header = () => {
                 <span>{t('header.organizationChart')}</span>
               </DropdownMenuItem>
 
-              {isRHManager && (
+              {(currentUser.role === 'Admin' || currentUser.role === 'Director' || currentUser.role === 'Directeur') && (
                 <>
                   <DropdownMenuSeparator />
-                  <DropdownMenuItem onClick={() => navigate('/dashboard/admin/users')} className="cursor-pointer">
-                    <Users className="w-4 h-4 ms-2" />
-                    <span>{t('sidebar.manageUsers')}</span>
-                  </DropdownMenuItem>
-                </>
-              )}
-
-              {(currentUser.role === 'Admin' || currentUser.role === 'Director') && (
-                <>
-                  <DropdownMenuSeparator />
-                  <DropdownMenuItem onClick={() => navigate('/dashboard/admin/users')} className="cursor-pointer">
-                    <Users className="w-4 h-4 ms-2" />
-                    <span>{t('sidebar.users')}</span>
-                  </DropdownMenuItem>
+                  {currentUser.role === 'Admin' && (
+                    <DropdownMenuItem onClick={() => navigate('/dashboard/admin/users')} className="cursor-pointer">
+                      <Users className="w-4 h-4 ms-2" />
+                      <span>{t('sidebar.users')}</span>
+                    </DropdownMenuItem>
+                  )}
                   <DropdownMenuItem onClick={() => navigate('/dashboard/admin/departments')} className="cursor-pointer">
                     <Building2 className="w-4 h-4 ms-2" />
                     <span>{t('sidebar.departments')}</span>

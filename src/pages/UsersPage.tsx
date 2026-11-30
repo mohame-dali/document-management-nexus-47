@@ -3,8 +3,6 @@ import { useTranslation } from 'react-i18next';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { getUsers, deleteUser, deactivateUser, restoreUser, permanentDeleteUser, unlockUser } from '@/services/userService';
 import { getDepartments } from '@/services/departmentService';
-import { getOrganizationSettings } from '@/services/hr/personnelApi';
-import { isRHManagerUser } from '@/utils/attendanceScope';
 import { 
   Table, 
   TableBody, 
@@ -45,7 +43,7 @@ import {
   Lock,
   Unlock
 } from 'lucide-react';
-import { useNavigate } from 'react-router-dom';
+import { Navigate, useNavigate } from 'react-router-dom';
 import { useAuth } from '@/contexts/AuthContext';
 import { getPaginationItems } from '@/utils/pagination';
 import { User, Department } from '@/types';
@@ -81,15 +79,7 @@ const UsersPage: React.FC = () => {
   const queryClient = useQueryClient();
   const { currentUser } = useAuth();
   const isAdmin = currentUser?.role === 'Admin';
-
-  const { data: orgSettings } = useQuery({
-    queryKey: ['organization-settings'],
-    queryFn: getOrganizationSettings,
-    staleTime: 5 * 60 * 1000,
-    enabled: currentUser?.role === 'AdminDepartment',
-  });
-  const isRHManager = isRHManagerUser(currentUser, orgSettings);
-  const canManageUsers = isAdmin || isRHManager;
+  const canManageUsers = isAdmin;
   
   // Dialog states
   const [userToDelete, setUserToDelete] = useState<string | null>(null);
@@ -126,6 +116,7 @@ const UsersPage: React.FC = () => {
   const { data: users = [], isLoading, isError, refetch } = useQuery<User[]>({
     queryKey: ['users', includeDeleted],
     queryFn: () => getUsers({ includeDeleted }),
+    enabled: isAdmin,
     refetchInterval: 30000,
     refetchOnWindowFocus: true,
   });
@@ -133,6 +124,7 @@ const UsersPage: React.FC = () => {
   const { data: departments = [] } = useQuery<Department[]>({
     queryKey: ['departments'],
     queryFn: getDepartments,
+    enabled: isAdmin,
     refetchInterval: 60000,
   });
 
@@ -288,13 +280,9 @@ const UsersPage: React.FC = () => {
     setPasswordDialogUser(user);
   };
 
-  const canEditUser = (user: User) => {
-    return isAdmin || (isRHManager && user.role !== 'Admin');
-  };
+  const canEditUser = () => isAdmin;
 
-  const canMutateTargetStatusOrDelete = (user: User) => {
-    return isAdmin || (isRHManager && user.role !== 'Admin' && user.role !== 'Director');
-  };
+  const canMutateTargetStatusOrDelete = () => isAdmin;
 
   const getPhotoUrl = (photoPath: string) => {
     if (!photoPath) return '';
@@ -389,6 +377,10 @@ const UsersPage: React.FC = () => {
     setStatusFilter('ALL');
     setCurrentPage(1);
   };
+
+  if (!isAdmin) {
+    return <Navigate to="/403" replace />;
+  }
 
   if (isLoading) {
     return (
@@ -917,7 +909,7 @@ const UsersPage: React.FC = () => {
                             )}
 
                             {/* Edit & Password options */}
-                            {canEditUser(user) && (
+                            {canEditUser() && (
                               isAdmin ? (
                                 <DropdownMenu>
                                   <DropdownMenuTrigger asChild>
@@ -965,7 +957,7 @@ const UsersPage: React.FC = () => {
                             )}
                             
                             {/* Toggle active status */}
-                            {canMutateTargetStatusOrDelete(user) && (
+                            {canMutateTargetStatusOrDelete() && (
                               <Button 
                                 variant="outline" 
                                 size="icon"
@@ -985,7 +977,7 @@ const UsersPage: React.FC = () => {
                             )}
                             
                             {/* Delete user */}
-                            {canMutateTargetStatusOrDelete(user) && currentUser?._id !== user._id && (
+                            {canMutateTargetStatusOrDelete() && currentUser?._id !== user._id && (
                               <Button 
                                 variant="outline" 
                                 size="icon"

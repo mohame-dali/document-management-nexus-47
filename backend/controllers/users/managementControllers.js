@@ -4,7 +4,7 @@ const User = require('../../models/User');
 const Personnel = require('../../models/Personnel');
 const ErrorResponse = require('../../utils/errorResponse');
 const bcrypt = require('bcryptjs');
-const { extractId, isRHAdminDepartment } = require('../../utils/rhAuthHelper');
+const { extractId } = require('../../utils/rhAuthHelper');
 const {
   seedInitialAffectationIfEmpty,
   recordCareerTransition
@@ -22,35 +22,13 @@ exports.createUser = async (req, res, next) => {
     let targetActiveDepartment = req.body.activeDepartment;
     const requestedPersonnelId = req.body.personnelId || null;
 
-    if (req.user.role === 'AdminDepartment') {
-      const isRH = await isRHAdminDepartment(req.user);
-      if (!isRH) {
-        return next(
-          new ErrorResponse('Accès réservé à l\'administrateur ou au responsable RH', 403)
-        );
-      }
-
-      if (targetRole === 'Admin') {
-        return next(
-          new ErrorResponse('Le responsable RH ne peut pas créer un compte Admin', 403)
-        );
-      }
-
-      if (!targetRole) {
-        targetRole = 'User';
-      }
-
-      const rhAllowedRoles = ['Director', 'AdminDepartment', 'AdminTuningDesk', 'User'];
-      if (!rhAllowedRoles.includes(targetRole)) {
-        return next(new ErrorResponse('Rôle spécifié invalide', 400));
-      }
-    } else if (req.user.role === 'Admin') {
-      const validRoles = ['Director', 'Admin', 'AdminDepartment', 'AdminTuningDesk', 'User'];
-      if (!validRoles.includes(targetRole)) {
-        return next(new ErrorResponse('Rôle spécifié invalide', 400));
-      }
-    } else {
+    if (!req.user || req.user.role !== 'Admin') {
       return next(new ErrorResponse('Not authorized to create users', 403));
+    }
+
+    const validRoles = ['Director', 'Admin', 'AdminDepartment', 'AdminTuningDesk', 'User'];
+    if (!validRoles.includes(targetRole)) {
+      return next(new ErrorResponse('Rôle spécifié invalide', 400));
     }
 
     // Garde RBAC : Admin est purement technique et ne peut pas être lié à un Personnel
@@ -191,7 +169,7 @@ exports.createUser = async (req, res, next) => {
     if (typeof req.body.photo === 'string' || req.body.photo === null) {
       userPayload.photo = req.body.photo;
     }
-    if (req.user.role === 'Admin' || req.user.role === 'AdminDepartment') {
+    if (req.user.role === 'Admin') {
       if (typeof req.body.isActive === 'boolean') {
         userPayload.isActive = req.body.isActive;
       }
@@ -288,21 +266,7 @@ exports.updateUser = async (req, res, next) => {
     const prevActiveDeptId = extractId(user.activeDepartment);
     const prevIsActive = user.isActive;
 
-    const isAdmin = req.user.role === 'Admin';
-    let isRHManager = false;
-    if (req.user.role === 'AdminDepartment') {
-      isRHManager = await isRHAdminDepartment(req.user);
-      if (!isRHManager) {
-        return next(
-          new ErrorResponse('Accès réservé à l\'administrateur ou au responsable RH', 403)
-        );
-      }
-      if (user.role === 'Admin' || req.body.role === 'Admin') {
-        return next(
-          new ErrorResponse('Le responsable RH ne peut pas modifier un compte Admin ou attribuer le rôle Admin', 403)
-        );
-      }
-    } else if (!isAdmin) {
+    if (!req.user || req.user.role !== 'Admin') {
       return next(
         new ErrorResponse('Not authorized to update users', 403)
       );
@@ -310,9 +274,7 @@ exports.updateUser = async (req, res, next) => {
 
     const targetRole = req.body.role || user.role;
     if (req.body.role !== undefined) {
-      const validRoles = isAdmin
-        ? ['Director', 'Admin', 'AdminDepartment', 'AdminTuningDesk', 'User']
-        : ['Director', 'AdminDepartment', 'AdminTuningDesk', 'User'];
+      const validRoles = ['Director', 'Admin', 'AdminDepartment', 'AdminTuningDesk', 'User'];
       if (!validRoles.includes(req.body.role)) {
         return next(new ErrorResponse('Rôle spécifié invalide', 400));
       }
@@ -594,20 +556,7 @@ exports.deleteUser = async (req, res, next) => {
       );
     }
     
-    // Admin OR RH AdminDepartment (cannot delete Admin accounts)
-    if (req.user.role === 'AdminDepartment') {
-      const isRH = await isRHAdminDepartment(req.user);
-      if (!isRH) {
-        return next(
-          new ErrorResponse('Accès réservé à l\'administrateur ou au responsable RH', 403)
-        );
-      }
-      if (user.role === 'Admin') {
-        return next(
-          new ErrorResponse('Le responsable RH ne peut pas supprimer un compte Admin', 403)
-        );
-      }
-    } else if (req.user.role !== 'Admin') {
+    if (!req.user || req.user.role !== 'Admin') {
       return next(
         new ErrorResponse('Not authorized to delete users.', 403)
       );
@@ -676,15 +625,7 @@ exports.deleteUser = async (req, res, next) => {
 // @access  Private/Admin
 exports.restoreUser = async (req, res, next) => {
   try {
-    let isRH = false;
-    if (req.user.role === 'AdminDepartment') {
-      isRH = await isRHAdminDepartment(req.user);
-      if (!isRH) {
-        return next(
-          new ErrorResponse('Accès réservé à l\'administrateur ou au responsable RH', 403)
-        );
-      }
-    } else if (req.user.role !== 'Admin') {
+    if (!req.user || req.user.role !== 'Admin') {
       return next(
         new ErrorResponse('Not authorized to restore users.', 403)
       );
@@ -695,12 +636,6 @@ exports.restoreUser = async (req, res, next) => {
     if (!user) {
       return next(
         new ErrorResponse(`Deleted user not found with id of ${req.params.id}`, 404)
-      );
-    }
-
-    if (req.user.role === 'AdminDepartment' && user.role === 'Admin') {
-      return next(
-        new ErrorResponse('Le responsable RH ne peut pas restaurer un compte Admin', 403)
       );
     }
 
@@ -735,21 +670,8 @@ exports.restoreUser = async (req, res, next) => {
 // @access  Private/Admin
 exports.permanentDeleteUser = async (req, res, next) => {
   try {
-    if (!req.user) {
+    if (!req.user || req.user.role !== 'Admin') {
       return next(new ErrorResponse('Not authorized to permanently delete users.', 403));
-    }
-
-    if (req.user.role === 'AdminDepartment') {
-      const isRH = await isRHAdminDepartment(req.user);
-      if (!isRH) {
-        return next(
-          new ErrorResponse('Accès réservé à l\'administrateur ou au responsable RH', 403)
-        );
-      }
-    } else if (req.user.role !== 'Admin') {
-      return next(
-        new ErrorResponse('Not authorized to permanently delete users.', 403)
-      );
     }
 
     const { id } = req.params;
@@ -769,12 +691,6 @@ exports.permanentDeleteUser = async (req, res, next) => {
     if (!user) {
       return next(
         new ErrorResponse(`User not found with id of ${id}`, 404)
-      );
-    }
-
-    if (req.user.role === 'AdminDepartment' && user.role === 'Admin') {
-      return next(
-        new ErrorResponse('Le responsable RH ne peut pas supprimer définitivement un compte Admin', 403)
       );
     }
 

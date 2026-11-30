@@ -36,50 +36,50 @@ router.get('/messaging', getUsers);
 // Assignable department users route - restricted to department managers, Admin, and Director
 router.get('/assignable', authorize('Director', 'Admin', 'AdminDepartment'), getAssignableUsers);
 
-// Main users routes - restricted to admin roles (and RH manager checked in controllers)
+// Main users management routes - restricted EXCLUSIVELY to Admin
 router.route('/')
-  .get(authorize('Director', 'Admin', 'AdminDepartment', 'AdminTuningDesk'), getUsers)
+  .get(authorize('Admin'), getUsers)
   .post(
-    authorize('Admin', 'AdminDepartment'),
+    authorize('Admin'),
     auditDocumentActivity('user_create'), 
     createUser
   );
 
-// User-specific routes (/:id must come after specific routes like /messaging)
+// User-specific management routes (/:id must come after specific routes like /messaging)
 router.route('/:id')
-  .get(authorize('Director', 'Admin', 'AdminDepartment'), getUser)
+  .get(authorize('Admin'), getUser)
   .put(
-    authorize('Admin', 'AdminDepartment'),
+    authorize('Admin'),
     auditDocumentActivity('user_update'), 
     updateUser
   )
   .delete(
-    authorize('Admin', 'AdminDepartment'),
+    authorize('Admin'),
     auditDocumentActivity('user_delete'), 
     deleteUser
   );
 
-// Additional routes
+// Additional user management routes - Admin only
 router.route('/:id/restore')
   .patch(
-    authorize('Admin', 'AdminDepartment'),
+    authorize('Admin'),
     auditDocumentActivity('user_update'),
     restoreUser
   )
   .put(
-    authorize('Admin', 'AdminDepartment'),
+    authorize('Admin'),
     auditDocumentActivity('user_update'),
     restoreUser
   );
 
 router.delete('/:id/permanent',
-  authorize('Admin', 'AdminDepartment'),
+  authorize('Admin'),
   auditDocumentActivity('user_delete'),
   permanentDeleteUser
 );
 
 router.put('/:id/deactivate', 
-  authorize('Admin', 'AdminDepartment'),
+  authorize('Admin'),
   auditDocumentActivity('user_update'), 
   deactivateUser
 );
@@ -103,7 +103,7 @@ router.put('/:id/password',
 );
 
 router.put('/:id/photo', 
-  authorize('Admin', 'AdminDepartment', 'AdminTuningDesk', 'User'), 
+  authorize('Admin', 'Director', 'AdminDepartment', 'AdminTuningDesk', 'User'), 
   uploadUserPhoto.single('photo'),
   auditDocumentActivity('user_update'), 
   uploadPhoto

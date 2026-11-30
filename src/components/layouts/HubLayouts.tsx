@@ -1,10 +1,7 @@
 import React from 'react';
-import { useQuery } from '@tanstack/react-query';
 import { useAuth } from '@/contexts/AuthContext';
 import { useLanguage } from '@/contexts/LanguageProvider';
 import { useHubBadges } from '@/hooks/useHubBadges';
-import { getOrganizationSettings } from '@/services/hr/personnelApi';
-import { isRHManagerUser } from '@/utils/attendanceScope';
 import { HubLayout, HubTab } from './HubLayout';
 import {
   FolderOpen,
@@ -146,15 +143,6 @@ export const HRHubLayout: React.FC = () => {
 export const OrganizationHubLayout: React.FC = () => {
   const { currentUser } = useAuth();
   const { t } = useLanguage();
-  const { data: orgSettings } = useQuery({
-    queryKey: ['organization-settings'],
-    queryFn: getOrganizationSettings,
-    staleTime: 5 * 60 * 1000,
-    enabled: currentUser?.role === 'AdminDepartment',
-  });
-  const isRHManager = isRHManagerUser(currentUser, orgSettings);
-  const canManageUsersTab =
-    ['Admin', 'Director', 'Directeur'].includes(String(currentUser?.role || '')) || isRHManager;
 
   const tabs: HubTab[] = [
     {
@@ -190,16 +178,13 @@ export const OrganizationHubLayout: React.FC = () => {
       color: 'text-purple-500',
       allowedRoles: ['Admin', 'Director', 'Directeur'],
     },
-    ...(canManageUsersTab
-      ? [
-          {
-            to: '/dashboard/admin/users',
-            label: t('sidebar.manageUsers'),
-            icon: Users2,
-            color: 'text-green-600 dark:text-green-400',
-          },
-        ]
-      : []),
+    {
+      to: '/dashboard/admin/users',
+      label: t('sidebar.manageUsers'),
+      icon: Users2,
+      color: 'text-green-600 dark:text-green-400',
+      allowedRoles: ['Admin'],
+    },
     {
       to: '/dashboard/admin/audit-trail',
       label: t('sidebar.auditJournal'),
@@ -275,27 +260,15 @@ export const ProfileHubLayout: React.FC = () => {
 export const AdminHubLayout: React.FC = () => {
   const { currentUser } = useAuth();
   const { t, language } = useLanguage();
-  const { data: orgSettings } = useQuery({
-    queryKey: ['organization-settings'],
-    queryFn: getOrganizationSettings,
-    staleTime: 5 * 60 * 1000,
-    enabled: currentUser?.role === 'AdminDepartment',
-  });
-  const isRHManager = isRHManagerUser(currentUser, orgSettings);
-  const canManageUsersTab =
-    ['Admin', 'Director', 'Directeur'].includes(String(currentUser?.role || '')) || isRHManager;
 
   const tabs: HubTab[] = [
-    ...(canManageUsersTab
-      ? [
-          {
-            to: '/dashboard/admin/users',
-            label: t('sidebar.manageUsers'),
-            icon: Users2,
-            color: 'text-green-500',
-          },
-        ]
-      : []),
+    {
+      to: '/dashboard/admin/users',
+      label: t('sidebar.manageUsers'),
+      icon: Users2,
+      color: 'text-green-500',
+      allowedRoles: ['Admin'],
+    },
     {
       to: '/dashboard/admin/departments',
       label: t('sidebar.manageDepartments'),

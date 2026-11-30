@@ -397,16 +397,6 @@ const GlobalSearch: React.FC = () => {
     if (role === 'Admin' || role === 'Director') {
       items.push(
         {
-          id: 'qa-users',
-          url: '/dashboard/admin/users',
-          labelAr: 'حسابات المستخدمين',
-          labelFr: 'Comptes utilisateurs',
-          badgeAr: 'إدارة',
-          badgeFr: 'Admin',
-          keywords: 'users accounts utilisateurs المستخدمون الحسابات',
-          icon: Users,
-        },
-        {
           id: 'qa-departments',
           url: '/dashboard/admin/departments',
           labelAr: 'الأقسام والوحدات',
@@ -440,16 +430,28 @@ const GlobalSearch: React.FC = () => {
     }
 
     if (role === 'Admin') {
-      items.push({
-        id: 'qa-system-settings',
-        url: '/dashboard/organization/settings',
-        labelAr: 'إعدادات النظام والمؤسسة',
-        labelFr: 'Paramètres du système',
-        badgeAr: 'الإعدادات',
-        badgeFr: 'Paramètres',
-        keywords: 'settings backup scanner retention organization الإعدادات النسخ الاحتياطي الماسح حفظ الرسائل',
-        icon: Settings,
-      });
+      items.push(
+        {
+          id: 'qa-users',
+          url: '/dashboard/admin/users',
+          labelAr: 'حسابات المستخدمين',
+          labelFr: 'Comptes utilisateurs',
+          badgeAr: 'إدارة',
+          badgeFr: 'Admin',
+          keywords: 'users accounts utilisateurs المستخدمون الحسابات',
+          icon: Users,
+        },
+        {
+          id: 'qa-system-settings',
+          url: '/dashboard/organization/settings',
+          labelAr: 'إعدادات النظام والمؤسسة',
+          labelFr: 'Paramètres du système',
+          badgeAr: 'الإعدادات',
+          badgeFr: 'Paramètres',
+          keywords: 'settings backup scanner retention organization الإعدادات النسخ الاحتياطي الماسح حفظ الرسائل',
+          icon: Settings,
+        }
+      );
     }
 
     if (role && ['Admin', 'AdminTuningDesk', 'AdminDepartment'].includes(role)) {
@@ -564,14 +566,16 @@ const GlobalSearch: React.FC = () => {
     results.personnel.forEach((p) =>
       list.push({ id: `pers-${p._id}`, url: `/dashboard/hr/personnel/${p._id}` })
     );
-    results.users.forEach((u) =>
-      list.push({ id: `usr-${u._id}`, url: '/dashboard/admin/users' })
-    );
+    if (currentUser?.role === 'Admin') {
+      results.users.forEach((u) =>
+        list.push({ id: `usr-${u._id}`, url: '/dashboard/admin/users' })
+      );
+    }
     filteredQuickAccess.forEach((qa) =>
       list.push({ id: qa.id, url: qa.url })
     );
     return list;
-  }, [showQuickActions, quickActionShortcuts, results, filteredQuickAccess]);
+  }, [showQuickActions, quickActionShortcuts, results, filteredQuickAccess, currentUser?.role]);
 
   const itemIndexMap = useMemo(() => {
     const map = new Map<string, number>();
@@ -999,7 +1003,7 @@ const GlobalSearch: React.FC = () => {
             )}
 
             {/* Optional: حسابات المستخدمين */}
-            {results.users.length > 0 && (
+            {currentUser?.role === 'Admin' && results.users.length > 0 && (
               <div>
                 <div className="flex items-center justify-between px-2.5 py-1.5 text-[13px] font-bold text-amber-900 dark:text-amber-300 bg-amber-50/80 dark:bg-amber-950/40 rounded-md">
                   <span className="flex items-center gap-1.5">

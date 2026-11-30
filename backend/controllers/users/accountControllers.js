@@ -5,7 +5,6 @@ const Personnel = require('../../models/Personnel');
 const ErrorResponse = require('../../utils/errorResponse');
 const bcrypt = require('bcryptjs');
 const crypto = require('crypto');
-const { extractId, isRHAdminDepartment } = require('../../utils/rhAuthHelper');
 
 // @desc    Deactivate user (soft delete)
 // @route   PUT /api/users/:id/deactivate
@@ -19,32 +18,17 @@ exports.deactivateUser = async (req, res, next) => {
       );
     }
     
+    if (!req.user || req.user.role !== 'Admin') {
+      return next(
+        new ErrorResponse('Not authorized to deactivate users', 403)
+      );
+    }
+
     let user = await User.findOne({ _id: req.params.id, isDeleted: { $ne: true } }).populate('departments');
     
     if (!user) {
       return next(
         new ErrorResponse(`User not found with id of ${req.params.id}`, 404)
-      );
-    }
-    
-    // Enhanced authorization: Admin OR RH AdminDepartment (cannot mutate Admin accounts)
-    if (req.user.role === 'Admin') {
-      console.log(`Admin user - can deactivate any user`);
-    } else if (req.user.role === 'AdminDepartment') {
-      const isRH = await isRHAdminDepartment(req.user);
-      if (!isRH) {
-        return next(
-          new ErrorResponse('Accès réservé à l\'administrateur ou au responsable RH', 403)
-        );
-      }
-      if (user.role === 'Admin') {
-        return next(
-          new ErrorResponse('Le responsable RH ne peut pas modifier le statut d\'un compte Admin', 403)
-        );
-      }
-    } else {
-      return next(
-        new ErrorResponse('Not authorized to deactivate users', 403)
       );
     }
     
@@ -131,36 +115,17 @@ exports.resetPassword = async (req, res, next) => {
       );
     }
     
+    if (!req.user || req.user.role !== 'Admin') {
+      return next(
+        new ErrorResponse('Not authorized to reset passwords', 403)
+      );
+    }
+
     const user = await User.findOne({ _id: req.params.id, isDeleted: { $ne: true } }).populate('departments');
     
     if (!user) {
       return next(
         new ErrorResponse(`User not found with id of ${req.params.id}`, 404)
-      );
-    }
-    
-    // Enhanced authorization for Admin and AdminDepartment
-    if (req.user.role === 'Admin') {
-      console.log(`Admin user - can reset password for any user`);
-      // Admin can reset password for any user
-    } else if (req.user.role === 'AdminDepartment') {
-      // Verify the user belongs to the AdminDepartment's active department
-      const activeDeptId = extractId(req.user.activeDepartment);
-      if (!activeDeptId) {
-        return next(new ErrorResponse('No active department selected', 400));
-      }
-      
-      const userDeptIds = (user.departments || []).map(dept => extractId(dept));
-      const hasAccess = userDeptIds.includes(activeDeptId);
-      
-      if (!hasAccess) {
-        return next(
-          new ErrorResponse(`Not authorized to reset password for this user`, 403)
-        );
-      }
-    } else {
-      return next(
-        new ErrorResponse('Not authorized to reset passwords', 403)
       );
     }
     

@@ -8,8 +8,7 @@ import { Badge } from '@/components/ui/badge';
 import { 
   Building, 
   FileText, 
-  Users, 
-  FolderOpen, 
+  FolderOpen,  
   MessageSquare,
   Eye,
   Edit,
@@ -93,34 +92,6 @@ const AdminDepartmentDashboard = () => {
 
       {/* Action Cards Grid */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
-        {/* Department Users (View only — creation restricted to Admin) */}
-        <div className="bg-white dark:bg-slate-900 border border-[#e2e8f0] dark:border-slate-800 rounded p-6 shadow-sm hover:shadow-md transition-shadow min-h-[200px] flex flex-col">
-          <div className="flex items-center justify-between">
-            <Users className="h-8 w-8 text-[#2c5282] dark:text-blue-400" />
-            <span className="text-xs text-slate-700 dark:text-slate-300 font-medium">
-              {language === 'fr' ? 'Équipe' : 'المستخدمين'}
-            </span>
-          </div>
-          <h3 className="text-lg font-bold text-[#1a202c] dark:text-slate-100 mt-4">
-            {language === 'fr' ? 'Membres du département' : 'أعضاء القسم'}
-          </h3>
-          <p className="text-sm text-slate-700 dark:text-slate-300 mt-2 flex-1">
-            {language === 'fr'
-              ? `Consulter les comptes rattachés au département ${activeDepartment.name}.`
-              : `استعراض حسابات المستخدمين التابعين لقسم ${activeDepartment.name}.`}
-          </p>
-          <div className="flex gap-2 mt-auto pt-4 border-t border-[#f1f5f9] dark:border-slate-800">
-            <Button 
-              size="sm" 
-              onClick={() => navigate('/dashboard/users')}
-              className="w-full h-10 bg-[#2c5282] text-white hover:bg-[#2a4365] rounded font-medium gap-1.5"
-            >
-              <Eye className="h-4 w-4" />
-              {language === 'fr' ? 'Consulter' : 'عرض'}
-            </Button>
-          </div>
-        </div>
-
         {/* Incoming Documents */}
         <div className="bg-white dark:bg-slate-900 border border-[#e2e8f0] dark:border-slate-800 rounded p-6 shadow-sm hover:shadow-md transition-shadow min-h-[200px] flex flex-col">
           <div className="flex items-center justify-between">
@@ -262,11 +233,6 @@ const AdminDepartmentDashboard = () => {
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-          <div className="flex items-start gap-2 text-sm text-slate-700 dark:text-slate-300">
-            <CheckCircle2 className="h-4 w-4 text-[#38a169] flex-shrink-0 mt-0.5" />
-            <span>إنشاء وتعديل وإدارة حسابات المستخدمين التابعين للقسم</span>
-          </div>
-
           <div className="flex items-start gap-2 text-sm text-slate-700 dark:text-slate-300">
             <CheckCircle2 className="h-4 w-4 text-[#38a169] flex-shrink-0 mt-0.5" />
             <span>تحديد وتعيين المسؤولين ومتابعة مسار الوثائق الواردة</span>

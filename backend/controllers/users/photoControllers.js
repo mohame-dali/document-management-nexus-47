@@ -17,35 +17,12 @@ exports.uploadPhoto = async (req, res, next) => {
       );
     }
     
-    // Check authorization
-    if (req.user.role === 'AdminDepartment') {
-      const activeDeptId = (req.user.activeDepartment?._id || req.user.activeDepartment)?.toString();
-      if (!activeDeptId) {
-        return next(new ErrorResponse('No active department selected', 403));
-      }
-      // Verify the user belongs to the AdminDepartment's active department
-      const userDeptIds = (user.departments || []).map(dept => (dept._id || dept).toString());
-      const hasAccess = userDeptIds.includes(activeDeptId);
-      
-      if (!hasAccess) {
-        return next(
-          new ErrorResponse(`Not authorized to update this user's photo`, 403)
-        );
-      }
-    } else if (req.user.role === 'AdminTuningDesk') {
-      // AdminTuningDesk can only update their own photo
-      if (req.user.id !== req.params.id) {
-        return next(
-          new ErrorResponse(`Not authorized to update this user's photo`, 403)
-        );
-      }
-    } else if (req.user.role === 'User') {
-      // Users can only update their own photo
-      if (req.user.id !== req.params.id) {
-        return next(
-          new ErrorResponse(`Not authorized to update this user's photo`, 403)
-        );
-      }
+    // Check authorization: Admin can update any user's photo; other roles can only update their own photo
+    const requesterId = (req.user?._id || req.user?.id || '').toString();
+    if (!req.user || (req.user.role !== 'Admin' && requesterId !== String(req.params.id))) {
+      return next(
+        new ErrorResponse(`Not authorized to update this user's photo`, 403)
+      );
     }
     
     // Check if file was uploaded

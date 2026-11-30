@@ -57,24 +57,8 @@ exports.updateUserPassword = async (req, res, next) => {
       return next(new ErrorResponse(`User not found with id of ${req.params.id}`, 404));
     }
 
-    // Authorization check
-    if (req.user.role === 'AdminDepartment') {
-      const activeDeptId = req.user.activeDepartment
-        ? (req.user.activeDepartment._id || req.user.activeDepartment).toString()
-        : null;
-      if (!activeDeptId) {
-        return next(new ErrorResponse('No active department selected', 403));
-      }
-
-      const userDeptIds = (user.departments || []).map(dept =>
-        (dept && dept._id ? dept._id : dept).toString()
-      );
-      const hasAccess = userDeptIds.includes(activeDeptId);
-      
-      if (!hasAccess) {
-        return next(new ErrorResponse('Not authorized to update this user password', 403));
-      }
-    } else if (req.user.role !== 'Admin') {
+    // Authorization check - strictly Admin only
+    if (!req.user || req.user.role !== 'Admin') {
       return next(new ErrorResponse('Not authorized to update user passwords', 403));
     }
 

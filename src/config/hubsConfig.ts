@@ -238,7 +238,7 @@ export const ADMIN_HUB: HubDefinition = {
       labelFr: 'Utilisateurs',
       path: '/dashboard/admin/users',
       icon: 'Users2',
-      roles: ['Admin', 'Director'],
+      roles: ['Admin'],
     },
     {
       id: 'departments',

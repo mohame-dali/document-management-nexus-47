@@ -3,7 +3,7 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { render, screen, waitFor } from '@testing-library/react';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { OrganizationHubLayout, MailHubLayout } from './HubLayouts';
+import { OrganizationHubLayout, AdminHubLayout, MailHubLayout } from './HubLayouts';
 
 const mockUseAuth = vi.fn();
 const mockGetOrganizationSettings = vi.fn();
@@ -72,7 +72,7 @@ describe('HubLayouts Completeness & RBAC', () => {
     });
   });
 
-  it('OrganizationHubLayout exposes manageUsers tab to RH Manager only (not departments/settings/audit)', async () => {
+  it('OrganizationHubLayout hides manageUsers tab from RH Manager and Director', async () => {
     mockUseAuth.mockReturnValue({
       currentUser: {
         _id: 'u2',
@@ -81,15 +81,55 @@ describe('HubLayouts Completeness & RBAC', () => {
       },
     });
 
-    renderWithHub(<OrganizationHubLayout />, '/dashboard/organization/templates');
+    const { unmount } = renderWithHub(<OrganizationHubLayout />, '/dashboard/organization/templates');
 
     await waitFor(() => {
-      expect(screen.getByText('sidebar.manageUsers')).toBeInTheDocument();
+      expect(screen.getByText('organizationHub.tabTemplates')).toBeInTheDocument();
     });
 
+    expect(screen.queryByText('sidebar.manageUsers')).not.toBeInTheDocument();
     expect(screen.queryByText('organizationHub.tabSettings')).not.toBeInTheDocument();
     expect(screen.queryByText('sidebar.manageDepartments')).not.toBeInTheDocument();
     expect(screen.queryByText('sidebar.auditJournal')).not.toBeInTheDocument();
+    unmount();
+
+    mockUseAuth.mockReturnValue({
+      currentUser: { _id: 'u-dir', role: 'Director' },
+    });
+    renderWithHub(<OrganizationHubLayout />, '/dashboard/organization/templates');
+    await waitFor(() => {
+      expect(screen.getByText('sidebar.manageDepartments')).toBeInTheDocument();
+    });
+    expect(screen.queryByText('sidebar.manageUsers')).not.toBeInTheDocument();
+    expect(screen.getByText('sidebar.auditJournal')).toBeInTheDocument();
+  });
+
+  it('AdminHubLayout exposes manageUsers exclusively to Admin and hides it from Director and RH Manager', async () => {
+    mockUseAuth.mockReturnValue({
+      currentUser: { _id: 'u1', role: 'Admin' },
+    });
+
+    const { unmount } = renderWithHub(<AdminHubLayout />, '/dashboard/admin/users');
+    await waitFor(() => {
+      expect(screen.getByText('sidebar.manageUsers')).toBeInTheDocument();
+      expect(screen.getByText('sidebar.manageDepartments')).toBeInTheDocument();
+      expect(screen.getByText('sidebar.orgSettings')).toBeInTheDocument();
+    });
+    unmount();
+
+    for (const user of [
+      { _id: 'u-dir', role: 'Director' },
+      {
+        _id: 'u-rh',
+        role: 'AdminDepartment',
+        activeDepartment: { _id: 'dept-rh', name: 'Ressources Humaines', code: 'RH' },
+      },
+    ]) {
+      mockUseAuth.mockReturnValue({ currentUser: user });
+      const view = renderWithHub(<AdminHubLayout />, '/dashboard/admin/departments');
+      expect(screen.queryByText('sidebar.manageUsers')).not.toBeInTheDocument();
+      view.unmount();
+    }
   });
 
   it('MailHubLayout exposes Scanner tab to AdminTuningDesk and hides it from User', async () => {

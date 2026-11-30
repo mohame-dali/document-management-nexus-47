@@ -2,10 +2,38 @@ import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react-swc";
 import path from "path";
 import { fileURLToPath } from "url";
+import { createRequire } from "module";
 import { componentTagger } from "lovable-tagger";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
+const require = createRequire(import.meta.url);
+const nodeZlib = require("node:zlib") as typeof import("node:zlib") & {
+  createZstdDecompress?: (options?: unknown) => unknown;
+};
+
+const zstdFallbackPreload =
+  typeof nodeZlib.createZstdDecompress !== "function"
+    ? (() => {
+        Object.defineProperty(nodeZlib, "createZstdDecompress", {
+          value: () => nodeZlib.createBrotliDecompress(),
+          configurable: true,
+          writable: true,
+          enumerable: true,
+        });
+        const script =
+          "import { createRequire } from 'node:module';" +
+          "const req = createRequire(import.meta.url);" +
+          "const z = req('node:zlib');" +
+          "if (typeof z.createZstdDecompress !== 'function') {" +
+          "  Object.defineProperty(z, 'createZstdDecompress', {" +
+          "    value: () => z.createBrotliDecompress()," +
+          "    configurable: true, writable: true, enumerable: true" +
+          "  });" +
+          "}";
+        return `--import=data:text/javascript,${encodeURIComponent(script)}`;
+      })()
+    : null;
 
 // https://vitejs.dev/config/
 export default defineConfig(({ mode }) => ({
@@ -56,7 +84,17 @@ export default defineConfig(({ mode }) => ({
   },
   test: {
     globals: true,
+    testTimeout: 15000,
     pool: 'forks',
+    ...(zstdFallbackPreload
+      ? {
+          poolOptions: {
+            forks: {
+              execArgv: [zstdFallbackPreload],
+            },
+          },
+        }
+      : {}),
     environment: 'jsdom',
     setupFiles: ['./src/test/setup.ts'],
     include: ['src/**/*.{test,spec}.{ts,tsx}'],

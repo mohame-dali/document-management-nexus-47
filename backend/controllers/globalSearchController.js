@@ -159,33 +159,13 @@ exports.globalSearch = async (req, res) => {
         .lean();
     }
 
-    // 4. Requête Utilisateurs
+    // 4. Requête Utilisateurs (réservée exclusivement à l'Admin système)
     let userPromise;
-    if (!currentUser) {
-      userPromise = Promise.resolve([]);
-    } else if (isGlobalAdmin) {
+    if (currentUser && currentUser.role === 'Admin') {
       const userConditions = [{ username: regex }, { role: regex }];
       userPromise = User.find({
         isDeleted: { $ne: true },
         $or: userConditions
-      })
-        .select('_id username role activeDepartment photo')
-        .populate('activeDepartment', 'name')
-        .limit(5)
-        .lean();
-    } else if (userDeptIds.length > 0) {
-      const userConditions = [{ username: regex }, { role: regex }];
-      userPromise = User.find({
-        isDeleted: { $ne: true },
-        $and: [
-          {
-            $or: [
-              { activeDepartment: { $in: userDeptIds } },
-              { departments: { $in: userDeptIds } }
-            ]
-          },
-          { $or: userConditions }
-        ]
       })
         .select('_id username role activeDepartment photo')
         .populate('activeDepartment', 'name')

@@ -161,14 +161,13 @@ const Sidebar = () => {
     if (isDirector) {
       return [
         manageDepartmentsItem,
-        manageUsersItem,
         auditJournalItem,
         orgAndTemplatesItem,
         setupGuideItem,
       ];
     }
     if (isRHManager) {
-      return [manageUsersItem, orgAndTemplatesItem];
+      return [orgAndTemplatesItem];
     }
     if (isTuningDesk) {
       return [numberingOptionsItem, orgAndTemplatesItem];

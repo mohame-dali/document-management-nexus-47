@@ -46,7 +46,7 @@ const MainNav = () => {
       title: "Users",
       href: "/dashboard/users",
       icon: <Users className="h-5 w-5" />,
-      roles: ["Director", "Admin", "AdminDepartment"],
+      roles: ["Admin"],
     },
     {
       title: "Departments",

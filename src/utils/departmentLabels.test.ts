@@ -16,7 +16,11 @@ describe('departmentLabels', () => {
     expect(getDepartmentLabel({ _id: 'dir-id', name: 'Direction' }, settings)).toBe('الإدارة العامة');
   });
 
+  it('traduit LABO en المخبر', () => {
+    expect(getDepartmentLabel({ _id: 'labo-id', name: 'LABO' }, settings)).toBe('المخبر');
+  });
+
   it('retourne le nom brut si non reconnu', () => {
-    expect(getDepartmentLabel({ _id: 'other', name: 'LABO' }, settings)).toBe('LABO');
+    expect(getDepartmentLabel({ _id: 'other', name: 'Unité Test' }, settings)).toBe('Unité Test');
   });
 });
