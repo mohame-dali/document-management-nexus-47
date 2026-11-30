@@ -35,7 +35,8 @@ import {
   ChevronsUpDown,
   ShieldAlert,
   Inbox,
-  Bookmark
+  Bookmark,
+  ScanLine
 } from 'lucide-react';
 
 import { Button } from '@/components/ui/button';
@@ -701,15 +702,26 @@ const IncomingDocumentsPage: React.FC = () => {
             <span>{t('common.refresh')}</span>
           </Button>
 
-          {/* Add Document Action Button */}
+          {/* Scanner & Add Document Action Buttons */}
           {canAddDocuments && (
-            <Button
-              onClick={() => navigate('/dashboard/incoming-documents/create')}
-              className="h-11 px-6 text-base font-semibold bg-[#2c5282] hover:bg-[#234269] text-white rounded-lg shadow-sm transition-colors duration-200 flex items-center gap-2 print:hidden"
-            >
-              <PlusCircle className="h-5 w-5" />
-              <span>{t('incoming.actions.add')}</span>
-            </Button>
+            <>
+              <Button
+                type="button"
+                variant="outline"
+                onClick={() => navigate('/dashboard/scan')}
+                className="h-11 px-4 text-base font-semibold border-slate-300 dark:border-slate-700 text-[#2c5282] dark:text-blue-300 hover:bg-slate-50 dark:hover:bg-slate-800 rounded-lg transition-colors duration-200 flex items-center gap-2 print:hidden"
+              >
+                <ScanLine className="h-4 w-4" />
+                <span>{t('sidebar.scanner')}</span>
+              </Button>
+              <Button
+                onClick={() => navigate('/dashboard/mail/incoming/create')}
+                className="h-11 px-6 text-base font-semibold bg-[#2c5282] hover:bg-[#234269] text-white rounded-lg shadow-sm transition-colors duration-200 flex items-center gap-2 print:hidden"
+              >
+                <PlusCircle className="h-5 w-5" />
+                <span>{t('incoming.actions.add')}</span>
+              </Button>
+            </>
           )}
         </div>
       </div>

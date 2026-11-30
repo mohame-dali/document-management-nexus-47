@@ -1,6 +1,6 @@
 
 import { Suspense } from 'react';
-import { BrowserRouter as Router, Routes, Route, Navigate, useParams } from 'react-router-dom';
+import { BrowserRouter as Router, Routes, Route, Navigate, useLocation, useParams } from 'react-router-dom';
 import { QueryClient, QueryClientProvider, useQuery } from '@tanstack/react-query';
 import { Toaster } from '@/components/ui/sonner';
 import { DndProvider } from 'react-dnd';
@@ -11,7 +11,7 @@ import { LanguageProvider } from './contexts/LanguageProvider';
 import { DepartmentProvider } from './components/department/DepartmentContext';
 import ProtectedRoute from './components/ProtectedRoute';
 import { getOrganizationSettings } from './services/hr/personnelApi';
-import { isRHDeptMeta } from './utils/attendanceScope';
+import { isRHDeptMeta, isRHManagerUser } from './utils/attendanceScope';
 import DashboardLayout from './components/layouts/DashboardLayout';
 import {
   MailHubLayout,
@@ -168,6 +168,85 @@ const HRProtectedRoute = ({ children }: { children: React.ReactNode }) => {
   return <Navigate to="/403" replace />;
 };
 
+/** Garde Hub Administration : Admin/Director complets, Responsable RH (/admin/users*), Bureau d'Ordre (/admin/document-options*) */
+const AdminHubProtectedRoute = ({ children }: { children: React.ReactNode }) => {
+  const { currentUser, loading } = useAuth();
+  const location = useLocation();
+  const isDeptAdmin = currentUser?.role === 'AdminDepartment';
+
+  const { data: orgSettings, isLoading: orgLoading } = useQuery({
+    queryKey: ['organization-settings'],
+    queryFn: getOrganizationSettings,
+    staleTime: 5 * 60 * 1000,
+    enabled: Boolean(isDeptAdmin),
+  });
+
+  if (loading || (isDeptAdmin && orgLoading)) {
+    return (
+      <div className="flex items-center justify-center min-h-screen">
+        <div className="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-primary"></div>
+      </div>
+    );
+  }
+
+  if (!currentUser) {
+    return <Navigate to="/" replace />;
+  }
+
+  const role = String(currentUser.role || '');
+  if (['Admin', 'Director', 'Directeur'].includes(role)) {
+    return <>{children}</>;
+  }
+
+  if (isRHManagerUser(currentUser, orgSettings)) {
+    const normalizedPath = location.pathname.replace(/\/+$/, '');
+    if (normalizedPath === '/dashboard/admin' || normalizedPath.startsWith('/dashboard/admin/users')) {
+      return <>{children}</>;
+    }
+    return <Navigate to="/403" replace />;
+  }
+
+  if (role === 'AdminTuningDesk') {
+    if (location.pathname.startsWith('/dashboard/admin/document-options')) {
+      return <>{children}</>;
+    }
+    return <Navigate to="/403" replace />;
+  }
+
+  return <Navigate to="/403" replace />;
+};
+
+/** Garde création/édition utilisateurs : Admin ou Responsable RH (AdminDepartment RH) */
+const AdminOrRHUserManageProtectedRoute = ({ children }: { children: React.ReactNode }) => {
+  const { currentUser, loading } = useAuth();
+  const isDeptAdmin = currentUser?.role === 'AdminDepartment';
+
+  const { data: orgSettings, isLoading: orgLoading } = useQuery({
+    queryKey: ['organization-settings'],
+    queryFn: getOrganizationSettings,
+    staleTime: 5 * 60 * 1000,
+    enabled: Boolean(isDeptAdmin),
+  });
+
+  if (loading || (isDeptAdmin && orgLoading)) {
+    return (
+      <div className="flex items-center justify-center min-h-screen">
+        <div className="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-primary"></div>
+      </div>
+    );
+  }
+
+  if (!currentUser) {
+    return <Navigate to="/" replace />;
+  }
+
+  if (currentUser.role === 'Admin' || isRHManagerUser(currentUser, orgSettings)) {
+    return <>{children}</>;
+  }
+
+  return <Navigate to="/403" replace />;
+};
+
 function App() {
   return (
     <ErrorBoundary>
@@ -209,7 +288,11 @@ function App() {
                           } />
                           
                           {/* Route Scanner */}
-                          <Route path="scan" element={<ScanDocumentPage />} />
+                          <Route path="scan" element={
+                            <ProtectedRoute allowedRoles={['Admin', 'AdminTuningDesk']}>
+                              <ScanDocumentPage />
+                            </ProtectedRoute>
+                          } />
                         
                         {/* ======================================================== */}
                         {/* NOUVELLES ROUTES HUBS (Architecture Gmail à 5 Hubs)     */}
@@ -318,25 +401,29 @@ function App() {
                           element={<Navigate to="/dashboard/organization/chart" replace />}
                         />
 
-                        {/* Hub 5 : الإدارة (Administration - 5 onglets) */}
+                        {/* Hub 5 : الإدارة (Administration - onglets complets) */}
                         <Route path="admin" element={
-                          <ProtectedRoute allowedRoles={['Admin', 'Director']}>
+                          <AdminHubProtectedRoute>
                             <AdminHubLayout />
-                          </ProtectedRoute>
+                          </AdminHubProtectedRoute>
                         }>
                           <Route index element={<Navigate to="/dashboard/admin/users" replace />} />
                           <Route path="users" element={<UsersPage />} />
                           <Route path="users/create" element={
-                            <ProtectedRoute allowedRoles={['Admin']}>
+                            <AdminOrRHUserManageProtectedRoute>
                               <CreateUser />
-                            </ProtectedRoute>
+                            </AdminOrRHUserManageProtectedRoute>
                           } />
                           <Route path="users/edit/:id" element={
-                            <ProtectedRoute allowedRoles={['Admin']}>
+                            <AdminOrRHUserManageProtectedRoute>
                               <EditUser />
+                            </AdminOrRHUserManageProtectedRoute>
+                          } />
+                          <Route path="departments" element={
+                            <ProtectedRoute allowedRoles={['Admin', 'Director']}>
+                              <DepartmentsPage />
                             </ProtectedRoute>
                           } />
-                          <Route path="departments" element={<DepartmentsPage />} />
                           <Route path="departments/create" element={
                             <ProtectedRoute allowedRoles={['Admin']}>
                               <CreateDepartment />
@@ -347,7 +434,16 @@ function App() {
                               <EditDepartment />
                             </ProtectedRoute>
                           } />
-                          <Route path="audit-trail" element={<AuditTrailPage />} />
+                          <Route path="audit-trail" element={
+                            <ProtectedRoute allowedRoles={['Admin', 'Director']}>
+                              <AuditTrailPage />
+                            </ProtectedRoute>
+                          } />
+                          <Route path="document-options" element={
+                            <ProtectedRoute allowedRoles={['Admin', 'AdminTuningDesk']}>
+                              <DocumentOptionsPage />
+                            </ProtectedRoute>
+                          } />
                           <Route path="settings" element={
                             <ProtectedRoute allowedRoles={['Admin']}>
                               <SettingsPage />
@@ -363,7 +459,11 @@ function App() {
                               <BackupSettingsPage />
                             </ProtectedRoute>
                           } />
-                          <Route path="guide" element={<InstallationGuidePage />} />
+                          <Route path="guide" element={
+                            <ProtectedRoute allowedRoles={['Admin', 'Director']}>
+                              <InstallationGuidePage />
+                            </ProtectedRoute>
+                          } />
                         </Route>
 
                         {/* Restricted admin-department route (redirects non-executives to mail, executives to /dashboard) */}
@@ -431,18 +531,18 @@ function App() {
                           ENABLE_REDIRECTS ? (
                             <Navigate to="/dashboard/admin/users/create" replace />
                           ) : (
-                            <ProtectedRoute allowedRoles={['Admin']}>
+                            <AdminOrRHUserManageProtectedRoute>
                               <CreateUser />
-                            </ProtectedRoute>
+                            </AdminOrRHUserManageProtectedRoute>
                           )
                         } />
                         <Route path="users/edit/:id" element={
                           ENABLE_REDIRECTS ? (
                             <RedirectWithId toPrefix="/dashboard/admin/users/edit" />
                           ) : (
-                            <ProtectedRoute allowedRoles={['Admin']}>
+                            <AdminOrRHUserManageProtectedRoute>
                               <EditUser />
-                            </ProtectedRoute>
+                            </AdminOrRHUserManageProtectedRoute>
                           )
                         } />
                         
@@ -525,7 +625,7 @@ function App() {
                           ENABLE_REDIRECTS ? (
                             <Navigate to="/dashboard/organization/document-options" replace />
                           ) : (
-                            <ProtectedRoute allowedRoles={['AdminTuningDesk']}>
+                            <ProtectedRoute allowedRoles={['Admin', 'AdminTuningDesk']}>
                               <DocumentOptionsPage />
                             </ProtectedRoute>
                           )

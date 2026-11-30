@@ -3,8 +3,9 @@ import { useNavigate, Link } from 'react-router-dom';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { createUserWithPhoto, deleteUser, permanentDeleteUser } from '@/services/userService';
 import { getDepartments } from '@/services/departmentService';
-import { linkUserToPersonnel } from '@/services/hr/personnelApi';
+import { getOrganizationSettings, linkUserToPersonnel } from '@/services/hr/personnelApi';
 import { useAuth } from '@/contexts/AuthContext';
+import { isRHManagerUser } from '@/utils/attendanceScope';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
@@ -19,11 +20,21 @@ const CreateUser: React.FC = () => {
   const [photoFile, setPhotoFile] = useState<File | null>(null);
   const [previewUrl, setPreviewUrl] = useState<string>('');
   
+  const { data: orgSettings, isLoading: orgLoading } = useQuery({
+    queryKey: ['organization-settings'],
+    queryFn: getOrganizationSettings,
+    staleTime: 5 * 60 * 1000,
+    enabled: currentUser?.role === 'AdminDepartment',
+  });
+
   const { data: departments, isLoading: departmentsLoading } = useQuery({
     queryKey: ['departments'],
     queryFn: getDepartments,
     refetchInterval: 60000,
   });
+
+  const canCreateUsers =
+    currentUser?.role === 'Admin' || isRHManagerUser(currentUser, orgSettings);
   
   const createMutation = useMutation({
     mutationFn: async (data: UserFormData) => {
@@ -69,7 +80,7 @@ const CreateUser: React.FC = () => {
         toast.success('تم إنشاء المستخدم بنجاح');
       }
 
-      navigate('/dashboard/users');
+      navigate('/dashboard/admin/users');
     },
     onError: (error: unknown) => {
       console.error('Error creating user:', error);
@@ -119,21 +130,21 @@ const CreateUser: React.FC = () => {
     createMutation.mutate(data);
   };
 
-  if (currentUser?.role !== 'Admin') {
-    return (
-      <div className="p-8 text-center text-red-600 font-semibold" dir="rtl">
-        Accès refusé — Seul l'administrateur système peut créer des comptes
-      </div>
-    );
-  }
-  
-  if (departmentsLoading) {
+  if (departmentsLoading || (currentUser?.role === 'AdminDepartment' && orgLoading)) {
     return (
       <div className="flex items-center justify-center min-h-[400px] w-full" dir="rtl">
         <div className="flex flex-col items-center gap-4 p-8 bg-white border border-[#e2e8f0] rounded">
           <div className="animate-spin rounded-full h-10 w-10 border-t-2 border-b-2 border-[#2c5282]"></div>
           <p className="text-base text-gray-600 font-medium">جاري تحميل بيانات الأقسام والصلاحيات...</p>
         </div>
+      </div>
+    );
+  }
+
+  if (!canCreateUsers) {
+    return (
+      <div className="p-8 text-center text-red-600 font-semibold" dir="rtl">
+        Accès refusé — Seul l'administrateur système ou le responsable RH peut créer des comptes
       </div>
     );
   }
@@ -153,7 +164,7 @@ const CreateUser: React.FC = () => {
         </div>
 
         <Link 
-          to="/dashboard/users" 
+          to="/dashboard/admin/users" 
           className="inline-flex items-center gap-2 h-11 px-5 bg-white border border-[#cbd5e1] hover:bg-gray-100 text-[#1a202c] text-base font-medium rounded transition-colors w-fit"
         >
           <ArrowRight className="h-4 w-4" />

@@ -328,8 +328,8 @@ const UserForm: React.FC<UserFormProps> = ({
   }, [selectedPersonnel, isEditMode, departments, orgSettings]);
 
   const availableRoles = () => {
-    if (currentUserRole !== 'Admin') {
-      return []; // Non-Admin: no roles available
+    if (effectiveUserRole !== 'Admin' && !isAdminDeptRH) {
+      return []; // Non-Admin/non-RH: no roles available
     }
 
     const allRoles = [
@@ -340,23 +340,27 @@ const UserForm: React.FC<UserFormProps> = ({
       { value: 'User', label: 'مستخدم', icon: User, badgeClass: 'bg-emerald-100 text-emerald-900 border border-emerald-200 font-semibold' }
     ];
 
+    const rolePool = effectiveUserRole === 'Admin'
+      ? allRoles
+      : allRoles.filter((r) => r.value !== 'Admin');
+
     if (!isEditMode && selectedPersonnel) {
       if (selectedPersonnelDeptCategory === 'BO') {
-        return allRoles.filter((r) => r.value === 'AdminTuningDesk');
+        return rolePool.filter((r) => r.value === 'AdminTuningDesk');
       }
       if (selectedPersonnelDeptCategory === 'DIRECTION') {
-        return allRoles.filter((r) => r.value === 'Director');
+        return rolePool.filter((r) => r.value === 'Director');
       }
-      return allRoles.filter((r) => r.value === 'User' || r.value === 'AdminDepartment');
+      return rolePool.filter((r) => r.value === 'User' || r.value === 'AdminDepartment');
     }
 
-    return allRoles;
+    return rolePool;
   };
   
   const availableDepartments = () => {
-    if (currentUserRole === 'Admin') {
+    if (effectiveUserRole === 'Admin' || isAdminDeptRH) {
       return departments;
-    } else if (currentUserRole === 'AdminDepartment') {
+    } else if (effectiveUserRole === 'AdminDepartment') {
       return departments.filter(dept => dept._id === currentUserDepartment);
     }
     return [];
@@ -396,7 +400,7 @@ const UserForm: React.FC<UserFormProps> = ({
   const handleSubmit = async (data: UserFormData) => {
     if (data.role === 'AdminTuningDesk') {
       data.departments = [];
-    } else if (currentUserRole === 'AdminDepartment' && data.role === 'User') {
+    } else if (effectiveUserRole === 'AdminDepartment' && !isAdminDeptRH && data.role === 'User') {
       data.departments = [currentUserDepartment];
     }
 
@@ -726,7 +730,7 @@ const UserForm: React.FC<UserFormProps> = ({
                   <Select 
                     onValueChange={field.onChange} 
                     value={field.value}
-                    disabled={currentUserRole === 'AdminDepartment'}
+                    disabled={effectiveUserRole === 'AdminDepartment' && !isAdminDeptRH}
                   >
                     <FormControl>
                       <SelectTrigger className="h-11 text-base bg-white border-slate-300 dark:border-slate-700 rounded focus:border-[#2c5282] focus:ring-1 focus:ring-[#2c5282]">
@@ -783,7 +787,7 @@ const UserForm: React.FC<UserFormProps> = ({
                   </div>
                   <span>الأقسام التابعة</span>
                 </div>
-                {currentUserRole === 'AdminDepartment' && (
+                {effectiveUserRole === 'AdminDepartment' && !isAdminDeptRH && (
                   <Badge variant="outline" className="text-xs bg-blue-50 text-blue-800 border-blue-200">
                     محدد لقسمك الحالي
                   </Badge>
@@ -818,7 +822,7 @@ const UserForm: React.FC<UserFormProps> = ({
                                   field.onChange((field.value || []).filter((id: string) => id !== department._id));
                                 }
                               }}
-                              disabled={currentUserRole === 'AdminDepartment'}
+                              disabled={effectiveUserRole === 'AdminDepartment' && !isAdminDeptRH}
                               className="h-5 w-5 data-[state=checked]:bg-[#2c5282] data-[state=checked]:border-[#2c5282]"
                             />
                             <label 
@@ -850,7 +854,7 @@ const UserForm: React.FC<UserFormProps> = ({
                       </div>
                     )}
                     
-                    {currentUserRole === 'AdminDepartment' && (
+                    {effectiveUserRole === 'AdminDepartment' && !isAdminDeptRH && (
                       <div className="mt-4 p-3 bg-blue-50 border border-blue-200 rounded">
                         <p className="text-sm text-blue-800 flex items-center gap-2">
                           <AlertCircle className="h-4 w-4 text-blue-600 shrink-0" />
@@ -867,8 +871,8 @@ const UserForm: React.FC<UserFormProps> = ({
           </Card>
         )}
 
-        {/* Active Status - In edit mode for Admin */}
-        {isEditMode && currentUserRole === 'Admin' && (
+        {/* Active Status - In edit mode for Admin or RH Manager (non-Admin/Director) */}
+        {isEditMode && (effectiveUserRole === 'Admin' || (isAdminDeptRH && user?.role !== 'Admin' && user?.role !== 'Director')) && (
           <Card className="bg-white border border-[#e2e8f0] rounded shadow-sm">
             <CardContent className="pt-6">
               <FormField

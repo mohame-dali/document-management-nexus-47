@@ -1888,7 +1888,14 @@
   "organizationHub.tabTemplates": "Modèles administratifs",
   "organizationHub.tabChart": "Organigramme",
   "organizationHub.tabSettings": "Paramètres du système",
-  "organizationHub.tabDocumentOptions": "Options des documents"
+  "organizationHub.tabDocumentOptions": "Options des documents",
+  "sidebar.manageDepartments": "Gestion des départements",
+  "sidebar.manageUsers": "Gestion des comptes utilisateurs",
+  "sidebar.auditJournal": "Journal d'audit",
+  "sidebar.numberingOptions": "Options de numérotation",
+  "sidebar.orgAndTemplates": "Organigramme & Modèles",
+  "sidebar.orgSettings": "Paramètres de l'organisation",
+  "sidebar.scanner": "Numérisation"
 }
 
 

@@ -36,14 +36,25 @@ import NotificationBell from '@/components/notifications/NotificationBell';
 import { useSetupStatus } from '@/hooks/useSetupStatus';
 import LanguageSwitcher from '@/components/common/LanguageSwitcher';
 import GlobalSearch from '@/components/navigation/GlobalSearch';
+import { resolveSafeLogoUrl } from '@/utils/logoUrl';
+import { isRHDeptMeta } from '@/utils/attendanceScope';
 
 const Header = () => {
   const { currentUser, logout } = useAuth();
   const { toggle } = useSidebar();
   const { t, language } = useLanguage();
   const navigate = useNavigate();
-  const { nomAdmin } = useSetupStatus();
+  const { nomAdmin, settings: orgSettings, rhDeptId } = useSetupStatus();
   const isRTL = language !== 'fr';
+  const safeLogoUrl = React.useMemo(
+    () => resolveSafeLogoUrl(orgSettings?.logoAdministration),
+    [orgSettings?.logoAdministration]
+  );
+  const [logoLoadError, setLogoLoadError] = React.useState(false);
+
+  React.useEffect(() => {
+    setLogoLoadError(false);
+  }, [safeLogoUrl]);
 
   // Charger la fiche Personnel liée via React Query
   const { data: myProfile } = useQuery({
@@ -72,27 +83,18 @@ const Header = () => {
 
   if (!currentUser) return null;
 
-  const getHeaderTitle = () => {
-    if (currentUser.role === 'AdminDepartment' && currentUser.activeDepartment) {
-      return `${t('header.departmentDashboard')} - ${currentUser.activeDepartment.name}`;
-    }
-    return t('header.title');
-  };
-
-  const getRoleBadgeColor = () => {
-    switch (currentUser.role) {
-      case 'Director':
-        return 'border-[#d69e2e]/40 bg-[#d69e2e]/15 text-[#b7791f]';
-      case 'Admin':
-        return 'bg-[#feeeee] text-[#9b2c2c] border-[#feb2b2]';
-      case 'AdminTuningDesk':
-        return 'bg-[#ebf4ff] text-[#2c5282] border-[#bee3f8]';
-      case 'AdminDepartment':
-        return 'bg-purple-50 text-purple-800 border-purple-200';
-      default:
-        return 'bg-[#f1f5f9] text-[#475569] border-[#e2e8f0]';
-    }
-  };
+  const userActiveDeptId =
+    typeof currentUser.activeDepartment === 'object' && currentUser.activeDepartment !== null
+      ? currentUser.activeDepartment._id
+      : currentUser.activeDepartment;
+  const activeDeptObj =
+    typeof currentUser.activeDepartment === 'object' && currentUser.activeDepartment !== null
+      ? currentUser.activeDepartment
+      : null;
+  const isRHManager =
+    currentUser.role === 'AdminDepartment' &&
+    ((Boolean(rhDeptId) && Boolean(userActiveDeptId) && String(userActiveDeptId) === String(rhDeptId)) ||
+      Boolean(activeDeptObj && isRHDeptMeta(activeDeptObj)));
 
   // Priorité 1 : photo fiche Personnel, Priorité 2 : photo User
   const photoSource = myProfile?.photo || currentUser?.photo;
@@ -113,8 +115,17 @@ const Header = () => {
         </Button>
 
         <div className="flex items-center gap-2.5 min-w-0 flex-1">
-          <div className="hidden lg:flex p-2 bg-[#ebf4ff] dark:bg-blue-950/60 text-[#2c5282] dark:text-blue-300 border border-blue-200/60 dark:border-blue-800/60 rounded-lg shrink-0">
-            <FileText className="h-5 w-5" />
+          <div className="hidden lg:flex w-9 h-9 items-center justify-center bg-[#ebf4ff] dark:bg-blue-950/60 text-[#2c5282] dark:text-blue-300 border border-blue-200/60 dark:border-blue-800/60 rounded-lg shrink-0 overflow-hidden">
+            {safeLogoUrl && !logoLoadError ? (
+              <img
+                src={safeLogoUrl}
+                alt={nomAdmin || t('header.title')}
+                onError={() => setLogoLoadError(true)}
+                className="w-full h-full object-contain p-1"
+              />
+            ) : (
+              <FileText className="h-5 w-5" />
+            )}
           </div>
           <div className="min-w-0 flex-1">
             <h1 className="text-sm sm:text-base md:text-lg font-bold text-[#2c5282] dark:text-slate-100 leading-tight truncate">
@@ -205,6 +216,16 @@ const Header = () => {
                 <Network className="w-4 h-4 ms-2" />
                 <span>{t('header.organizationChart')}</span>
               </DropdownMenuItem>
+
+              {isRHManager && (
+                <>
+                  <DropdownMenuSeparator />
+                  <DropdownMenuItem onClick={() => navigate('/dashboard/admin/users')} className="cursor-pointer">
+                    <Users className="w-4 h-4 ms-2" />
+                    <span>{t('sidebar.manageUsers')}</span>
+                  </DropdownMenuItem>
+                </>
+              )}
 
               {(currentUser.role === 'Admin' || currentUser.role === 'Director') && (
                 <>

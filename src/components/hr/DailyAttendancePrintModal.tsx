@@ -19,6 +19,7 @@ import {
   localizeLeaveReason,
   localizeRoleOrPoste,
 } from '@/utils/hrLocalization';
+import { resolveSafeLogoUrl } from '@/utils/logoUrl';
 import { AttendanceEntryDetails } from '@/services/attendanceService';
 import { LeaveReason } from '@/services/leaveReasonService';
 import { OrganizationSettings } from '@/services/organizationSettingsService';
@@ -106,15 +107,14 @@ export const DailyAttendancePrintModal: React.FC<DailyAttendancePrintModalProps>
     };
   }, [open]);
 
-  const logoUrl = useMemo(() => {
-    if (!organization?.logoAdministration) return null;
-    const raw = organization.logoAdministration;
-    if (raw.startsWith('http') || raw.startsWith('data:')) return raw;
-    const apiUrl = import.meta.env.VITE_API_URL || '';
-    const baseOrigin = apiUrl.replace(/\/api\/?$/, '');
-    const cleanPath = raw.startsWith('/') ? raw : `/${raw}`;
-    return `${baseOrigin}${cleanPath}`;
-  }, [organization?.logoAdministration]);
+  const [logoLoadError, setLogoLoadError] = React.useState(false);
+  const logoUrl = useMemo(
+    () => resolveSafeLogoUrl(organization?.logoAdministration),
+    [organization?.logoAdministration]
+  );
+  useEffect(() => {
+    setLogoLoadError(false);
+  }, [logoUrl]);
 
   const orgDisplayName =
     organization?.nomAdministration?.trim() ||
@@ -201,10 +201,11 @@ export const DailyAttendancePrintModal: React.FC<DailyAttendancePrintModalProps>
           </div>
 
           <div className="text-center space-y-1">
-            {logoUrl && (
+            {logoUrl && !logoLoadError && (
               <img
                 src={logoUrl}
                 alt={orgDisplayName}
+                onError={() => setLogoLoadError(true)}
                 className="h-10 mx-auto object-contain mb-1"
               />
             )}

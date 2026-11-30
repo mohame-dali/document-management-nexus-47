@@ -4,6 +4,7 @@ const User = require('../../models/User');
 const Department = require('../../models/Department');
 const OrganizationSettings = require('../../models/OrganizationSettings');
 const ErrorResponse = require('../../utils/errorResponse');
+const { isRHAdminDepartment } = require('../../utils/rhAuthHelper');
 
 function extractObjectId(value) {
   if (!value) return null;
@@ -148,27 +149,38 @@ exports.getUsers = async (req, res, next) => {
     }
     // Regular user management routes with role-based access
     else if (req.user.role === 'AdminDepartment') {
-      const activeDeptId =
-        extractObjectId(req.user.activeDepartment) ||
-        (Array.isArray(req.user.departments) && req.user.departments.length > 0
-          ? extractObjectId(req.user.departments[0])
-          : null);
+      const isRHManager = await isRHAdminDepartment(req.user);
 
-      // If no active department selected
-      if (!activeDeptId) {
-        return next(new ErrorResponse('No active department selected. Please contact administrator.', 400));
+      if (isRHManager) {
+        const includeDeleted = req.query.includeDeleted === 'true';
+        const filter = includeDeleted
+          ? { role: { $ne: 'Admin' } }
+          : { role: { $ne: 'Admin' }, isDeleted: { $ne: true } };
+        query = User.find(filter);
+        console.log(`RH AdminDepartment ${req.user.username} requesting all non-Admin users`);
+      } else {
+        const activeDeptId =
+          extractObjectId(req.user.activeDepartment) ||
+          (Array.isArray(req.user.departments) && req.user.departments.length > 0
+            ? extractObjectId(req.user.departments[0])
+            : null);
+
+        // If no active department selected
+        if (!activeDeptId) {
+          return next(new ErrorResponse('No active department selected. Please contact administrator.', 400));
+        }
+        
+        // Get users that belong to the AdminDepartment's active department
+        // Include both active and inactive users for management purposes, excluding deleted users
+        query = User.find({ 
+          $or: [{ departments: activeDeptId }, { activeDepartment: activeDeptId }],
+          role: { $in: ['User'] }, // Non-RH AdminDepartment can only manage User role
+          _id: { $ne: req.user.id }, // Exclude the current AdminDepartment user
+          isDeleted: { $ne: true }
+        });
+        
+        console.log(`AdminDepartment ${req.user.username} requesting users for department: ${req.user.activeDepartment?.name || activeDeptId}`);
       }
-      
-      // Get users that belong to the AdminDepartment's active department
-      // Include both active and inactive users for management purposes, excluding deleted users
-      query = User.find({ 
-        $or: [{ departments: activeDeptId }, { activeDepartment: activeDeptId }],
-        role: { $in: ['User'] }, // AdminDepartment can only manage User role
-        _id: { $ne: req.user.id }, // Exclude the current AdminDepartment user
-        isDeleted: { $ne: true }
-      });
-      
-      console.log(`AdminDepartment ${req.user.username} requesting users for department: ${req.user.activeDepartment?.name || activeDeptId}`);
     } 
     // If Director or Admin, get all non-deleted users (or include deleted for Admin when requested)
     else if (req.user.role === 'Director' || req.user.role === 'Admin') {

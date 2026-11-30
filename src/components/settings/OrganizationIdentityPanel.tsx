@@ -33,6 +33,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
+import { resolveSafeLogoUrl } from '@/utils/logoUrl';
 
 const NONE_DEPT_VALUE = '__none__';
 
@@ -72,15 +73,16 @@ export const OrganizationIdentityPanel: React.FC = () => {
     [departments]
   );
 
-  const resolvedLogoPreview = useMemo(() => {
-    const raw = logoAdministration.trim();
-    if (!raw) return null;
-    if (raw.startsWith('http') || raw.startsWith('data:')) return raw;
-    const apiUrl = import.meta.env.VITE_API_URL || '';
-    const baseOrigin = apiUrl.replace(/\/api\/?$/, '');
-    const cleanPath = raw.startsWith('/') ? raw : `/${raw}`;
-    return `${baseOrigin}${cleanPath}`;
-  }, [logoAdministration]);
+  const [logoLoadError, setLogoLoadError] = useState(false);
+
+  const resolvedLogoPreview = useMemo(
+    () => resolveSafeLogoUrl(logoAdministration),
+    [logoAdministration]
+  );
+
+  useEffect(() => {
+    setLogoLoadError(false);
+  }, [resolvedLogoPreview]);
 
   const invalidateOrgQueries = async () => {
     await Promise.all([
@@ -240,10 +242,11 @@ export const OrganizationIdentityPanel: React.FC = () => {
             </div>
 
             <div className="h-28 w-full rounded-lg border border-dashed border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 flex items-center justify-center overflow-hidden p-3">
-              {resolvedLogoPreview ? (
+              {resolvedLogoPreview && !logoLoadError ? (
                 <img
                   src={resolvedLogoPreview}
                   alt={nomAdministration || 'Logo'}
+                  onError={() => setLogoLoadError(true)}
                   className="max-h-full max-w-full object-contain"
                 />
               ) : (

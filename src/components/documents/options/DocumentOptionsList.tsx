@@ -48,6 +48,7 @@ interface DocumentOptionsListProps {
     active: number;
     inactive: number;
   };
+  readOnly?: boolean;
 }
 
 export const DocumentOptionsList: React.FC<DocumentOptionsListProps> = ({
@@ -59,6 +60,7 @@ export const DocumentOptionsList: React.FC<DocumentOptionsListProps> = ({
   selectedCategoryFilter = 'all',
   onSelectCategoryFilter,
   summaryCounts,
+  readOnly = false,
 }) => {
   const { dir } = useDirection();
   const [searchTerm, setSearchTerm] = useState('');
@@ -441,7 +443,9 @@ export const DocumentOptionsList: React.FC<DocumentOptionsListProps> = ({
                 <th className="py-3 px-4 font-semibold text-xs text-start">نوع المراسلة</th>
                 <th className="py-3 px-4 font-semibold text-xs text-start">الحالة</th>
                 <th className="py-3 px-4 font-semibold text-xs text-start">الإنشاء</th>
-                <th className="py-3 px-4 font-semibold text-xs text-center">الإجراءات</th>
+                {!readOnly && (
+                  <th className="py-3 px-4 font-semibold text-xs text-center">الإجراءات</th>
+                )}
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-200/70 dark:divide-slate-800">
@@ -512,62 +516,64 @@ export const DocumentOptionsList: React.FC<DocumentOptionsListProps> = ({
                   </td>
 
                   {/* Actions */}
-                  <td className="py-3.5 px-4 whitespace-nowrap text-center">
-                    <div className="flex items-center justify-center gap-1.5">
-                      <Button
-                        type="button"
-                        variant="outline"
-                        size="sm"
-                        onClick={() => onToggleActive(option._id, option.isActive)}
-                        disabled={isLoading}
-                        title={option.isActive ? 'تعطيل الخيار' : 'تفعيل الخيار'}
-                        className={`h-9 px-2.5 text-xs font-semibold rounded-md transition-colors ${
-                          option.isActive
-                            ? 'border-slate-300 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800'
-                            : 'border-emerald-300 dark:border-emerald-800 text-emerald-700 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-950/40 hover:bg-emerald-100 dark:hover:bg-emerald-900/50'
-                        }`}
-                      >
-                        {option.isActive ? (
-                          <>
-                            <EyeOff className="h-3.5 w-3.5 me-1" />
-                            تعطيل
-                          </>
-                        ) : (
-                          <>
-                            <Eye className="h-3.5 w-3.5 me-1" />
-                            تفعيل
-                          </>
-                        )}
-                      </Button>
+                  {!readOnly && (
+                    <td className="py-3.5 px-4 whitespace-nowrap text-center">
+                      <div className="flex items-center justify-center gap-1.5">
+                        <Button
+                          type="button"
+                          variant="outline"
+                          size="sm"
+                          onClick={() => onToggleActive(option._id, option.isActive)}
+                          disabled={isLoading}
+                          title={option.isActive ? 'تعطيل الخيار' : 'تفعيل الخيار'}
+                          className={`h-9 px-2.5 text-xs font-semibold rounded-md transition-colors ${
+                            option.isActive
+                              ? 'border-slate-300 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800'
+                              : 'border-emerald-300 dark:border-emerald-800 text-emerald-700 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-950/40 hover:bg-emerald-100 dark:hover:bg-emerald-900/50'
+                          }`}
+                        >
+                          {option.isActive ? (
+                            <>
+                              <EyeOff className="h-3.5 w-3.5 me-1" />
+                              تعطيل
+                            </>
+                          ) : (
+                            <>
+                              <Eye className="h-3.5 w-3.5 me-1" />
+                              تفعيل
+                            </>
+                          )}
+                        </Button>
 
-                      <Button
-                        type="button"
-                        variant="outline"
-                        size="sm"
-                        onClick={() => onEdit(option)}
-                        disabled={isLoading}
-                        title="تعديل هذا الخيار"
-                        className="h-9 px-2.5 text-xs font-semibold border-amber-300 dark:border-amber-800/70 bg-amber-50/80 dark:bg-amber-950/40 text-amber-900 dark:text-amber-300 hover:bg-amber-100 dark:hover:bg-amber-900/50 rounded-md"
-                      >
-                        <Edit3 className="h-3.5 w-3.5 me-1" />
-                        تعديل
-                      </Button>
+                        <Button
+                          type="button"
+                          variant="outline"
+                          size="sm"
+                          onClick={() => onEdit(option)}
+                          disabled={isLoading}
+                          title="تعديل هذا الخيار"
+                          className="h-9 px-2.5 text-xs font-semibold border-amber-300 dark:border-amber-800/70 bg-amber-50/80 dark:bg-amber-950/40 text-amber-900 dark:text-amber-300 hover:bg-amber-100 dark:hover:bg-amber-900/50 rounded-md"
+                        >
+                          <Edit3 className="h-3.5 w-3.5 me-1" />
+                          تعديل
+                        </Button>
 
-                      <Button
-                        type="button"
-                        variant="outline"
-                        size="sm"
-                        onClick={() => onDelete(option._id)}
-                        disabled={isLoading}
-                        title="حذف هذا الخيار"
-                        aria-label="حذف هذا الخيار"
-                        className="h-9 px-2.5 text-xs font-semibold border-red-200 dark:border-red-900/60 text-red-700 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-950/40 rounded-md"
-                      >
-                        <Trash2 className="h-3.5 w-3.5 me-1" />
-                        حذف
-                      </Button>
-                    </div>
-                  </td>
+                        <Button
+                          type="button"
+                          variant="outline"
+                          size="sm"
+                          onClick={() => onDelete(option._id)}
+                          disabled={isLoading}
+                          title="حذف هذا الخيار"
+                          aria-label="حذف هذا الخيار"
+                          className="h-9 px-2.5 text-xs font-semibold border-red-200 dark:border-red-900/60 text-red-700 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-950/40 rounded-md"
+                        >
+                          <Trash2 className="h-3.5 w-3.5 me-1" />
+                          حذف
+                        </Button>
+                      </div>
+                    </td>
+                  )}
                 </tr>
               ))}
             </tbody>
@@ -625,52 +631,54 @@ export const DocumentOptionsList: React.FC<DocumentOptionsListProps> = ({
                 )}
               </div>
 
-              <div className="flex items-center gap-2 pt-2 border-t border-slate-100 dark:border-slate-800">
-                <Button
-                  type="button"
-                  variant="outline"
-                  size="sm"
-                  onClick={() => onToggleActive(option._id, option.isActive)}
-                  disabled={isLoading}
-                  className="flex-1 h-9 text-xs font-semibold rounded-md"
-                >
-                  {option.isActive ? (
-                    <>
-                      <EyeOff className="h-3.5 w-3.5 me-1" />
-                      تعطيل
-                    </>
-                  ) : (
-                    <>
-                      <Eye className="h-3.5 w-3.5 me-1" />
-                      تفعيل
-                    </>
-                  )}
-                </Button>
+              {!readOnly && (
+                <div className="flex items-center gap-2 pt-2 border-t border-slate-100 dark:border-slate-800">
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    onClick={() => onToggleActive(option._id, option.isActive)}
+                    disabled={isLoading}
+                    className="flex-1 h-9 text-xs font-semibold rounded-md"
+                  >
+                    {option.isActive ? (
+                      <>
+                        <EyeOff className="h-3.5 w-3.5 me-1" />
+                        تعطيل
+                      </>
+                    ) : (
+                      <>
+                        <Eye className="h-3.5 w-3.5 me-1" />
+                        تفعيل
+                      </>
+                    )}
+                  </Button>
 
-                <Button
-                  type="button"
-                  variant="outline"
-                  size="sm"
-                  onClick={() => onEdit(option)}
-                  disabled={isLoading}
-                  className="flex-1 h-9 text-xs font-semibold rounded-md"
-                >
-                  <Edit3 className="h-3.5 w-3.5 me-1" />
-                  تعديل
-                </Button>
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    onClick={() => onEdit(option)}
+                    disabled={isLoading}
+                    className="flex-1 h-9 text-xs font-semibold rounded-md"
+                  >
+                    <Edit3 className="h-3.5 w-3.5 me-1" />
+                    تعديل
+                  </Button>
 
-                <Button
-                  type="button"
-                  variant="outline"
-                  size="sm"
-                  onClick={() => onDelete(option._id)}
-                  disabled={isLoading}
-                  aria-label="حذف هذا الخيار"
-                  className="h-9 px-2.5 text-xs font-semibold border-red-200 dark:border-red-900/60 text-red-700 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-950/40 rounded-md"
-                >
-                  <Trash2 className="h-3.5 w-3.5" />
-                </Button>
-              </div>
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    onClick={() => onDelete(option._id)}
+                    disabled={isLoading}
+                    aria-label="حذف هذا الخيار"
+                    className="h-9 px-2.5 text-xs font-semibold border-red-200 dark:border-red-900/60 text-red-700 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-950/40 rounded-md"
+                  >
+                    <Trash2 className="h-3.5 w-3.5" />
+                  </Button>
+                </div>
+              )}
             </div>
           ))}
         </div>

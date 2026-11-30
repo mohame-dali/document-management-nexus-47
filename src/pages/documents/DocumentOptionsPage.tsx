@@ -27,6 +27,7 @@ import DocumentOptionDialog, {
 } from '@/components/documents/options/DocumentOptionDialog';
 import DocumentOptionsList from '@/components/documents/options/DocumentOptionsList';
 import { useAuth } from '@/contexts/AuthContext';
+import { useLanguage } from '@/contexts/LanguageProvider';
 import { useDirection } from '@/i18n/useDirection';
 import {
   AlertDialog,
@@ -50,7 +51,9 @@ interface ApiError {
 
 const DocumentOptionsPage: React.FC = () => {
   const { currentUser } = useAuth();
+  const { language } = useLanguage();
   const { dir } = useDirection();
+  const isFr = language === 'fr';
   const queryClient = useQueryClient();
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const [editingOption, setEditingOption] = useState<DocumentOption | null>(null);
@@ -120,8 +123,12 @@ const DocumentOptionsPage: React.FC = () => {
     },
   });
 
-  // Permission verification
-  if (currentUser?.role !== 'AdminTuningDesk') {
+  // Permission verification: AdminTuningDesk can modify, Admin can inspect read-only (matching backend RBAC)
+  const canViewOptions =
+    currentUser?.role === 'AdminTuningDesk' || currentUser?.role === 'Admin';
+  const canModifyOptions = currentUser?.role === 'AdminTuningDesk';
+
+  if (!canViewOptions) {
     return (
       <div className="py-6" dir={dir}>
         <div className="max-w-2xl mx-auto bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-lg p-8 text-center space-y-4">
@@ -129,10 +136,12 @@ const DocumentOptionsPage: React.FC = () => {
             <ShieldAlert className="h-6 w-6" />
           </div>
           <h2 className="text-xl font-bold text-slate-900 dark:text-slate-100">
-            الوصول مقيّد بالصلاحيات
+            {isFr ? 'Accès restreint' : 'الوصول مقيّد بالصلاحيات'}
           </h2>
           <p className="text-sm text-slate-700 dark:text-slate-300 leading-relaxed">
-            إدارة خيارات وحقول الوثائق تتطلب صلاحية مكتب الضبط (AdminTuningDesk). يرجى مراجعة مسؤول النظام.
+            {isFr
+              ? "La gestion des options de documents est réservée au Bureau d'Ordre (AdminTuningDesk) et à l'administrateur."
+              : 'إدارة خيارات وحقول الوثائق تتطلب صلاحية مكتب الضبط (AdminTuningDesk) أو مدير النظام.'}
           </p>
         </div>
       </div>
@@ -265,17 +274,27 @@ const DocumentOptionsPage: React.FC = () => {
           </div>
         </div>
 
-        <Button
-          onClick={() => {
-            setEditingOption(null);
-            setIsDialogOpen(true);
-          }}
-          className="h-10 px-4 text-sm font-semibold bg-[#2c5282] hover:bg-[#234269] text-white rounded-md flex items-center gap-2 shrink-0 self-start sm:self-auto"
-        >
-          <Plus className="h-4 w-4" />
-          <span>إضافة خيار جديد</span>
-        </Button>
+        {canModifyOptions && (
+          <Button
+            onClick={() => {
+              setEditingOption(null);
+              setIsDialogOpen(true);
+            }}
+            className="h-10 px-4 text-sm font-semibold bg-[#2c5282] hover:bg-[#234269] text-white rounded-md flex items-center gap-2 shrink-0 self-start sm:self-auto"
+          >
+            <Plus className="h-4 w-4" />
+            <span>{isFr ? 'Ajouter une option' : 'إضافة خيار جديد'}</span>
+          </Button>
+        )}
       </div>
+
+      {!canModifyOptions && (
+        <div className="rounded-lg border border-blue-200/80 dark:border-blue-800/60 bg-blue-50/70 dark:bg-blue-950/30 px-4 py-2.5 text-xs sm:text-sm text-[#2c5282] dark:text-blue-200">
+          {isFr
+            ? "Mode consultation : la création, modification et suppression des options de courrier sont gérées par le Bureau d'Ordre (AdminTuningDesk)."
+            : 'وضع العرض فقط: إضافة أو تعديل أو حذف خيارات الترقيم والمراسلات يتم عبر حساب مكتب الضبط (AdminTuningDesk).'}
+        </div>
+      )}
 
       {/* Single Unified Surface: Category Strip + Toolbar + Filters + Table */}
       <div className="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-lg overflow-hidden">
@@ -313,6 +332,7 @@ const DocumentOptionsPage: React.FC = () => {
           isLoading={deleteMutation.isPending || toggleActiveMutation.isPending}
           selectedCategoryFilter={selectedCategory}
           onSelectCategoryFilter={setSelectedCategory}
+          readOnly={!canModifyOptions}
           summaryCounts={{
             total: totalCount,
             active: activeCount,

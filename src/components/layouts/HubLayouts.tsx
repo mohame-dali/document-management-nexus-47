@@ -1,12 +1,16 @@
 import React from 'react';
+import { useQuery } from '@tanstack/react-query';
 import { useAuth } from '@/contexts/AuthContext';
 import { useLanguage } from '@/contexts/LanguageProvider';
 import { useHubBadges } from '@/hooks/useHubBadges';
+import { getOrganizationSettings } from '@/services/hr/personnelApi';
+import { isRHManagerUser } from '@/utils/attendanceScope';
 import { HubLayout, HubTab } from './HubLayout';
 import {
   FolderOpen,
   FileInput,
   FileOutput,
+  ScanLine,
   Search,
   UserCheck,
   Users2,
@@ -50,6 +54,13 @@ export const MailHubLayout: React.FC = () => {
       label: t('sidebar.advancedSearch'),
       icon: Search,
       color: 'text-cyan-500',
+    },
+    {
+      to: '/dashboard/scan',
+      label: t('sidebar.scanner'),
+      icon: ScanLine,
+      color: 'text-indigo-600 dark:text-indigo-400',
+      allowedRoles: ['Admin', 'AdminTuningDesk'],
     },
   ];
 
@@ -135,6 +146,15 @@ export const HRHubLayout: React.FC = () => {
 export const OrganizationHubLayout: React.FC = () => {
   const { currentUser } = useAuth();
   const { t } = useLanguage();
+  const { data: orgSettings } = useQuery({
+    queryKey: ['organization-settings'],
+    queryFn: getOrganizationSettings,
+    staleTime: 5 * 60 * 1000,
+    enabled: currentUser?.role === 'AdminDepartment',
+  });
+  const isRHManager = isRHManagerUser(currentUser, orgSettings);
+  const canManageUsersTab =
+    ['Admin', 'Director', 'Directeur'].includes(String(currentUser?.role || '')) || isRHManager;
 
   const tabs: HubTab[] = [
     {
@@ -158,10 +178,34 @@ export const OrganizationHubLayout: React.FC = () => {
     },
     {
       to: '/dashboard/organization/document-options',
-      label: t('organizationHub.tabDocumentOptions'),
+      label: t('sidebar.numberingOptions'),
       icon: Sliders,
       color: 'text-purple-600 dark:text-purple-400',
-      allowedRoles: ['AdminTuningDesk'],
+      allowedRoles: ['Admin', 'AdminTuningDesk'],
+    },
+    {
+      to: '/dashboard/admin/departments',
+      label: t('sidebar.manageDepartments'),
+      icon: Building2,
+      color: 'text-purple-500',
+      allowedRoles: ['Admin', 'Director', 'Directeur'],
+    },
+    ...(canManageUsersTab
+      ? [
+          {
+            to: '/dashboard/admin/users',
+            label: t('sidebar.manageUsers'),
+            icon: Users2,
+            color: 'text-green-600 dark:text-green-400',
+          },
+        ]
+      : []),
+    {
+      to: '/dashboard/admin/audit-trail',
+      label: t('sidebar.auditJournal'),
+      icon: History,
+      color: 'text-amber-500',
+      allowedRoles: ['Admin', 'Director', 'Directeur'],
     },
   ];
 
@@ -231,32 +275,65 @@ export const ProfileHubLayout: React.FC = () => {
 export const AdminHubLayout: React.FC = () => {
   const { currentUser } = useAuth();
   const { t, language } = useLanguage();
+  const { data: orgSettings } = useQuery({
+    queryKey: ['organization-settings'],
+    queryFn: getOrganizationSettings,
+    staleTime: 5 * 60 * 1000,
+    enabled: currentUser?.role === 'AdminDepartment',
+  });
+  const isRHManager = isRHManagerUser(currentUser, orgSettings);
+  const canManageUsersTab =
+    ['Admin', 'Director', 'Directeur'].includes(String(currentUser?.role || '')) || isRHManager;
 
   const tabs: HubTab[] = [
-    {
-      to: '/dashboard/admin/users',
-      label: t('sidebar.users'),
-      icon: Users2,
-      color: 'text-green-500',
-      allowedRoles: ['Admin', 'Director'],
-    },
+    ...(canManageUsersTab
+      ? [
+          {
+            to: '/dashboard/admin/users',
+            label: t('sidebar.manageUsers'),
+            icon: Users2,
+            color: 'text-green-500',
+          },
+        ]
+      : []),
     {
       to: '/dashboard/admin/departments',
-      label: t('sidebar.departments'),
+      label: t('sidebar.manageDepartments'),
       icon: Building2,
       color: 'text-purple-500',
-      allowedRoles: ['Admin', 'Director'],
+      allowedRoles: ['Admin', 'Director', 'Directeur'],
     },
     {
       to: '/dashboard/admin/audit-trail',
-      label: t('sidebar.auditTrail'),
+      label: t('sidebar.auditJournal'),
       icon: History,
       color: 'text-amber-500',
-      allowedRoles: ['Admin', 'Director'],
+      allowedRoles: ['Admin', 'Director', 'Directeur'],
+    },
+    {
+      to: '/dashboard/admin/document-options',
+      label: t('sidebar.numberingOptions'),
+      icon: Sliders,
+      color: 'text-purple-600 dark:text-purple-400',
+      allowedRoles: ['Admin', 'AdminTuningDesk'],
+    },
+    {
+      to: '/dashboard/organization/templates',
+      label: t('organizationHub.tabTemplates'),
+      icon: FileText,
+      color: 'text-[#2c5282] dark:text-blue-400',
+      allowedRoles: ['Admin', 'Director', 'Directeur'],
+    },
+    {
+      to: '/dashboard/organization/chart',
+      label: t('organizationHub.tabChart'),
+      icon: Network,
+      color: 'text-emerald-600 dark:text-emerald-400',
+      allowedRoles: ['Admin', 'Director', 'Directeur'],
     },
     {
       to: '/dashboard/admin/settings',
-      label: t('sidebar.settings'),
+      label: t('sidebar.orgSettings'),
       icon: Settings,
       color: 'text-slate-700 dark:text-slate-300',
       allowedRoles: ['Admin'],
@@ -266,7 +343,7 @@ export const AdminHubLayout: React.FC = () => {
       label: t('sidebar.setupGuide'),
       icon: BookOpen,
       color: 'text-teal-500',
-      allowedRoles: ['Admin', 'Director'],
+      allowedRoles: ['Admin', 'Director', 'Directeur'],
     },
   ];
 

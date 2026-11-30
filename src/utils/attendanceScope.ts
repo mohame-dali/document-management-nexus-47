@@ -86,6 +86,23 @@ export const isBureauOrdreMeta = (dept?: DeptLike | null): boolean => {
   );
 };
 
+export function isRHManagerUser(
+  currentUser: User | null | undefined,
+  orgSettings?: OrganizationSettings | null
+): boolean {
+  if (!currentUser || currentUser.role !== 'AdminDepartment') return false;
+  const userDeptId = extractEntityId(currentUser.activeDepartment);
+  const rhDeptId = extractEntityId(orgSettings?.rhDepartmentId);
+  if (userDeptId && rhDeptId && String(userDeptId) === String(rhDeptId)) {
+    return true;
+  }
+  const activeDeptObj =
+    currentUser.activeDepartment && typeof currentUser.activeDepartment === 'object'
+      ? (currentUser.activeDepartment as DeptLike)
+      : null;
+  return Boolean(activeDeptObj && isRHDeptMeta(activeDeptObj));
+}
+
 export interface FrontendAttendanceScope {
   isFullMultiDeptRole: boolean;
   isRHManager: boolean;

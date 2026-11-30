@@ -1888,7 +1888,14 @@
   "organizationHub.tabTemplates": "النماذج الإدارية",
   "organizationHub.tabChart": "الهيكل التنظيمي",
   "organizationHub.tabSettings": "إعدادات المؤسسة والنظام",
-  "organizationHub.tabDocumentOptions": "خيارات المستندات"
+  "organizationHub.tabDocumentOptions": "خيارات المستندات",
+  "sidebar.manageDepartments": "إدارة الأقسام",
+  "sidebar.manageUsers": "إدارة المستخدمين",
+  "sidebar.auditJournal": "سجل التدقيق",
+  "sidebar.numberingOptions": "خيارات الترقيم",
+  "sidebar.orgAndTemplates": "الهيكل التنظيمي والنماذج",
+  "sidebar.orgSettings": "إعدادات المؤسسة",
+  "sidebar.scanner": "المسح الضوئي"
 }
 
 

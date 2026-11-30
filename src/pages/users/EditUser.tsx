@@ -3,7 +3,9 @@ import { useParams, useNavigate, Link } from 'react-router-dom';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { getUser, updateUser, uploadUserPhoto } from '@/services/userService';
 import { getDepartments } from '@/services/departmentService';
+import { getOrganizationSettings } from '@/services/hr/personnelApi';
 import { useAuth } from '@/contexts/AuthContext';
+import { isRHManagerUser } from '@/utils/attendanceScope';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
 import { Avatar, AvatarImage, AvatarFallback } from '@/components/ui/avatar';
@@ -28,11 +30,21 @@ const EditUser: React.FC = () => {
     refetchInterval: 30000,
   });
   
+  const { data: orgSettings, isLoading: orgLoading } = useQuery({
+    queryKey: ['organization-settings'],
+    queryFn: getOrganizationSettings,
+    staleTime: 5 * 60 * 1000,
+    enabled: currentUser?.role === 'AdminDepartment',
+  });
+
   const { data: departments, isLoading: departmentsLoading } = useQuery({
     queryKey: ['departments'],
     queryFn: getDepartments,
     refetchInterval: 60000,
   });
+
+  const isAdmin = currentUser?.role === 'Admin';
+  const isRHManager = isRHManagerUser(currentUser, orgSettings);
   
   const updateMutation = useMutation({
     mutationFn: (data: UserFormData) => id ? updateUser(id, data) : Promise.reject('No user ID provided'),
@@ -41,7 +53,7 @@ const EditUser: React.FC = () => {
       queryClient.invalidateQueries({ queryKey: ['users', id] });
       queryClient.invalidateQueries({ queryKey: ['organization-chart'] });
       toast.success('تم تحديث المستخدم بنجاح');
-      navigate('/dashboard/users');
+      navigate('/dashboard/admin/users');
     },
     onError: (error: unknown) => {
       console.error('Error updating user:', error);
@@ -95,17 +107,9 @@ const EditUser: React.FC = () => {
     updateMutation.mutate(data);
   };
 
-  if (currentUser?.role !== 'Admin') {
-    return (
-      <div className="p-8 text-center text-red-600 font-semibold" dir="rtl">
-        Accès refusé — Seul l'administrateur système peut modifier des comptes
-      </div>
-    );
-  }
-
   const canEditUser = () => {
     if (!currentUser || !user) return false;
-    return currentUser.role === 'Admin';
+    return isAdmin || (isRHManager && user.role !== 'Admin');
   };
 
   const getPhotoUrl = (photoPath: string) => {
@@ -116,13 +120,21 @@ const EditUser: React.FC = () => {
     return `${baseUrl}${cleanPath}`;
   };
   
-  if (userLoading || departmentsLoading) {
+  if (userLoading || departmentsLoading || (currentUser?.role === 'AdminDepartment' && orgLoading)) {
     return (
       <div className="flex items-center justify-center min-h-[400px] w-full" dir="rtl">
         <div className="flex flex-col items-center gap-4 p-8 bg-white border border-[#e2e8f0] rounded">
           <div className="animate-spin rounded-full h-10 w-10 border-t-2 border-b-2 border-[#2c5282]"></div>
           <p className="text-base text-gray-600 font-medium">جاري تحميل بيانات المستخدم...</p>
         </div>
+      </div>
+    );
+  }
+
+  if (!isAdmin && !isRHManager) {
+    return (
+      <div className="p-8 text-center text-red-600 font-semibold" dir="rtl">
+        Accès refusé — Seul l'administrateur système ou le responsable RH peut modifier des comptes
       </div>
     );
   }
@@ -172,7 +184,7 @@ const EditUser: React.FC = () => {
         </div>
 
         <Link 
-          to="/dashboard/users" 
+          to="/dashboard/admin/users" 
           className="inline-flex items-center gap-2 h-11 px-5 bg-white border border-[#cbd5e1] hover:bg-gray-100 text-[#1a202c] text-base font-medium rounded transition-colors w-fit"
         >
           <ArrowRight className="h-4 w-4" />

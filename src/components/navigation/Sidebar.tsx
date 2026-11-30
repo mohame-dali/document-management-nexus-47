@@ -15,14 +15,21 @@ import {
 import { useIsMobile } from '@/hooks/use-mobile';
 import { useDirection } from '@/i18n/useDirection';
 import {
+  BookOpen,
   Building2,
+  ChevronDown,
   FileText,
   FolderOpen,
   FolderTree,
+  History,
   MessageCircle,
   LayoutDashboard,
+  Network,
+  Settings,
+  Sliders,
   User,
   UserCheck,
+  Users2,
   Trash2,
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
@@ -31,7 +38,7 @@ import FolderSidebar from '@/components/folders/FolderSidebar';
 import { useHubBadges } from '@/hooks/useHubBadges';
 import { useServerConnection } from '@/hooks/useServerConnection';
 import { isExecutiveDashboardUser } from '@/utils/roleUtils';
-import { isRHDeptMeta } from '@/utils/attendanceScope';
+import { isRHManagerUser } from '@/utils/attendanceScope';
 
 const Sidebar = () => {
   const { currentUser } = useAuth();
@@ -44,6 +51,7 @@ const Sidebar = () => {
   const { unreadMessages } = useHubBadges();
   const serverStatus = useServerConnection();
   const isFr = language === 'fr';
+  const [orgExpanded, setOrgExpanded] = React.useState<boolean | null>(null);
 
   React.useEffect(() => {
     closeMobile();
@@ -56,34 +64,134 @@ const Sidebar = () => {
     staleTime: 5 * 60 * 1000,
   });
 
-  const rhDepartmentId = (typeof orgSettings?.rhDepartmentId === 'object' && orgSettings?.rhDepartmentId !== null)
-    ? (orgSettings.rhDepartmentId as { _id?: string })._id
-    : orgSettings?.rhDepartmentId;
-
-  const userActiveDeptId = typeof currentUser?.activeDepartment === 'object'
-    ? currentUser?.activeDepartment?._id
-    : currentUser?.activeDepartment;
-
-  const activeDeptObj =
-    typeof currentUser?.activeDepartment === 'object' && currentUser?.activeDepartment !== null
-      ? currentUser.activeDepartment
-      : null;
+  const userRole = String(currentUser?.role || '').trim();
+  const isAdmin = userRole === 'Admin';
+  const isDirector = userRole === 'Director' || userRole === 'Directeur';
+  const isRHManager = isRHManagerUser(currentUser, orgSettings);
+  const isTuningDesk = userRole === 'AdminTuningDesk';
 
   // Accès RH restreint selon LOT 8 :
   // Visible pour Admin, Director/Directeur, et AdminDepartment rattaché au département RH
-  const canAccessHR =
-    currentUser?.role === 'Director' ||
-    String(currentUser?.role || '') === 'Directeur' ||
-    currentUser?.role === 'Admin' ||
-    (currentUser?.role === 'AdminDepartment' &&
-      ((Boolean(rhDepartmentId) &&
-        Boolean(userActiveDeptId) &&
-        String(userActiveDeptId) === String(rhDepartmentId)) ||
-        Boolean(activeDeptObj && isRHDeptMeta(activeDeptObj))));
+  const canAccessHR = isAdmin || isDirector || isRHManager;
 
   const canAccessDashboard = isExecutiveDashboardUser(currentUser);
 
-  // Définition des 5-8 items directs de la sidebar (SANS accordéon, approche Hubs Gmail)
+  const orgSubItems = React.useMemo(() => {
+    const manageDepartmentsItem = {
+      id: 'admin-departments',
+      path: '/dashboard/admin/departments',
+      label: t('sidebar.manageDepartments'),
+      icon: Building2,
+      isActive: () =>
+        location.pathname.startsWith('/dashboard/admin/departments') ||
+        location.pathname.startsWith('/dashboard/departments'),
+    };
+    const manageUsersItem = {
+      id: 'admin-users',
+      path: '/dashboard/admin/users',
+      label: t('sidebar.manageUsers'),
+      icon: Users2,
+      isActive: () =>
+        location.pathname.startsWith('/dashboard/admin/users') ||
+        location.pathname.startsWith('/dashboard/users'),
+    };
+    const auditJournalItem = {
+      id: 'admin-audit-trail',
+      path: '/dashboard/admin/audit-trail',
+      label: t('sidebar.auditJournal'),
+      icon: History,
+      isActive: () =>
+        location.pathname.startsWith('/dashboard/admin/audit-trail') ||
+        location.pathname.startsWith('/dashboard/audit-trail'),
+    };
+    const numberingOptionsItem = {
+      id: 'admin-document-options',
+      path: '/dashboard/admin/document-options',
+      label: t('sidebar.numberingOptions'),
+      icon: Sliders,
+      isActive: () =>
+        location.pathname.startsWith('/dashboard/admin/document-options') ||
+        location.pathname.startsWith('/dashboard/organization/document-options') ||
+        location.pathname.startsWith('/dashboard/document-options'),
+    };
+    const orgAndTemplatesItem = {
+      id: 'org-templates-chart',
+      path: '/dashboard/organization',
+      label: t('sidebar.orgAndTemplates'),
+      icon: Network,
+      isActive: () =>
+        location.pathname === '/dashboard/organization' ||
+        location.pathname.startsWith('/dashboard/organization/templates') ||
+        location.pathname.startsWith('/dashboard/organization/chart') ||
+        location.pathname.startsWith('/dashboard/templates') ||
+        location.pathname.startsWith('/dashboard/tools') ||
+        location.pathname.startsWith('/dashboard/admin/organization-chart'),
+    };
+    const orgSettingsItem = {
+      id: 'org-settings',
+      path: '/dashboard/organization/settings',
+      label: t('sidebar.orgSettings'),
+      icon: Settings,
+      isActive: () =>
+        location.pathname.startsWith('/dashboard/organization/settings') ||
+        location.pathname.startsWith('/dashboard/admin/settings') ||
+        location.pathname.startsWith('/dashboard/settings'),
+    };
+    const setupGuideItem = {
+      id: 'admin-guide',
+      path: '/dashboard/admin/guide',
+      label: t('sidebar.setupGuide'),
+      icon: BookOpen,
+      isActive: () =>
+        location.pathname.startsWith('/dashboard/admin/guide') ||
+        location.pathname.startsWith('/dashboard/guide'),
+    };
+
+    if (isAdmin) {
+      return [
+        manageDepartmentsItem,
+        manageUsersItem,
+        auditJournalItem,
+        numberingOptionsItem,
+        orgAndTemplatesItem,
+        orgSettingsItem,
+        setupGuideItem,
+      ];
+    }
+    if (isDirector) {
+      return [
+        manageDepartmentsItem,
+        manageUsersItem,
+        auditJournalItem,
+        orgAndTemplatesItem,
+        setupGuideItem,
+      ];
+    }
+    if (isRHManager) {
+      return [manageUsersItem, orgAndTemplatesItem];
+    }
+    if (isTuningDesk) {
+      return [numberingOptionsItem, orgAndTemplatesItem];
+    }
+    return [];
+  }, [isAdmin, isDirector, isRHManager, isTuningDesk, location.pathname, t]);
+
+  const isOrgSectionActive =
+    location.pathname.startsWith('/dashboard/organization') ||
+    location.pathname.startsWith('/dashboard/tools') ||
+    location.pathname.startsWith('/dashboard/templates') ||
+    location.pathname.startsWith('/dashboard/document-options') ||
+    location.pathname.startsWith('/dashboard/admin') ||
+    location.pathname.startsWith('/dashboard/users') ||
+    location.pathname.startsWith('/dashboard/departments') ||
+    location.pathname.startsWith('/dashboard/audit-trail') ||
+    location.pathname.startsWith('/dashboard/settings') ||
+    location.pathname.startsWith('/dashboard/guide');
+
+  const isOrgMenuOpen =
+    orgExpanded ?? (isAdmin || isDirector || isRHManager || isTuningDesk || isOrgSectionActive);
+
+  // Définition des items directs de la sidebar (avec section extensible Administration & Modèles)
   const directMenuItems = [
     // 1. لوحة التحكم — réservé exclusivement à Admin et Directeur
     ...(canAccessDashboard ? [{
@@ -102,6 +210,7 @@ const Sidebar = () => {
       icon: FolderOpen,
       isActive: () =>
         location.pathname.startsWith('/dashboard/mail') ||
+        location.pathname.startsWith('/dashboard/scan') ||
         location.pathname.startsWith('/dashboard/incoming-documents') ||
         location.pathname.startsWith('/dashboard/outgoing-documents') ||
         location.pathname.startsWith('/dashboard/advanced-search'),
@@ -138,18 +247,14 @@ const Sidebar = () => {
         location.pathname.startsWith('/dashboard/hr/my-'),
     },
 
-    // 5. 🏢 الإدارة والنماذج (hub unifié : النماذج + الهيكل التنظيمي + الإعدادات لـ Admin)
+    // 5. 🏢 الإدارة والنماذج (hub unifié + sous-menu d'administration extensible)
     {
       id: 'organization',
       path: '/dashboard/organization',
       label: t('sidebar.organizationAndTemplates'),
       icon: Building2,
-      isActive: () =>
-        location.pathname.startsWith('/dashboard/organization') ||
-        location.pathname.startsWith('/dashboard/tools') ||
-        location.pathname.startsWith('/dashboard/templates') ||
-        location.pathname.startsWith('/dashboard/document-options') ||
-        location.pathname.startsWith('/dashboard/admin/organization-chart'),
+      isActive: () => isOrgSectionActive,
+      subItems: orgSubItems,
     },
 
     // 6. 💬 الرسائل (direct)
@@ -208,52 +313,103 @@ const Sidebar = () => {
       {/* Scrollable Content Area */}
       <ScrollArea className="flex-1">
         <div className="flex flex-col h-full">
-          {/* Navigation with refined pill highlights & spacing — 5-8 items directs, PAS d'accordéon */}
+          {/* Navigation with refined highlights, spacing, and expandable Admin & Models sub-menu */}
           <nav className="flex-1 px-3 py-4 space-y-1.5">
             {directMenuItems.map((item) => {
               const active = item.isActive();
               const hasBadge = Boolean(item.badge && item.badge > 0);
+              const subItems = 'subItems' in item && Array.isArray(item.subItems) ? item.subItems : [];
+              const hasSubItems = subItems.length > 0;
+
               return (
-                <button
-                  key={item.id}
-                  type="button"
-                  className={cn(
-                    "w-full h-11 text-sm font-medium rounded-lg transition-all duration-200 flex flex-row items-center group text-start relative focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-[#FFCB56] focus-visible:ring-offset-2 focus-visible:ring-offset-[#1a202c]",
-                    expanded ? "justify-start gap-3 px-3.5" : "justify-center px-2",
-                    active 
-                      ? "bg-[#2c5282]/95 text-white shadow-sm ring-1 ring-white/15 font-semibold" 
-                      : "text-slate-300 hover:text-white hover:bg-slate-800/80"
+                <div key={item.id} className="space-y-1">
+                  <button
+                    type="button"
+                    className={cn(
+                      "w-full h-11 text-sm font-medium rounded-lg transition-all duration-200 flex flex-row items-center group text-start relative focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-[#FFCB56] focus-visible:ring-offset-2 focus-visible:ring-offset-[#1a202c]",
+                      expanded ? "justify-start gap-3 px-3.5" : "justify-center px-2",
+                      active && !(expanded && hasSubItems && isOrgMenuOpen)
+                        ? "bg-[#2c5282]/95 text-white shadow-sm ring-1 ring-white/15 font-semibold"
+                        : active
+                          ? "bg-slate-800/90 text-white font-semibold"
+                          : "text-slate-300 hover:text-white hover:bg-slate-800/80"
+                    )}
+                    onClick={() => {
+                      if (expanded && hasSubItems) {
+                        setOrgExpanded(!isOrgMenuOpen);
+                      } else {
+                        handleNavClick(item.path);
+                      }
+                    }}
+                    aria-expanded={expanded && hasSubItems ? isOrgMenuOpen : undefined}
+                    title={item.label}
+                  >
+                    {active && expanded && !(hasSubItems && isOrgMenuOpen) && (
+                      <span
+                        aria-hidden="true"
+                        className="absolute start-1 top-2 bottom-2 w-1 rounded-full bg-[#FFCB56]"
+                      />
+                    )}
+                    <item.icon className={cn(
+                      "h-4 w-4 flex-shrink-0 transition-colors duration-200",
+                      active ? "text-[#FFCB56]" : "text-slate-300 group-hover:text-white"
+                    )} />
+                    {expanded ? (
+                      <>
+                        <span className="truncate flex-1">
+                          {item.label}
+                        </span>
+                        {hasBadge && (
+                          <Badge className="bg-[#FFD758] text-[#1a202c] border border-[#FFCB56] text-xs px-1.5 py-0 h-5 font-bold rounded-full tabular-nums animate-pulse-subtle">
+                            <bdi dir="ltr">{(item.badge ?? 0) > 99 ? '99+' : item.badge}</bdi>
+                          </Badge>
+                        )}
+                        {hasSubItems && (
+                          <ChevronDown
+                            className={cn(
+                              "h-4 w-4 shrink-0 text-slate-300 transition-transform duration-200",
+                              isOrgMenuOpen && "rotate-180 text-[#FFCB56]"
+                            )}
+                          />
+                        )}
+                      </>
+                    ) : (
+                      hasBadge && (
+                        <span className="absolute top-1 end-1 w-2.5 h-2.5 bg-[#FFD758] rounded-full border border-[#1a202c]" />
+                      )
+                    )}
+                  </button>
+
+                  {expanded && hasSubItems && isOrgMenuOpen && (
+                    <div className="ms-4 ps-2.5 border-s border-slate-700/80 space-y-1 py-0.5">
+                      {subItems.map((sub) => {
+                        const subActive = sub.isActive();
+                        return (
+                          <button
+                            key={sub.id}
+                            type="button"
+                            onClick={() => handleNavClick(sub.path)}
+                            title={sub.label}
+                            className={cn(
+                              "w-full min-h-[38px] py-1.5 px-3 text-[13px] rounded-md transition-colors duration-150 flex flex-row items-center gap-2.5 text-start relative focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FFCB56]",
+                              subActive
+                                ? "bg-[#2c5282]/95 text-white font-semibold shadow-xs ring-1 ring-white/10"
+                                : "text-slate-300 hover:text-white hover:bg-slate-800/75"
+                            )}
+                          >
+                            <sub.icon
+                              className={cn(
+                                "h-3.5 w-3.5 shrink-0",
+                                subActive ? "text-[#FFCB56]" : "text-slate-400"
+                              )}
+                            />
+                            <span className="truncate flex-1">{sub.label}</span>
+                          </button>
+                        );
+                      })}
+                    </div>
                   )}
-                  onClick={() => handleNavClick(item.path)}
-                  title={item.label}
-                >
-                  {active && expanded && (
-                    <span
-                      aria-hidden="true"
-                      className="absolute start-1 top-2 bottom-2 w-1 rounded-full bg-[#FFCB56]"
-                    />
-                  )}
-                  <item.icon className={cn(
-                    "h-4 w-4 flex-shrink-0 transition-colors duration-200",
-                    active ? "text-[#FFCB56]" : "text-slate-300 group-hover:text-white"
-                  )} />
-                  {expanded ? (
-                    <>
-                      <span className="truncate flex-1">
-                        {item.label}
-                      </span>
-                      {hasBadge && (
-                        <Badge className="bg-[#FFD758] text-[#1a202c] border border-[#FFCB56] text-xs px-1.5 py-0 h-5 font-bold rounded-full tabular-nums animate-pulse-subtle">
-                          <bdi dir="ltr">{(item.badge ?? 0) > 99 ? '99+' : item.badge}</bdi>
-                        </Badge>
-                      )}
-                    </>
-                  ) : (
-                    hasBadge && (
-                      <span className="absolute top-1 end-1 w-2.5 h-2.5 bg-[#FFD758] rounded-full border border-[#1a202c]" />
-                    )
-                  )}
-                </button>
+                </div>
               );
             })}
           </nav>

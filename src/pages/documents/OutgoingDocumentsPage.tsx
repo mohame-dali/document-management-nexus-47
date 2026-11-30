@@ -35,7 +35,8 @@ import {
   Tag,
   Building,
   Check,
-  Copy
+  Copy,
+  ScanLine
 } from 'lucide-react';
 
 import { Button } from '@/components/ui/button';
@@ -524,14 +525,25 @@ const OutgoingDocumentsPage: React.FC = () => {
               </Button>
 
               {canAddDocuments && (
-                <Button
-                  type="button"
-                  onClick={() => navigate('/dashboard/outgoing-documents/create')}
-                  className="h-11 px-5 text-base font-semibold bg-[#2c5282] hover:bg-[#234269] text-white rounded-lg transition-colors duration-200 shadow-sm"
-                >
-                  <PlusCircle className="h-5 w-5 me-2" />
-                  {t('outgoing.actions.create')}
-                </Button>
+                <>
+                  <Button
+                    type="button"
+                    variant="outline"
+                    onClick={() => navigate('/dashboard/scan')}
+                    className="h-11 px-4 text-base font-semibold border-slate-300 dark:border-slate-700 text-[#2c5282] dark:text-blue-300 hover:bg-slate-50 dark:hover:bg-slate-800 rounded-lg transition-colors duration-200"
+                  >
+                    <ScanLine className="h-4 w-4 me-2" />
+                    {t('sidebar.scanner')}
+                  </Button>
+                  <Button
+                    type="button"
+                    onClick={() => navigate('/dashboard/mail/outgoing/create')}
+                    className="h-11 px-5 text-base font-semibold bg-[#2c5282] hover:bg-[#234269] text-white rounded-lg transition-colors duration-200 shadow-sm"
+                  >
+                    <PlusCircle className="h-5 w-5 me-2" />
+                    {t('outgoing.actions.create')}
+                  </Button>
+                </>
               )}
             </div>
           </div>

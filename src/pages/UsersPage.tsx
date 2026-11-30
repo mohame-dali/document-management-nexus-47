@@ -3,6 +3,8 @@ import { useTranslation } from 'react-i18next';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { getUsers, deleteUser, deactivateUser, restoreUser, permanentDeleteUser, unlockUser } from '@/services/userService';
 import { getDepartments } from '@/services/departmentService';
+import { getOrganizationSettings } from '@/services/hr/personnelApi';
+import { isRHManagerUser } from '@/utils/attendanceScope';
 import { 
   Table, 
   TableBody, 
@@ -79,6 +81,15 @@ const UsersPage: React.FC = () => {
   const queryClient = useQueryClient();
   const { currentUser } = useAuth();
   const isAdmin = currentUser?.role === 'Admin';
+
+  const { data: orgSettings } = useQuery({
+    queryKey: ['organization-settings'],
+    queryFn: getOrganizationSettings,
+    staleTime: 5 * 60 * 1000,
+    enabled: currentUser?.role === 'AdminDepartment',
+  });
+  const isRHManager = isRHManagerUser(currentUser, orgSettings);
+  const canManageUsers = isAdmin || isRHManager;
   
   // Dialog states
   const [userToDelete, setUserToDelete] = useState<string | null>(null);
@@ -109,7 +120,7 @@ const UsersPage: React.FC = () => {
   const [currentPage, setCurrentPage] = useState(1);
   const itemsPerPage = 10;
 
-  const includeDeleted = isAdmin && showDeleted;
+  const includeDeleted = canManageUsers && showDeleted;
   
   // Data queries
   const { data: users = [], isLoading, isError, refetch } = useQuery<User[]>({
@@ -278,7 +289,11 @@ const UsersPage: React.FC = () => {
   };
 
   const canEditUser = (user: User) => {
-    return currentUser?.role === 'Admin';
+    return isAdmin || (isRHManager && user.role !== 'Admin');
+  };
+
+  const canMutateTargetStatusOrDelete = (user: User) => {
+    return isAdmin || (isRHManager && user.role !== 'Admin' && user.role !== 'Director');
   };
 
   const getPhotoUrl = (photoPath: string) => {
@@ -413,9 +428,9 @@ const UsersPage: React.FC = () => {
             <span>{t('common.refresh')}</span>
           </Button>
 
-          {currentUser?.role === 'Admin' && (
+          {canManageUsers && (
             <Button 
-              onClick={() => navigate('/dashboard/users/create')} 
+              onClick={() => navigate('/dashboard/admin/users/create')} 
               className="h-11 px-6 bg-[#2c5282] hover:bg-[#234269] text-white text-base font-bold rounded-lg shadow-sm flex items-center gap-2"
             >
               <Plus className="h-5 w-5" />
@@ -496,7 +511,7 @@ const UsersPage: React.FC = () => {
             <span>{t('users.filters.title')}</span>
           </div>
           <div className="flex flex-wrap items-center gap-2">
-            {isAdmin && (
+            {canManageUsers && (
               <Button
                 type="button"
                 variant={showDeleted ? 'default' : 'outline'}
@@ -838,7 +853,7 @@ const UsersPage: React.FC = () => {
                     <TableCell className="py-3 px-4 align-middle text-sm">
                       <div className="flex items-center justify-center gap-1.5">
                         {user.isDeleted ? (
-                          isAdmin && (
+                          canManageUsers && user.role !== 'Admin' && (
                             <div className="flex items-center justify-center gap-1.5 flex-wrap">
                               <Button
                                 type="button"
@@ -903,40 +918,54 @@ const UsersPage: React.FC = () => {
 
                             {/* Edit & Password options */}
                             {canEditUser(user) && (
-                              <DropdownMenu>
-                                <DropdownMenuTrigger asChild>
-                                  <Button 
-                                    variant="outline" 
-                                    size="icon"
-                                    aria-label={t('users.menu.editOptions')}
-                                    className="h-11 w-11 min-w-[44px] min-h-[44px] border-[#cbd5e1] hover:bg-gray-100 text-gray-700 rounded"
-                                    title={t('users.menu.editOptions')}
-                                  >
-                                    <Edit className="h-4 w-4" />
-                                  </Button>
-                                </DropdownMenuTrigger>
-                                <DropdownMenuContent align="end" className="w-48 text-start">
-                                  <DropdownMenuItem 
-                                    onClick={() => navigate(`/dashboard/users/edit/${user._id}`)}
-                                    className="text-sm py-2 cursor-pointer flex items-center gap-2"
-                                  >
-                                    <Edit className="h-4 w-4 text-[#2c5282]" />
-                                    <span>{t('users.menu.edit')}</span>
-                                  </DropdownMenuItem>
-                                  <DropdownMenuSeparator />
-                                  <DropdownMenuItem 
-                                    onClick={() => handlePasswordChange(user)}
-                                    className="text-sm py-2 cursor-pointer flex items-center gap-2 text-amber-700"
-                                  >
-                                    <Key className="h-4 w-4" />
-                                    <span>{t('users.menu.changePassword')}</span>
-                                  </DropdownMenuItem>
-                                </DropdownMenuContent>
-                              </DropdownMenu>
+                              isAdmin ? (
+                                <DropdownMenu>
+                                  <DropdownMenuTrigger asChild>
+                                    <Button 
+                                      variant="outline" 
+                                      size="icon"
+                                      aria-label={t('users.menu.editOptions')}
+                                      className="h-11 w-11 min-w-[44px] min-h-[44px] border-[#cbd5e1] hover:bg-gray-100 text-gray-700 rounded"
+                                      title={t('users.menu.editOptions')}
+                                    >
+                                      <Edit className="h-4 w-4" />
+                                    </Button>
+                                  </DropdownMenuTrigger>
+                                  <DropdownMenuContent align="end" className="w-48 text-start">
+                                    <DropdownMenuItem 
+                                      onClick={() => navigate(`/dashboard/admin/users/edit/${user._id}`)}
+                                      className="text-sm py-2 cursor-pointer flex items-center gap-2"
+                                    >
+                                      <Edit className="h-4 w-4 text-[#2c5282]" />
+                                      <span>{t('users.menu.edit')}</span>
+                                    </DropdownMenuItem>
+                                    <DropdownMenuSeparator />
+                                    <DropdownMenuItem 
+                                      onClick={() => handlePasswordChange(user)}
+                                      className="text-sm py-2 cursor-pointer flex items-center gap-2 text-amber-700"
+                                    >
+                                      <Key className="h-4 w-4" />
+                                      <span>{t('users.menu.changePassword')}</span>
+                                    </DropdownMenuItem>
+                                  </DropdownMenuContent>
+                                </DropdownMenu>
+                              ) : (
+                                <Button
+                                  type="button"
+                                  variant="outline"
+                                  size="icon"
+                                  onClick={() => navigate(`/dashboard/admin/users/edit/${user._id}`)}
+                                  aria-label={t('users.menu.edit')}
+                                  className="h-11 w-11 min-w-[44px] min-h-[44px] border-[#cbd5e1] hover:bg-gray-100 text-gray-700 rounded"
+                                  title={t('users.menu.edit')}
+                                >
+                                  <Edit className="h-4 w-4" />
+                                </Button>
+                              )
                             )}
                             
                             {/* Toggle active status */}
-                            {isAdmin && (
+                            {canMutateTargetStatusOrDelete(user) && (
                               <Button 
                                 variant="outline" 
                                 size="icon"
@@ -956,7 +985,7 @@ const UsersPage: React.FC = () => {
                             )}
                             
                             {/* Delete user */}
-                            {isAdmin && currentUser._id !== user._id && (
+                            {canMutateTargetStatusOrDelete(user) && currentUser?._id !== user._id && (
                               <Button 
                                 variant="outline" 
                                 size="icon"

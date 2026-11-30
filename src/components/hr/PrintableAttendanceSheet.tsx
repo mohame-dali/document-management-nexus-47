@@ -9,6 +9,7 @@ import {
   localizeMonthName,
   localizeRoleOrPoste,
 } from '@/utils/hrLocalization';
+import { resolveSafeLogoUrl } from '@/utils/logoUrl';
 import './PrintableAttendanceSheet.css';
 
 export interface MonthlyDayEntry {
@@ -158,15 +159,14 @@ export const PrintableAttendanceSheet: React.FC<PrintableAttendanceSheetProps> =
     return set;
   }, [holidays, year, month]);
 
-  const logoUrl = useMemo(() => {
-    if (!organization?.logoAdministration) return null;
-    const raw = organization.logoAdministration;
-    if (raw.startsWith('http') || raw.startsWith('data:')) return raw;
-    const apiUrl = import.meta.env.VITE_API_URL || '';
-    const baseOrigin = apiUrl.replace(/\/api\/?$/, '');
-    const cleanPath = raw.startsWith('/') ? raw : `/${raw}`;
-    return `${baseOrigin}${cleanPath}`;
-  }, [organization?.logoAdministration]);
+  const [logoLoadError, setLogoLoadError] = React.useState(false);
+  const logoUrl = useMemo(
+    () => resolveSafeLogoUrl(organization?.logoAdministration),
+    [organization?.logoAdministration]
+  );
+  React.useEffect(() => {
+    setLogoLoadError(false);
+  }, [logoUrl]);
 
   const uiLang: HrUiLanguage = isAr ? 'ar' : 'fr';
 
@@ -291,10 +291,11 @@ export const PrintableAttendanceSheet: React.FC<PrintableAttendanceSheetProps> =
 
           {/* Centre : Titre officiel */}
           <div className="text-center space-y-1">
-            {logoUrl && (
+            {logoUrl && !logoLoadError && (
               <img
                 src={logoUrl}
                 alt={organization?.nomAdministration || 'Logo'}
+                onError={() => setLogoLoadError(true)}
                 className="h-10 mx-auto object-contain mb-1"
               />
             )}
