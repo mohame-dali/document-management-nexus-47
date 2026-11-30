@@ -61,22 +61,52 @@ setTimeout(async () => {
 const app = express();
 const httpServer = createServer(app);
 
-// CORS Allowed Origins
-const allowedOrigins = [
+// CORS Allowed Origins (IP-agnostic: loaded dynamically from backend/.env or root .env)
+const allowedOrigins = new Set([
   'http://localhost:3000',
   'http://localhost:5173',
   'http://127.0.0.1:3000',
   'http://127.0.0.1:5173',
-];
-if (process.env.FRONTEND_URL) {
-  allowedOrigins.push(process.env.FRONTEND_URL);
+]);
+for (const envOrigin of [
+  process.env.CLIENT_URL,
+  process.env.FRONTEND_URL,
+  process.env.APP_URL,
+  process.env.SHARED_APP_URL,
+]) {
+  if (envOrigin && typeof envOrigin === 'string') {
+    allowedOrigins.add(envOrigin.trim().replace(/\/+$/, ''));
+  }
+}
+for (const rawList of [process.env.CORS_ORIGINS, process.env.ALLOWED_ORIGINS]) {
+  if (rawList && typeof rawList === 'string') {
+    for (const item of rawList.split(',')) {
+      const trimmed = item.trim().replace(/\/+$/, '');
+      if (trimmed) allowedOrigins.add(trimmed);
+    }
+  }
+}
+
+function isOriginAllowed(origin, requestHost) {
+  if (!origin) return true;
+  const normalized = origin.trim().replace(/\/+$/, '');
+  if (allowedOrigins.has(normalized)) return true;
+  if (requestHost) {
+    try {
+      const parsed = new URL(normalized);
+      if (parsed.host === requestHost) return true;
+    } catch {
+      return false;
+    }
+  }
+  return false;
 }
 
 // Socket.io setup
 const io = new Server(httpServer, {
   cors: {
     origin: (origin, callback) => {
-      if (!origin || allowedOrigins.includes(origin)) {
+      if (isOriginAllowed(origin)) {
         callback(null, true);
       } else {
         callback(new Error('Origine non autorisée par CORS'));
@@ -122,27 +152,29 @@ app.use((req, _res, next) => {
   next();
 });
 
-// Enable CORS
-app.use(cors({
-  origin: (origin, callback) => {
-    if (!origin || allowedOrigins.includes(origin)) {
-      callback(null, true);
-    } else {
-      callback(new Error('Origine non autorisée par CORS'));
-    }
-  },
-  credentials: true,
-  methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
-  allowedHeaders: [
-    'Content-Type',
-    'Authorization',
-    'Cache-Control',
-    'Pragma',
-    'Expires',
-    'X-Requested-With',
-    'Accept',
-    'Origin'
-  ]
+// Enable CORS dynamically
+app.use(cors((req, callback) => {
+  const origin = req.headers.origin;
+  const requestHost = (req.headers['x-forwarded-host'] || req.headers.host || '').split(',')[0].trim();
+  if (isOriginAllowed(origin, requestHost)) {
+    callback(null, {
+      origin: true,
+      credentials: true,
+      methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
+      allowedHeaders: [
+        'Content-Type',
+        'Authorization',
+        'Cache-Control',
+        'Pragma',
+        'Expires',
+        'X-Requested-With',
+        'Accept',
+        'Origin'
+      ]
+    });
+  } else {
+    callback(new Error('Origine non autorisée par CORS'));
+  }
 }));
 
 const helmet = require('helmet');

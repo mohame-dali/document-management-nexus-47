@@ -135,7 +135,7 @@ function runDiagnostic() {
     console.log('⚠️ UN OU PLUSIEURS MODÈLES SONT MANQUANTS OU MAL CONFIGURÉS.');
     console.log('   1. Vérifiez les chemins absolus dans backend/.env (ou .env)');
     console.log('   2. Assurez-vous que le nom du fichier correspond exactement au fichier physique.');
-    console.log('   3. Consultez MODELS.md ou README_DEPLOY.md pour les instructions de téléchargement.');
+    console.log('   3. Consultez docs/DEPLOYMENT.md ou README.md pour les instructions de téléchargement.');
     process.exit(1);
   }
 }

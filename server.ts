@@ -132,15 +132,22 @@ const allowedOrigins = new Set<string>([
   'http://127.0.0.1:3000',
   'http://127.0.0.1:5173',
 ]);
-for (const envOrigin of [process.env.FRONTEND_URL, process.env.APP_URL, process.env.SHARED_APP_URL]) {
+for (const envOrigin of [
+  process.env.CLIENT_URL,
+  process.env.FRONTEND_URL,
+  process.env.APP_URL,
+  process.env.SHARED_APP_URL,
+]) {
   if (envOrigin && typeof envOrigin === 'string') {
     allowedOrigins.add(envOrigin.trim().replace(/\/+$/, ''));
   }
 }
-if (process.env.ALLOWED_ORIGINS) {
-  for (const item of process.env.ALLOWED_ORIGINS.split(',')) {
-    const trimmed = item.trim().replace(/\/+$/, '');
-    if (trimmed) allowedOrigins.add(trimmed);
+for (const rawList of [process.env.CORS_ORIGINS, process.env.ALLOWED_ORIGINS]) {
+  if (rawList && typeof rawList === 'string') {
+    for (const item of rawList.split(',')) {
+      const trimmed = item.trim().replace(/\/+$/, '');
+      if (trimmed) allowedOrigins.add(trimmed);
+    }
   }
 }
 
