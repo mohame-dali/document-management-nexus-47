@@ -41,10 +41,10 @@ export const AttachmentPreviewModal: React.FC<AttachmentPreviewModalProps> = ({
     let createdUrl: string | null = null;
 
     if (!isOpen) {
-      if (blobUrl) {
-        URL.revokeObjectURL(blobUrl);
-        setBlobUrl(null);
-      }
+      setBlobUrl((prev) => {
+        if (prev) URL.revokeObjectURL(prev);
+        return null;
+      });
       setIsLoading(false);
       setError(null);
       return;

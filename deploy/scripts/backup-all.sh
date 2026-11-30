@@ -26,6 +26,11 @@ if [ -f "${PROJECT_ROOT}/.env" ]; then
   # shellcheck source=/dev/null
   source "${PROJECT_ROOT}/.env"
   set +a
+elif [ -f "${PROJECT_ROOT}/backend/.env" ]; then
+  set -a
+  # shellcheck source=/dev/null
+  source "${PROJECT_ROOT}/backend/.env"
+  set +a
 fi
 
 TARGET_BACKUP_DIR="${1:-${BACKUP_DIR:-${BACKUP_PATH:-${BACKUP_ROOT:-/var/backups/dms}}}}"

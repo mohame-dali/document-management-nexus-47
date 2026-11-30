@@ -51,6 +51,11 @@ if [ -f "${PROJECT_ROOT}/.env" ]; then
   # shellcheck source=/dev/null
   source "${PROJECT_ROOT}/.env"
   set +a
+elif [ -f "${PROJECT_ROOT}/backend/.env" ]; then
+  set -a
+  # shellcheck source=/dev/null
+  source "${PROJECT_ROOT}/backend/.env"
+  set +a
 fi
 
 DEFAULT_BACKUP_DIR="${BACKUP_DIR:-${BACKUP_PATH:-${BACKUP_ROOT:-/var/backups/dms}}}"

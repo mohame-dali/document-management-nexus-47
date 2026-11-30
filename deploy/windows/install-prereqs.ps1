@@ -77,7 +77,7 @@ $env:PATH = [System.Environment]::GetEnvironmentVariable("Path","Machine") + ";"
 Write-Host "======================================================================" -ForegroundColor Green
 Write-Host "✅ TOUS LES PRÉREQUIS WINDOWS SONT INSTALLÉS AVEC SUCCÈS !" -ForegroundColor Green
 Write-Host "Prochaines étapes :" -ForegroundColor Cyan
-Write-Host "  1. Configurer C:\inetpub\wwwroot\dms\.env depuis .env.production.example"
+Write-Host "  1. Configurer C:\inetpub\wwwroot\dms\.env depuis .env.example"
 Write-Host "  2. Installer les dépendances : npm ci"
 Write-Host "  3. Compiler le frontend : npm run build"
 Write-Host "  4. Enregistrer le service Windows : powershell -File .\deploy\windows\install-service.ps1"

@@ -38,9 +38,15 @@ Write-Host "[$((Get-Date).ToString('yyyy-MM-dd HH:mm:ss'))] 🚀 SAUVEGARDE INT�
 Write-Host "  Dossier cible : $BackupDir" -ForegroundColor Gray
 Write-Host "======================================================================" -ForegroundColor Cyan
 
-# 2. Récupération de l'URI MongoDB depuis .env (sans affichage de secret)
+# 2. Récupération de l'URI MongoDB depuis .env (racine ou fallback backend\.env, sans affichage de secret)
 $MongoUri = "mongodb://127.0.0.1:27017/document-management"
 $EnvPath = Join-Path $ProjectRoot ".env"
+if (-not (Test-Path $EnvPath)) {
+    $BackendEnvPath = Join-Path $ProjectRoot "backend\.env"
+    if (Test-Path $BackendEnvPath) {
+        $EnvPath = $BackendEnvPath
+    }
+}
 if (Test-Path $EnvPath) {
     Get-Content $EnvPath | ForEach-Object {
         if ($_ -match '^\s*MONGODB_URI\s*=\s*(.*)$') {

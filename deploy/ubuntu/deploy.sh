@@ -29,20 +29,25 @@ cd "${APP_DIR}"
 
 # 1. Vérification de l'environnement avec check-env.mjs
 echo -e "\n[1/6] 🔍 Contrôle préalable de l'environnement..."
-if [ ! -f "${APP_DIR}/.env" ]; then
-  echo "❌ ERREUR : Fichier .env absent dans ${APP_DIR}."
-  echo "   Veuillez copier .env.production.example vers .env et configurer vos valeurs."
+ENV_FILE=""
+if [ -f "${APP_DIR}/.env" ]; then
+  ENV_FILE="${APP_DIR}/.env"
+  if [ -f "${APP_DIR}/backend/.env" ]; then
+    echo "⚠️ AVERTISSEMENT : ${APP_DIR}/backend/.env existe et peut entrer en conflit avec ${APP_DIR}/.env."
+    echo "   Utilisez un unique fichier ${APP_DIR}/.env en production."
+  fi
+elif [ -f "${APP_DIR}/backend/.env" ]; then
+  ENV_FILE="${APP_DIR}/backend/.env"
+  echo "ℹ️ Fallback : utilisation de ${APP_DIR}/backend/.env (recommandé : unifier vers ${APP_DIR}/.env)."
+else
+  echo "❌ ERREUR : Fichier .env absent dans ${APP_DIR} (ni backend/.env)."
+  echo "   Veuillez copier .env.example vers .env (ou suivre docs/DEPLOYMENT.md) et configurer vos valeurs."
   exit 1
-fi
-
-if [ -f "${APP_DIR}/backend/.env" ]; then
-  echo "⚠️ AVERTISSEMENT : ${APP_DIR}/backend/.env existe et peut entrer en conflit avec ${APP_DIR}/.env."
-  echo "   Utilisez un unique fichier ${APP_DIR}/.env en production."
 fi
 
 set -a
 # shellcheck source=/dev/null
-source "${APP_DIR}/.env"
+source "${ENV_FILE}"
 set +a
 
 APP_PORT="${PORT:-5000}"

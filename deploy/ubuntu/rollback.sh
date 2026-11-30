@@ -27,6 +27,11 @@ if [ -f "${APP_DIR}/.env" ]; then
   # shellcheck source=/dev/null
   source "${APP_DIR}/.env"
   set +a
+elif [ -f "${APP_DIR}/backend/.env" ]; then
+  set -a
+  # shellcheck source=/dev/null
+  source "${APP_DIR}/backend/.env"
+  set +a
 fi
 APP_PORT="${PORT:-5000}"
 

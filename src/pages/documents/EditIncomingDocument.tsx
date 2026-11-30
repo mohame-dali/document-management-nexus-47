@@ -47,7 +47,6 @@ const EditIncomingDocument = () => {
     queryKey: ['scannerStatus'],
     queryFn: async () => {
       try {
-        const { getScannerStatus } = await import('@/services/scannerService');
         return await getScannerStatus();
       } catch (error) {
         console.log('Scanner service not available:', error);

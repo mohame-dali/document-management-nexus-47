@@ -56,6 +56,7 @@ export default defineConfig(({ mode }) => ({
   },
   test: {
     globals: true,
+    pool: 'forks',
     environment: 'jsdom',
     setupFiles: ['./src/test/setup.ts'],
     include: ['src/**/*.{test,spec}.{ts,tsx}'],

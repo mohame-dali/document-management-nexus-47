@@ -21,6 +21,17 @@
 
 import fs from 'fs';
 import path from 'path';
+import dotenv from 'dotenv';
+
+// Chargement automatique de .env (racine prioritaire, puis fallback backend/.env)
+const rootEnvPath = path.join(process.cwd(), '.env');
+const backendEnvPath = path.join(process.cwd(), 'backend', '.env');
+if (fs.existsSync(rootEnvPath)) {
+  dotenv.config({ path: rootEnvPath, override: false });
+}
+if (fs.existsSync(backendEnvPath)) {
+  dotenv.config({ path: backendEnvPath, override: false });
+}
 
 // Liste des valeurs par défaut formellement interdites en production pour JWT_SECRET
 const FORBIDDEN_JWT_SECRETS = [
@@ -65,14 +76,14 @@ if (nodeEnv !== 'production') {
   console.log('  ✅ NODE_ENV=production configuré.');
 }
 
-// 3. Contrôle du PORT unique (3000)
+// 3. Contrôle du PORT unique (5000)
 console.log(`\n[Réseau] Contrôle du port d'écoute Express (attendu : ${EXPECTED_PORT}) :`);
-const port = process.env.PORT || '3000';
+const port = process.env.PORT || 'NON DÉFINI';
 if (port !== EXPECTED_PORT) {
   console.warn(`  ⚠️ AVERTISSEMENT : PORT est configuré sur '${port}'. Le port standard retenu pour ce déploiement est ${EXPECTED_PORT}.`);
   hasWarnings = true;
 } else {
-  console.log(`  ✅ PORT=${port} conforme aux configurations Nginx/IIS.`);
+  console.log(`  ✅ PORT=${port} conforme aux configurations Nginx/IIS/PM2.`);
 }
 
 // 4. Contrôle critique du JWT_SECRET

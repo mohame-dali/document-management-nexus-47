@@ -38,27 +38,29 @@ Pinning a static LAN IP ensures HTTPS certificates (SAN), CORS allowlists, and c
    resolvectl status | grep -E 'DNS Servers|Current DNS'
    ```
 2. Back up existing Netplan configs and create `/etc/netplan/01-dms-static.yaml` (replace `<INTERFACE>`, `<SERVER_IP>`, `<GATEWAY_IP>`, and `<DNS_IP>`):
-   ```bash
-   sudo cp -a /etc/netplan /etc/netplan.bak.$(date +%Y%m%d)
 
-   sudo tee /etc/netplan/01-dms-static.yaml > /dev/null <<'EOF'
-   network:
-     version: 2
-     ethernets:
-       <INTERFACE>:
-         dhcp4: false
-         addresses:
-           - <SERVER_IP>/24
-         routes:
-           - to: default
-             via: <GATEWAY_IP>
-         nameservers:
-           addresses: [<DNS_IP>]
-   EOF
+```bash
+sudo cp -a /etc/netplan /etc/netplan.bak.$(date +%Y%m%d)
 
-   sudo chmod 600 /etc/netplan/01-dms-static.yaml
-   ```
-   *(If Ubuntu Desktop is using `NetworkManager`, add `renderer: NetworkManager` under `version: 2`.)*
+sudo tee /etc/netplan/01-dms-static.yaml > /dev/null <<'EOF'
+network:
+  version: 2
+  ethernets:
+    <INTERFACE>:
+      dhcp4: false
+      addresses:
+        - <SERVER_IP>/24
+      routes:
+        - to: default
+          via: <GATEWAY_IP>
+      nameservers:
+        addresses: [<DNS_IP>]
+EOF
+
+sudo chmod 600 /etc/netplan/01-dms-static.yaml
+```
+*(If Ubuntu Desktop is using `NetworkManager`, add `renderer: NetworkManager` under `version: 2`.)*
+
 3. Validate and apply safely (auto-rolls back after 120s if not confirmed):
    ```bash
    sudo netplan try

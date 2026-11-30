@@ -49,6 +49,7 @@ subjectAltName = @alt_names
 DNS.1 = ${TARGET_HOST}
 DNS.2 = dms.local
 DNS.3 = localhost
+DNS.4 = dms-server.local
 IP.1 = 127.0.0.1
 EOF
 

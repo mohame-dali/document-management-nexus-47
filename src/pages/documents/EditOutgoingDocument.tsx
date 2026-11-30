@@ -5,7 +5,7 @@ import { useQuery, useMutation } from '@tanstack/react-query';
 import { getOutgoingDocument } from '@/services/documentService';
 import { getDepartments } from '@/services/departmentService';
 import { getOrganizationSettings } from '@/services/organizationSettingsService';
-import { scanTemporaryDocument } from '@/services/scannerService';
+import { getScannerStatus, scanTemporaryDocument } from '@/services/scannerService';
 import { getDistributableDepartments } from '@/utils/departmentDistributionFilter';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -47,7 +47,6 @@ const EditOutgoingDocument = () => {
     queryKey: ['scannerStatus'],
     queryFn: async () => {
       try {
-        const { getScannerStatus } = await import('@/services/scannerService');
         return await getScannerStatus();
       } catch (error) {
         console.log('Scanner service not available:', error);

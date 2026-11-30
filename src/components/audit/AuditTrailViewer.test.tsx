@@ -194,6 +194,7 @@ describe('AuditTrailViewer', () => {
 
   it('renders interactive KPI stat cards, filters on click, supports searchable user dropdown, CSV export, and print', async () => {
     const printSpy = vi.spyOn(window, 'print').mockImplementation(() => {});
+    const anchorClickSpy = vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {});
     const originalCreateObjectURL = window.URL.createObjectURL;
     const originalRevokeObjectURL = window.URL.revokeObjectURL;
     Object.defineProperty(window.URL, 'createObjectURL', {
@@ -267,6 +268,7 @@ describe('AuditTrailViewer', () => {
       writable: true,
       configurable: true,
     });
+    anchorClickSpy.mockRestore();
     printSpy.mockRestore();
   });
 });
