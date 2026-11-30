@@ -27,7 +27,12 @@ const BACKEND_ROOT = path.resolve(__dirname, '..');
 const TEST_YEAR = 2099;
 const TEST_COURRIER_YEAR_DIR = path.join(BACKEND_ROOT, 'courrier', String(TEST_YEAR));
 
-const mongoose = require('mongoose');
+const BACKEND_MONGOOSE_PATH = path.join(BACKEND_ROOT, 'node_modules', 'mongoose');
+const mongoose = require(
+  fs.existsSync(BACKEND_MONGOOSE_PATH)
+    ? BACKEND_MONGOOSE_PATH
+    : require.resolve('mongoose', { paths: [BACKEND_ROOT] })
+);
 const User = require('../models/User');
 const Department = require('../models/Department');
 const Personnel = require('../models/Personnel');
