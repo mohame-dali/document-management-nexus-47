@@ -28,7 +28,7 @@ interface PersonalAccountSecurityCardProps {
 export const PersonalAccountSecurityCard: React.FC<PersonalAccountSecurityCardProps> = ({
   openPasswordOnMount = false,
 }) => {
-  const { currentUser } = useAuth();
+  const { currentUser, updateUser } = useAuth();
   const { t, language } = useLanguage();
   const { dir } = useDirection();
   const isRTL = language !== 'fr';
@@ -36,6 +36,7 @@ export const PersonalAccountSecurityCard: React.FC<PersonalAccountSecurityCardPr
 
   const [selectedPhoto, setSelectedPhoto] = useState<File | null>(null);
   const [photoPreview, setPhotoPreview] = useState<string | null>(null);
+  const [imageLoadError, setImageLoadError] = useState(false);
   const [isPasswordModalOpen, setIsPasswordModalOpen] = useState(openPasswordOnMount);
   const [currentPassword, setCurrentPassword] = useState('');
   const [newPassword, setNewPassword] = useState('');
@@ -50,6 +51,10 @@ export const PersonalAccountSecurityCard: React.FC<PersonalAccountSecurityCardPr
     }
   }, [openPasswordOnMount]);
 
+  useEffect(() => {
+    setImageLoadError(false);
+  }, [currentUser?.photo, photoPreview]);
+
   const uploadPhotoMutation = useMutation({
     mutationFn: (file: File) => {
       if (!currentUser?._id) {
@@ -57,14 +62,22 @@ export const PersonalAccountSecurityCard: React.FC<PersonalAccountSecurityCardPr
       }
       return uploadUserPhoto(currentUser._id, file);
     },
-    onSuccess: () => {
+    onSuccess: (updatedUser) => {
+      const basePhoto = updatedUser?.photo ? updatedUser.photo.split('?')[0] : '';
+      const photoWithCacheBust = basePhoto ? `${basePhoto}?v=${Date.now()}` : updatedUser?.photo || '';
+      updateUser({
+        ...(updatedUser || {}),
+        photo: photoWithCacheBust,
+      });
       toast.success(
         isRTL ? 'تم تحديث الصورة الشخصية بنجاح' : 'Photo de profil mise à jour avec succès'
       );
       setSelectedPhoto(null);
       setPhotoPreview(null);
+      setImageLoadError(false);
       queryClient.invalidateQueries({ queryKey: ['currentUser'] });
       queryClient.invalidateQueries({ queryKey: ['hr', 'my-profile'] });
+      queryClient.invalidateQueries({ queryKey: ['users'] });
     },
     onError: (err: unknown) => {
       const errResp = err as { response?: { data?: { error?: string } } };
@@ -97,7 +110,16 @@ export const PersonalAccountSecurityCard: React.FC<PersonalAccountSecurityCardPr
 
   const handlePhotoSelect = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
+    e.target.value = '';
     if (!file) return;
+    if (!file.type.startsWith('image/')) {
+      toast.error(
+        isRTL
+          ? 'يرجى اختيار ملف صورة صالح (JPG, PNG, GIF, WEBP)'
+          : 'Veuillez sélectionner un fichier image valide (JPG, PNG, GIF, WEBP)'
+      );
+      return;
+    }
     if (file.size > 5 * 1024 * 1024) {
       toast.error(
         isRTL
@@ -107,6 +129,7 @@ export const PersonalAccountSecurityCard: React.FC<PersonalAccountSecurityCardPr
       return;
     }
     setSelectedPhoto(file);
+    setImageLoadError(false);
     const reader = new FileReader();
     reader.onload = () => setPhotoPreview(reader.result as string);
     reader.readAsDataURL(file);
@@ -146,17 +169,31 @@ export const PersonalAccountSecurityCard: React.FC<PersonalAccountSecurityCardPr
   const roleDisplay = translatedRole !== roleLabelKey ? translatedRole : currentUser.role;
 
   const resolvePhotoUrl = () => {
-    if (photoPreview) return photoPreview;
-    if (!currentUser.photo) return undefined;
-    if (currentUser.photo.startsWith('http') || currentUser.photo.startsWith('data:')) {
-      return currentUser.photo;
+    if (photoPreview) {
+      return photoPreview.startsWith('data:image/') || photoPreview.startsWith('blob:')
+        ? photoPreview
+        : undefined;
+    }
+    if (imageLoadError || !currentUser.photo) return undefined;
+    const trimmed = currentUser.photo.trim();
+    if (!trimmed) return undefined;
+    if (
+      trimmed.startsWith('http://') ||
+      trimmed.startsWith('https://') ||
+      trimmed.startsWith('data:image/') ||
+      trimmed.startsWith('blob:')
+    ) {
+      return trimmed;
+    }
+    if (/^[a-zA-Z][a-zA-Z0-9+.-]*:/.test(trimmed)) {
+      return undefined;
     }
     const apiBase = (import.meta.env.VITE_API_URL || '').replace(/\/api\/?$/, '');
-    const cleanPath = currentUser.photo.startsWith('/')
-      ? currentUser.photo
-      : `/${currentUser.photo}`;
+    const cleanPath = trimmed.startsWith('/') ? trimmed : `/${trimmed}`;
     return `${apiBase}${cleanPath}`;
   };
+
+  const resolvedPhotoUrl = resolvePhotoUrl();
 
   return (
     <section
@@ -193,7 +230,15 @@ export const PersonalAccountSecurityCard: React.FC<PersonalAccountSecurityCardPr
         {/* Avatar & Photo Upload */}
         <div className="flex flex-col items-center text-center gap-4 p-5 rounded-lg border border-slate-200/80 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/40">
           <Avatar className="h-24 w-24 border-2 border-[#2c5282] dark:border-blue-500">
-            <AvatarImage src={resolvePhotoUrl()} alt={currentUser.username} />
+            {resolvedPhotoUrl && (
+              <AvatarImage
+                key={resolvedPhotoUrl}
+                src={resolvedPhotoUrl}
+                alt={currentUser.username}
+                className="object-cover"
+                onError={() => setImageLoadError(true)}
+              />
+            )}
             <AvatarFallback className="bg-[#2c5282] text-white text-xl font-bold">
               {currentUser.username ? currentUser.username.slice(0, 2).toUpperCase() : 'US'}
             </AvatarFallback>

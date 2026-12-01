@@ -277,6 +277,9 @@ app.use('/api/auth/login', loginLimiter);
 
 // Static & Protected document files
 const backendDir = path.join(process.cwd(), 'backend');
+const uploadRoot = path.resolve(
+  process.env.UPLOAD_PATH || process.env.UPLOAD_DIR || path.join(backendDir, 'uploads')
+);
 const { protect, authorize } = require('./backend/middleware/auth');
 const fileController = require('./backend/controllers/fileController');
 
@@ -297,10 +300,10 @@ app.use('/uploads/templates', (_req: express.Request, res: express.Response) => 
   res.status(403).json({ success: false, message: 'Accès direct refusé' });
 });
 
-// Protect profile photos (avatars) and remaining uploads
-app.use('/uploads/usersphoto', protect, express.static(path.join(backendDir, 'uploads/usersphoto')));
-app.use('/uploads/personnelphoto', protect, express.static(path.join(backendDir, 'uploads/personnelphoto')));
-app.use('/uploads', protect, express.static(path.join(backendDir, 'uploads')));
+// Serve profile photos (avatars) via static handler without directory listing; protect remaining uploads
+app.use('/uploads/usersphoto', express.static(path.join(uploadRoot, 'usersphoto'), { index: false }));
+app.use('/uploads/personnelphoto', express.static(path.join(uploadRoot, 'personnelphoto'), { index: false }));
+app.use('/uploads', protect, express.static(uploadRoot, { index: false }));
 
 // Swagger API Documentation (strictly Admin-only)
 try {

@@ -85,15 +85,20 @@ export const deletePersonnelPhoto = async (personnelId: string): Promise<Personn
 // Obtenir l'URL absolue d'affichage d'une photo de personnel
 export const getPhotoUrl = (photoPath?: string): string => {
   if (!photoPath) return '';
+  const trimmed = photoPath.trim();
+  if (!trimmed) return '';
   if (
-    photoPath.startsWith('http://') ||
-    photoPath.startsWith('https://') ||
-    photoPath.startsWith('blob:') ||
-    photoPath.startsWith('data:')
+    trimmed.startsWith('http://') ||
+    trimmed.startsWith('https://') ||
+    trimmed.startsWith('blob:') ||
+    trimmed.startsWith('data:image/')
   ) {
-    return photoPath;
+    return trimmed;
   }
-  const cleanPath = photoPath.startsWith('/') ? photoPath : `/${photoPath}`;
+  if (/^[a-zA-Z][a-zA-Z0-9+.-]*:/.test(trimmed)) {
+    return '';
+  }
+  const cleanPath = trimmed.startsWith('/') ? trimmed : `/${trimmed}`;
   const envUrl = import.meta.env.VITE_API_URL;
   if (envUrl) {
     const cleanBase = envUrl.replace(/\/api\/?$/, '');

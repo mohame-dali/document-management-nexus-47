@@ -232,7 +232,7 @@ exports.handleScannedDocument = (req, res, next) => {
 exports.uploadUserPhoto = createSecureMulter(
   multer({
     storage: userPhotoStorage,
-    limits: { fileSize: 2 * 1024 * 1024 }, // 2MB limit
+    limits: { fileSize: 5 * 1024 * 1024 }, // 5MB limit
     fileFilter: makeFileFilter('photo'),
   }),
   'photo'

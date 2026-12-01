@@ -28,7 +28,7 @@ const ProfileSettingsDialog: React.FC<ProfileSettingsDialogProps> = ({
   open,
   onOpenChange
 }) => {
-  const { currentUser, refreshCurrentUser } = useAuth();
+  const { currentUser, updateUser } = useAuth();
   const [currentPassword, setCurrentPassword] = useState('');
   const [newPassword, setNewPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
@@ -58,7 +58,13 @@ const ProfileSettingsDialog: React.FC<ProfileSettingsDialogProps> = ({
 
   const uploadPhotoMutation = useMutation({
     mutationFn: (photoFile: File) => uploadUserPhoto(currentUser!._id, photoFile),
-    onSuccess: async () => {
+    onSuccess: (updatedUser) => {
+      const basePhoto = updatedUser?.photo ? updatedUser.photo.split('?')[0] : '';
+      const photoWithCacheBust = basePhoto ? `${basePhoto}?v=${Date.now()}` : updatedUser?.photo || '';
+      updateUser({
+        ...(updatedUser || {}),
+        photo: photoWithCacheBust,
+      });
       toast.success('تم تحديث الصورة الشخصية بنجاح');
       setSelectedPhoto(null);
       setPhotoPreview(null);
@@ -66,8 +72,7 @@ const ProfileSettingsDialog: React.FC<ProfileSettingsDialogProps> = ({
       queryClient.invalidateQueries({ queryKey: ['currentUser'] });
       queryClient.invalidateQueries({ queryKey: ['user'] });
       queryClient.invalidateQueries({ queryKey: ['users'] });
-      // Refresh current user in AuthContext so Sidebar updates immediately
-      await refreshCurrentUser();
+      queryClient.invalidateQueries({ queryKey: ['hr', 'my-profile'] });
     },
     onError: (error: unknown) => {
       console.error('Error uploading photo:', error);
@@ -119,9 +124,10 @@ const ProfileSettingsDialog: React.FC<ProfileSettingsDialogProps> = ({
   const handlePhotoChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (file) {
-      // Check file size (max 2MB)
-      if (file.size > 2 * 1024 * 1024) {
-        toast.error('حجم الصورة يجب أن يكون أقل من 2 ميجابايت');
+      e.target.value = '';
+      // Check file size (max 5MB)
+      if (file.size > 5 * 1024 * 1024) {
+        toast.error('حجم الصورة يجب أن يكون أقل من 5 ميجابايت');
         return;
       }
 
@@ -228,7 +234,7 @@ const ProfileSettingsDialog: React.FC<ProfileSettingsDialogProps> = ({
                     className="h-12 text-base rounded-lg file:ml-4 file:py-2.5 file:px-4 file:rounded-md file:border-0 file:text-sm file:font-bold file:bg-[#2c5282] file:text-white hover:file:bg-[#234269] bg-white dark:bg-slate-950 border-slate-300 dark:border-slate-700 text-slate-800 dark:text-slate-200"
                   />
                   <p className="text-sm text-slate-700 dark:text-slate-300 mt-2">
-                    JPG, PNG, GIF (الحد الأقصى المسموح به 2 ميجابايت)
+                    JPG, PNG, GIF, WEBP (الحد الأقصى المسموح به 5 ميجابايت)
                   </p>
                 </div>
               </div>

@@ -31,8 +31,10 @@ exports.sendTokenResponse = (user, statusCode, res) => {
         role: user.role,
         departments: user.departments,
         activeDepartment: user.activeDepartment,
-        photo: user.photo,
-        isActive: user.isActive
+        photo: user.photo || '',
+        personnelId: user.personnelId || null,
+        isActive: user.isActive,
+        createdAt: user.createdAt
       }
     });
 };

@@ -11,7 +11,7 @@ import {
   fetchCurrentUser,
   type User 
 } from '../services/authService';
-import { clearAllAuthData } from '../services/auth/authStorage';
+import { clearAllAuthData, saveCurrentUser } from '../services/auth/authStorage';
 import { getOrganizationSettings } from '../services/organizationSettingsService';
 import { getDefaultLandingRoute } from '@/utils/roleUtils';
 import { useNavigate } from 'react-router-dom';
@@ -29,6 +29,7 @@ interface AuthContextType {
   canCreateUsers: () => boolean;
   canViewAllDocuments: () => boolean;
   refreshCurrentUser: () => Promise<User | null>;
+  updateUser: (userOrPartial: User | Partial<User>) => void;
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
@@ -345,6 +346,24 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
     }
   };
 
+  const updateUser = React.useCallback((userOrPartial: User | Partial<User>) => {
+    setCurrentUser((prev) => {
+      const isFullUser =
+        '_id' in userOrPartial &&
+        'username' in userOrPartial &&
+        'role' in userOrPartial;
+      const nextUser = isFullUser
+        ? ({ ...(prev || {}), ...userOrPartial } as User)
+        : prev
+          ? ({ ...prev, ...userOrPartial } as User)
+          : null;
+      if (nextUser) {
+        saveCurrentUser(nextUser);
+      }
+      return nextUser;
+    });
+  }, []);
+
   return (
     <AuthContext.Provider
       value={{
@@ -358,7 +377,8 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
         canManageUsers,
         canCreateUsers,
         canViewAllDocuments,
-        refreshCurrentUser
+        refreshCurrentUser,
+        updateUser
       }}
     >
       {children}

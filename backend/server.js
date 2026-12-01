@@ -266,12 +266,27 @@ app.get('/api/files/:type/:id/:filename', protect, fileController.serveProtected
 // Protect /courrier against unauthenticated access
 app.use('/courrier', protect, fileController.serveCourrierStatic);
 
-// Public profile photos (avatars)
-app.use('/uploads/usersphoto', express.static(path.join(__dirname, 'uploads/usersphoto')));
-app.use('/uploads/personnelphoto', express.static(path.join(__dirname, 'uploads/personnelphoto')));
+const uploadRoot = path.resolve(
+  process.env.UPLOAD_PATH || process.env.UPLOAD_DIR || path.join(__dirname, 'uploads')
+);
+
+// Explicitly block direct static access to sensitive internal upload folders
+app.use('/uploads/attachments', (_req, res) => {
+  res.status(403).json({ success: false, message: 'Accès direct refusé' });
+});
+app.use('/uploads/temp', (_req, res) => {
+  res.status(403).json({ success: false, message: 'Accès direct refusé' });
+});
+app.use('/uploads/templates', (_req, res) => {
+  res.status(403).json({ success: false, message: 'Accès direct refusé' });
+});
+
+// Profile photos (avatars) without directory listing; protect remaining uploads
+app.use('/uploads/usersphoto', express.static(path.join(uploadRoot, 'usersphoto'), { index: false }));
+app.use('/uploads/personnelphoto', express.static(path.join(uploadRoot, 'personnelphoto'), { index: false }));
 
 // Protect sensitive uploads and templates
-app.use('/uploads', protect, express.static(path.join(__dirname, 'uploads')));
+app.use('/uploads', protect, express.static(uploadRoot, { index: false }));
 
 // Route files
 const auth = require('./routes/auth');

@@ -12,6 +12,7 @@ exports.getMe = async (req, res, next) => {
     if (mongoose.connection.readyState === 1) {
       try {
         user = await User.findById(req.user.id || req.user._id)
+          .select('-password')
           .populate('departments')
           .populate('activeDepartment');
       } catch (e) {

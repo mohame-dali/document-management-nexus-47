@@ -31,8 +31,10 @@ import { generateCarteInstruction } from '@/services/carteInstructionService';
 import { getOrganizationSettings } from '@/services/organizationSettingsService';
 import { getDepartmentLabel } from '@/utils/departmentLabels';
 import { useDirection } from '@/i18n/useDirection';
+import { useAuth } from '@/contexts/AuthContext';
 
 export const MyProfilePage: React.FC = () => {
+  const { currentUser } = useAuth();
   const { dir, isRTL } = useDirection();
   const [searchParams] = useSearchParams();
   const openPasswordOnMount = searchParams.get('action') === 'change-password';
@@ -181,9 +183,10 @@ export const MyProfilePage: React.FC = () => {
       <div className="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-lg p-6 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div className="flex items-center gap-4">
           <PersonnelAvatar
-            photo={personnel.photo}
+            photo={currentUser?.photo || personnel.photo}
             nom={personnel.nom}
             prenom={personnel.prenom}
+            username={currentUser?.username}
             size="lg"
           />
           <div>
