@@ -7,7 +7,7 @@
 >   - **`[INTÉGRÉ DANS LE DÉPÔT]`** : code, correctif ou script présent et vérifié dans les fichiers sources actuels du dépôt.
 >   - **`[VALIDÉ SUR UBUNTU 24.04]`** : comportement confirmé sur le terrain lors du déploiement Ubuntu 24.04 LTS (`noble`) (architecture KVM, proxy, `.env`, Mongoose 9 / MongoDB 8.0, PM2, Nginx).
 >   - **`[À VALIDER]`** : étape, script automatisé ou recette devant être exécutée et validée de bout en bout sur la VM cible (ou sur Windows Server).
-> - **Convention IP agnostique** : `<SERVER_IP>` désigne l'adresse IP statique attribuée au moment du déploiement (et `dms-server.local` le nom mDNS/local optionnel). Dès que `<SERVER_IP>` est assignée, mettez à jour `ALLOWED_ORIGINS`, `CORS_ORIGINS`, `CLIENT_URL` et `FRONTEND_URL` dans `/var/www/dms/.env` ainsi que `server_name` dans `/etc/nginx/sites-available/dms`.
+> - **Convention IP agnostique** : `<SERVER_IP>` désigne l'adresse IP statique attribuée au moment du déploiement (ex. `192.168.100.131` sur la VM cible) et `dms-server.local` le nom mDNS/local optionnel. Dès que `<SERVER_IP>` est assignée, mettez à jour `ALLOWED_ORIGINS`, `CORS_ORIGINS`, `CLIENT_URL` et `FRONTEND_URL` dans `/var/www/dms/.env` ainsi que `server_name` dans `/etc/nginx/sites-available/dms` (ou passez `--ip <SERVER_IP>` à `deploy/ubuntu/bootstrap-server.sh`).
 
 ---
 
@@ -60,10 +60,10 @@
 - **OS cible Windows Server (`[À VALIDER]`)** : **Windows Server 2019 / 2022** (traité en Partie 4).
 - **Runtime Node.js (`[INTÉGRÉ DANS LE DÉPÔT]`)** : `deploy/scripts/check-env.mjs:59-67` exige **Node.js `>= 22.x`**. `deploy/ubuntu/setup-system.sh:112-121` installe **Node.js 22.x LTS** via NodeSource (ne jamais installer Node via Snap).
 - **Alignement Express 5 & Mongoose 9 (`[INTÉGRÉ DANS LE DÉPÔT]`)** : `package.json:70,81` et `backend/package.json:15,21` utilisent **`"express": "^5.2.1"`** et **`"mongoose": "^9.10.2"`**. Toutes les installations NPM s'exécutent **uniquement à la racine** (`/var/www/dms`) pour conserver un unique `node_modules/`.
-- **Point d'audit critique Mongoose 9.x (`[VALIDÉ SUR UBUNTU 24.04]`)** :
-  - Sous **Mongoose 9**, les hooks `async` (`pre('save', async function () { ... })`) **ne reçoivent plus de callback `next`** : appeler `next()` dans un hook `async` lève **`TypeError: next is not a function`**.
-  - **Constat vérifié dans le dépôt** : `backend/models/User.js:103-113` contient encore `userSchema.pre('save', async function(next) { ... next(); })` (qui échoue lors de `User.create(...)` dans `backend/scripts/create-superadmin.js:155`), tandis que les hooks synchrones (`backend/models/User.js:92,132` et `backend/models/Template.js:51`) conservent `function(next)`.
-  - **Action obligatoire avant déploiement (Code-First)** : corriger tout hook `async pre('save')` dans le dépôt source (retirer le paramètre `next` et les appels `next()`, utiliser `return;` sur sortie anticipée), vérifier avec la commande de pré-contrôle de l'Étape 3.1, puis déployer par `rsync`.
+- **Point d'audit critique Mongoose 9.x (`[INTÉGRÉ DANS LE DÉPÔT]` / `[VALIDÉ SUR UBUNTU 24.04]`)** :
+  - Sous **Mongoose 9** (`mongoose: ^9.10.2`), **aucun hook `pre('save')` (ni `async`, ni synchrone)** ne reçoit de callback `next` : le premier argument reçu est `SaveOptions` (`typeof next === 'object'`), donc tout appel `next()` lève **`TypeError: next is not a function`**.
+  - **Correctif appliqué dans le dépôt (`[INTÉGRÉ DANS LE DÉPÔT]`)** : les 3 hooks `pre('save')` de `backend/models/User.js` (lignes 92, 103, 132) et le hook `pre('save')` de `backend/models/Template.js` (ligne 51) ont été convertis au contrat Mongoose 9 (suppression du paramètre `next` et des appels `next()`, sortie anticipée par `return;` dans le hook `async` bcrypt).
+  - **Garde-fou automatisé (`[INTÉGRÉ DANS LE DÉPÔT]`)** : `deploy/scripts/pre-deploy-check.mjs` bloque tout déploiement si un modèle sous `backend/models/` réintroduit `function(next)` ou `next()`.
 - **Version MongoDB (`[INTÉGRÉ DANS LE DÉPÔT]` / `[VALIDÉ SUR UBUNTU 24.04]`)** : sur Ubuntu 24.04 (`noble`), `deploy/ubuntu/install-mongodb.sh:48-61` détecte `noble` et installe **MongoDB 8.0 Community** + `mongodb-database-tools` (`mongodump`, `mongorestore`).
 
 ---
@@ -376,127 +376,54 @@ Attendu : `active`, `enabled`, écoute exclusivement sur `127.0.0.1:27017`, `ok:
 
 ---
 
-## Étape 3 — Pré-contrôle du code, `rsync` vers `/var/www/dms/`, dépendances NPM et `.env` unique (`[VALIDÉ SUR UBUNTU 24.04]`)
+## Étape 3 — Stratégie "Build Once, Deploy Anywhere", synchronisation `rsync`, dépendances NPM & `.env` unique (`[INTÉGRÉ DANS LE DÉPÔT]` / `[VALIDÉ SUR UBUNTU 24.04]`)
 
-### 3.1 Pré-contrôle dans le dépôt source (avant tout transfert — règle Code-First)
-> **Règle d'or** : vérifiez la compatibilité **Mongoose 9.x** et la propreté TypeScript **dans votre dépôt source** avant de synchroniser vers le serveur. **Ne modifiez jamais `/var/www/dms/` directement en SSH.**
+### 3.1 Pré-contrôle & build sur le poste de développement (`~/TEST/DMS`)
+> **Règle d'or Code-First** : toute compilation frontend (`npm run build`) et tout contrôle qualité (`pre-deploy-check.mjs`, `tsc`, `check-i18n-keys.mjs`, tests) s'exécutent **sur le poste de développement**, jamais par édition manuelle sur `/var/www/dms/`.
 
 ```bash
-# Sur le poste source / CI, avant rsync :
-# 1) Détecter tout hook async pre('save') qui déclarerait encore (next) — bloquant sous Mongoose 9.10.2 :
-grep -rnE "pre\(['\"]save['\"],[[:space:]]*async[[:space:]]+function[[:space:]]*\([[:space:]]*next" backend/models/ && \
-  echo "❌ ERREUR MONGOOSE 9 : retirer (next) et next() des hooks async dans le dépôt source !" || \
-  echo "✅ OK : aucun hook async pre('save') avec next()"
-
-# 2) Contrôle TypeScript, clés i18n et tests avant publication :
+# Sur le poste de développement (ex. ~/TEST/DMS) :
 npx tsc --noEmit && node scripts/check-i18n-keys.mjs && node --test backend/tests/*.test.js
-```
-*(Si `backend/models/User.js:103` est signalé avec `async function(next)`, corrigez-le d'abord dans le dépôt source en `async function()` avec `return;` au lieu de `return next();` / `next();`, commitez, puis seulement lancez le transfert `rsync`.)*
-
-### 3.2 Synchronisation propre vers `dms@<SERVER_IP>:/var/www/dms/`
-```bash
-# Depuis le poste source :
-rsync -avz --delete \
-  --exclude='.git/' --exclude='node_modules/' --exclude='backend/node_modules/' \
-  --exclude='dist/' --exclude='.env' --exclude='.env.*' --exclude='backend/.env*' \
-  --exclude='models/*.gguf' --exclude='backend/courrier/' --exclude='backend/uploads/' \
-  --exclude='backups/' --exclude='logs/' --exclude='*.log' \
-  ./ dms@<SERVER_IP>:/var/www/dms/
-
-# Sur la VM : garantir l'arborescence, supprimer tout backend/.env concurrent et appliquer dms:dms :
-sudo mkdir -p /var/www/dms/{backend/courrier,backend/uploads/attachments,backend/uploads/usersphoto,backend/uploads/personnelphoto,backend/uploads/templates,backend/uploads/temp,models,backups,logs}
-sudo rm -f /var/www/dms/backend/.env
-sudo chown -R dms:dms /var/www/dms
+node deploy/scripts/pre-deploy-check.mjs --skip-build-check
+npm run build
+node deploy/scripts/pre-deploy-check.mjs
 ```
 
-### 3.3 Installation des dépendances NPM (`npm ci` ou repli proxy `407` par `rsync node_modules` + `npm rebuild`)
-**Option A — Standard (`npm ci` direct ou via proxy configuré) :**
-```bash
-sudo -u dms -H bash -c '
-  cd /var/www/dms
-  if [ ! -f package-lock.json ]; then
-    npm install --package-lock-only
-  fi
-  npm ci
-  npm ls mongoose
-'
-```
-
-**Option B — Repli fiable si le proxy d'entreprise renvoie `407 Proxy Authentication Required` (`[VALIDÉ SUR UBUNTU 24.04]`) :**
-1. Sur un poste/VM Linux **x86_64** ayant la même architecture CPU/glibc et **Node.js 22.x**, exécutez `npm ci` dans le dépôt source.
-2. Synchronisez `node_modules/` vers la VM cible, puis exécutez `npm rebuild --offline` pour compiler les binaires natifs (notamment `node-llama-cpp`) pour le processeur exact de la VM :
-   ```bash
-   # Depuis le poste Linux x64 source :
-   rsync -avz --delete ./node_modules/ dms@<SERVER_IP>:/var/www/dms/node_modules/
-
-   # Sur la VM Ubuntu 24.04 cible :
-   sudo -u dms -H bash -c '
-     cd /var/www/dms
-     npm rebuild --offline
-     ./node_modules/.bin/tsx --version
-     npm ls mongoose
-   '
-   ```
-
-### 3.4 Création du `.env` unique (`/var/www/dms/.env`, `chmod 600`)
-```bash
-# Générer une clé JWT_SECRET forte (96 car. hex) :
-JWT_GEN="$(openssl rand -hex 48)"
-echo "JWT_SECRET généré (à copier dans .env) : ${JWT_GEN}"
-```
+### 3.2 Déploiement automatisé depuis dev (`deploy/ubuntu/deploy-from-dev.sh`) (`[INTÉGRÉ DANS LE DÉPÔT]`)
+Le script `deploy/ubuntu/deploy-from-dev.sh` enchaîne automatiquement : `pre-deploy-check.mjs`, `npm run build`, sauvegarde `dist/ -> dist.bak/`, `rsync` sécurisé (excluant `.env`, `models/*.gguf`, `backend/courrier/`, `backend/uploads/`, `backups/`, `logs/`), puis exécution distante de `deploy/ubuntu/deploy.sh --prebuilt` :
 
 ```bash
-sudo -u dms -H tee /var/www/dms/.env > /dev/null <<'EOF'
-NODE_ENV=production
-PORT=5000
+# 1) Déploiement standard (si le serveur cible accède au registre npm via proxy) :
+bash deploy/ubuntu/deploy-from-dev.sh <SERVER_IP>
+# Exemple concret : bash deploy/ubuntu/deploy-from-dev.sh 192.168.100.131
 
-# Remplacer <MOT_DE_PASSE_APP> (sans @/:?#$% non encodé) et <JWT_SECRET_HEX> :
-MONGODB_URI='mongodb://dms_app_user:<MOT_DE_PASSE_APP>@127.0.0.1:27017/document-management?authSource=document-management'
-
-JWT_SECRET=<JWT_SECRET_HEX>
-JWT_EXPIRE=8h
-JWT_COOKIE_EXPIRE=1
-
-# Mettre à jour <SERVER_IP> dès attribution de l'IP statique (puis pm2 reload dms-backend --update-env) :
-CLIENT_URL=https://<SERVER_IP>
-FRONTEND_URL=https://<SERVER_IP>
-CORS_ORIGINS=https://<SERVER_IP>,https://dms-server.local
-ALLOWED_ORIGINS=https://<SERVER_IP>,https://dms-server.local
-
-DOCUMENT_PATH=/var/www/dms/backend/courrier
-UPLOAD_DIR=/var/www/dms/backend/uploads
-UPLOAD_PATH=/var/www/dms/backend/uploads
-
-BACKUP_DIR=/var/backups/dms
-BACKUP_PATH=/var/backups/dms
-BACKUP_ROOT=/var/backups/dms
-
-LLAMA_CHAT_MODEL_PATH=/var/www/dms/models/ALLaM-AI_ALLaM-7B-Instruct-preview-Q4_K_M.gguf
-LLAMA_EMBEDDING_MODEL_PATH=/var/www/dms/models/bge-m3-q4_k_m.gguf
-LLAMA_THREADS=4
-LLAMA_GPU_LAYERS=0
-LLAMA_CONTEXT_SIZE=2048
-DISABLE_AI_WARMUP=false
-AI_WORKER_MAX_CONCURRENCY=1
-AI_WORKER_STARTUP_TIMEOUT_MS=10000
-
-# OBLIGATOIRE : guillemets simples autour de l'expression cron pour éviter le globbing bash lors de 'source .env' !
-INDEX_RETRY_CRON='*/10 * * * *'
-
-OCR_MAX_PAGES=50
-OCR_PAGE_TIMEOUT_MS=60000
-
-SCANNER_ENABLED=false
-SCANNER_DEVICE_ID=
-SCANNER_RESOLUTION=300
-SCANNER_FORMAT=pdf
-
-CLAMAV_ENABLED=false
-EOF
-
-sudo chown dms:dms /var/www/dms/.env
-sudo chmod 600 /var/www/dms/.env
+# 2) Déploiement avec repli proxy 407 (synchronise ./node_modules/ Linux x64 et exécute npm rebuild --offline) :
+bash deploy/ubuntu/deploy-from-dev.sh <SERVER_IP> --with-node-modules
 ```
+
+*(Alternative manuelle équivalente : `rsync -avz --delete --exclude='.git/' --exclude='node_modules/' --exclude='backend/node_modules/' --exclude='dist.bak/' --exclude='.env*' --exclude='backend/.env*' --exclude='models/*.gguf' --exclude='backend/courrier/' --exclude='backend/uploads/' --exclude='backups/' --exclude='logs/' ./ dms@<SERVER_IP>:/var/www/dms/`.)*
+
+### 3.3 Installation / repli des dépendances NPM sur le serveur (`[VALIDÉ SUR UBUNTU 24.04]`)
+- **Option A — Standard (`npm ci`)** : exécutée automatiquement par `deploy/ubuntu/deploy.sh` si le serveur joint `registry.npmjs.org` (directement ou via proxy configuré).
+- **Option B — Repli fiable si le proxy d'entreprise renvoie `407 Proxy Authentication Required`** :
+  1. Sur le poste/VM Linux **x86_64** (Node.js 22.x identique), exécutez `npm ci`.
+  2. Passez `--with-node-modules` à `deploy-from-dev.sh` (ou synchronisez `./node_modules/` par `rsync` puis lancez `bash deploy/ubuntu/deploy.sh --prebuilt --skip-npm-ci` qui exécute `npm rebuild --offline` pour recompiler `node-llama-cpp`).
+
+### 3.4 Initialisation idempotente du serveur vierge (`deploy/ubuntu/bootstrap-server.sh`) & `.env` unique (`[INTÉGRÉ DANS LE DÉPÔT]`)
+Sur un serveur Ubuntu 24.04 vierge (une fois les sources synchronisées dans `/var/www/dms`), exécutez `bootstrap-server.sh` pour créer proprement `/var/www/dms/.env` (`chmod 600`, `INDEX_RETRY_CRON='*/10 * * * *'`), générer le certificat TLS SAN, configurer Nginx, `logrotate`, `dms-backup.timer` et UFW :
+
+```bash
+# Sur la VM Ubuntu cible (en root/sudo) :
+sudo bash /var/www/dms/deploy/ubuntu/bootstrap-server.sh --ip <SERVER_IP>
+# Exemple avec proxy d'entreprise encodé ($ -> %24) :
+# sudo bash /var/www/dms/deploy/ubuntu/bootstrap-server.sh --ip 192.168.100.131 --proxy 'http://user:pass%24@proxy.domaine:8080'
+```
+
+*(Référence manuelle du `.env` créé par `bootstrap-server.sh` sous `/var/www/dms/.env`)* :
+- `MONGODB_URI='mongodb://dms_app_user:<MOT_DE_PASSE_HEX>@127.0.0.1:27017/document-management?authSource=document-management'`
+- `JWT_SECRET=<SORTIE_OPENSSL_RAND_HEX_48>`
+- `CLIENT_URL=https://<SERVER_IP>`, `FRONTEND_URL=https://<SERVER_IP>`, `CORS_ORIGINS=https://<SERVER_IP>,https://dms-server.local`, `ALLOWED_ORIGINS=https://<SERVER_IP>,https://dms-server.local`
+- **`INDEX_RETRY_CRON='*/10 * * * *'`** *(guillemets simples obligatoires pour bloquer le globbing `bash`)*
 
 ### Vérification
 ```bash
@@ -728,31 +655,35 @@ NO_PROXY="127.0.0.1,localhost,<SERVER_IP>" NODE_TLS_REJECT_UNAUTHORIZED=0 \
 ## 3.1 Gouvernance & cycle de vie du déploiement (`[INTÉGRÉ DANS LE DÉPÔT]` / `[VALIDÉ SUR UBUNTU 24.04]`)
 
 1. **Séparation stricte Dev / Recette / Production (règle Code-First)** :
-   - **Interdiction absolue d'éditer `/var/www/dms/` à la main sur le serveur** (y compris `User.js`, `server.ts`, `nginx.conf`). Toute modification passe par le dépôt Git, les tests (`npx tsc --noEmit`, `check-i18n-keys.mjs`, `node --test backend/tests/*.test.js`, `npm run test:run`, `npm run build`), puis une synchronisation `rsync` contrôlée.
+   - **Interdiction absolue d'éditer `/var/www/dms/` à la main sur le serveur** (y compris `User.js`, `Template.js`, `server.ts`, `nginx.conf`). Toute modification passe par le dépôt Git, les tests (`npx tsc --noEmit`, `check-i18n-keys.mjs`, `node --test backend/tests/*.test.js`, `npm run test:run`, `pre-deploy-check.mjs`), puis le script `deploy/ubuntu/deploy-from-dev.sh <SERVER_IP>`.
 2. **Idempotence des scripts d'infrastructure** :
-   - `setup-system.sh`, `install-mongodb.sh`, `deploy.sh` et `backup-all.sh` sont conçus pour être relancés sans effet de bord destructif (vérification d'existence avant création utilisateur/répertoire, attente des verrous `apt`, conservation de la dernière sauvegarde valide).
-3. **Sauvegarde atomique préalable & fenêtre de mise à jour** :
-   - `deploy/ubuntu/deploy.sh:59-68` exécute systématiquement `backup-all.sh` dans `/var/backups/dms` **et** copie `/var/www/dms/dist` vers `dist.bak` avant d'exécuter `npm ci` et `npm run build`.
+   - `setup-system.sh`, `install-mongodb.sh`, `bootstrap-server.sh`, `deploy.sh` et `backup-all.sh` sont conçus pour être relancés sans effet de bord destructif (vérification d'existence avant création utilisateur/répertoire, attente des verrous `apt`, conservation de la dernière sauvegarde valide et de `.env`).
+3. **Sauvegarde atomique préalable & artefact pré-compilé ("Build Once, Deploy Anywhere")** :
+   - `deploy/ubuntu/deploy-from-dev.sh` compile `dist/` sur le poste dev, sauvegarde `dist/` -> `dist.bak/` sur la cible, synchronise la release, puis appelle `deploy/ubuntu/deploy.sh --prebuilt` (exécute `backup-all.sh` dans `/var/backups/dms` et évite de recompiler React/Vite sur la production).
 4. **Validation pré- et post-déploiement obligatoire** :
-   - Pré-vol : `node deploy/scripts/check-env.mjs` (bloque le déploiement si `NODE_ENV`, `JWT_SECRET`, `MONGODB_URI` ou les droits d'écriture sont invalides).
-   - Post-vol : `node deploy/scripts/smoke-test.mjs http://127.0.0.1:5000` exécuté automatiquement par `deploy.sh:96`, suivi du contrôle HTTPS `--strict-security`.
+   - Pré-vol Dev : `node deploy/scripts/pre-deploy-check.mjs`.
+   - Pré-vol Prod : `node deploy/scripts/check-env.mjs`.
+   - Post-vol : attente active de `/api/health`, puis `node deploy/scripts/smoke-test.mjs http://127.0.0.1:5000` exécuté automatiquement par `deploy.sh`, suivi du contrôle HTTPS `--strict-security`.
 5. **Stratégie de Rollback multi-niveaux** :
-   - **Niveau 1 (Automatique / applicatif)** : en cas d'échec de `smoke-test.mjs`, `deploy.sh:100-104` appelle automatiquement `deploy/ubuntu/rollback.sh` (restaure `dist.bak`, recharge `pm2-dms`, vérifie `/api/health`).
+   - **Niveau 1 (Automatique / applicatif)** : en cas d'échec de `/api/health` ou `smoke-test.mjs`, `deploy.sh` appelle automatiquement `deploy/ubuntu/rollback.sh` (restaure `dist.bak`, recharge `pm2-dms`, attend `/api/health`).
    - **Niveau 2 (Données MongoDB + fichiers)** : `bash deploy/scripts/restore-all.sh /var/backups/dms/<archive>.tar.gz --target-prod` (avec confirmation `OUI`).
    - **Niveau 3 (VM complète)** : restauration du snapshot QEMU/KVM (`virsh snapshot-revert`).
 6. **Gestion des secrets et rotation** :
    - `/var/www/dms/.env` reste en `chmod 600` (`dms:dms`), exclu de `rsync`, Git et des journaux (`backup-all.sh:57` masque `MONGODB_URI`).
    - Rotation planifiée : renouveler `JWT_SECRET` (impact : déconnexion des sessions actives), les mots de passe MongoDB et le certificat `/etc/ssl/dms/dms-selfsigned.crt` avant échéance (validité 3 ans).
 
-### Commandes d'exploitation courantes (`deploy.sh` & `rollback.sh`)
+### Commandes d'exploitation courantes (`deploy-from-dev.sh`, `deploy.sh` & `rollback.sh`)
 ```bash
-# Mise à jour applicative standard (après rsync du dépôt validé) :
-sudo -u dms -H bash /var/www/dms/deploy/ubuntu/deploy.sh
+# Depuis le poste de dev (recommandé — Build Once, Deploy Anywhere) :
+bash deploy/ubuntu/deploy-from-dev.sh <SERVER_IP>
+# (Ajouter --with-node-modules si le serveur cible bloque npm ci derrière un proxy 407)
+
+# Mise à jour directe sur le serveur (mode pré-compilé ou build serveur) :
+sudo -u dms -H bash /var/www/dms/deploy/ubuntu/deploy.sh --prebuilt
 
 # Retour arrière d'urgence :
 sudo -u dms -H bash /var/www/dms/deploy/ubuntu/rollback.sh
 ```
-*(Note proxy `407` : si le serveur cible ne peut pas exécuter `npm ci` derrière un proxy `407`, synchronisez d'abord `node_modules/` depuis le poste Linux x64 identique, puis exécutez `npm rebuild --offline && npm run build && sudo -u dms -H pm2 reload ecosystem.config.cjs --update-env` et `smoke-test.mjs`.)*
 
 ---
 
@@ -760,7 +691,7 @@ sudo -u dms -H bash /var/www/dms/deploy/ubuntu/rollback.sh
 
 | Symptôme | Cause probable vérifiée | Diagnostic et résolution |
 |---|---|---|
-| **`TypeError: next is not a function`** lors de `create-superadmin.js` | Hook `async pre('save', async function(next) ...)` incompatible avec **Mongoose 9.x** (`backend/models/User.js:103`). | Corriger dans le dépôt source (supprimer `(next)` et `next()` dans le hook `async`), re-tester localement, puis redéployer via `rsync`. **Ne pas patcher sur le serveur.** |
+| **`TypeError: next is not a function`** lors de `create-superadmin.js` | Hook `pre('save', ...)` déclarant encore `(next)` sous **Mongoose 9.x** (`backend/models/User.js`, `Template.js`). | Corrigé dans le dépôt (`[INTÉGRÉ DANS LE DÉPÔT]`). Vérifier avec `node deploy/scripts/pre-deploy-check.mjs` puis redéployer via `deploy-from-dev.sh`. **Ne jamais patcher sur le serveur.** |
 | **`npm ci` échoue avec HTTP `407`** derrière proxy | Proxy d'entreprise authentifié (NTLM/caractères spéciaux non encodés). | Vérifier encodage URL (`$` → `%24`) + `npm config set proxy/https-proxy`. En cas de blocage persistant, utiliser le repli `rsync node_modules` + `npm rebuild --offline` (Étape 3.3 Option B). |
 | **Erreur `SyntaxError` dans `mongosh --eval`** | Utilisation de `use admin;` / `use document-management;` dans `--eval`. | Remplacer par `db.getSiblingDB('admin')` / `db.getSiblingDB('document-management')` dans `--eval` (Étape 2 & 4). |
 | **`INDEX_RETRY_CRON` corrompu après `source .env`** | `*/10 * * * *` non quoté dans `.env` (expansion `*` par `bash`). | Encadrer par des guillemets simples : `INDEX_RETRY_CRON='*/10 * * * *'` (Étape 3.4) puis `pm2 reload dms-backend --update-env`. |

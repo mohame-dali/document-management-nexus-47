@@ -89,27 +89,25 @@ const userSchema = new mongoose.Schema({
 });
 
 // Check role-specific constraints before save
-userSchema.pre('save', function(next) {
+userSchema.pre('save', function() {
   // Check if AdminTuningDesk has departments assigned
   // AdminTuningDesk is organization-wide / unattached to a single department
   // Note: Director is a real person and can belong to a department (Direction) and have a personnelId
   if (this.role === 'AdminTuningDesk' && this.departments.length > 0) {
     throw new Error(`${this.role} cannot belong to any department`);
   }
-  next();
 });
 
 // Encrypt password using bcrypt
-userSchema.pre('save', async function(next) {
+userSchema.pre('save', async function() {
   // Only run this if password was modified
   if (!this.isModified('password')) {
-    return next();
+    return;
   }
 
   // Generate salt
   const salt = await bcrypt.genSalt(10);
   this.password = await bcrypt.hash(this.password, salt);
-  next();
 });
 
 // Sign JWT and return
@@ -129,11 +127,10 @@ userSchema.methods.matchPassword = async function(enteredPassword) {
 };
 
 // Set activeDepartment to the first department if not set and departments exist
-userSchema.pre('save', function(next) {
+userSchema.pre('save', function() {
   if (!this.activeDepartment && this.departments.length > 0) {
     this.activeDepartment = this.departments[0];
   }
-  next();
 });
 
 // Un seul compte utilisateur par fiche Personnel (comptes techniques sans personnelId non concernés)

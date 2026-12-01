@@ -48,9 +48,8 @@ const TemplateSchema = new mongoose.Schema({
 });
 
 // Update the updatedAt field before saving
-TemplateSchema.pre('save', function(next) {
+TemplateSchema.pre('save', function() {
   this.updatedAt = Date.now();
-  next();
 });
 
 module.exports = mongoose.model('Template', TemplateSchema);
