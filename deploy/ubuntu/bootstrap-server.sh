@@ -279,6 +279,8 @@ echo "  ✅ logrotate configuré et validé."
 # 6. Sauvegarde quotidienne systemd
 echo -e "\n[6/7] ⏱️  Activation du timer de sauvegarde systemd (dms-backup.timer)..."
 cp "${APP_DIR}/deploy/ubuntu/systemd/dms-backup.service" /etc/systemd/system/dms-backup.service
+sed -i "s|/var/www/dms|${APP_DIR}|g" /etc/systemd/system/dms-backup.service
+sed -i "s|/var/backups/dms|${BACKUP_DIR}|g" /etc/systemd/system/dms-backup.service
 cp "${APP_DIR}/deploy/ubuntu/systemd/dms-backup.timer" /etc/systemd/system/dms-backup.timer
 systemctl daemon-reload
 systemctl enable --now dms-backup.timer

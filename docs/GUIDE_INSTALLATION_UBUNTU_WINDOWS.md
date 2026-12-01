@@ -2,7 +2,7 @@
 
 > **AVERTISSEMENT CRITIQUE DE RECETTE, DE SÉCURITÉ ET DE DISCIPLINE CODE-FIRST**  
 > - **Données fictives uniquement en recette** : ne pas exposer l'application en production réelle ni importer de données réelles (courriers, pièces jointes, dossiers RH, comptes nominatifs réels) tant que vous n'avez pas validé `check-env.mjs`, `smoke-test.mjs` et la matrice RBAC sur **`https://<SERVER_IP>`** (ou `https://dms-server.local`).  
-> - **Règle stricte Code-First (serveur de production immuable)** : **ne jamais modifier manuellement un fichier applicatif dans `/var/www/dms/` sur le serveur cible**. Tout correctif (modèle Mongoose, contrôleur, configuration) doit être validé dans le dépôt source, versionné, puis redéployé proprement via `rsync` et `deploy/ubuntu/deploy.sh`.  
+> - **Règle stricte Code-First (serveur de production immuable)** : **ne jamais modifier manuellement un fichier applicatif dans `/var/www/dms/` sur le serveur cible**. Tout correctif (modèle Mongoose, contrôleur, configuration) doit être validé dans le dépôt source, versionné, puis redéployé proprement depuis le poste de développement via `deploy/ubuntu/deploy-from-dev.sh <SERVER_IP>` (`rsync` + `deploy/ubuntu/deploy.sh --prebuilt`).  
 > - **Convention des marqueurs de statut dans ce guide** :
 >   - **`[INTÉGRÉ DANS LE DÉPÔT]`** : code, correctif ou script présent et vérifié dans les fichiers sources actuels du dépôt.
 >   - **`[VALIDÉ SUR UBUNTU 24.04]`** : comportement confirmé sur le terrain lors du déploiement Ubuntu 24.04 LTS (`noble`) (architecture KVM, proxy, `.env`, Mongoose 9 / MongoDB 8.0, PM2, Nginx).
@@ -62,7 +62,7 @@
 - **Alignement Express 5 & Mongoose 9 (`[INTÉGRÉ DANS LE DÉPÔT]`)** : `package.json:70,81` et `backend/package.json:15,21` utilisent **`"express": "^5.2.1"`** et **`"mongoose": "^9.10.2"`**. Toutes les installations NPM s'exécutent **uniquement à la racine** (`/var/www/dms`) pour conserver un unique `node_modules/`.
 - **Point d'audit critique Mongoose 9.x (`[INTÉGRÉ DANS LE DÉPÔT]` / `[VALIDÉ SUR UBUNTU 24.04]`)** :
   - Sous **Mongoose 9** (`mongoose: ^9.10.2`), **aucun hook `pre('save')` (ni `async`, ni synchrone)** ne reçoit de callback `next` : le premier argument reçu est `SaveOptions` (`typeof next === 'object'`), donc tout appel `next()` lève **`TypeError: next is not a function`**.
-  - **Correctif appliqué dans le dépôt (`[INTÉGRÉ DANS LE DÉPÔT]`)** : les 3 hooks `pre('save')` de `backend/models/User.js` (lignes 92, 103, 132) et le hook `pre('save')` de `backend/models/Template.js` (ligne 51) ont été convertis au contrat Mongoose 9 (suppression du paramètre `next` et des appels `next()`, sortie anticipée par `return;` dans le hook `async` bcrypt).
+  - **Correctif appliqué dans le dépôt (`[INTÉGRÉ DANS LE DÉPÔT]`)** : les 3 hooks `pre('save')` de `backend/models/User.js` (lignes 92, 102, 130) et le hook `pre('save')` de `backend/models/Template.js` (ligne 51) ont été convertis au contrat Mongoose 9 (suppression du paramètre `next` et des appels `next()`, sortie anticipée par `return;` dans le hook `async` bcrypt). Les 3 hooks `post(...)` de `IncomingDocument.js` et `OutgoingDocument.js` n'utilisent pas non plus `next`.
   - **Garde-fou automatisé (`[INTÉGRÉ DANS LE DÉPÔT]`)** : `deploy/scripts/pre-deploy-check.mjs` bloque tout déploiement si un modèle sous `backend/models/` réintroduit `function(next)` ou `next()`.
 - **Version MongoDB (`[INTÉGRÉ DANS LE DÉPÔT]` / `[VALIDÉ SUR UBUNTU 24.04]`)** : sur Ubuntu 24.04 (`noble`), `deploy/ubuntu/install-mongodb.sh:48-61` détecte `noble` et installe **MongoDB 8.0 Community** + `mongodb-database-tools` (`mongodump`, `mongorestore`).
 
@@ -410,7 +410,7 @@ bash deploy/ubuntu/deploy-from-dev.sh <SERVER_IP> --with-node-modules
   2. Passez `--with-node-modules` à `deploy-from-dev.sh` (ou synchronisez `./node_modules/` par `rsync` puis lancez `bash deploy/ubuntu/deploy.sh --prebuilt --skip-npm-ci` qui exécute `npm rebuild --offline` pour recompiler `node-llama-cpp`).
 
 ### 3.4 Initialisation idempotente du serveur vierge (`deploy/ubuntu/bootstrap-server.sh`) & `.env` unique (`[INTÉGRÉ DANS LE DÉPÔT]`)
-Sur un serveur Ubuntu 24.04 vierge (une fois les sources synchronisées dans `/var/www/dms`), exécutez `bootstrap-server.sh` pour créer proprement `/var/www/dms/.env` (`chmod 600`, `INDEX_RETRY_CRON='*/10 * * * *'`), générer le certificat TLS SAN, configurer Nginx, `logrotate`, `dms-backup.timer` et UFW :
+> **Ordre sur serveur vierge** : pour le **tout premier déploiement**, synchronisez d'abord les sources vers `/var/www/dms` (par `rsync` ou `git clone`), exécutez `bootstrap-server.sh` (qui crée `/var/www/dms/.env`, le certificat TLS, Nginx, `logrotate` et `dms-backup.timer`), puis lancez `bash deploy/ubuntu/deploy-from-dev.sh <SERVER_IP>` pour déployer le build et démarrer PM2. Pour toutes les mises à jour suivantes, une seule commande `deploy-from-dev.sh <SERVER_IP>` suffit.
 
 ```bash
 # Sur la VM Ubuntu cible (en root/sudo) :
@@ -638,7 +638,7 @@ NO_PROXY="127.0.0.1,localhost,<SERVER_IP>" NODE_TLS_REJECT_UNAUTHORIZED=0 \
 ```
 *Précisions d'interprétation (`server.ts:243-305`, `smoke-test.mjs:232-279`)* :
 - **`SEC-06` (`/uploads/usersphoto/test.jpg`)** : dans `server.ts:300-301`, `/uploads/usersphoto` et `/uploads/personnelphoto` sont servis en `express.static(..., { index: false })` afin que les balises `<img src="/uploads/usersphoto/...">` s'affichent dans le navigateur sans en-tête `Authorization`, tandis que `/uploads/attachments`, `/uploads/temp` et `/uploads/templates` renvoient `403` (`server.ts:290-298`) et `/uploads` racine ainsi que `/courrier` exigent `protect` (`401`/`403`). `smoke-test.mjs` affiche donc un `WARN` sur `SEC-06` sans bloquer `--strict-security`.
-- **`SEC-08` (`loginLimiter`)** : déclenche volontairement la limite de 5 échecs / 15 min depuis l'IP de test ; recharger PM2 (`sudo -u dms -H pm2 reload dms-backend`) si vous testez immédiatement le login depuis la même IP.
+- **`SEC-08` (`loginLimiter`)** : `server.ts:263-268` fixe la limite à `50` échecs / 15 min (`skipSuccessfulRequests: true`), tandis que `smoke-test.mjs` envoie 11 sondes rapides et journalise un `WARN` non bloquant si HTTP `429` n'est pas atteint avant 11 requêtes. En cas de blocage effectif après tests intensifs depuis la même IP, recharger PM2 (`sudo -u dms -H pm2 reload dms-backend`).
 
 | Contrôle à valider avant toute donnée réelle | Commande / Action de vérification | Résultat attendu |
 |---|---|---|

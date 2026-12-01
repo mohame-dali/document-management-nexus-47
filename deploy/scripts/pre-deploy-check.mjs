@@ -219,8 +219,14 @@ for (const file of filesToScan) {
   lines.forEach((line, idx) => {
     for (const rule of secretRules) {
       if (rule.regex.test(line)) {
-        // Tolérer les exemples génériques documentés avec placeholders
-        if (line.includes('<MOT_DE_PASSE') || line.includes('<ADMIN_PWD') || line.includes('<APP_PWD') || line.includes('CHANGE_ME')) {
+        // Tolérer les exemples génériques documentés avec placeholders ou variables shell/env (${VAR})
+        if (
+          line.includes('<MOT_DE_PASSE') ||
+          line.includes('<ADMIN_PWD') ||
+          line.includes('<APP_PWD') ||
+          line.includes('CHANGE_ME') ||
+          /mongodb(?:\+srv)?:\/\/[^'"`\s/:]+:\$\{[A-Za-z0-9_.]+\}@/.test(line)
+        ) {
           continue;
         }
         logErr(`${rel}:${idx + 1} — ${rule.name} détectée`);

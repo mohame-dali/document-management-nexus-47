@@ -57,6 +57,13 @@ printf '=%.0s' {1..78}; echo ""
 
 cd "${APP_DIR}"
 
+# Sécurité PM2 : ne pas exécuter sous root si le compte système 'dms' existe
+if [ "$(id -u)" -eq 0 ] && id "dms" >/dev/null 2>&1; then
+  echo "❌ ERREUR : Ne pas exécuter deploy.sh en tant que root (cela créerait un démon PM2 root séparé)." >&2
+  echo "   Relancez avec : sudo -u dms -H bash $0 $*" >&2
+  exit 1
+fi
+
 # 1. Chargement unique du .env, gestion proxy et contrôle check-env.mjs
 echo -e "\n[1/6] 🔍 Contrôle préalable de l'environnement..."
 ENV_FILE=""
@@ -96,7 +103,13 @@ fi
 APP_PORT="${PORT:-5000}"
 TARGET_BACKUP_DIR="${BACKUP_DIR:-${BACKUP_PATH:-${BACKUP_ROOT:-/var/backups/dms}}}"
 
-node "${APP_DIR}/deploy/scripts/check-env.mjs"
+CHECK_ENV_DEFERRED=0
+if [ -d "${APP_DIR}/node_modules/dotenv" ]; then
+  node "${APP_DIR}/deploy/scripts/check-env.mjs"
+else
+  echo "  ℹ️  node_modules/dotenv absent (premier déploiement) : check-env.mjs sera exécuté après npm ci."
+  CHECK_ENV_DEFERRED=1
+fi
 
 # 2. Sauvegarde de sécurité préalable
 echo -e "\n[2/6] 📦 Sauvegarde préalable (${TARGET_BACKUP_DIR} + dist.bak)..."
@@ -135,6 +148,11 @@ fi
 if [ ! -x "${APP_DIR}/node_modules/.bin/tsx" ]; then
   echo "❌ ERREUR : ./node_modules/.bin/tsx introuvable (requis par ecosystem.config.cjs)." >&2
   exit 1
+fi
+
+if [ "${CHECK_ENV_DEFERRED}" -eq 1 ]; then
+  echo "  🔍 Exécution différée de check-env.mjs après installation des dépendances..."
+  node "${APP_DIR}/deploy/scripts/check-env.mjs"
 fi
 
 # 4. Artefact Frontend Vite (pré-compilé depuis dev ou build serveur)
