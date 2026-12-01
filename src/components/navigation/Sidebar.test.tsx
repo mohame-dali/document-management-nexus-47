@@ -75,7 +75,7 @@ describe('Sidebar Admin & Role Navigation', () => {
     });
   });
 
-  it('shows all admin sub-items under Administration & Modèles for Admin', async () => {
+  it('renders Administration & Modèles as a direct hub link without duplicating Hub tabs in the sidebar for Admin', async () => {
     mockUseAuth.mockReturnValue({
       currentUser: { _id: 'u1', username: 'admin', role: 'Admin' },
     });
@@ -83,17 +83,21 @@ describe('Sidebar Admin & Role Navigation', () => {
     renderSidebar('/dashboard');
 
     await waitFor(() => {
-      expect(screen.getByText('sidebar.manageDepartments')).toBeInTheDocument();
-      expect(screen.getByText('sidebar.manageUsers')).toBeInTheDocument();
-      expect(screen.getByText('sidebar.auditJournal')).toBeInTheDocument();
-      expect(screen.getByText('sidebar.numberingOptions')).toBeInTheDocument();
-      expect(screen.getByText('sidebar.orgAndTemplates')).toBeInTheDocument();
-      expect(screen.getByText('sidebar.orgSettings')).toBeInTheDocument();
-      expect(screen.getByText('sidebar.setupGuide')).toBeInTheDocument();
+      expect(screen.getByText('sidebar.dashboard')).toBeInTheDocument();
+      expect(screen.getByText('sidebar.humanResources')).toBeInTheDocument();
+      expect(screen.getByText('sidebar.organizationAndTemplates')).toBeInTheDocument();
     });
+
+    expect(screen.queryByText('sidebar.manageDepartments')).not.toBeInTheDocument();
+    expect(screen.queryByText('sidebar.manageUsers')).not.toBeInTheDocument();
+    expect(screen.queryByText('sidebar.auditJournal')).not.toBeInTheDocument();
+    expect(screen.queryByText('sidebar.numberingOptions')).not.toBeInTheDocument();
+    expect(screen.queryByText('sidebar.orgAndTemplates')).not.toBeInTheDocument();
+    expect(screen.queryByText('sidebar.orgSettings')).not.toBeInTheDocument();
+    expect(screen.queryByText('sidebar.setupGuide')).not.toBeInTheDocument();
   });
 
-  it('exposes HR module and orgAndTemplates for RH Manager (AdminDepartment of RH) while hiding manageUsers', async () => {
+  it('exposes HR module and organization hub link for RH Manager without duplicate sidebar sub-items', async () => {
     mockUseAuth.mockReturnValue({
       currentUser: {
         _id: 'u2',
@@ -107,15 +111,16 @@ describe('Sidebar Admin & Role Navigation', () => {
 
     await waitFor(() => {
       expect(screen.getByText('sidebar.humanResources')).toBeInTheDocument();
-      expect(screen.getByText('sidebar.orgAndTemplates')).toBeInTheDocument();
+      expect(screen.getByText('sidebar.organizationAndTemplates')).toBeInTheDocument();
     });
 
+    expect(screen.queryByText('sidebar.dashboard')).not.toBeInTheDocument();
     expect(screen.queryByText('sidebar.manageUsers')).not.toBeInTheDocument();
     expect(screen.queryByText('sidebar.manageDepartments')).not.toBeInTheDocument();
     expect(screen.queryByText('sidebar.orgSettings')).not.toBeInTheDocument();
   });
 
-  it('hides manageUsers from Director while retaining departments, auditJournal, and HR access', async () => {
+  it('exposes dashboard, HR, and organization hub link for Director without duplicate sidebar sub-items', async () => {
     mockUseAuth.mockReturnValue({
       currentUser: { _id: 'u-dir', username: 'director', role: 'Director' },
     });
@@ -123,17 +128,38 @@ describe('Sidebar Admin & Role Navigation', () => {
     renderSidebar('/dashboard');
 
     await waitFor(() => {
+      expect(screen.getByText('sidebar.dashboard')).toBeInTheDocument();
       expect(screen.getByText('sidebar.humanResources')).toBeInTheDocument();
-      expect(screen.getByText('sidebar.manageDepartments')).toBeInTheDocument();
-      expect(screen.getByText('sidebar.auditJournal')).toBeInTheDocument();
-      expect(screen.getByText('sidebar.orgAndTemplates')).toBeInTheDocument();
+      expect(screen.getByText('sidebar.organizationAndTemplates')).toBeInTheDocument();
     });
 
     expect(screen.queryByText('sidebar.manageUsers')).not.toBeInTheDocument();
+    expect(screen.queryByText('sidebar.manageDepartments')).not.toBeInTheDocument();
+    expect(screen.queryByText('sidebar.auditJournal')).not.toBeInTheDocument();
     expect(screen.queryByText('sidebar.orgSettings')).not.toBeInTheDocument();
   });
 
-  it('hides admin management sub-items from standard User role', async () => {
+  it('hides executive dashboard, HR, and admin sub-items from AdminTuningDesk and standard User roles', async () => {
+    mockUseAuth.mockReturnValue({
+      currentUser: {
+        _id: 'u-bo',
+        username: 'bo1',
+        role: 'AdminTuningDesk',
+      },
+    });
+
+    const { unmount } = renderSidebar('/dashboard/mail/incoming');
+
+    await waitFor(() => {
+      expect(screen.getByText('sidebar.organizationAndTemplates')).toBeInTheDocument();
+      expect(screen.getByText('sidebar.trash')).toBeInTheDocument();
+    });
+
+    expect(screen.queryByText('sidebar.dashboard')).not.toBeInTheDocument();
+    expect(screen.queryByText('sidebar.humanResources')).not.toBeInTheDocument();
+    expect(screen.queryByText('sidebar.numberingOptions')).not.toBeInTheDocument();
+    unmount();
+
     mockUseAuth.mockReturnValue({
       currentUser: {
         _id: 'u3',
@@ -149,9 +175,10 @@ describe('Sidebar Admin & Role Navigation', () => {
       expect(screen.getByText('sidebar.organizationAndTemplates')).toBeInTheDocument();
     });
 
+    expect(screen.queryByText('sidebar.dashboard')).not.toBeInTheDocument();
+    expect(screen.queryByText('sidebar.humanResources')).not.toBeInTheDocument();
+    expect(screen.queryByText('sidebar.trash')).not.toBeInTheDocument();
     expect(screen.queryByText('sidebar.manageDepartments')).not.toBeInTheDocument();
     expect(screen.queryByText('sidebar.manageUsers')).not.toBeInTheDocument();
-    expect(screen.queryByText('sidebar.auditJournal')).not.toBeInTheDocument();
-    expect(screen.queryByText('sidebar.orgSettings')).not.toBeInTheDocument();
   });
 });

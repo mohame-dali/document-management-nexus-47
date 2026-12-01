@@ -266,10 +266,12 @@ const DocumentOptionsPage: React.FC = () => {
           </div>
           <div className="min-w-0">
             <h1 className="text-xl font-bold text-slate-900 dark:text-slate-100 leading-tight truncate">
-              خيارات وحقول الوثائق
+              {isFr ? 'Options des documents' : 'خيارات الوثائق'}
             </h1>
             <p className="text-sm text-slate-700 dark:text-slate-300 mt-0.5 truncate">
-              إدارة القوائم المنسدلة للأنشطة والمصادر وأنواع المراسلات
+              {isFr
+                ? 'Gestion des listes déroulantes des activités, sources et types de courrier'
+                : 'إدارة القوائم المنسدلة للأنشطة والمصادر وأنواع المراسلات'}
             </p>
           </div>
         </div>
@@ -292,7 +294,7 @@ const DocumentOptionsPage: React.FC = () => {
         <div className="rounded-lg border border-blue-200/80 dark:border-blue-800/60 bg-blue-50/70 dark:bg-blue-950/30 px-4 py-2.5 text-xs sm:text-sm text-[#2c5282] dark:text-blue-200">
           {isFr
             ? "Mode consultation : la création, modification et suppression des options de courrier sont gérées par le Bureau d'Ordre (AdminTuningDesk)."
-            : 'وضع العرض فقط: إضافة أو تعديل أو حذف خيارات الترقيم والمراسلات يتم عبر حساب مكتب الضبط (AdminTuningDesk).'}
+            : 'وضع العرض فقط: إضافة أو تعديل أو حذف خيارات الوثائق والمراسلات يتم عبر حساب مكتب الضبط (AdminTuningDesk).'}
         </div>
       )}
 

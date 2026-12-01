@@ -69,6 +69,7 @@ describe('HubLayouts Completeness & RBAC', () => {
       expect(screen.getByText('sidebar.manageDepartments')).toBeInTheDocument();
       expect(screen.getByText('sidebar.manageUsers')).toBeInTheDocument();
       expect(screen.getByText('sidebar.auditJournal')).toBeInTheDocument();
+      expect(screen.getByText('sidebar.setupGuide')).toBeInTheDocument();
     });
   });
 
@@ -130,6 +131,17 @@ describe('HubLayouts Completeness & RBAC', () => {
       expect(screen.queryByText('sidebar.manageUsers')).not.toBeInTheDocument();
       view.unmount();
     }
+
+    mockUseAuth.mockReturnValue({ currentUser: { _id: 'u-bo', role: 'AdminTuningDesk' } });
+    renderWithHub(<AdminHubLayout />, '/dashboard/admin/document-options');
+    expect(screen.getByText('organizationHub.tabTemplates')).toBeInTheDocument();
+    expect(screen.getByText('organizationHub.tabChart')).toBeInTheDocument();
+    expect(screen.getByText('sidebar.numberingOptions')).toBeInTheDocument();
+    expect(screen.queryByText('sidebar.manageUsers')).not.toBeInTheDocument();
+    expect(screen.queryByText('sidebar.manageDepartments')).not.toBeInTheDocument();
+    expect(screen.queryByText('sidebar.auditJournal')).not.toBeInTheDocument();
+    expect(screen.queryByText('sidebar.orgSettings')).not.toBeInTheDocument();
+    expect(screen.queryByText('sidebar.setupGuide')).not.toBeInTheDocument();
   });
 
   it('MailHubLayout exposes Scanner tab to AdminTuningDesk and hides it from User', async () => {

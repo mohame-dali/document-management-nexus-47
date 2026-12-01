@@ -183,7 +183,7 @@ export const ORGANIZATION_HUB: HubDefinition = {
     },
     {
       id: 'document-options',
-      labelAr: 'خيارات المستندات',
+      labelAr: 'خيارات الوثائق',
       labelFr: 'Options de documents',
       path: '/dashboard/organization/document-options',
       icon: 'Sliders',

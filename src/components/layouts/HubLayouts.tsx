@@ -192,6 +192,13 @@ export const OrganizationHubLayout: React.FC = () => {
       color: 'text-amber-500',
       allowedRoles: ['Admin', 'Director', 'Directeur'],
     },
+    {
+      to: '/dashboard/admin/guide',
+      label: t('sidebar.setupGuide'),
+      icon: BookOpen,
+      color: 'text-teal-500',
+      allowedRoles: ['Admin', 'Director', 'Directeur'],
+    },
   ];
 
   const breadcrumb = [
@@ -295,14 +302,14 @@ export const AdminHubLayout: React.FC = () => {
       label: t('organizationHub.tabTemplates'),
       icon: FileText,
       color: 'text-[#2c5282] dark:text-blue-400',
-      allowedRoles: ['Admin', 'Director', 'Directeur'],
+      allowedRoles: ['Admin', 'Director', 'Directeur', 'AdminTuningDesk'],
     },
     {
       to: '/dashboard/organization/chart',
       label: t('organizationHub.tabChart'),
       icon: Network,
       color: 'text-emerald-600 dark:text-emerald-400',
-      allowedRoles: ['Admin', 'Director', 'Directeur'],
+      allowedRoles: ['Admin', 'Director', 'Directeur', 'AdminTuningDesk'],
     },
     {
       to: '/dashboard/admin/settings',
