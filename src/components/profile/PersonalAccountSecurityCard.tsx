@@ -274,7 +274,7 @@ export const PersonalAccountSecurityCard: React.FC<PersonalAccountSecurityCardPr
 
           <div className="space-y-1.5">
             <Label htmlFor="profile-account-dept" className="text-sm font-semibold text-slate-700 dark:text-slate-300">
-              {isRTL ? 'القسم الحالي النشط' : 'Département actif'}
+              {isRTL ? 'المصلحة الحالية النشطة' : 'Département actif'}
             </Label>
             <Input
               id="profile-account-dept"

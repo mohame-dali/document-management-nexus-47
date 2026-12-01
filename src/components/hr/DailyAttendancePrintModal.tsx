@@ -193,7 +193,7 @@ export const DailyAttendancePrintModal: React.FC<DailyAttendancePrintModalProps>
           <div className="text-start space-y-1 text-xs leading-relaxed">
             <p className="font-bold text-sm text-[#0f172a]">{orgDisplayName}</p>
             <p className="font-semibold text-slate-800">
-              {isAr ? 'القسم / المصلحة :' : 'Département :'}{' '}
+              {isAr ? 'المصلحة :' : 'Département :'}{' '}
               <span className="underline decoration-dotted underline-offset-4">
                 {departmentLabel}
               </span>
@@ -295,7 +295,7 @@ export const DailyAttendancePrintModal: React.FC<DailyAttendancePrintModalProps>
               {isAr ? 'المعرّف' : 'Matricule'}
             </th>
             <th className="w-[110px] py-2 px-2 text-start">
-              {isAr ? 'القسم' : 'Département'}
+              {isAr ? 'المصلحة' : 'Département'}
             </th>
             <th className="w-[105px] py-2 px-2 text-start">
               {isAr ? 'الوظيفة' : 'Poste'}
@@ -316,7 +316,7 @@ export const DailyAttendancePrintModal: React.FC<DailyAttendancePrintModalProps>
             <tr>
               <td colSpan={8} className="py-10 text-center text-slate-600">
                 {isAr
-                  ? 'لا يوجد موظفون مسجلون في هذا القسم لهذا التاريخ'
+                  ? 'لا يوجد موظفون مسجلون في هذه المصلحة لهذا التاريخ'
                   : 'Aucun employé enregistré pour ce département et cette date'}
               </td>
             </tr>

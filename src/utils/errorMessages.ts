@@ -25,8 +25,8 @@ const BACKEND_MESSAGE_MAP: Record<string, string> = {
   'Not found': 'العنصر المطلوب غير موجود',
   'Document non trouvé': 'الوثيقة غير موجودة',
   'Personnel introuvable': 'الموظف غير موجود',
-  'Département introuvable': 'القسم غير موجود',
-  'Department not found': 'القسم غير موجود',
+  'Département introuvable': 'المصلحة غير موجودة',
+  'Department not found': 'المصلحة غير موجودة',
 
   // Validation
   'Invalid date': 'التاريخ غير صحيح',

@@ -334,7 +334,7 @@ const FolderManagement: React.FC<FolderManagementProps> = ({ readOnly = false })
       formDepartmentId || targetDepartmentId || currentUser?.activeDepartment?._id;
     if (!resolvedDept) {
       toast.error(
-        isFr ? 'Veuillez sélectionner un département' : 'يرجى اختيار القسم الإداري'
+        isFr ? 'Veuillez sélectionner un département' : 'يرجى اختيار المصلحة الإدارية'
       );
       return;
     }

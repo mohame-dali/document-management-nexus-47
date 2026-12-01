@@ -172,10 +172,10 @@ const DocumentDisplay: React.FC = () => {
     switch (currentUser?.role) {
       case 'Admin':
       case 'AdminTuningDesk':
-        return 'جميع الأقسام';
+        return 'جميع المصالح';
       case 'AdminDepartment':
       case 'User':
-        return currentUser?.activeDepartment?.name || 'لا يوجد قسم';
+        return currentUser?.activeDepartment?.name || 'لا توجد مصلحة';
       default:
         return 'غير معروف';
     }

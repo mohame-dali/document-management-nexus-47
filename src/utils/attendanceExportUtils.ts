@@ -125,7 +125,7 @@ export async function exportDailyReportToPdf(
     columns: [
       { header: 'الاسم واللقب', dataKey: 'fullName', align: 'right' },
       { header: 'ب.ت.و', dataKey: 'cin', align: 'center', width: 32 },
-      { header: 'القسم', dataKey: 'department', align: 'right', width: 45 },
+      { header: 'المصلحة', dataKey: 'department', align: 'right', width: 45 },
       { header: 'الحالة', dataKey: 'status', align: 'center', width: 28 },
       { header: 'الملاحظات / التوقيت', dataKey: 'details', align: 'center', width: 40 },
     ],
@@ -160,7 +160,7 @@ export async function exportMonthlyReportToPdf(
     columns: [
       { header: 'الاسم واللقب', dataKey: 'fullName', align: 'right' },
       { header: 'ب.ت.و', dataKey: 'cin', align: 'center', width: 32 },
-      { header: 'القسم', dataKey: 'department', align: 'right', width: 45 },
+      { header: 'المصلحة', dataKey: 'department', align: 'right', width: 45 },
       { header: 'أيام الحضور', dataKey: 'presents', align: 'center', width: 28 },
       { header: 'أيام الغياب', dataKey: 'absents', align: 'center', width: 28 },
       { header: 'الرصيد المتبقي', dataKey: 'soldeRestant', align: 'center', width: 30 },
@@ -197,7 +197,7 @@ export async function exportYearlyReportToPdf(
     columns: [
       { header: 'الاسم واللقب', dataKey: 'fullName', align: 'right' },
       { header: 'ب.ت.و', dataKey: 'cin', align: 'center', width: 28 },
-      { header: 'القسم', dataKey: 'department', align: 'right', width: 40 },
+      { header: 'المصلحة', dataKey: 'department', align: 'right', width: 40 },
       { header: 'أيام الحضور', dataKey: 'presents', align: 'center', width: 24 },
       { header: 'أيام الغياب', dataKey: 'absents', align: 'center', width: 24 },
       { header: 'الرصيد الأولي', dataKey: 'soldeInitial', align: 'center', width: 24 },

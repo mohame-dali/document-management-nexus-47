@@ -238,7 +238,7 @@ const EnhancedFolderTree: React.FC<EnhancedFolderTreeProps> = ({
       return;
     }
     if (!targetDepartmentId) {
-      toast.error('لم يتم العثور على القسم الإداري');
+      toast.error('لم يتم العثور على المصلحة الإدارية');
       return;
     }
 

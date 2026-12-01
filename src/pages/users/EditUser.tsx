@@ -165,7 +165,7 @@ const EditUser: React.FC = () => {
             <h1 className="text-2xl sm:text-3xl font-bold text-[#1a202c]">
               تعديل بيانات المستخدم: <span className="text-[#2c5282]">{user.username}</span>
             </h1>
-            <p className="text-base text-gray-600 mt-1">تحديث الدور والصلاحيات والأقسام التابعة للحساب</p>
+            <p className="text-base text-gray-600 mt-1">تحديث الدور والصلاحيات والمصالح التابعة للحساب</p>
           </div>
         </div>
 
@@ -282,7 +282,7 @@ const EditUser: React.FC = () => {
                   </Badge>
                 ) : user.role === 'AdminDepartment' ? (
                   <Badge className="bg-[#2c5282] text-white font-medium text-xs px-2.5 py-0.5">
-                    مدير قسم
+                    آمر المصلحة
                   </Badge>
                 ) : user.role === 'AdminTuningDesk' ? (
                   <Badge className="bg-purple-100 text-purple-900 border border-purple-200 font-semibold text-xs px-2.5 py-0.5">
@@ -297,11 +297,11 @@ const EditUser: React.FC = () => {
             </div>
 
             <div className="p-4 bg-[#f8fafc] border border-[#e2e8f0] rounded space-y-1.5">
-              <span className="text-sm font-semibold text-slate-700 dark:text-slate-300 block">الأقسام المرتبطة</span>
+              <span className="text-sm font-semibold text-slate-700 dark:text-slate-300 block">المصالح المرتبطة</span>
               <p className="font-medium text-[#1a202c] truncate">
                 {user.departments && user.departments.length > 0 
                   ? user.departments.map((d: Department) => d.name).join('، ')
-                  : 'لا يوجد قسم محدد'
+                  : 'لا توجد مصلحة محددة'
                 }
               </p>
             </div>

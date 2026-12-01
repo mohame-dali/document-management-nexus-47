@@ -185,7 +185,7 @@ const FolderDetailsDialog: React.FC<FolderDetailsDialogProps> = ({
               <div className="p-3.5 sm:p-4 flex items-center justify-between gap-4">
                 <span className="text-slate-700 dark:text-slate-300 flex items-center gap-2 font-medium shrink-0">
                   <Building2 className="h-4 w-4 text-[#2c5282] dark:text-sky-400" />
-                  {isFr ? 'Département' : 'القسم الإداري'}
+                  {isFr ? 'Département' : 'المصلحة الإدارية'}
                 </span>
                 <span className="font-bold text-[#1a202c] dark:text-slate-100">
                   {folder.department.name}

@@ -45,7 +45,7 @@ const DepartmentUsersPage: React.FC = () => {
       <div className="flex items-center justify-center min-h-[400px] w-full" dir="rtl">
         <div className="flex flex-col items-center gap-4 p-8 bg-white border border-[#e2e8f0] rounded">
           <div className="animate-spin rounded-full h-10 w-10 border-t-2 border-b-2 border-[#2c5282]"></div>
-          <p className="text-base text-gray-600 font-medium">جاري تحميل قائمة المستخدمين التابعين للقسم...</p>
+          <p className="text-base text-gray-600 font-medium">جاري تحميل قائمة المستخدمين التابعين للمصلحة...</p>
         </div>
       </div>
     );
@@ -61,10 +61,10 @@ const DepartmentUsersPage: React.FC = () => {
           </div>
           <div>
             <h1 className="text-2xl sm:text-3xl font-bold text-[#1a202c]">
-              مستخدمو القسم: <span className="text-[#2c5282]">{department?.name || 'القسم المحدد'}</span>
+              مستخدمو المصلحة: <span className="text-[#2c5282]">{department?.name || 'المصلحة المحددة'}</span>
             </h1>
             <p className="text-base text-gray-600 mt-1">
-              عرض كافة الحسابات والموظفين المرتبطين بهذا القسم وصلاحياتهم
+              عرض كافة الحسابات والموظفين المرتبطين بهذه المصلحة وصلاحياتهم
             </p>
           </div>
         </div>
@@ -74,7 +74,7 @@ const DepartmentUsersPage: React.FC = () => {
           className="inline-flex items-center gap-2 h-11 px-5 bg-white border border-[#cbd5e1] hover:bg-gray-100 text-[#1a202c] text-base font-medium rounded transition-colors w-fit"
         >
           <ArrowRight className="h-4 w-4" />
-          <span>العودة لقائمة الأقسام</span>
+          <span>العودة لقائمة المصالح</span>
         </Link>
       </div>
 
@@ -86,7 +86,7 @@ const DepartmentUsersPage: React.FC = () => {
           </div>
           <div>
             <h2 className="text-lg font-bold text-[#1a202c]">{department?.name}</h2>
-            <p className="text-sm text-gray-600">{department?.description || 'لا يوجد وصف مسجل لهذا القسم'}</p>
+            <p className="text-sm text-gray-600">{department?.description || 'لا يوجد وصف مسجل لهذه المصلحة'}</p>
           </div>
         </div>
         <div className="flex items-center gap-2">
@@ -116,7 +116,7 @@ const DepartmentUsersPage: React.FC = () => {
                   <TableCell colSpan={5} className="h-40 text-center text-base text-slate-700 dark:text-slate-300">
                     <div className="flex flex-col items-center justify-center gap-2">
                       <Users className="h-8 w-8 text-slate-700 dark:text-slate-300" />
-                      <span>لا يوجد أي مستخدم مرتبط بهذا القسم حالياً.</span>
+                      <span>لا يوجد أي مستخدم مرتبط بهذه المصلحة حالياً.</span>
                     </div>
                   </TableCell>
                 </TableRow>
@@ -156,7 +156,7 @@ const DepartmentUsersPage: React.FC = () => {
                         </span>
                       ) : user.role === 'AdminDepartment' ? (
                         <span className="inline-flex items-center px-3 py-1 rounded text-xs sm:text-sm font-medium bg-[#2c5282] text-white">
-                          مدير قسم
+                          آمر المصلحة
                         </span>
                       ) : user.role === 'AdminTuningDesk' ? (
                         <span className="inline-flex items-center px-3 py-1 rounded text-xs sm:text-sm font-semibold bg-purple-100 text-purple-900 border border-purple-200">

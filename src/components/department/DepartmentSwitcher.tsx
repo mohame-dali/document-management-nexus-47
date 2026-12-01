@@ -41,16 +41,16 @@ const DepartmentSwitcher: React.FC = () => {
     
     if (!departmentId || departmentId === 'undefined') {
       console.error('Invalid department ID:', departmentId);
-      toast.error('خطأ: معرف القسم غير صالح');
+      toast.error('خطأ: معرف المصلحة غير صالح');
       return;
     }
 
     try {
       await switchDepartment(departmentId);
-      toast.success('تم تغيير القسم النشط بنجاح');
+      toast.success('تم تغيير المصلحة النشطة بنجاح');
     } catch (error) {
       console.error('Department switch error:', error);
-      toast.error('فشل في تغيير القسم');
+      toast.error('فشل في تغيير المصلحة');
     }
   };
 
@@ -88,14 +88,14 @@ const DepartmentSwitcher: React.FC = () => {
 
   // Handle activeDepartment which is now a populated Department object
   const getActiveDepartmentName = (): string => {
-    if (!currentUser.activeDepartment) return 'لا يوجد قسم';
+    if (!currentUser.activeDepartment) return 'لا توجد مصلحة';
     
     // activeDepartment is a populated Department object
     if (typeof currentUser.activeDepartment === 'object' && 'name' in currentUser.activeDepartment) {
       return (currentUser.activeDepartment as Department).name;
     }
     
-    return 'لا يوجد قسم';
+    return 'لا توجد مصلحة';
   };
 
   const getActiveDepartmentId = (): string | null => {
@@ -112,13 +112,13 @@ const DepartmentSwitcher: React.FC = () => {
   return (
     <div className="flex items-center gap-2 bg-blue-50 p-2 rounded border border-blue-200">
       <Building className="h-4 w-4 text-blue-600" />
-      <div className="text-sm text-blue-700 font-medium">إدارة الأقسام:</div>
+      <div className="text-sm text-blue-700 font-medium">إدارة المصالح:</div>
       <DropdownMenu dir={dir}>
         <DropdownMenuTrigger asChild>
           <Button variant="outline" size="sm" className="justify-between min-w-[180px] bg-white">
             <span className="flex items-center gap-2">
               <Badge variant="secondary" className="text-xs bg-blue-100 text-blue-800">
-                القسم النشط
+                المصلحة النشطة
               </Badge>
               <span className="font-medium">
                 {getActiveDepartmentName()}
@@ -130,7 +130,7 @@ const DepartmentSwitcher: React.FC = () => {
         <DropdownMenuContent align="start" className="w-[280px]">
           <DropdownMenuLabel className="flex items-center gap-2">
             <Users className="h-4 w-4" />
-            تبديل القسم النشط
+            تبديل المصلحة النشطة
           </DropdownMenuLabel>
           <DropdownMenuSeparator />
           {validDepartments.map((department) => {
@@ -168,7 +168,7 @@ const DepartmentSwitcher: React.FC = () => {
         </DropdownMenuContent>
       </DropdownMenu>
       <div className="text-xs text-blue-600">
-        <bdi dir="ltr">{validDepartments.length}</bdi> أقسام متاحة
+        <bdi dir="ltr">{validDepartments.length}</bdi> مصالح متاحة
       </div>
     </div>
   );

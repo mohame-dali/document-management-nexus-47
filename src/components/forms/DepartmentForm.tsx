@@ -54,7 +54,7 @@ const DepartmentForm: React.FC<DepartmentFormProps> = ({
       console.error('Error in DepartmentForm submission:', error);
       const errorMsg = error && typeof error === 'object' && 'response' in error && (error as { response?: { data?: { error?: string } } }).response?.data?.error
         ? (error as { response?: { data?: { error?: string } } }).response!.data!.error!
-        : 'حدث خطأ أثناء حفظ بيانات القسم';
+        : 'حدث خطأ أثناء حفظ بيانات المصلحة';
       toast.error(errorMsg);
     }
   };
@@ -68,7 +68,7 @@ const DepartmentForm: React.FC<DepartmentFormProps> = ({
             <div className="w-9 h-9 rounded bg-[#2c5282]/10 text-[#2c5282] flex items-center justify-center shrink-0">
               <Building className="h-5 w-5" />
             </div>
-            <span>بيانات القسم الأساسية</span>
+            <span>بيانات المصلحة الأساسية</span>
           </CardTitle>
         </CardHeader>
 
@@ -76,15 +76,15 @@ const DepartmentForm: React.FC<DepartmentFormProps> = ({
           {/* Department Name */}
           <div className="space-y-2">
             <label htmlFor="dept-name" className="block text-base font-bold text-[#1a202c]">
-              اسم القسم <span className="text-red-500 font-bold">*</span>
+              اسم المصلحة <span className="text-red-500 font-bold">*</span>
             </label>
             <Input
               id="dept-name"
               {...register('name', { 
-                required: 'اسم القسم مطلوب ولا يمكن تركه فارغاً',
-                minLength: { value: 2, message: 'اسم القسم يجب أن يحتوي على حرفين على الأقل' }
+                required: 'اسم المصلحة مطلوب ولا يمكن تركه فارغاً',
+                minLength: { value: 2, message: 'اسم المصلحة يجب أن يحتوي على حرفين على الأقل' }
               })}
-              placeholder="مثال: قسم الشؤون القانونية والإدارية"
+              placeholder="مثال: مصلحة الشؤون القانونية والإدارية"
               className={`h-11 text-base px-4 bg-white border-slate-300 dark:border-slate-700 rounded focus:border-[#2c5282] focus:ring-1 focus:ring-[#2c5282] ${
                 errors.name ? 'border-red-500 focus:border-red-500 focus:ring-red-500' : ''
               }`}
@@ -96,7 +96,7 @@ const DepartmentForm: React.FC<DepartmentFormProps> = ({
               </p>
             ) : (
               <p className="text-sm text-slate-700 dark:text-slate-300">
-                الاسم الرسمي للقسم كما سيظهر في كافة المعاملات والمراسلات والمجلدات
+                الاسم الرسمي للمصلحة كما سيظهر في كافة المعاملات والمراسلات والمجلدات
               </p>
             )}
           </div>
@@ -104,17 +104,17 @@ const DepartmentForm: React.FC<DepartmentFormProps> = ({
           {/* Department Description */}
           <div className="space-y-2">
             <label htmlFor="dept-description" className="block text-base font-bold text-[#1a202c]">
-              وصف القسم والاختصاصات
+              وصف المصلحة والاختصاصات
             </label>
             <Textarea
               id="dept-description"
               {...register('description')}
-              placeholder="أدخل نبذة مختصرة عن مهام واختصاصات هذا القسم (اختياري)..."
+              placeholder="أدخل نبذة مختصرة عن مهام واختصاصات هذه المصلحة (اختياري)..."
               rows={4}
               className="min-h-[110px] text-base p-3.5 bg-white border-slate-300 dark:border-slate-700 rounded focus:border-[#2c5282] focus:ring-1 focus:ring-[#2c5282] leading-relaxed"
             />
             <p className="text-sm text-slate-700 dark:text-slate-300">
-              معلومات إضافية توضح طبيعة عمل القسم لتسهيل توزيع المراسلات بدقة
+              معلومات إضافية توضح طبيعة عمل المصلحة لتسهيل توزيع المراسلات بدقة
             </p>
           </div>
 
@@ -131,10 +131,10 @@ const DepartmentForm: React.FC<DepartmentFormProps> = ({
                 htmlFor="dept-status" 
                 className="text-base font-bold text-[#1a202c] cursor-pointer block select-none"
               >
-                قسم نشط ومفعل
+                مصلحة نشطة ومفعلة
               </label>
               <p className="text-sm text-gray-600 leading-normal">
-                الأقسام النشطة تظهر في خيارات التوجيه، وإحالة الوثائق، وتعيين المستخدمين، بينما تبقى الأقسام المعطلة محفوظة في السجلات دون إمكانية إسناد معاملات جديدة لها.
+                المصالح النشطة تظهر في خيارات التوجيه، وإحالة الوثائق، وتعيين المستخدمين، بينما تبقى المصالح المعطلة محفوظة في السجلات دون إمكانية إسناد معاملات جديدة لها.
               </p>
             </div>
           </div>
@@ -167,7 +167,7 @@ const DepartmentForm: React.FC<DepartmentFormProps> = ({
             ) : (
               <>
                 <Check className="h-4 w-4" />
-                <span>{isEditMode ? 'حفظ تعديلات القسم' : 'إنشاء القسم الجديد'}</span>
+                <span>{isEditMode ? 'حفظ تعديلات المصلحة' : 'إنشاء المصلحة الجديدة'}</span>
               </>
             )}
           </Button>

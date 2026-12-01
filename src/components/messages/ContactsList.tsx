@@ -106,7 +106,7 @@ const ContactsList: React.FC<ContactsListProps> = ({ onSelectUser, onComposeMess
               </CardTitle>
               <p className="text-[13px] text-slate-700 dark:text-slate-300 truncate">
                 {isRTL
-                  ? 'دليل المستخدمين ومسؤولي الأقسام المتاحين للمراسلة'
+                  ? 'دليل المستخدمين ومسؤولي المصالح المتاحين للمراسلة'
                   : 'Annuaire des utilisateurs et chefs de service disponibles'}
               </p>
             </div>
@@ -258,7 +258,7 @@ const ContactsList: React.FC<ContactsListProps> = ({ onSelectUser, onComposeMess
                       </div>
                       {user.activeDepartment && typeof user.activeDepartment === 'object' && (
                         <span className="text-[13px] text-slate-700 dark:text-slate-300 block truncate">
-                          {isRTL ? 'قسم:' : 'Service :'} {user.activeDepartment.name}
+                          {isRTL ? 'مصلحة:' : 'Service :'} {user.activeDepartment.name}
                         </span>
                       )}
                     </div>

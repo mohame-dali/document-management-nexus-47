@@ -617,7 +617,7 @@ export async function generateCarteInstruction(
           lieu: deptName || '—',
           dateDebut: aff.dateDebut || null,
           dateFin: aff.dateFin || null,
-          reference: aff.reference || aff.observations || (aff.isCurrent || !aff.dateFin ? 'تعيين حالي' : 'نقلة قسم'),
+          reference: aff.reference || aff.observations || (aff.isCurrent || !aff.dateFin ? 'تعيين حالي' : 'نقلة مصلحة'),
         };
       })
     : [];

@@ -201,10 +201,10 @@ export const AllPersonnelWeekView: React.FC<AllPersonnelWeekViewProps> = ({
                   placeholder={
                     allowAllOption
                       ? isRTL
-                        ? 'جميع الأقسام'
+                        ? 'جميع المصالح'
                         : 'Tous les départements'
                       : isRTL
-                      ? 'اختر القسم'
+                      ? 'اختر المصلحة'
                       : 'Choisir le département'
                   }
                 />
@@ -213,7 +213,7 @@ export const AllPersonnelWeekView: React.FC<AllPersonnelWeekViewProps> = ({
             <SelectContent dir={dir}>
               {allowAllOption && (
                 <SelectItem value="all" className="text-xs">
-                  {isRTL ? 'جميع الأقسام' : 'Tous les départements'}
+                  {isRTL ? 'جميع المصالح' : 'Tous les départements'}
                 </SelectItem>
               )}
               {departments.map((dept) => (

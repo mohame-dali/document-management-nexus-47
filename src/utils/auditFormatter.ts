@@ -229,7 +229,7 @@ export function localizeUserRole(role: string | undefined, lang: AuditLang): str
   const map: Record<string, { ar: string; fr: string }> = {
     Admin: { ar: 'مدير النظام', fr: 'Administrateur' },
     Director: { ar: 'المدير العام', fr: 'Directeur' },
-    AdminDepartment: { ar: 'رئيس مصلحة / قسم', fr: 'Chef de département' },
+    AdminDepartment: { ar: 'آمر المصلحة', fr: 'Chef de département' },
     AdminTuningDesk: { ar: 'مكتب الضبط', fr: 'Bureau d’ordre' },
     User: { ar: 'مستخدم', fr: 'Utilisateur' },
     'Unknown Role': { ar: 'دور غير محدد', fr: 'Rôle inconnu' },

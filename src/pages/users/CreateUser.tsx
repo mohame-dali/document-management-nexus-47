@@ -131,7 +131,7 @@ const CreateUser: React.FC = () => {
       <div className="flex items-center justify-center min-h-[400px] w-full" dir="rtl">
         <div className="flex flex-col items-center gap-4 p-8 bg-white border border-[#e2e8f0] rounded">
           <div className="animate-spin rounded-full h-10 w-10 border-t-2 border-b-2 border-[#2c5282]"></div>
-          <p className="text-base text-gray-600 font-medium">جاري تحميل بيانات الأقسام والصلاحيات...</p>
+          <p className="text-base text-gray-600 font-medium">جاري تحميل بيانات المصالح والصلاحيات...</p>
         </div>
       </div>
     );
@@ -147,7 +147,7 @@ const CreateUser: React.FC = () => {
           </div>
           <div>
             <h1 className="text-2xl sm:text-3xl font-bold text-[#1a202c]">إضافة مستخدم جديد</h1>
-            <p className="text-base text-gray-600 mt-1">إنشاء حساب مستخدم جديد وتحديد دوره والأقسام التابع لها</p>
+            <p className="text-base text-gray-600 mt-1">إنشاء حساب مستخدم جديد وتحديد دوره والمصالح التابع لها</p>
           </div>
         </div>
 

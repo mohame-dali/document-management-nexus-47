@@ -61,7 +61,7 @@ export function getRoleArabicLabel(role: string): string {
   const map: Record<string, string> = {
     Director: 'مدير الإدارة',
     Admin: 'مدير النظام',
-    AdminDepartment: 'مدير قسم',
+    AdminDepartment: 'آمر المصلحة',
     AdminTuningDesk: 'مكتب الضبط',
     User: 'موظف',
   };

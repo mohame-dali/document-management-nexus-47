@@ -646,7 +646,7 @@ export const AttendancePage: React.FC = () => {
   const activeDepartmentPrintLabel = useMemo(() => {
     const uiLang = isRTL ? 'ar' : 'fr';
     if (allowAllOption && selectedDepartment === 'all') {
-      return isRTL ? 'جميع الأقسام والمصالح' : 'Tous les départements';
+      return isRTL ? 'جميع المصالح' : 'Tous les départements';
     }
     const foundDept =
       visibleDepartments.find((d) => String(d._id) === String(selectedDepartment)) ||
@@ -661,7 +661,7 @@ export const AttendancePage: React.FC = () => {
     if (activeDeptName) {
       return localizeDepartmentName(activeDeptName, uiLang);
     }
-    return isRTL ? 'جميع الأقسام' : 'Tous les départements';
+    return isRTL ? 'جميع المصالح' : 'Tous les départements';
   }, [allowAllOption, selectedDepartment, visibleDepartments, departments, currentUser, isRTL]);
 
   // Listes de motifs pour « غائب » vs « إجازة / مهمة »
@@ -1006,7 +1006,7 @@ export const AttendancePage: React.FC = () => {
                         isRTL ? 'ar' : 'fr'
                       )
                     : isRTL
-                    ? 'القسم المخصص'
+                    ? 'المصلحة المخصصة'
                     : 'Département assigné'}
                 </span>
               </div>
@@ -1019,10 +1019,10 @@ export const AttendancePage: React.FC = () => {
                       placeholder={
                         allowAllOption
                           ? isRTL
-                            ? 'جميع الأقسام'
+                            ? 'جميع المصالح'
                             : 'Tous les départements'
                           : isRTL
-                          ? 'اختر القسم'
+                          ? 'اختر المصلحة'
                           : 'Choisir le département'
                       }
                     />
@@ -1031,7 +1031,7 @@ export const AttendancePage: React.FC = () => {
                 <SelectContent dir={dir}>
                   {allowAllOption && (
                     <SelectItem value="all">
-                      {isRTL ? 'جميع الأقسام' : 'Tous les départements'}
+                      {isRTL ? 'جميع المصالح' : 'Tous les départements'}
                     </SelectItem>
                   )}
                   {visibleDepartments.map((d) => (
@@ -1057,7 +1057,7 @@ export const AttendancePage: React.FC = () => {
             title={isRTL ? 'لا يوجد موظفون للعرض' : 'Aucun employé à afficher'}
             description={
               isRTL
-                ? 'تأكد من اختيار القسم المناسب أو ضبط معايير البحث'
+                ? 'تأكد من اختيار المصلحة المناسبة أو ضبط معايير البحث'
                 : 'Vérifiez le département sélectionné ou ajustez votre recherche'
             }
           />
@@ -1065,7 +1065,7 @@ export const AttendancePage: React.FC = () => {
           <>
             <div className="sticky top-0 z-10 flex items-center justify-between gap-3 px-4 py-2.5 bg-slate-50/95 dark:bg-slate-900/95 backdrop-blur-sm border-b border-slate-200 dark:border-slate-800 rounded-t-lg text-xs font-bold text-slate-700 dark:text-slate-300">
               <span>
-                {isRTL ? 'الموظف والقسم' : 'Employé & Département'}
+                {isRTL ? 'الموظف والمصلحة' : 'Employé & Département'}
                 <span className="ms-2 font-normal text-slate-500 dark:text-slate-400 tabular-nums">
                   ({filteredRows.length}/{attendanceRows.length})
                 </span>

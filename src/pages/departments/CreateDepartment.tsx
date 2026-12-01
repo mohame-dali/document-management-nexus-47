@@ -14,13 +14,13 @@ const CreateDepartment: React.FC = () => {
     try {
       await createDepartment(data);
       queryClient.invalidateQueries({ queryKey: ['departments'] });
-      toast.success('تم إنشاء القسم بنجاح');
+      toast.success('تم إنشاء المصلحة بنجاح');
       navigate('/dashboard/departments');
     } catch (error: unknown) {
       console.error('Error creating department:', error);
       const errorMsg = error && typeof error === 'object' && 'response' in error && (error as { response?: { data?: { error?: string } } }).response?.data?.error
         ? (error as { response?: { data?: { error?: string } } }).response!.data!.error!
-        : 'فشل في إنشاء القسم';
+        : 'فشل في إنشاء المصلحة';
       toast.error(errorMsg);
       throw error;
     }
@@ -35,7 +35,7 @@ const CreateDepartment: React.FC = () => {
             <Building className="h-6 w-6" />
           </div>
           <div>
-            <h1 className="text-2xl sm:text-3xl font-bold text-[#1a202c]">إضافة قسم جديد</h1>
+            <h1 className="text-2xl sm:text-3xl font-bold text-[#1a202c]">إضافة مصلحة جديدة</h1>
             <p className="text-base text-gray-600 mt-1">
               تسجيل وحدة إدارية جديدة في الهيكل التنظيمي للمنظومة
             </p>
@@ -47,7 +47,7 @@ const CreateDepartment: React.FC = () => {
           className="inline-flex items-center gap-2 h-11 px-5 bg-white border border-[#cbd5e1] hover:bg-gray-100 text-[#1a202c] text-base font-medium rounded transition-colors w-fit"
         >
           <ArrowRight className="h-4 w-4" />
-          <span>العودة لقائمة الأقسام</span>
+          <span>العودة لقائمة المصالح</span>
         </Link>
       </div>
 
@@ -57,9 +57,9 @@ const CreateDepartment: React.FC = () => {
           <Info className="h-5 w-5 text-[#2c5282]" />
         </div>
         <div className="space-y-1">
-          <h3 className="text-base font-bold text-[#1a202c]">ملاحظات حول الهيكل التنظيمي للأقسام</h3>
+          <h3 className="text-base font-bold text-[#1a202c]">ملاحظات حول الهيكل التنظيمي للمصالح</h3>
           <p className="text-sm text-gray-600 leading-relaxed">
-            يمثل القسم وحدة تنظيمية رئيسية في إدارة الوثائق والمراسلات. بمجرد إنشاء القسم، ستتمكن من ربط المستخدمين به، وتوجيه البريد الوارد والصادر إليه، وإنشاء مجلدات أرشيفية خاصة به.
+            تمثل المصلحة وحدة تنظيمية رئيسية في إدارة الوثائق والمراسلات. بمجرد إنشاء المصلحة، ستتمكن من ربط المستخدمين بها، وتوجيه البريد الوارد والصادر إليها، وإنشاء مجلدات أرشيفية خاصة بها.
           </p>
         </div>
       </div>

@@ -206,7 +206,7 @@ export const PrintableAttendanceSheet: React.FC<PrintableAttendanceSheetProps> =
   const displayDepartmentName =
     (department?.name ? localizeDepartmentName(department.name, uiLang) : '') ||
     scopedDepartmentLabel ||
-    (isAr ? 'جميع الأقسام والمصالح' : 'Tous les départements');
+    (isAr ? 'جميع المصالح' : 'Tous les départements');
 
   const getCellStyle = (entry: MonthlyDayEntry | undefined, isOutOfMonth: boolean, isNonWorking: boolean) => {
     if (isOutOfMonth) {
@@ -275,7 +275,7 @@ export const PrintableAttendanceSheet: React.FC<PrintableAttendanceSheetProps> =
               {organization?.nomAdministration || 'الإدارة العامة للمؤسسة'}
             </p>
             <p className="font-semibold text-[#1e293b]">
-              القسم / المصلحة :{' '}
+              المصلحة :{' '}
               <span className="underline decoration-dotted underline-offset-4">
                 {displayDepartmentName}
               </span>
@@ -401,7 +401,7 @@ export const PrintableAttendanceSheet: React.FC<PrintableAttendanceSheetProps> =
               {records.length === 0 ? (
                 <tr>
                   <td colSpan={38} className="py-8 text-center text-sm text-slate-700">
-                    لا يوجد أعوان مسجلون في هذا القسم خلال هذه الفترة
+                    لا يوجد أعوان مسجلون في هذه المصلحة خلال هذه الفترة
                   </td>
                 </tr>
               ) : (
@@ -512,7 +512,7 @@ export const PrintableAttendanceSheet: React.FC<PrintableAttendanceSheetProps> =
 
           <div className="printable-attendance-signatures grid grid-cols-3 gap-6 pt-2 pb-6 text-xs text-center font-bold text-[#0f172a]">
             <div>
-              <p className="mb-10">رئيس القسم / المصلحة</p>
+              <p className="mb-10">آمر المصلحة</p>
               <p className="text-xs font-medium text-slate-700">الإمضاء والختم</p>
             </div>
             <div>

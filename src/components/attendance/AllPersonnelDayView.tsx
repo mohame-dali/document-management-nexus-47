@@ -174,10 +174,10 @@ export const AllPersonnelDayView: React.FC<AllPersonnelDayViewProps> = ({
                   placeholder={
                     allowAllOption
                       ? isRTL
-                        ? 'جميع الأقسام'
+                        ? 'جميع المصالح'
                         : 'Tous les départements'
                       : isRTL
-                      ? 'اختر القسم'
+                      ? 'اختر المصلحة'
                       : 'Choisir le département'
                   }
                 />
@@ -186,7 +186,7 @@ export const AllPersonnelDayView: React.FC<AllPersonnelDayViewProps> = ({
             <SelectContent dir={dir}>
               {allowAllOption && (
                 <SelectItem value="all" className="text-xs">
-                  {isRTL ? 'جميع الأقسام' : 'Tous les départements'}
+                  {isRTL ? 'جميع المصالح' : 'Tous les départements'}
                 </SelectItem>
               )}
               {departments.map((dept) => (
@@ -225,7 +225,7 @@ export const AllPersonnelDayView: React.FC<AllPersonnelDayViewProps> = ({
           <EmptyState
             icon={<Users className="h-8 w-8 text-slate-700 dark:text-slate-300" />}
             title={isRTL ? 'لا يوجد موظفون يطابقون معايير البحث المحددة' : 'Aucun employé correspondant'}
-            description={isRTL ? 'يرجى ضبط معايير البحث أو اختيار قسم مختلف' : 'Ajustez les filtres ou choisissez un autre département'}
+            description={isRTL ? 'يرجى ضبط معايير البحث أو اختيار مصلحة مختلفة' : 'Ajustez les filtres ou choisissez un autre département'}
           />
         </div>
       ) : (
@@ -237,7 +237,7 @@ export const AllPersonnelDayView: React.FC<AllPersonnelDayViewProps> = ({
                   {isRTL ? 'الموظف' : 'Employé'}
                 </th>
                 <th className="py-3 px-3 whitespace-nowrap">{isRTL ? 'الوظيفة' : 'Poste'}</th>
-                <th className="py-3 px-3 whitespace-nowrap">{isRTL ? 'القسم / المصلحة' : 'Département'}</th>
+                <th className="py-3 px-3 whitespace-nowrap">{isRTL ? 'المصلحة' : 'Département'}</th>
                 <th className="py-3 px-3 whitespace-nowrap">{isRTL ? 'الحالة اليومية' : 'Statut'}</th>
                 <th className="py-3 px-3 whitespace-nowrap">{isRTL ? 'تفاصيل السبب' : 'Détails'}</th>
                 <th className="py-3 px-3 text-center whitespace-nowrap">{isRTL ? 'خصم من الرصيد' : 'Impact solde'}</th>
@@ -364,7 +364,7 @@ export const AllPersonnelDayView: React.FC<AllPersonnelDayViewProps> = ({
           <Info className="h-3 w-3" />
           <span>
             {isRTL
-              ? 'تظهر النتائج المطابقة للتاريخ والقسم والحالة المحددة'
+              ? 'تظهر النتائج المطابقة للتاريخ والمصلحة والحالة المحددة'
               : 'Résultats filtrés selon la date, le département et le statut'}
           </span>
         </span>

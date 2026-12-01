@@ -118,7 +118,7 @@ export function DocumentDetailCard({ document, type }: DocumentDetailCardProps) 
             ) : (
               <>
                 <Building className="h-4 w-4 text-slate-700 dark:text-slate-300" />
-                <span className="text-sm text-gray-600 font-medium">القسم:</span>
+                <span className="text-sm text-gray-600 font-medium">المصلحة:</span>
                 <span className="text-sm">
                   {typeof document.source === 'object' ? document.source?.name || 'غير محدد' : document.source || 'غير محدد'}
                 </span>

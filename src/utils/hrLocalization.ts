@@ -137,7 +137,7 @@ const DEPARTMENT_DICT: Record<string, BilingualEntry> = {
   'laboratoire': { ar: 'المخبر', fr: 'Laboratoire' },
   'service labo': { ar: 'مصلحة المخبر', fr: 'Service Laboratoire' },
   'service laboratoire': { ar: 'مصلحة المخبر', fr: 'Service Laboratoire' },
-  'departement laboratoire': { ar: 'قسم المخبر', fr: 'Département Laboratoire' },
+  'departement laboratoire': { ar: 'مصلحة المخبر', fr: 'Département Laboratoire' },
   'المخبر': { ar: 'المخبر', fr: 'Laboratoire' },
 
   'qt': { ar: 'الجودة', fr: 'Qualité' },
@@ -160,7 +160,7 @@ const DEPARTMENT_DICT: Record<string, BilingualEntry> = {
   'service financier': { ar: 'المصلحة المالية', fr: 'Service Financier' },
   'affaires financieres': { ar: 'الشؤون المالية', fr: 'Affaires Financières' },
 
-  'technique': { ar: 'القسم التقني', fr: 'Service Technique' },
+  'technique': { ar: 'المصلحة التقنية', fr: 'Service Technique' },
   'service technique': { ar: 'المصلحة التقنية', fr: 'Service Technique' },
   'maintenance': { ar: 'الصيانة', fr: 'Maintenance' },
   'service maintenance': { ar: 'مصلحة الصيانة', fr: 'Service Maintenance' },
@@ -187,10 +187,10 @@ const ROLE_OR_POSTE_DICT: Record<string, BilingualEntry> = {
   'chef de service': { ar: 'رئيس مصلحة', fr: 'Chef de service' },
   'رئيس مصلحة': { ar: 'رئيس مصلحة', fr: 'Chef de service' },
 
-  'chef departement': { ar: 'رئيس قسم', fr: 'Chef de département' },
-  'chef de departement': { ar: 'رئيس قسم', fr: 'Chef de département' },
-  'admindepartment': { ar: 'رئيس قسم', fr: 'Chef de département' },
-  'رئيس قسم': { ar: 'رئيس قسم', fr: 'Chef de département' },
+  'chef departement': { ar: 'آمر المصلحة', fr: 'Chef de département' },
+  'chef de departement': { ar: 'آمر المصلحة', fr: 'Chef de département' },
+  'admindepartment': { ar: 'آمر المصلحة', fr: 'Chef de département' },
+  'رئيس قسم': { ar: 'آمر المصلحة', fr: 'Chef de département' },
 
   'bureau director': { ar: 'مكتب المدير', fr: 'Bureau Directeur' },
   'bureau directeur': { ar: 'مكتب المدير', fr: 'Bureau Directeur' },

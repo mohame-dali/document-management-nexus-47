@@ -313,7 +313,7 @@ const MessagesList: React.FC<MessagesListProps> = ({
                     )}
                     {message.crossDepartment && (
                       <span className="text-[13px] text-[#2c5282] dark:text-sky-300 bg-blue-50 dark:bg-sky-950/40 px-1.5 py-0.5 rounded border border-blue-100 dark:border-sky-800/60">
-                        {isRTL ? 'عبر الأقسام' : 'Interservices'}
+                        {isRTL ? 'عبر المصالح' : 'Interservices'}
                       </span>
                     )}
                   </div>

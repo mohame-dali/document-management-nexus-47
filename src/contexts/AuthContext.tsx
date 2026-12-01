@@ -275,10 +275,10 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
       
       console.log('All queries invalidated successfully');
       
-      toast.success('تم تغيير القسم بنجاح');
+      toast.success('تم تغيير المصلحة بنجاح');
     } catch (error) {
       console.error('Switch department error:', error);
-      toast.error('فشل في تغيير القسم');
+      toast.error('فشل في تغيير المصلحة');
     } finally {
       setLoading(false);
     }

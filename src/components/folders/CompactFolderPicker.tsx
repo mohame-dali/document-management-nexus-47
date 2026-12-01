@@ -378,7 +378,7 @@ const CompactFolderPicker: React.FC<CompactFolderPickerProps> = ({
       return;
     }
     if (!createDepartmentId) {
-      toast.error(isFr ? 'Département introuvable' : 'تعذر تحديد القسم الإداري');
+      toast.error(isFr ? 'Département introuvable' : 'تعذر تحديد المصلحة الإدارية');
       return;
     }
     createFolderMutation.mutate({
@@ -819,7 +819,7 @@ const CompactFolderPicker: React.FC<CompactFolderPickerProps> = ({
             <span>
               {isFr
                 ? 'Consultation seule — classement réservé au responsable du service'
-                : 'للعرض فقط — التصنيف متاح لمدير القسم أو المسؤول'}
+                : 'للعرض فقط — التصنيف متاح لآمر المصلحة أو المسؤول'}
             </span>
           </div>
           {currentFolder && (

@@ -403,11 +403,11 @@ const GlobalSearch: React.FC = () => {
         {
           id: 'qa-departments',
           url: '/dashboard/admin/departments',
-          labelAr: 'الأقسام والوحدات',
+          labelAr: 'المصالح والوحدات',
           labelFr: 'Départements',
           badgeAr: 'إدارة',
           badgeFr: 'Admin',
-          keywords: 'departments services الأقسام المصالح',
+          keywords: 'departments services المصالح الوحدات',
           icon: Building2,
         },
         {

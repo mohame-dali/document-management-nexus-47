@@ -143,7 +143,7 @@ function renderSingleBadge(
 
   const fullName = `${data.prenom || ''} ${data.nom || ''}`.trim();
   drawInfoRow('الاسم الكامل', fullName);
-  drawInfoRow('القسم الإداري', data.departmentName || '—');
+  drawInfoRow('المصلحة الإدارية', data.departmentName || '—');
   drawInfoRow('الصفة الوظيفية', data.roleArabicLabel || 'موظف');
 
   // Highlighted Credentials

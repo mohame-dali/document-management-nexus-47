@@ -165,13 +165,13 @@ const DepartmentsPage: React.FC = () => {
     mutationFn: setRhDepartment,
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['organization-settings'] });
-      toast.success('تم تحديث إعدادات قسم الموارد البشرية بنجاح');
+      toast.success('تم تحديث إعدادات مصلحة الموارد البشرية بنجاح');
     },
     onError: (error: unknown) => {
       console.error('Error updating RH department:', error);
       const errorMsg = error && typeof error === 'object' && 'response' in error && (error as { response?: { data?: { message?: string; error?: string } } }).response?.data?.message
         ? (error as { response?: { data?: { message?: string } } }).response!.data!.message
-        : 'فشل في تحديث إعدادات قسم الموارد البشرية';
+        : 'فشل في تحديث إعدادات مصلحة الموارد البشرية';
       toast.error(errorMsg);
     }
   });
@@ -219,7 +219,7 @@ const DepartmentsPage: React.FC = () => {
     mutationFn: deleteDepartment,
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['departments'] });
-      toast.success('تم حذف القسم بنجاح من النظام');
+      toast.success('تم حذف المصلحة بنجاح من النظام');
       setShowDeleteDialog(false);
       setDepartmentToDelete(null);
     },
@@ -227,7 +227,7 @@ const DepartmentsPage: React.FC = () => {
       console.error('Error deleting department:', error);
       const errorMsg = error && typeof error === 'object' && 'response' in error && (error as { response?: { data?: { error?: string } } }).response?.data?.error
         ? (error as { response?: { data?: { error?: string } } }).response!.data!.error!
-        : 'فشل في حذف القسم';
+        : 'فشل في حذف المصلحة';
       toast.error(errorMsg);
     }
   });
@@ -237,13 +237,13 @@ const DepartmentsPage: React.FC = () => {
       toggleDepartmentStatus(id, isActive),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['departments'] });
-      toast.success('تم تحديث حالة القسم بنجاح');
+      toast.success('تم تحديث حالة المصلحة بنجاح');
     },
     onError: (error: unknown) => {
       console.error('Error toggling department status:', error);
       const errorMsg = error && typeof error === 'object' && 'response' in error && (error as { response?: { data?: { error?: string } } }).response?.data?.error
         ? (error as { response?: { data?: { error?: string } } }).response!.data!.error!
-        : 'فشل في تحديث حالة القسم';
+        : 'فشل في تحديث حالة المصلحة';
       toast.error(errorMsg);
     }
   });
@@ -269,7 +269,7 @@ const DepartmentsPage: React.FC = () => {
   const handleManualRefresh = () => {
     refetch();
     refetchOrgSettings();
-    toast.success('تم تحديث بيانات الأقسام بنجاح');
+    toast.success('تم تحديث بيانات المصالح بنجاح');
   };
 
   // Metrics summary
@@ -342,9 +342,9 @@ const DepartmentsPage: React.FC = () => {
               <Building className="h-6 w-6" />
             </div>
             <div>
-              <h1 className="text-2xl sm:text-3xl font-bold text-[#1a202c]">إدارة الأقسام</h1>
+              <h1 className="text-2xl sm:text-3xl font-bold text-[#1a202c]">إدارة المصالح</h1>
               <p className="text-base text-gray-600 mt-0.5">
-                تنظيم الهيكل الإداري، وتحديد اختصاصات الأقسام وتوزيع المسؤوليات
+                تنظيم الهيكل الإداري، وتحديد اختصاصات المصالح وتوزيع المسؤوليات
               </p>
             </div>
           </div>
@@ -366,7 +366,7 @@ const DepartmentsPage: React.FC = () => {
               className="h-11 px-6 bg-[#2c5282] hover:bg-[#234269] text-white text-base font-bold rounded shadow-none flex items-center gap-2"
             >
               <Plus className="h-5 w-5" />
-              <span>إضافة قسم جديد</span>
+              <span>إضافة مصلحة جديدة</span>
             </Button>
           )}
         </div>
@@ -396,7 +396,7 @@ const DepartmentsPage: React.FC = () => {
         {/* Total Departments */}
         <div className="bg-white border border-[#e2e8f0] rounded p-4 shadow-sm flex items-center justify-between">
           <div>
-            <span className="text-xs sm:text-sm font-semibold text-slate-700 dark:text-slate-300 block">إجمالي الأقسام المسجلة</span>
+            <span className="text-xs sm:text-sm font-semibold text-slate-700 dark:text-slate-300 block">إجمالي المصالح المسجلة</span>
             <span className="text-xl sm:text-2xl font-bold text-[#1a202c] mt-1 block">{metrics.total}</span>
           </div>
           <div className="w-10 h-10 rounded bg-[#2c5282]/10 text-[#2c5282] flex items-center justify-center shrink-0">
@@ -407,7 +407,7 @@ const DepartmentsPage: React.FC = () => {
         {/* Active Departments */}
         <div className="bg-white border border-[#e2e8f0] rounded p-4 shadow-sm flex items-center justify-between">
           <div>
-            <span className="text-xs sm:text-sm font-semibold text-slate-700 dark:text-slate-300 block">الأقسام النشطة</span>
+            <span className="text-xs sm:text-sm font-semibold text-slate-700 dark:text-slate-300 block">المصالح النشطة</span>
             <span className="text-xl sm:text-2xl font-bold text-emerald-700 mt-1 block">{metrics.active}</span>
           </div>
           <div className="w-10 h-10 rounded bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0 border border-emerald-200">
@@ -418,7 +418,7 @@ const DepartmentsPage: React.FC = () => {
         {/* Inactive Departments / Structure */}
         <div className="bg-white border border-[#e2e8f0] rounded p-4 shadow-sm flex items-center justify-between">
           <div>
-            <span className="text-xs sm:text-sm font-semibold text-slate-700 dark:text-slate-300 block">الأقسام المعطلة</span>
+            <span className="text-xs sm:text-sm font-semibold text-slate-700 dark:text-slate-300 block">المصالح المعطلة</span>
             <span className="text-xl sm:text-2xl font-bold text-[#1a202c] mt-1 block">{metrics.inactive}</span>
           </div>
           {/* Institutional Amber / Gold indicator with dark text/icon */}
@@ -433,7 +433,7 @@ const DepartmentsPage: React.FC = () => {
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2 text-base font-bold text-[#1a202c]">
             <Filter className="h-5 w-5 text-[#2c5282]" />
-            <span>تصفية وبحث الأقسام</span>
+            <span>تصفية وبحث المصالح</span>
           </div>
           {hasActiveFilters && (
             <Button
@@ -453,7 +453,7 @@ const DepartmentsPage: React.FC = () => {
           <div className="relative sm:col-span-2">
             <Search className="absolute right-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-700 dark:text-slate-300 pointer-events-none" />
             <Input 
-              placeholder="البحث باسم القسم أو بالوصف..."
+              placeholder="البحث باسم المصلحة أو بالوصف..."
               value={searchTerm}
               onChange={(e) => {
                 setSearchTerm(e.target.value);
@@ -477,8 +477,8 @@ const DepartmentsPage: React.FC = () => {
               </SelectTrigger>
               <SelectContent>
                 <SelectItem value="ALL" className="text-base py-2 font-medium">جميع الحالات</SelectItem>
-                <SelectItem value="ACTIVE" className="text-base py-2">أقسام نشطة فقط</SelectItem>
-                <SelectItem value="INACTIVE" className="text-base py-2">أقسام معطلة فقط</SelectItem>
+                <SelectItem value="ACTIVE" className="text-base py-2">مصالح نشطة فقط</SelectItem>
+                <SelectItem value="INACTIVE" className="text-base py-2">مصالح معطلة فقط</SelectItem>
               </SelectContent>
             </Select>
           </div>
@@ -491,7 +491,7 @@ const DepartmentsPage: React.FC = () => {
           <Table className="w-full">
             <TableHeader className="bg-[#f8fafc] border-b border-[#e2e8f0]">
               <TableRow className="hover:bg-transparent">
-                <TableHead className="text-right py-3 px-4 text-sm font-bold text-[#2d3748] min-w-[200px]">اسم القسم</TableHead>
+                <TableHead className="text-right py-3 px-4 text-sm font-bold text-[#2d3748] min-w-[200px]">اسم المصلحة</TableHead>
                 <TableHead className="text-right py-3 px-4 text-sm font-bold text-[#2d3748] min-w-[280px]">الوصف والاختصاصات</TableHead>
                 <TableHead className="text-right py-3 px-4 text-sm font-bold text-[#2d3748] min-w-[130px]">الحالة</TableHead>
                 <TableHead className="text-right py-3 px-4 text-sm font-bold text-[#2d3748] min-w-[140px]">تاريخ الإنشاء</TableHead>
@@ -833,10 +833,10 @@ const DepartmentsPage: React.FC = () => {
               <div className="w-10 h-10 rounded bg-[#2c5282]/10 text-[#2c5282] flex items-center justify-center shrink-0">
                 <Building className="h-5 w-5" />
               </div>
-              <span>تفاصيل القسم ومنسوبوه: {selectedDepartmentForView?.name}</span>
+              <span>تفاصيل المصلحة ومنسوبوها: {selectedDepartmentForView?.name}</span>
             </DialogTitle>
             <DialogDescription className="text-base text-gray-600 text-right mt-1.5">
-              {selectedDepartmentForView?.description || 'لا يوجد وصف تفصيلي مسجل لهذا القسم'}
+              {selectedDepartmentForView?.description || 'لا يوجد وصف تفصيلي مسجل لهذه المصلحة'}
             </DialogDescription>
           </DialogHeader>
 
@@ -850,7 +850,7 @@ const DepartmentsPage: React.FC = () => {
                   : 'bg-red-50 text-red-800 border border-red-200'
               }`}>
                 <span className={`w-2 h-2 rounded-full ${selectedDepartmentForView?.isActive !== false ? 'bg-emerald-600' : 'bg-red-500'}`}></span>
-                <span>{selectedDepartmentForView?.isActive !== false ? 'قسم نشط' : 'قسم معطل'}</span>
+                <span>{selectedDepartmentForView?.isActive !== false ? 'مصلحة نشطة' : 'مصلحة معطلة'}</span>
               </span>
             </div>
 
@@ -869,7 +869,7 @@ const DepartmentsPage: React.FC = () => {
             <div className="flex items-center justify-between">
               <h3 className="text-lg font-bold text-[#1a202c] flex items-center gap-2">
                 <Users className="h-5 w-5 text-[#2c5282]" />
-                <span>المستخدمون المنتسبون للقسم ({departmentUsers.length})</span>
+                <span>المستخدمون المنتسبون للمصلحة ({departmentUsers.length})</span>
               </h3>
             </div>
 
@@ -881,8 +881,8 @@ const DepartmentsPage: React.FC = () => {
             ) : departmentUsers.length === 0 ? (
               <div className="p-6 text-center text-slate-700 dark:text-slate-300 bg-[#f8fafc] border border-[#e2e8f0] rounded">
                 <Users className="h-8 w-8 text-slate-700 dark:text-slate-300 mx-auto mb-2" />
-                <p className="text-base font-medium">لا يوجد مستخدمون منتسبون لهذا القسم حالياً.</p>
-                <p className="text-sm text-slate-700 dark:text-slate-300 mt-1">يمكنك إسناد المستخدمين لهذا القسم عبر شاشة إدارة المستخدمين.</p>
+                <p className="text-base font-medium">لا يوجد مستخدمون منتسبون لهذه المصلحة حالياً.</p>
+                <p className="text-sm text-slate-700 dark:text-slate-300 mt-1">يمكنك إسناد المستخدمين لهذه المصلحة عبر شاشة إدارة المستخدمين.</p>
               </div>
             ) : (
               <div className="border border-[#e2e8f0] rounded overflow-hidden">
@@ -919,7 +919,7 @@ const DepartmentsPage: React.FC = () => {
                             </span>
                           ) : user.role === 'AdminDepartment' ? (
                             <span className="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-[#2c5282] text-white">
-                              مدير قسم
+                              آمر المصلحة
                             </span>
                           ) : (
                             <span className="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-gray-100 text-gray-800">
@@ -965,7 +965,7 @@ const DepartmentsPage: React.FC = () => {
                 className="h-11 px-6 bg-[#2c5282] hover:bg-[#234269] text-white text-base font-semibold rounded shadow-none flex items-center gap-2"
               >
                 <Edit className="h-4 w-4" />
-                <span>تعديل هذا القسم</span>
+                <span>تعديل هذه المصلحة</span>
               </Button>
             )}
           </DialogFooter>
@@ -982,10 +982,10 @@ const DepartmentsPage: React.FC = () => {
               <div className="w-11 h-11 rounded bg-red-100 text-red-600 flex items-center justify-center shrink-0 border border-red-200">
                 <Trash2 className="h-6 w-6" />
               </div>
-              <span>تأكيد حذف القسم</span>
+              <span>تأكيد حذف المصلحة</span>
             </AlertDialogTitle>
             <AlertDialogDescription className="text-base text-gray-700 text-right mt-3 leading-relaxed">
-              هل أنت متأكد من رغبتك في حذف هذا القسم نهائياً من النظام؟ لا يمكن التراجع عن هذا الإجراء، وقد يؤثر حذف القسم على الوثائق والمراسلات والمجلدات المرتبطة به.
+              هل أنت متأكد من رغبتك في حذف هذه المصلحة نهائياً من النظام؟ لا يمكن التراجع عن هذا الإجراء، وقد يؤثر حذف المصلحة على الوثائق والمراسلات والمجلدات المرتبطة بها.
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter className="pt-4 border-t border-[#e2e8f0] flex-row-reverse justify-start gap-3">

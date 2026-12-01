@@ -211,7 +211,7 @@ export const MyProfilePage: React.FC = () => {
               )}
               {departmentDisplayName && departmentDisplayName !== '—' && (
                 <span>
-                  {isRTL ? 'القسم:' : 'Département :'}{' '}
+                  {isRTL ? 'المصلحة:' : 'Département :'}{' '}
                   <strong className="text-slate-900 dark:text-slate-100">{departmentDisplayName}</strong>
                 </span>
               )}
@@ -357,7 +357,7 @@ export const MyProfilePage: React.FC = () => {
 
             <div>
               <span className="text-sm font-semibold text-slate-700 dark:text-slate-300 block">
-                {isRTL ? 'القسم الرئيسي' : 'Département'}
+                {isRTL ? 'المصلحة الرئيسية' : 'Département'}
               </span>
               <span className="text-slate-800 dark:text-slate-200 flex items-center gap-1.5 mt-0.5">
                 <Building2 className="w-4 h-4 text-slate-700 dark:text-slate-300 shrink-0" />

@@ -118,7 +118,7 @@ const DocumentFolderDisplay: React.FC<DocumentFolderDisplayProps> = ({
         {!canEditFolder && (
           <div className="flex items-center gap-2 text-sm text-muted-foreground bg-amber-50 p-3 rounded border border-amber-200">
             <Eye className="h-4 w-4 text-amber-600" />
-            <span>للعرض فقط - يمكن لمدير القسم تعديل التصنيف</span>
+            <span>للعرض فقط - يمكن لآمر المصلحة تعديل التصنيف</span>
           </div>
         )}
       </CardContent>

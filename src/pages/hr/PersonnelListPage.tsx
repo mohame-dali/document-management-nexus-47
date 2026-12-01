@@ -219,7 +219,7 @@ export const PersonnelListPage: React.FC = () => {
             </span>
             <span className="text-slate-300 dark:text-slate-700">·</span>
             <span>
-              {isRTL ? 'الأقسام:' : 'Départements :'}{' '}
+              {isRTL ? 'المصالح:' : 'Départements :'}{' '}
               <strong className="font-bold text-slate-900 dark:text-slate-100">
                 {allowAllOption ? departments.length : visibleDepartments.length}
               </strong>

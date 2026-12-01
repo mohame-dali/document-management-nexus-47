@@ -649,7 +649,7 @@ const SettingsPage: React.FC = () => {
                     </Label>
                     <p className="text-xs text-slate-600 dark:text-slate-300 mt-0.5">
                       {isRTL
-                        ? 'إرسال إشعار بريدي عند إسناد وثيقة أو إحالتها إلى قسمك'
+                        ? 'إرسال إشعار بريدي عند إسناد وثيقة أو إحالتها إلى مصلحتك'
                         : "Envoyer un e-mail lors de l'attribution d'un document"}
                     </p>
                   </div>

@@ -424,7 +424,7 @@ const OrganizationChartPage: React.FC = () => {
               ))
             ) : (
               <div className="px-4 py-5 text-center text-xs text-slate-600 dark:text-slate-300">
-                {isFr ? 'Aucun membre enregistré dans ce service' : 'لا يوجد موظفون مسجلون في هذا القسم'}
+                {isFr ? 'Aucun membre enregistré dans ce service' : 'لا يوجد موظفون مسجلون في هذه المصلحة'}
               </div>
             )}
           </div>
@@ -486,10 +486,10 @@ const OrganizationChartPage: React.FC = () => {
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder={
-              isFr ? 'Rechercher un service ou un agent...' : 'بحث عن قسم أو موظف...'
+              isFr ? 'Rechercher un service ou un agent...' : 'بحث عن مصلحة أو موظف...'
             }
             aria-label={
-              isFr ? 'Rechercher un service ou un agent' : 'بحث عن قسم أو موظف'
+              isFr ? 'Rechercher un service ou un agent' : 'بحث عن مصلحة أو موظف'
             }
             className="h-10 ps-9 pe-9 bg-slate-50/70 dark:bg-slate-950 border-slate-200 dark:border-slate-700 text-sm"
           />
@@ -509,7 +509,7 @@ const OrganizationChartPage: React.FC = () => {
           {/* Quiet summary counts */}
           <div className="flex items-center gap-2 text-xs text-slate-600 dark:text-slate-300 tabular-nums whitespace-nowrap">
             <span>
-              {totalDepts} {isFr ? 'services' : 'أقسام'}
+              {totalDepts} {isFr ? 'services' : 'مصالح'}
             </span>
             <span aria-hidden="true">·</span>
             <span>
@@ -569,12 +569,12 @@ const OrganizationChartPage: React.FC = () => {
         <div className="min-h-[360px] flex flex-col items-center justify-center bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-lg p-8 text-center space-y-2">
           <Building2 className="w-9 h-9 text-[#2c5282] dark:text-blue-400" />
           <h3 className="text-base font-bold text-slate-900 dark:text-slate-100">
-            {isFr ? 'Aucun service enregistré' : 'لا توجد أقسام مسجلة'}
+            {isFr ? 'Aucun service enregistré' : 'لا توجد مصالح مسجلة'}
           </h3>
           <p className="text-sm text-slate-600 dark:text-slate-300 max-w-md">
             {isFr
               ? 'Aucun département actif n’a été trouvé pour composer l’organigramme.'
-              : 'لم يتم العثور على أقسام نشطة في النظام لعرضها ضمن الهيكل التنظيمي.'}
+              : 'لم يتم العثور على مصالح نشطة في النظام لعرضها ضمن الهيكل التنظيمي.'}
           </p>
         </div>
       ) : viewMode === 'directory' ? (
@@ -690,7 +690,7 @@ const OrganizationChartPage: React.FC = () => {
             <section className="space-y-3">
               <div className="flex items-center justify-between">
                 <h3 className="text-sm font-bold text-slate-900 dark:text-slate-100">
-                  {isFr ? 'Départements et services opérationnels' : 'الأقسام والمصالح العملياتية'}
+                  {isFr ? 'Départements et services opérationnels' : 'المصالح العملياتية'}
                 </h3>
                 <span className="text-xs text-slate-600 dark:text-slate-300 tabular-nums">
                   {filteredOperational.length}
@@ -851,7 +851,7 @@ const OrganizationChartPage: React.FC = () => {
                     <span className="text-slate-700 dark:text-slate-300">
                       {isFr
                         ? 'Niveau 3 : Services opérationnels'
-                        : 'المستوى 3 : الأقسام والمصالح العملياتية'}
+                        : 'المستوى 3 : المصالح العملياتية'}
                     </span>
                   </div>
                 </div>

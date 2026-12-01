@@ -1109,7 +1109,7 @@ const ViewOutgoingDocument: React.FC = () => {
               </div>
 
               <div className="sm:col-span-2">
-                <span className="text-xs sm:text-sm font-semibold text-slate-600 dark:text-slate-300 block mb-1">المصلحة / القسم المصدر:</span>
+                <span className="text-xs sm:text-sm font-semibold text-slate-600 dark:text-slate-300 block mb-1">المصلحة المصدر:</span>
                 <div className="p-3 bg-slate-50/80 dark:bg-slate-800/60 border border-slate-200/80 dark:border-slate-700/80 rounded-lg flex items-center justify-between gap-2 flex-wrap">
                   <span className="text-sm sm:text-base font-bold text-slate-900 dark:text-slate-100">{sourceName}</span>
                   {sourceId && (

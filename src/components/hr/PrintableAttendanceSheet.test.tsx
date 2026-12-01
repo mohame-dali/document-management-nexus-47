@@ -30,7 +30,7 @@ describe('PrintableAttendanceSheet', () => {
 
     expect(screen.getByText('المرجع : كشف المواظبة الشهري - نوفمبر 2026')).toBeInTheDocument();
     expect(container.textContent).not.toContain('(Novembre 2026)');
-    expect(container.textContent).not.toContain('جميع الأقسام والمصالح');
+    expect(container.textContent).not.toContain('جميع المصالح');
     expect(screen.getAllByText("RH + Bureau Directeur + Bureau d'Ordre").length).toBeGreaterThanOrEqual(2);
     expect(container.querySelector('.no-print.print\\:hidden')).toBeTruthy();
   });

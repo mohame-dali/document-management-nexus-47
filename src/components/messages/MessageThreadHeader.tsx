@@ -128,7 +128,7 @@ const MessageThreadHeader: React.FC<MessageThreadHeaderProps> = ({
 
             {message.crossDepartment && (
               <Badge variant="outline" className="bg-blue-50 dark:bg-sky-950/40 text-[#2c5282] dark:text-sky-300 border-blue-200 dark:border-sky-800/60 px-2 py-0.5 text-xs rounded-md font-normal">
-                {isRTL ? 'عبر الأقسام' : 'Interservices'}
+                {isRTL ? 'عبر المصالح' : 'Interservices'}
               </Badge>
             )}
           </div>

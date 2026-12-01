@@ -150,7 +150,7 @@ const DocumentCategorization: React.FC<DocumentCategorizationProps> = ({
           <div className="text-center py-4">
             <Lock className="h-8 w-8 mx-auto text-slate-700 dark:text-slate-300 mb-2" />
             <p className="text-sm text-muted-foreground">
-              يمكن لمدير القسم فقط تغيير تصنيف المستندات
+              يمكن لآمر المصلحة فقط تغيير تصنيف المستندات
             </p>
             <p className="text-xs text-muted-foreground mt-1">
               يمكنك عرض التصنيف الحالي للمستند فقط

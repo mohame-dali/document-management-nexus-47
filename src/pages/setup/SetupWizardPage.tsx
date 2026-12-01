@@ -197,7 +197,7 @@ const SetupWizardPage: React.FC = () => {
   // Création d'un département à l'étape 2
   const handleCreateDepartment = async () => {
     if (!newDeptName.trim()) {
-      toast.error('يرجى إدخال اسم القسم');
+      toast.error('يرجى إدخال اسم المصلحة');
       return;
     }
 
@@ -209,7 +209,7 @@ const SetupWizardPage: React.FC = () => {
         isActive: true
       });
 
-      toast.success(`تم إنشاء القسم "${created.name}" بنجاح`);
+      toast.success(`تم إنشاء المصلحة "${created.name}" بنجاح`);
       setNewDeptName('');
       setNewDeptDesc('');
       setIsAddDeptOpen(false);
@@ -219,7 +219,7 @@ const SetupWizardPage: React.FC = () => {
       setDepartments(refreshed);
     } catch (err: unknown) {
       console.error('Erreur création département:', err);
-      toast.error('فشل في إنشاء القسم. يرجى المحاولة ثانية');
+      toast.error('فشل في إنشاء المصلحة. يرجى المحاولة ثانية');
     } finally {
       setCreatingDept(false);
     }
@@ -228,7 +228,7 @@ const SetupWizardPage: React.FC = () => {
   // Passage de l'étape 3 à l'étape 4 : sauvegarde des fonctions régaliennes
   const handleSaveStep3 = async () => {
     if (!rhDepartmentId || !bureauOrdreDepartmentId || !bureauDirecteurDepartmentId) {
-      toast.error('يرجى تعيين كافة الأقسام الرئيسية قبل المتابعة');
+      toast.error('يرجى تعيين كافة المصالح الرئيسية قبل المتابعة');
       return;
     }
 
@@ -237,7 +237,7 @@ const SetupWizardPage: React.FC = () => {
       rhDepartmentId === bureauDirecteurDepartmentId ||
       bureauOrdreDepartmentId === bureauDirecteurDepartmentId
     ) {
-      toast.error('لا يمكن اختيار نفس القسم لأكثر من وظيفة سيادية');
+      toast.error('لا يمكن اختيار نفس المصلحة لأكثر من وظيفة سيادية');
       return;
     }
 
@@ -259,11 +259,11 @@ const SetupWizardPage: React.FC = () => {
       });
 
       await queryClient.invalidateQueries({ queryKey: ['organization-settings'] });
-      toast.success('تم حفظ الأقسام السيادية بنجاح');
+      toast.success('تم حفظ المصالح السيادية بنجاح');
       setCurrentStep(4);
     } catch (err: unknown) {
       console.error('Erreur sauvegarde organisation:', err);
-      toast.error('حدث خطأ أثناء حفظ الأقسام السيادية');
+      toast.error('حدث خطأ أثناء حفظ المصالح السيادية');
     } finally {
       setSaving(false);
     }
@@ -297,7 +297,7 @@ const SetupWizardPage: React.FC = () => {
     }
 
     if (!bureauDirecteurDepartmentId) {
-      toast.error('Département Direction non configuré / قسم الإدارة غير محدد');
+      toast.error('Département Direction non configuré / مصلحة الإدارة غير محددة');
       return;
     }
 
@@ -391,7 +391,7 @@ const SetupWizardPage: React.FC = () => {
     }
 
     if (!rhDepartmentId) {
-      toast.error('Département RH non configuré / قسم الموارد البشرية غير محدد');
+      toast.error('Département RH non configuré / مصلحة الموارد البشرية غير محددة');
       return;
     }
 
@@ -597,7 +597,7 @@ const SetupWizardPage: React.FC = () => {
             }`}>
               <div className="flex items-center justify-center gap-1 text-[13px] sm:text-xs">
                 <span>2/6</span>
-                <span className="hidden sm:inline">الأقسام</span>
+                <span className="hidden sm:inline">المصالح</span>
               </div>
             </div>
 
@@ -611,7 +611,7 @@ const SetupWizardPage: React.FC = () => {
             }`}>
               <div className="flex items-center justify-center gap-1 text-[13px] sm:text-xs">
                 <span>3/6</span>
-                <span className="hidden sm:inline">الأقسام السيادية</span>
+                <span className="hidden sm:inline">المصالح السيادية</span>
               </div>
             </div>
 
@@ -720,10 +720,10 @@ const SetupWizardPage: React.FC = () => {
                   <div>
                     <CardTitle className="text-base font-bold text-gray-800 flex items-center gap-2">
                       <Layers className="w-5 h-5 text-[#2c5282]" />
-                      الخطوة 2 : تأسيس الأقسام الإدارية (3 أقسام على الأقل)
+                      الخطوة 2 : تأسيس المصالح الإدارية (3 مصالح على الأقل)
                     </CardTitle>
                     <CardDescription className="text-xs text-slate-700 dark:text-slate-300 mt-1">
-                      يجب تسجيل ما لا يقل عن 3 أقسام (الإدارة العامة، مكتب الضبط، والموارد البشرية RH).
+                      يجب تسجيل ما لا يقل عن 3 مصالح (الإدارة العامة، مكتب الضبط، والموارد البشرية RH).
                     </CardDescription>
                   </div>
                   <Button
@@ -732,7 +732,7 @@ const SetupWizardPage: React.FC = () => {
                     className="bg-[#2c5282] hover:bg-[#2b6cb0] text-white h-10 px-4 text-xs font-semibold gap-1.5 self-start sm:self-auto"
                   >
                     <Plus className="w-4 h-4" />
-                    إضافة قسم جديد
+                    إضافة مصلحة جديدة
                   </Button>
                 </div>
               </CardHeader>
@@ -740,16 +740,16 @@ const SetupWizardPage: React.FC = () => {
                 <div className="flex items-center justify-between text-xs text-gray-600 bg-blue-50/60 p-3 rounded-md border border-blue-100">
                   <div className="flex items-center gap-2">
                     <AlertCircle className="w-4 h-4 text-[#2c5282]" />
-                    <span>عدد الأقسام المسجلة حالياً : <strong>{departments.length}</strong></span>
+                    <span>عدد المصالح المسجلة حالياً : <strong>{departments.length}</strong></span>
                   </div>
                   {departments.length >= 3 ? (
                     <span className="text-emerald-700 font-semibold flex items-center gap-1">
                       <CheckCircle2 className="w-4 h-4" />
-                      الشرط مستوفى (3 أقسام على الأقل)
+                      الشرط مستوفى (3 مصالح على الأقل)
                     </span>
                   ) : (
                     <span className="text-amber-700 font-semibold">
-                      يتبقى إضافة {3 - departments.length} قسم/أقسام إضافية
+                      يتبقى إضافة {3 - departments.length} مصلحة إضافية
                     </span>
                   )}
                 </div>
@@ -759,7 +759,7 @@ const SetupWizardPage: React.FC = () => {
                     <thead className="bg-gray-100/75 border-b border-gray-200 text-gray-700 font-bold">
                       <tr>
                         <th className="p-3">#</th>
-                        <th className="p-3">اسم القسم</th>
+                        <th className="p-3">اسم المصلحة</th>
                         <th className="p-3">الوصف</th>
                         <th className="p-3 text-center">الحالة</th>
                       </tr>
@@ -768,7 +768,7 @@ const SetupWizardPage: React.FC = () => {
                       {departments.length === 0 ? (
                         <tr>
                           <td colSpan={4} className="p-6 text-center text-slate-700 dark:text-slate-300">
-                            لا توجد أقسام مسجلة حتى الآن. انقر على "إضافة قسم جديد" للمتابعة.
+                            لا توجد مصالح مسجلة حتى الآن. انقر على "إضافة مصلحة جديدة" للمتابعة.
                           </td>
                         </tr>
                       ) : (
@@ -798,10 +798,10 @@ const SetupWizardPage: React.FC = () => {
               <CardHeader className="border-b border-[#edf2f7] bg-gray-50/50 pb-4">
                 <CardTitle className="text-base font-bold text-gray-800 flex items-center gap-2">
                   <Sliders className="w-5 h-5 text-[#2c5282]" />
-                  الخطوة 3 : تخصيص الأقسام السيادية والوظيفية (OrganizationSettings)
+                  الخطوة 3 : تخصيص المصالح السيادية والوظيفية (OrganizationSettings)
                 </CardTitle>
                 <CardDescription className="text-xs text-slate-700 dark:text-slate-300 mt-1">
-                  تحديد الأقسام المسؤولة عن الموارد البشرية، مكتب الضبط، وإدارة المؤسسة. يمنع اختيار نفس القسم لأكثر من وظيفة.
+                  تحديد المصالح المسؤولة عن الموارد البشرية، مكتب الضبط، وإدارة المؤسسة. يمنع اختيار نفس المصلحة لأكثر من وظيفة.
                 </CardDescription>
               </CardHeader>
               <CardContent className="pt-6 space-y-5">
@@ -810,10 +810,10 @@ const SetupWizardPage: React.FC = () => {
                 <div className="space-y-1.5 p-4 rounded-lg border border-gray-200 bg-white">
                   <Label htmlFor="rhDeptSelect" className="text-xs font-bold text-gray-800 flex items-center gap-2">
                     <span className="w-2 h-2 rounded-full bg-blue-600"></span>
-                    قسم الموارد البشرية (rhDepartmentId) <span className="text-red-500">*</span>
+                    مصلحة الموارد البشرية (rhDepartmentId) <span className="text-red-500">*</span>
                   </Label>
                   <p className="text-[13px] text-slate-700 dark:text-slate-300">
-                    القسم المخول بإدارة شؤون الموظفين، الحضور والانصراف، والمسار المهني.
+                    المصلحة المخولة بإدارة شؤون الموظفين، الحضور والانصراف، والمسار المهني.
                   </p>
                   <select
                     id="rhDeptSelect"
@@ -821,7 +821,7 @@ const SetupWizardPage: React.FC = () => {
                     onChange={(e) => setRhDepartmentIdState(e.target.value)}
                     className="w-full h-11 px-3 text-xs border border-gray-300 rounded-md focus:border-[#2c5282] focus:ring-[#2c5282] bg-white text-gray-900"
                   >
-                    <option value="">-- اختر قسم الموارد البشرية --</option>
+                    <option value="">-- اختر مصلحة الموارد البشرية --</option>
                     {departments.map((d) => (
                       <option key={d._id} value={d._id}>{d.name}</option>
                     ))}
@@ -835,7 +835,7 @@ const SetupWizardPage: React.FC = () => {
                     مكتب الضبط (bureauOrdreDepartmentId) <span className="text-red-500">*</span>
                   </Label>
                   <p className="text-[13px] text-slate-700 dark:text-slate-300">
-                    القسم المسؤول عن تسجيل وتوزيع البريد والمراسلات الصادرة والواردة.
+                    المصلحة المسؤولة عن تسجيل وتوزيع البريد والمراسلات الصادرة والواردة.
                   </p>
                   <select
                     id="boDeptSelect"
@@ -865,7 +865,7 @@ const SetupWizardPage: React.FC = () => {
                     onChange={(e) => setBureauDirecteurDepartmentIdState(e.target.value)}
                     className="w-full h-11 px-3 text-xs border border-gray-300 rounded-md focus:border-[#2c5282] focus:ring-[#2c5282] bg-white text-gray-900"
                   >
-                    <option value="">-- اختر قسم الإدارة العامة --</option>
+                    <option value="">-- اختر مصلحة الإدارة العامة --</option>
                     {departments.map((d) => (
                       <option key={d._id} value={d._id}>{d.name}</option>
                     ))}
@@ -880,7 +880,7 @@ const SetupWizardPage: React.FC = () => {
                 ) && (
                   <div className="flex items-center gap-2 text-xs text-red-700 bg-red-50 p-3 rounded-md border border-red-200">
                     <AlertCircle className="w-4 h-4 shrink-0" />
-                    <span>تنبيه: لا يمكن اختيار نفس القسم لأكثر من وظيفة سيادية. يرجى اختيار أقسام متباينة.</span>
+                    <span>تنبيه: لا يمكن اختيار نفس المصلحة لأكثر من وظيفة سيادية. يرجى اختيار مصالح متباينة.</span>
                   </div>
                 )}
               </CardContent>
@@ -1042,7 +1042,7 @@ const SetupWizardPage: React.FC = () => {
                     <span>صلاحيات ومسؤوليات مسؤول الموارد البشرية :</span>
                   </div>
                   <ul className="list-disc list-inside space-y-1 text-indigo-800/90 pr-2">
-                    <li>Le RH Manager créera ensuite les autres fiches (BO, LABO, QT). (إنشاء بطاقات موظفي المصالح والأقسام الأخرى).</li>
+                    <li>Le RH Manager créera ensuite les autres fiches (BO, LABO, QT). (إنشاء بطاقات موظفي المصالح الأخرى).</li>
                     <li>Il pourra également compléter sa propre fiche et celle du Directeur (CIN, poste, etc.). (استكمال كافة البيانات الإدارية والمهنية لاحقاً).</li>
                   </ul>
                 </div>
@@ -1189,15 +1189,15 @@ const SetupWizardPage: React.FC = () => {
                     )}
                   </div>
 
-                  {/* Carte 2 : الأقسام المسجلة */}
+                  {/* Carte 2 : المصالح المسجلة */}
                   <div className="p-4 rounded-lg border border-gray-200 bg-gray-50/50 space-y-2">
                     <h3 className="text-xs font-bold text-[#2c5282] border-b border-gray-200 pb-2 flex items-center justify-between">
                       <span className="flex items-center gap-1.5">
                         <Layers className="w-4 h-4 text-[#2c5282]" />
-                        الأقسام الإدارية المؤسسة
+                        المصالح الإدارية المؤسسة
                       </span>
                       <span className="text-[13px] font-mono px-2 py-0.5 rounded-full bg-blue-100 text-blue-800">
-                        {departments.length} أقسام
+                        {departments.length} مصالح
                       </span>
                     </h3>
                     <div className="flex flex-wrap gap-1.5 pt-1">
@@ -1209,7 +1209,7 @@ const SetupWizardPage: React.FC = () => {
                     </div>
                   </div>
 
-                  {/* Carte 3 : الأقسام السيادية */}
+                  {/* Carte 3 : المصالح السيادية */}
                   <div className="p-4 rounded-lg border border-gray-200 bg-gray-50/50 space-y-3">
                     <h3 className="text-xs font-bold text-[#2c5282] border-b border-gray-200 pb-2 flex items-center gap-1.5">
                       <Sliders className="w-4 h-4 text-[#2c5282]" />
@@ -1287,7 +1287,7 @@ const SetupWizardPage: React.FC = () => {
                     </li>
                     <li>
                       <strong>Créez les fiches du personnel des autres départements</strong>
-                      <span className="block text-[13px] text-amber-700 mr-5">إنشاء بطاقات الموظفين لباقي الأقسام (مكتب الضبط BO، المخبر LABO، الجودة QT...).</span>
+                      <span className="block text-[13px] text-amber-700 mr-5">إنشاء بطاقات الموظفين لباقي المصالح (مكتب الضبط BO، المخبر LABO، الجودة QT...).</span>
                     </li>
                     <li>
                       <strong>Créez leurs comptes utilisateurs</strong>
@@ -1367,16 +1367,16 @@ const SetupWizardPage: React.FC = () => {
         <DialogContent className="sm:max-w-[425px] text-right" dir="rtl">
           <DialogHeader>
             <DialogTitle className="text-base font-bold text-gray-800">
-              إضافة قسم إداري جديد
+              إضافة مصلحة إدارية جديدة
             </DialogTitle>
             <DialogDescription className="text-xs text-slate-700 dark:text-slate-300">
-              أدخل اسم القسم ووصفه لإنشائه وإدراجه في الهيكل الإداري.
+              أدخل اسم المصلحة ووصفها لإنشائها وإدراجها في الهيكل الإداري.
             </DialogDescription>
           </DialogHeader>
           <div className="space-y-4 py-3">
             <div className="space-y-2">
               <Label htmlFor="dialogDeptName" className="text-xs font-semibold">
-                اسم القسم <span className="text-red-500">*</span>
+                اسم المصلحة <span className="text-red-500">*</span>
               </Label>
               <Input
                 id="dialogDeptName"
@@ -1389,7 +1389,7 @@ const SetupWizardPage: React.FC = () => {
             </div>
             <div className="space-y-2">
               <Label htmlFor="dialogDeptDesc" className="text-xs font-semibold">
-                وصف القسم (اختياري)
+                وصف المصلحة (اختياري)
               </Label>
               <Input
                 id="dialogDeptDesc"
@@ -1422,7 +1422,7 @@ const SetupWizardPage: React.FC = () => {
                   جاري الإنشاء...
                 </>
               ) : (
-                'حفظ القسم'
+                'حفظ المصلحة'
               )}
             </Button>
           </DialogFooter>

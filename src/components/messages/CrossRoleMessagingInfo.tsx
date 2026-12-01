@@ -29,15 +29,15 @@ const CrossRoleMessagingInfo: React.FC = () => {
 
     switch (currentUser?.role) {
       case 'User':
-        return `كمستخدم في قسم ${currentDept}، يمكنك إرسال واستقبال المراسلات الرسمية مع جميع الأقسام والأدوار بدون قيود`;
+        return `كمستخدم في مصلحة ${currentDept}، يمكنك إرسال واستقبال المراسلات الرسمية مع جميع المصالح والأدوار بدون قيود`;
       case 'AdminDepartment':
-        return `كمدير قسم ${currentDept}، يمكنك التواصل المباشر مع جميع الإدارات والأقسام المعتمدة`;
+        return `كآمر مصلحة ${currentDept}، يمكنك التواصل المباشر مع جميع الإدارات والمصالح المعتمدة`;
       case 'AdminTuningDesk':
-        return `كمدير مكتب التنسيق، يمكنك المراسلة والتنسيق عبر كافة أقسام ووحدات المنظومة`;
+        return `كمدير مكتب الضبط، يمكنك المراسلة والتنسيق عبر كافة مصالح ووحدات المنظومة`;
       case 'Admin':
-        return 'كمدير عام للمنظومة، تملك صلاحيات المراسلة الشاملة لجميع المستخدمين والأقسام';
+        return 'كمدير عام للمنظومة، تملك صلاحيات المراسلة الشاملة لجميع المستخدمين والمصالح';
       default:
-        return 'يمكنك التواصل والمراسلة مع جميع الأقسام والجهات المصرح لها';
+        return 'يمكنك التواصل والمراسلة مع جميع المصالح والجهات المصرح لها';
     }
   };
 
@@ -83,7 +83,7 @@ const CrossRoleMessagingInfo: React.FC = () => {
               </div>
               <p className="text-[13px] text-slate-700 dark:text-slate-300 leading-relaxed">
                 {isRTL
-                  ? 'مراسلات مركزية، توجيهات عامة وإعلانات رسمية لكافة المكاتب والأقسام.'
+                  ? 'مراسلات مركزية، توجيهات عامة وإعلانات رسمية لكافة المكاتب والمصالح.'
                   : 'Correspondances centrales, directives et annonces officielles.'}
               </p>
             </div>
@@ -92,12 +92,12 @@ const CrossRoleMessagingInfo: React.FC = () => {
               <div className="flex items-center gap-2">
                 <Building2 className="h-4 w-4 text-[#2c5282] dark:text-sky-400 shrink-0" />
                 <span className="text-xs font-bold text-[#2c5282] dark:text-sky-400">
-                  {isRTL ? 'مديرو الأقسام (Department)' : 'Chefs de service'}
+                  {isRTL ? 'آمرو المصالح (Department)' : 'Chefs de service'}
                 </span>
               </div>
               <p className="text-[13px] text-slate-700 dark:text-slate-300 leading-relaxed">
                 {isRTL
-                  ? 'مراسلات رسمية متبادلة وتنسيق مباشر بين الإدارات والأقسام المعتمدة.'
+                  ? 'مراسلات رسمية متبادلة وتنسيق مباشر بين الإدارات والمصالح المعتمدة.'
                   : 'Échanges officiels et coordination directe entre directions.'}
               </p>
             </div>
@@ -106,7 +106,7 @@ const CrossRoleMessagingInfo: React.FC = () => {
               <div className="flex items-center gap-2">
                 <MessageSquare className="h-4 w-4 text-[#276749] dark:text-emerald-400 shrink-0" />
                 <span className="text-xs font-bold text-[#276749] dark:text-emerald-400">
-                  {isRTL ? 'مكتب التنسيق (TuningDesk)' : 'Bureau de coordination'}
+                  {isRTL ? 'مكتب الضبط (TuningDesk)' : 'Bureau de coordination'}
                 </span>
               </div>
               <p className="text-[13px] text-slate-700 dark:text-slate-300 leading-relaxed">

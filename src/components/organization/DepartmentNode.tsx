@@ -214,7 +214,7 @@ const DepartmentNode: React.FC<DepartmentNodeProps> = ({ data }) => {
             <DialogDescription className="text-xs text-slate-600 dark:text-slate-300">
               {isFr
                 ? `Liste complète des membres rattachés (${data.personnel?.length || data.totalPersonnel})`
-                : `القائمة الكاملة للموظفين المسجلين بهذا القسم (${data.personnel?.length || data.totalPersonnel})`}
+                : `القائمة الكاملة للموظفين المسجلين بهذه المصلحة (${data.personnel?.length || data.totalPersonnel})`}
             </DialogDescription>
           </DialogHeader>
 

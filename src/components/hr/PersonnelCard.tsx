@@ -36,7 +36,7 @@ export const PersonnelCard: React.FC<PersonnelCardProps> = ({
     ? typeof personnel.activeDepartment === 'object'
       ? (personnel.activeDepartment as Department).name
       : isRTL
-      ? 'قسم محدد'
+      ? 'مصلحة محددة'
       : 'Département assigné'
     : isRTL
     ? 'غير محدد'

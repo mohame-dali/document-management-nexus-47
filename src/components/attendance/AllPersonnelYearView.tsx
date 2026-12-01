@@ -199,10 +199,10 @@ export const AllPersonnelYearView: React.FC<AllPersonnelYearViewProps> = ({
                   placeholder={
                     allowAllOption
                       ? isRTL
-                        ? 'جميع الأقسام'
+                        ? 'جميع المصالح'
                         : 'Tous les départements'
                       : isRTL
-                      ? 'اختر القسم'
+                      ? 'اختر المصلحة'
                       : 'Choisir le département'
                   }
                 />
@@ -211,7 +211,7 @@ export const AllPersonnelYearView: React.FC<AllPersonnelYearViewProps> = ({
             <SelectContent dir={dir}>
               {allowAllOption && (
                 <SelectItem value="all" className="text-xs">
-                  {isRTL ? 'جميع الأقسام' : 'Tous les départements'}
+                  {isRTL ? 'جميع المصالح' : 'Tous les départements'}
                 </SelectItem>
               )}
               {departments.map((dept) => (
@@ -249,7 +249,7 @@ export const AllPersonnelYearView: React.FC<AllPersonnelYearViewProps> = ({
                     <ArrowUpDown className="h-3 w-3 text-slate-700 dark:text-slate-300" />
                   </div>
                 </th>
-                <th className="py-3 px-3 whitespace-nowrap">{isRTL ? 'القسم / المصلحة' : 'Département'}</th>
+                <th className="py-3 px-3 whitespace-nowrap">{isRTL ? 'المصلحة' : 'Département'}</th>
                 <th className="py-3 px-3 text-center whitespace-nowrap">{isRTL ? 'الرصيد الأولي' : 'Solde initial'}</th>
                 <th
                   onClick={() => toggleSort('deduits')}

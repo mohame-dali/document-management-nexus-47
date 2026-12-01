@@ -30,7 +30,7 @@ vi.mock('@/contexts/LanguageProvider', () => ({
       const dict: Record<string, string> = {
         'messages.messengerTitle': 'الرسائل',
         'messages.newConversationBtn': 'محادثة جديدة',
-        'messages.searchByNameOrDept': 'بحث بالاسم أو القسم...',
+        'messages.searchByNameOrDept': 'بحث بالاسم أو المصلحة...',
         'messages.filterAll': 'الكل',
         'messages.filterUnread': 'غير مقروءة',
         'messages.filterGroups': 'المجموعات',
@@ -58,7 +58,7 @@ vi.mock('@/contexts/LanguageProvider', () => ({
         'common.download': 'تحميل',
         'common.view': 'عرض',
         'common.close': 'إغلاق',
-        'roles.AdminDepartment': 'مدير القسم',
+        'roles.AdminDepartment': 'آمر المصلحة',
         'roles.Director': 'المدير العام',
       };
       let val = dict[key] || key;

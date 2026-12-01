@@ -242,7 +242,7 @@ export const ADMIN_HUB: HubDefinition = {
     },
     {
       id: 'departments',
-      labelAr: 'الأقسام',
+      labelAr: 'المصالح',
       labelFr: 'Départements',
       path: '/dashboard/admin/departments',
       icon: 'Building2',

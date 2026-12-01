@@ -335,7 +335,7 @@ const UserForm: React.FC<UserFormProps> = ({
     const allRoles = [
       { value: 'Director', label: 'مدير الإدارة', icon: Shield, badgeClass: 'bg-[#FFD758] text-[#1a202c] border border-[#e2be40] font-bold' },
       { value: 'Admin', label: 'مدير', icon: Shield, badgeClass: 'bg-[#FFCB56] text-[#1a202c] border border-[#e2be40] font-bold' },
-      { value: 'AdminDepartment', label: 'مدير قسم', icon: Building, badgeClass: 'bg-[#2c5282] text-white font-medium' },
+      { value: 'AdminDepartment', label: 'آمر المصلحة', icon: Building, badgeClass: 'bg-[#2c5282] text-white font-medium' },
       { value: 'AdminTuningDesk', label: 'مدير المكتب', icon: Building, badgeClass: 'bg-purple-100 text-purple-900 border border-purple-200 font-semibold' },
       { value: 'User', label: 'مستخدم', icon: User, badgeClass: 'bg-emerald-100 text-emerald-900 border border-emerald-200 font-semibold' }
     ];
@@ -563,7 +563,7 @@ const UserForm: React.FC<UserFormProps> = ({
                 </p>
               ) : (
                 <p className="text-sm text-slate-700 dark:text-slate-300 mb-4">
-                  اختر ملف موظف موجود في قسمك لربطه بهذا الحساب
+                  اختر ملف موظف موجود في مصلحتك لربطه بهذا الحساب
                 </p>
               )}
               
@@ -599,7 +599,7 @@ const UserForm: React.FC<UserFormProps> = ({
                             <div className="p-3 text-center text-sm text-slate-700 dark:text-slate-300">
                               {personnels.length > 0
                                 ? 'جميع الموظفين يمتلكون حسابات مستخدمين مسبقاً'
-                                : 'لا يوجد موظفون في قسمك'}
+                                : 'لا يوجد موظفون في مصلحتك'}
                             </div>
                           ) : (
                             availablePersonnels.map((p) => (
@@ -658,7 +658,7 @@ const UserForm: React.FC<UserFormProps> = ({
                     )}
                     {selectedPersonnel.activeDepartment && (
                       <div className="sm:col-span-2 md:col-span-3 pt-1">
-                        <span className="text-xs text-slate-700 dark:text-slate-300 block">القسم الإداري:</span>
+                        <span className="text-xs text-slate-700 dark:text-slate-300 block">المصلحة الإدارية:</span>
                         <span className="inline-flex items-center gap-1 font-semibold text-[#2c5282] bg-blue-50 px-2.5 py-1 rounded border border-blue-200 text-xs mt-0.5">
                           <Building className="w-3.5 h-3.5" />
                           {typeof selectedPersonnel.activeDepartment === 'object' 
@@ -671,7 +671,7 @@ const UserForm: React.FC<UserFormProps> = ({
                           </div>
                         ) : (
                           <span className="text-xs text-slate-700 dark:text-slate-300 mr-2">
-                            (تم تحديد هذا القسم تلقائياً أدناه، ويمكن تعديله من قبل الإدارة)
+                            (تم تحديد هذه المصلحة تلقائياً أدناه، ويمكن تعديلها من قبل الإدارة)
                           </span>
                         )}
                       </div>
@@ -701,7 +701,7 @@ const UserForm: React.FC<UserFormProps> = ({
                 <Alert className="mt-4 bg-amber-50 border-amber-200">
                   <AlertCircle className="h-4 w-4 text-amber-600" />
                   <AlertDescription className="text-sm text-amber-900">
-                    لا يوجد موظفون في قسمك. يرجى التواصل مع إدارة الموارد البشرية 
+                    لا يوجد موظفون في مصلحتك. يرجى التواصل مع إدارة الموارد البشرية 
                     لإنشاء بطاقات الموظفين.
                   </AlertDescription>
                 </Alert>
@@ -785,11 +785,11 @@ const UserForm: React.FC<UserFormProps> = ({
                   <div className="w-9 h-9 rounded bg-[#2c5282]/10 text-[#2c5282] flex items-center justify-center shrink-0">
                     <Building className="h-5 w-5" />
                   </div>
-                  <span>الأقسام التابعة</span>
+                  <span>المصالح التابعة</span>
                 </div>
                 {effectiveUserRole === 'AdminDepartment' && !isAdminDeptRH && (
                   <Badge variant="outline" className="text-xs bg-blue-50 text-blue-800 border-blue-200">
-                    محدد لقسمك الحالي
+                    محدد لمصلحتك الحالية
                   </Badge>
                 )}
               </CardTitle>
@@ -849,7 +849,7 @@ const UserForm: React.FC<UserFormProps> = ({
                       <div className="mt-4 p-3 bg-emerald-50 border border-emerald-200 rounded">
                         <p className="text-sm font-semibold text-emerald-900 flex items-center gap-2">
                           <Check className="h-4 w-4 text-emerald-700" />
-                          تم تحديد {selectedDepartments.length} {selectedDepartments.length === 1 ? 'قسم' : 'أقسام'} لهذا الحساب
+                          تم تحديد {selectedDepartments.length} {selectedDepartments.length === 1 ? 'مصلحة' : 'مصالح'} لهذا الحساب
                         </p>
                       </div>
                     )}
@@ -858,7 +858,7 @@ const UserForm: React.FC<UserFormProps> = ({
                       <div className="mt-4 p-3 bg-blue-50 border border-blue-200 rounded">
                         <p className="text-sm text-blue-800 flex items-center gap-2">
                           <AlertCircle className="h-4 w-4 text-blue-600 shrink-0" />
-                          المستخدمون المنشؤون من قبل مدير القسم يتم إسنادهم تلقائياً لقسمك النشط.
+                          المستخدمون المنشؤون من قبل آمر المصلحة يتم إسنادهم تلقائياً لمصلحتك النشطة.
                         </p>
                       </div>
                     )}

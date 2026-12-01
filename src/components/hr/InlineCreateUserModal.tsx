@@ -221,7 +221,7 @@ export const InlineCreateUserModal: React.FC<InlineCreateUserModalProps> = ({
           <div className="p-3 bg-[#f8fafc] dark:bg-slate-800/70 border border-[#e2e8f0] dark:border-slate-700 rounded-lg text-sm flex flex-wrap items-center justify-between gap-2">
             <div className="flex items-center gap-2">
               <Building2 className="w-4 h-4 text-[#2c5282] dark:text-blue-400" />
-              <span className="text-slate-700 dark:text-slate-300">القسم:</span>
+              <span className="text-slate-700 dark:text-slate-300">المصلحة:</span>
               <span className="font-semibold text-[#1a202c] dark:text-slate-100">
                 {resolvedDept?.name || '—'}
               </span>
@@ -321,29 +321,29 @@ export const InlineCreateUserModal: React.FC<InlineCreateUserModalProps> = ({
               <SelectContent className="dark:bg-slate-900 dark:border-slate-700">
                 <SelectItem value="Director">مدير الإدارة (Director)</SelectItem>
                 <SelectItem value="AdminTuningDesk">مكتب الضبط (AdminTuningDesk)</SelectItem>
-                <SelectItem value="AdminDepartment">مدير قسم (AdminDepartment)</SelectItem>
+                <SelectItem value="AdminDepartment">آمر المصلحة (AdminDepartment)</SelectItem>
                 <SelectItem value="User">موظف عادي (User)</SelectItem>
               </SelectContent>
             </Select>
             <p className="text-xs text-slate-700 dark:text-slate-300">
-              * تم اقتراح الدور تلقائياً بناءً على تبعية القسم الإداري.
+              * تم اقتراح الدور تلقائياً بناءً على تبعية المصلحة الإدارية.
             </p>
           </div>
 
           {/* Department Selection */}
           <div className="space-y-1.5">
             <Label htmlFor="quick-dept" className="text-sm font-bold text-[#1a202c] dark:text-slate-200">
-              القسم الإداري المرتبط
+              المصلحة الإدارية المرتبطة
             </Label>
             <Select
               value={departmentId || 'none'}
               onValueChange={(val) => setDepartmentId(val === 'none' ? '' : val)}
             >
               <SelectTrigger id="quick-dept" className="h-10 bg-white dark:bg-slate-800 border-slate-300 dark:border-slate-700 dark:text-slate-100 text-start rounded-lg">
-                <SelectValue placeholder="اختر القسم" />
+                <SelectValue placeholder="اختر المصلحة" />
               </SelectTrigger>
               <SelectContent className="dark:bg-slate-900 dark:border-slate-700">
-                <SelectItem value="none">بدون قسم محدد (تنسيق عام)</SelectItem>
+                <SelectItem value="none">بدون مصلحة محددة (تنسيق عام)</SelectItem>
                 {departments.map((d) => (
                   <SelectItem key={d._id} value={d._id}>
                     {d.name}

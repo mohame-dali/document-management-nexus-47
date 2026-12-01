@@ -545,10 +545,10 @@ export const AttendanceDeclarationsPage: React.FC = () => {
                   placeholder={
                     allowAllOption
                       ? isRTL
-                        ? 'جميع الأقسام'
+                        ? 'جميع المصالح'
                         : 'Tous les départements'
                       : isRTL
-                      ? 'اختر القسم'
+                      ? 'اختر المصلحة'
                       : 'Choisir le département'
                   }
                 />
@@ -556,7 +556,7 @@ export const AttendanceDeclarationsPage: React.FC = () => {
               <SelectContent dir={dir}>
                 {allowAllOption && (
                   <SelectItem value="all">
-                    {isRTL ? 'جميع الأقسام' : 'Tous les départements'}
+                    {isRTL ? 'جميع المصالح' : 'Tous les départements'}
                   </SelectItem>
                 )}
                 {(allowAllOption ? departments : visibleDepartments).map((dept) => (

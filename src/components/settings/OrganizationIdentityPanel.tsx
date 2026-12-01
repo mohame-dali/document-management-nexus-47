@@ -126,14 +126,14 @@ export const OrganizationIdentityPanel: React.FC = () => {
       await invalidateOrgQueries();
       toast.success(
         isRTL
-          ? 'تم تحديث تعيين الأقسام السيادية بنجاح'
+          ? 'تم تحديث تعيين المصالح السيادية بنجاح'
           : 'Départements fonctionnels mis à jour avec succès'
       );
     },
     onError: () => {
       toast.error(
         isRTL
-          ? 'حدث خطأ أثناء تحديث الأقسام السيادية'
+          ? 'حدث خطأ أثناء تحديث المصالح السيادية'
           : 'Erreur lors de la mise à jour des départements'
       );
     },
@@ -177,7 +177,7 @@ export const OrganizationIdentityPanel: React.FC = () => {
         <div>
           <div className="flex items-center gap-2.5 flex-wrap">
             <h2 className="text-xl font-bold text-slate-900 dark:text-slate-100">
-              {isRTL ? 'هوية المؤسسة والأقسام السيادية' : "Identité de l'institution"}
+              {isRTL ? 'هوية المؤسسة والمصالح السيادية' : "Identité de l'institution"}
             </h2>
             <span
               className={`inline-flex items-center gap-1.5 text-xs font-semibold ${
@@ -360,7 +360,7 @@ export const OrganizationIdentityPanel: React.FC = () => {
         <div className="flex items-center gap-2">
           <Building2 className="w-4 h-4 text-[#2c5282] dark:text-blue-400" />
           <h3 className="text-base font-bold text-slate-900 dark:text-slate-100">
-            {isRTL ? 'الأقسام الوظيفية الرئيسية' : 'Départements fonctionnels principaux'}
+            {isRTL ? 'المصالح الوظيفية الرئيسية' : 'Départements fonctionnels principaux'}
           </h3>
         </div>
 
@@ -368,7 +368,7 @@ export const OrganizationIdentityPanel: React.FC = () => {
           {/* RH Department */}
           <div className="space-y-2">
             <Label htmlFor="org-rh-dept" className="text-sm font-semibold text-slate-900 dark:text-slate-100">
-              {isRTL ? 'قسم الموارد البشرية (RH)' : 'Ressources Humaines (RH)'}
+              {isRTL ? 'مصلحة الموارد البشرية (RH)' : 'Ressources Humaines (RH)'}
             </Label>
             <Select
               value={selectedRhId}
@@ -379,7 +379,7 @@ export const OrganizationIdentityPanel: React.FC = () => {
                 id="org-rh-dept"
                 className="h-10 text-sm border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 rounded-lg"
               >
-                <SelectValue placeholder={isRTL ? 'اختر القسم...' : 'Sélectionner...'} />
+                <SelectValue placeholder={isRTL ? 'اختر المصلحة...' : 'Sélectionner...'} />
               </SelectTrigger>
               <SelectContent>
                 <SelectItem value={NONE_DEPT_VALUE}>
@@ -408,7 +408,7 @@ export const OrganizationIdentityPanel: React.FC = () => {
                 id="org-bo-dept"
                 className="h-10 text-sm border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 rounded-lg"
               >
-                <SelectValue placeholder={isRTL ? 'اختر القسم...' : 'Sélectionner...'} />
+                <SelectValue placeholder={isRTL ? 'اختر المصلحة...' : 'Sélectionner...'} />
               </SelectTrigger>
               <SelectContent>
                 <SelectItem value={NONE_DEPT_VALUE}>
@@ -437,7 +437,7 @@ export const OrganizationIdentityPanel: React.FC = () => {
                 id="org-dir-dept"
                 className="h-10 text-sm border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 rounded-lg"
               >
-                <SelectValue placeholder={isRTL ? 'اختر القسم...' : 'Sélectionner...'} />
+                <SelectValue placeholder={isRTL ? 'اختر المصلحة...' : 'Sélectionner...'} />
               </SelectTrigger>
               <SelectContent>
                 <SelectItem value={NONE_DEPT_VALUE}>
@@ -472,7 +472,7 @@ export const OrganizationIdentityPanel: React.FC = () => {
                   ? 'جاري الحفظ...'
                   : 'Enregistrement...'
                 : isRTL
-                  ? 'حفظ تعيين الأقسام'
+                  ? 'حفظ تعيين المصالح'
                   : 'Enregistrer les départements'}
             </span>
           </Button>

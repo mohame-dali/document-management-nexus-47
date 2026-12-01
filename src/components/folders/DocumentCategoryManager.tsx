@@ -243,7 +243,7 @@ const DocumentCategoryManager: React.FC<DocumentCategoryManagerProps> = ({
                   : 'لا توجد مراسلات مطابقة لمعايير البحث'
                 : isFr
                   ? 'Tous les courriers de cette section sont classés'
-                  : 'ممتاز! جميع المراسلات في هذا القسم مصنفة في مجلدات'}
+                  : 'ممتاز! جميع المراسلات في هذه المصلحة مصنفة في مجلدات'}
             </p>
           </div>
         ) : (

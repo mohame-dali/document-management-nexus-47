@@ -24,13 +24,13 @@ const EditDepartment: React.FC = () => {
     try {
       await updateDepartment(id, data);
       queryClient.invalidateQueries({ queryKey: ['departments'] });
-      toast.success('تم تحديث بيانات القسم بنجاح');
+      toast.success('تم تحديث بيانات المصلحة بنجاح');
       navigate('/dashboard/departments');
     } catch (error: unknown) {
       console.error('Error updating department:', error);
       const errorMsg = error && typeof error === 'object' && 'response' in error && (error as { response?: { data?: { error?: string } } }).response?.data?.error
         ? (error as { response?: { data?: { error?: string } } }).response!.data!.error!
-        : 'فشل في تحديث القسم';
+        : 'فشل في تحديث المصلحة';
       toast.error(errorMsg);
       throw error;
     }
@@ -41,7 +41,7 @@ const EditDepartment: React.FC = () => {
       <div className="flex items-center justify-center min-h-[400px] w-full" dir="rtl">
         <div className="flex flex-col items-center gap-4 p-8 bg-white border border-[#e2e8f0] rounded">
           <div className="animate-spin rounded-full h-10 w-10 border-t-2 border-b-2 border-[#2c5282]"></div>
-          <p className="text-base text-gray-600 font-medium">جاري تحميل بيانات القسم...</p>
+          <p className="text-base text-gray-600 font-medium">جاري تحميل بيانات المصلحة...</p>
         </div>
       </div>
     );
@@ -55,8 +55,8 @@ const EditDepartment: React.FC = () => {
         <div className="bg-red-50 border border-red-200 text-red-800 p-5 rounded flex items-center gap-3">
           <AlertCircle className="h-6 w-6 text-red-600 shrink-0" />
           <div>
-            <h3 className="font-bold text-base">القسم غير موجود</h3>
-            <p className="text-sm mt-1">تعذر العثور على القسم المطلوب في قاعدة البيانات.</p>
+            <h3 className="font-bold text-base">المصلحة غير موجودة</h3>
+            <p className="text-sm mt-1">تعذر العثور على المصلحة المطلوبة في قاعدة البيانات.</p>
           </div>
         </div>
       </div>
@@ -73,7 +73,7 @@ const EditDepartment: React.FC = () => {
           </div>
           <div>
             <h1 className="text-2xl sm:text-3xl font-bold text-[#1a202c]">
-              تعديل بيانات القسم: <span className="text-[#2c5282]">{department.name}</span>
+              تعديل بيانات المصلحة: <span className="text-[#2c5282]">{department.name}</span>
             </h1>
             <p className="text-base text-gray-600 mt-1">
               تحديث تفاصيل ومعلومات الوحدة التنظيمية
@@ -86,7 +86,7 @@ const EditDepartment: React.FC = () => {
           className="inline-flex items-center gap-2 h-11 px-5 bg-white border border-[#cbd5e1] hover:bg-gray-100 text-[#1a202c] text-base font-medium rounded transition-colors w-fit"
         >
           <ArrowRight className="h-4 w-4" />
-          <span>العودة للأقسام</span>
+          <span>العودة للمصالح</span>
         </Link>
       </div>
 
@@ -97,7 +97,7 @@ const EditDepartment: React.FC = () => {
             <div className="w-9 h-9 rounded bg-[#2c5282]/10 text-[#2c5282] flex items-center justify-center shrink-0">
               <Info className="h-5 w-5" />
             </div>
-            <span>معلومات تعريفية عن القسم</span>
+            <span>معلومات تعريفية عن المصلحة</span>
           </CardTitle>
         </CardHeader>
         <CardContent className="pt-6">
@@ -126,7 +126,7 @@ const EditDepartment: React.FC = () => {
                     : 'bg-red-50 text-red-800 border border-red-200'
                 }`}>
                   <span className={`w-2 h-2 rounded-full mr-1 ${department.isActive ? 'bg-emerald-600' : 'bg-red-500'}`}></span>
-                  {department.isActive ? 'قسم نشط ومتاح للمعاملات' : 'قسم معطل حالياً'}
+                  {department.isActive ? 'مصلحة نشطة ومتاحة للمعاملات' : 'مصلحة معطلة حالياً'}
                 </span>
               </div>
             </div>

@@ -282,7 +282,7 @@ export const PersonnelDetailPage: React.FC = () => {
               )}
               {departmentObj && (
                 <span>
-                  القسم: <strong className="text-slate-900 dark:text-slate-100">{departmentObj.name}</strong>
+                  المصلحة: <strong className="text-slate-900 dark:text-slate-100">{departmentObj.name}</strong>
                 </span>
               )}
             </div>
@@ -460,7 +460,7 @@ export const PersonnelDetailPage: React.FC = () => {
             </div>
 
             <div>
-              <span className="text-sm font-semibold text-slate-700 dark:text-slate-300 block">القسم الفعلي</span>
+              <span className="text-sm font-semibold text-slate-700 dark:text-slate-300 block">المصلحة الفعلية</span>
               <span className="font-bold text-slate-900 dark:text-slate-100">
                 {departmentObj ? departmentObj.name : '—'}
               </span>
@@ -533,7 +533,7 @@ export const PersonnelDetailPage: React.FC = () => {
         </div>
       </div>
 
-      {/* 2.5 الأقسام التي انتمى إليها / المسار الوظيفي */}
+      {/* 2.5 المصالح التي انتمى إليها / المسار الوظيفي */}
       {(() => {
         const affectations = Array.isArray(personnel.historiqueAffectations)
           ? [...personnel.historiqueAffectations].sort((a, b) => {
@@ -565,7 +565,7 @@ export const PersonnelDetailPage: React.FC = () => {
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-200/80 dark:border-slate-800 pb-3">
               <div className="flex items-center gap-2 text-lg font-bold text-slate-900 dark:text-slate-100">
                 <History className="w-5 h-5 text-[#2c5282] dark:text-blue-400" />
-                <h2>الأقسام التي انتمى إليها / المسار الوظيفي</h2>
+                <h2>المصالح التي انتمى إليها / المسار الوظيفي</h2>
               </div>
               <span className="text-xs font-semibold text-slate-700 dark:text-slate-300 tabular-nums">
                 عدد التنقلات والتعيينات: {displayAffectations.length}
@@ -574,7 +574,7 @@ export const PersonnelDetailPage: React.FC = () => {
 
             {displayAffectations.length === 0 ? (
               <div className="bg-slate-50 dark:bg-slate-800/40 border border-dashed border-slate-300 dark:border-slate-700 rounded-lg p-6 text-center text-sm text-slate-700 dark:text-slate-300">
-                لم يتم تسجيل أي تعيين أو نقلة قسم بعد
+                لم يتم تسجيل أي تعيين أو نقلة مصلحة بعد
               </div>
             ) : (
               <div className="border border-slate-200/80 dark:border-slate-800 rounded-lg overflow-x-auto">
@@ -582,7 +582,7 @@ export const PersonnelDetailPage: React.FC = () => {
                   <TableHeader className="bg-slate-50 dark:bg-slate-800/70">
                     <TableRow className="border-slate-200/80 dark:border-slate-800">
                       <TableHead className="text-start py-2.5 px-3 text-xs font-bold text-slate-800 dark:text-slate-200 w-12">#</TableHead>
-                      <TableHead className="text-start py-2.5 px-3 text-xs font-bold text-slate-800 dark:text-slate-200">القسم / الوحدة</TableHead>
+                      <TableHead className="text-start py-2.5 px-3 text-xs font-bold text-slate-800 dark:text-slate-200">المصلحة / الوحدة</TableHead>
                       <TableHead className="text-start py-2.5 px-3 text-xs font-bold text-slate-800 dark:text-slate-200">الخطة الوظيفية</TableHead>
                       <TableHead className="text-start py-2.5 px-3 text-xs font-bold text-slate-800 dark:text-slate-200">من تاريخ</TableHead>
                       <TableHead className="text-start py-2.5 px-3 text-xs font-bold text-slate-800 dark:text-slate-200">إلى تاريخ</TableHead>

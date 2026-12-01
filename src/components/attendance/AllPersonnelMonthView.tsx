@@ -251,10 +251,10 @@ export const AllPersonnelMonthView: React.FC<AllPersonnelMonthViewProps> = ({
                   placeholder={
                     allowAllOption
                       ? isRTL
-                        ? 'جميع الأقسام'
+                        ? 'جميع المصالح'
                         : 'Tous les départements'
                       : isRTL
-                      ? 'اختر القسم'
+                      ? 'اختر المصلحة'
                       : 'Choisir le département'
                   }
                 />
@@ -263,7 +263,7 @@ export const AllPersonnelMonthView: React.FC<AllPersonnelMonthViewProps> = ({
             <SelectContent dir={dir}>
               {allowAllOption && (
                 <SelectItem value="all" className="text-xs">
-                  {isRTL ? 'جميع الأقسام' : 'Tous les départements'}
+                  {isRTL ? 'جميع المصالح' : 'Tous les départements'}
                 </SelectItem>
               )}
               {departments.map((dept) => (
@@ -306,7 +306,7 @@ export const AllPersonnelMonthView: React.FC<AllPersonnelMonthViewProps> = ({
                   className="py-3 px-3 cursor-pointer hover:bg-slate-100 dark:hover:bg-slate-700/80 whitespace-nowrap"
                 >
                   <div className="flex items-center gap-1">
-                    <span>{isRTL ? 'القسم / المصلحة' : 'Département'}</span>
+                    <span>{isRTL ? 'المصلحة' : 'Département'}</span>
                     <ArrowUpDown className="h-3 w-3 text-slate-700 dark:text-slate-300" />
                   </div>
                 </th>

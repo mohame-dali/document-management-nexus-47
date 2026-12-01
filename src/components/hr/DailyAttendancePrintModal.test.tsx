@@ -58,7 +58,7 @@ describe('DailyAttendancePrintModal', () => {
         open={true}
         onOpenChange={() => {}}
         selectedDate="2026-11-28"
-        departmentLabel="جميع الأقسام والمصالح"
+        departmentLabel="جميع المصالح"
         organization={{
           nomAdministration: 'المركز الوطني للتوثيق',
           logoAdministration: '',
