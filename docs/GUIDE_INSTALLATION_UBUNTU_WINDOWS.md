@@ -1,9 +1,10 @@
 # Guide d'installation et de déploiement DMS — Ubuntu 24.04 LTS VM (QEMU/KVM) & Windows Server
 
 > **AVERTISSEMENT CRITIQUE DE RECETTE ET DE SÉCURITÉ — DONNÉES FICTIVES UNIQUEMENT**  
-> **Ne pas exposer l'application en production réelle ni importer de données réelles (courriers, pièces jointes, dossiers RH, comptes nominatifs réels) tant que vous n'avez pas testé sur des données fictives et validé les lots S1, S2 et RBAC directement sur `https://192.168.100.131`.**  
+> **Ne pas exposer l'application en production réelle ni importer de données réelles (courriers, pièces jointes, dossiers RH, comptes nominatifs réels) tant que vous n'avez pas testé sur des données fictives et validé les lots S1, S2 et RBAC directement sur `https://<SERVER_IP>` (ou `https://dms-server.local`).**  
 > - Les remédiations de sécurité `server.ts`, du worker IA isolé (`aiWorker.js`), du versioning documentaire (`documentVersionHelper.js`) et des scripts `deploy/ubuntu/` sont marquées **`[INTÉGRÉ DANS LE DÉPÔT — À VALIDER SUR VM]`** : elles sont présentes dans le code source actuel du dépôt, mais toute procédure d'installation reste **`[NON TESTÉ EN RÉEL]`** sur la VM cible jusqu'à exécution de la recette complète (Étape 7).  
 > - Chaque assertion technique distingue **`FAIT`** (vérifié dans le code avec `fichier:ligne`), **`HYPOTHÈSE`** (comportement système déduit), et **`[INTÉGRÉ DANS LE DÉPÔT — À VALIDER SUR VM]`**.
+> - **Convention IP agnostique** : `<SERVER_IP>` désigne l'adresse IP statique attribuée au moment du déploiement (et `dms-server.local` le nom mDNS/local optionnel). Une fois `<SERVER_IP>` connue, mettez à jour `ALLOWED_ORIGINS` / `CORS_ORIGINS` (et `CLIENT_URL` / `FRONTEND_URL`) dans `/var/www/dms/.env` ainsi que `server_name` dans `/etc/nginx/sites-available/dms` (ou `/etc/nginx/sites-available/dms.conf`).
 
 ---
 
@@ -11,28 +12,29 @@
 
 | Paramètre | Valeur confirmée pour la VM cible | Impact direct dans ce guide |
 |---|---|---|
-| **OS & Hyperviseur** | **Ubuntu 24.04 LTS (`noble`) Desktop** sous **QEMU/KVM** (`virt-manager`) | Nom de domaine KVM : **`dms-Ubuntu-24-04-PC-Q35-ICH9-2009`**. Gestion veille GNOME + `NetworkManager` + `apt` détaillés dès l'**Étape 0**. |
+| **OS & Hyperviseur** | **Ubuntu 24.04 LTS (`noble`)** (Desktop/Server) sous **QEMU/KVM** (`virt-manager`) | Nom de domaine KVM : **`dms-Ubuntu-24-04-PC-Q35-ICH9-2009`**. Gestion veille GNOME + Netplan / `NetworkManager` + `apt` détaillés dès l'**Étape 0**. |
 | **Compte système / connexion** | Utilisateur existant **`dms`** | Déploiement **strictement sous `/var/www/dms`** détenu par `dms:dms` — **ne jamais déployer dans `/home/dms/Desktop`**. |
-| **Interface réseau & IP** | Interface **`enp1s0`**, actuellement en `192.168.100.131/24` (DHCP) | Épinglage en **IP fixe `192.168.100.131/24`** via `nmcli` / Netplan à l'**Étape 0**, impérativement **avant** la génération des certificats TLS. |
-| **Base de données** | **MongoDB 8.0** pour Ubuntu 24.04 (`noble`) | Installée et durcie via `deploy/ubuntu/install-mongodb.sh` (`?authSource=document-management`, `bindIp: 127.0.0.1`). |
-| **URL d'accès & CORS** | **`https://192.168.100.131`** (port interne Node `5000`, HTTPS `443` via Nginx) | `ALLOWED_ORIGINS=https://192.168.100.131` dans `/var/www/dms/.env`, certificat SAN `IP:192.168.100.131` sous `/etc/ssl/dms/`, UFW bloque `3000`, `5000`, `27017`. |
+| **Interface réseau & IP** | Interface LAN (ex. `enp1s0`), configurée en **`<SERVER_IP>/24`** | Épinglage en **IP fixe `<SERVER_IP>/24`** via `/etc/netplan/*.yaml` + `sudo netplan apply` (ou `nmcli`) à l'**Étape 0**, impérativement **avant** la génération des certificats TLS (nom local optionnel : `dms-server.local`). |
+| **Base de données** | **MongoDB 8.0** pour Ubuntu 24.04 (`noble`) | Installée et durcie via `deploy/ubuntu/install-mongodb.sh` (`document-management`, `?authSource=document-management`, `bindIp: 127.0.0.1`). |
+| **Runtime, Port & Reverse Proxy** | **Node.js 22 LTS**, runtime unifié sur **`PORT=5000`** via **PM2 (`dms-backend`)** derrière **Nginx** | `https://<SERVER_IP>` (et optionnellement `https://dms-server.local`), `ALLOWED_ORIGINS` / `CORS_ORIGINS` dans `/var/www/dms/.env`, certificat SAN `IP:<SERVER_IP>` + `dms-server.local` sous `/etc/ssl/dms/`, UFW bloque `3000`, `5000`, `27017`. |
+| **Modèles IA locaux (GGUF)** | `/var/www/dms/models/` | `ALLaM-AI_ALLaM-7B-Instruct-preview-Q4_K_M.gguf` + `bge-m3-q4_k_m.gguf` exécutés en worker IPC isolé. |
 
-> **Variante Ubuntu 24.04 Server VM (sans bureau GNOME)** : consultez également la fiche synthétique dédiée en 7 étapes dans [`deploy/DEPLOY_KVM_UBUNTU.md`](../deploy/DEPLOY_KVM_UBUNTU.md).
+> **Variante Ubuntu 24.04 Server VM (sans bureau GNOME)** : consultez également la fiche synthétique dédiée dans [`docs/DEPLOYMENT.md`](DEPLOYMENT.md).
 
 ---
 
 ## Sommaire du guide
 
-- **Partie 1 — Prérequis communs & référence technique** (Matériel, Node 22, MongoDB 8.0, paquets, variables `.env`, `tsx` vs `node server.ts`)
-- **Partie 2 — Déploiement linéaire sur Ubuntu 24.04 LTS Desktop en VM (`dms-Ubuntu-24-04-PC-Q35-ICH9-2009`) : Étape 0 → Étape 7**
-  - **Étape 0** : Préparation VM QEMU/KVM, IP fixe `192.168.100.131/24` sur `enp1s0` (`nmcli`/Netplan), RAM/énergie (veille/GNOME), SSH, agents & verrous `apt`
+- **Partie 1 — Prérequis communs, référence technique & matrice finale des rôles RBAC** (Matériel, Node 22, MongoDB 8.0, paquets, variables `.env`, `tsx` vs `node server.ts`, RBAC)
+- **Partie 2 — Déploiement linéaire sur Ubuntu 24.04 LTS (`noble`) : Étape 0 → Étape 7**
+  - **Étape 0** : Préparation VM QEMU/KVM, IP fixe `<SERVER_IP>/24` via `/etc/netplan/*.yaml` + `sudo netplan apply` (et `dms-server.local`), RAM/énergie (veille/GNOME), SSH, agents & verrous `apt`
   - **Étape 1** : Initialisation système via `deploy/ubuntu/setup-system.sh`
-  - **Étape 2** : Installation et sécurisation de MongoDB 8.0 (`noble`) via `deploy/ubuntu/install-mongodb.sh`
-  - **Étape 3** : Déploiement dans `/var/www/dms` (`dms:dms`), `npm ci`, `.env` unique (`chmod 600`) avec `ALLOWED_ORIGINS=https://192.168.100.131`
-  - **Étape 4** : Modèles `.gguf`, `npm run build` et création du premier administrateur (`backend/scripts/create-superadmin.js`)
-  - **Étape 5** : Supervision PM2 (`ecosystem.config.cjs`), `pm2 startup` et validation reboot sans session GNOME
-  - **Étape 6** : Nginx, certificat auto-signé SAN `IP:192.168.100.131`, import sur poste client et pare-feu `ufw`
-  - **Étape 7** : `logrotate`, sauvegarde `/var/backups/dms`, test de restauration, scanner USB QEMU/KVM et recette `smoke-test.mjs` / S1 / S2 / RBAC sur données fictives
+  - **Étape 2** : Installation et sécurisation de MongoDB 8.0 (`noble`, base `document-management`) via `deploy/ubuntu/install-mongodb.sh`
+  - **Étape 3** : Synchronisation `rsync` vers `dms@<SERVER_IP>:/var/www/dms/`, `npm ci`, `.env` unique (`chmod 600`, `PORT=5000`, `ALLOWED_ORIGINS` / `CORS_ORIGINS`) et `node deploy/scripts/check-env.mjs`
+  - **Étape 4** : Modèles `.gguf` dans `/var/www/dms/models/`, `npm run build` et création du premier administrateur (`backend/scripts/create-superadmin.js`)
+  - **Étape 5** : Supervision PM2 (`dms-backend` via `ecosystem.config.cjs`), `pm2 startup` et validation reboot sans session GNOME
+  - **Étape 6** : Nginx (`/etc/nginx/sites-available/dms` / `dms.conf` avec `server_name <SERVER_IP> dms-server.local;`), certificat auto-signé SAN `IP:<SERVER_IP>`, import sur poste client et pare-feu `ufw`
+  - **Étape 7** : `logrotate`, sauvegarde `/var/backups/dms`, test de restauration, scanner USB QEMU/KVM et recette `node deploy/scripts/smoke-test.mjs http://127.0.0.1:5000` / HTTPS / RBAC sur données fictives
 - **Partie 3 — Exploitation, dépannage VM Ubuntu 24.04 & consolidation des correctifs**
 - **Partie 4 — Déploiement sur Windows Server & recette Windows** (`[NON TESTÉ EN RÉEL]`)
 
@@ -68,7 +70,7 @@
 | **Port interne Node.js (`PORT`)** | **`5000`** (écoute sur `0.0.0.0:5000`, `server.ts:511`) | `ecosystem.config.cjs:42` (`PORT: 5000`), `deploy/ubuntu/dms.nginx.conf:7,73,83,94,114,130`, `deploy/ubuntu/deploy.sh:48`, `deploy/ubuntu/rollback.sh:31`, `deploy/scripts/check-env.mjs:38` (`EXPECTED_PORT = '5000'`), `deploy/windows/web.config:30`. *(Note : `server.ts:436` utilise `3000` uniquement si `PORT` est absent ou vaut `8080`.)* |
 | **Ports exposés via Nginx / IIS** | **`80/tcp`** (redirection `301` → HTTPS) et **`443/tcp`** (HTTPS) | `deploy/ubuntu/dms.nginx.conf:17-36`, `deploy/ubuntu/setup-system.sh:144-146`. |
 | **Ports bloqués de l'extérieur** | **`3000/tcp`**, **`5000/tcp`** et **`27017/tcp`** (MongoDB sur `127.0.0.1`) | `deploy/ubuntu/setup-system.sh:148-150` (`[INTÉGRÉ DANS LE DÉPÔT — À VALIDER SUR VM]`), `deploy/ubuntu/install-mongodb.sh:121`. |
-| **Adresse et origine HTTPS** | **`https://192.168.100.131`** (`server_name 192.168.100.131`, SAN `IP:192.168.100.131`) | `deploy/ubuntu/scripts/gen-selfsigned-cert.sh:18,48-63`, `server.ts:139-159,218-232`. Obligatoire en HTTPS car `NODE_ENV=production` force `cookie.secure = true` (`backend/controllers/auth/utils.js:17-19`). |
+| **Adresse et origine HTTPS** | **`https://<SERVER_IP>`** (et optionnellement `https://dms-server.local` ; `server_name <SERVER_IP> dms-server.local;`, SAN `IP:<SERVER_IP>`, `DNS:dms-server.local`) | `deploy/ubuntu/scripts/gen-selfsigned-cert.sh:18,48-63`, `server.ts:135-167,218-232`. Obligatoire en HTTPS car `NODE_ENV=production` force `cookie.secure = true` (`backend/controllers/auth/utils.js:17-19`). |
 
 ---
 
@@ -92,7 +94,7 @@
 
 ### Tableau de référence des variables `.env`
 
-| Variable | Obligatoire | Rôle vérifié dans le code (`fichier:ligne`) | Valeur cible VM Ubuntu (`192.168.100.131`) |
+| Variable | Obligatoire | Rôle vérifié dans le code (`fichier:ligne`) | Valeur cible Ubuntu (`<SERVER_IP>`) |
 |---|---|---|---|
 | `NODE_ENV` | **Oui** | Sert `dist/` (`server.ts:496-501`), exige `JWT_SECRET` (`server.ts:53-58`), exige MongoDB au boot (`server.ts:470-480`), active `cookie.secure=true` (`auth/utils.js:17-19`) et HSTS (`server.ts:189-193`). | `production` |
 | `PORT` | **Oui** | Port d'écoute Express (`server.ts:436,511`) et contrôle `check-env.mjs:38,69-76`. | `5000` |
@@ -100,7 +102,7 @@
 | `JWT_SECRET` | **Oui** | Signature/vérification JWT (`server.ts:53-58`, `auth.js:34-40`, `sockets/index.js`). Minimum 32 car. (`check-env.mjs:37`), recommandé 96 car. hex (`openssl rand -hex 48`). | `<SORTIE_OPENSSL_RAND_HEX_48>` |
 | `JWT_EXPIRE` | Recommandée | Durée du jeton JWT (`server.ts:63`, `User.js` ; défaut code `30d`). | `8h` |
 | `JWT_COOKIE_EXPIRE` | Recommandée | Durée du cookie HTTP-only en jours (`server.ts:64`, `auth/utils.js:8` ; défaut code `30`). | `1` |
-| `ALLOWED_ORIGINS` | **Oui** | **Actif (`[INTÉGRÉ DANS LE DÉPÔT — À VALIDER SUR VM]`)** : liste blanche CORS Express & Socket.IO séparée par virgules (`server.ts:139-159,161-175,218-232`). | `https://192.168.100.131` |
+| `ALLOWED_ORIGINS` / `CORS_ORIGINS` | **Oui** | **Actif (`[INTÉGRÉ DANS LE DÉPÔT — À VALIDER SUR VM]`)** : liste blanche CORS Express & Socket.IO séparée par virgules (`server.ts:135-167,170-182`). *(Mettre à jour dès que `<SERVER_IP>` est connue ; si un outil/script attend `CORS_ORIGIN`, noter que `server.ts:145` lit `CORS_ORIGINS` et `ALLOWED_ORIGINS` ainsi que `CLIENT_URL` / `FRONTEND_URL`.)* | `https://<SERVER_IP>,https://dms-server.local` |
 | `DOCUMENT_PATH` | Recommandée | Lecture fichiers (`fileController.js`), `check-env.mjs:148`, `backup-all.sh:70`, `restore-all.sh:152`. *(Note : l'écriture de nouveaux courriers utilise `backend/courrier` via `documentHelper.js` — garder cette valeur exacte.)* | `/var/www/dms/backend/courrier` |
 | `UPLOAD_DIR` | Recommandée | Téléversements & scans (`check-env.mjs:149`, `backup-all.sh:71`, `restore-all.sh:153`). *(Multer écrit dans `backend/uploads` — garder cette valeur exacte.)* | `/var/www/dms/backend/uploads` |
 | `UPLOAD_PATH` | Recommandée | Module scanner (`scannerConfig.js:11`). Aligner sur `UPLOAD_DIR`. | `/var/www/dms/backend/uploads` |
@@ -122,6 +124,18 @@
 
 ---
 
+## 6. Matrice finale des rôles RBAC (périmètre vérifié en production)
+
+| Rôle (`user.role` / attribut) | Périmètre et droits effectifs | Restrictions strictes |
+|---|---|---|
+| **`Admin`** | Gestion **exclusive** des **Utilisateurs** (`/dashboard/admin/users*`), des **Départements**, des **Paramètres de l'organisation** (`/dashboard/organization`), de la **Piste d'audit** (`/dashboard/admin/audit-logs`), des modèles & options (lecture), de la documentation Swagger `/api-docs` et de l'administration globale. | Seul rôle autorisé à créer, modifier, verrouiller/déverrouiller, désactiver, restaurer ou supprimer des comptes utilisateurs. |
+| **`rh_manager`** *(rôle `AdminDepartment` rattaché au département RH)* | Gestion RH et Pointage **inter-départements** (`/dashboard/hr/*` : Personnel, Pointage quotidien & fiche A4 Portrait, Situation globale / Congés, Motifs d'absence, Stages, Rapport mensuel A4 Paysage). | **Aucun accès** à la Gestion des Utilisateurs (`/dashboard/admin/users*`) ni aux paramètres système réservés à `Admin`. |
+| **`AdminTuningDesk`** | Gestion des **Options de courrier et de numérotation** (`/dashboard/organization/document-options`) ainsi que des flux courrier autorisés. | **Aucun accès** à la Gestion des Utilisateurs, aux paramètres globaux ni au module RH inter-départements. |
+| **`Directeur`** *(ou `Director`)* | **Visibilité exécutive** sur le tableau de bord de direction (`/dashboard` : indicateurs, retards, charge par département) et supervision des courriers/départements. | **Aucun accès** à la Gestion des Utilisateurs ni à la modification des paramètres système. |
+| **`AdminDepartment` (hors RH) / `BO` / `User`** | Périmètre limité à leur département et aux opérations courrier / archives / messagerie interne assignées (`/dashboard/mail/*`, `/dashboard/folders`, `/dashboard/messages`). | Pas d'accès au tableau de bord exécutif ni aux consoles `Admin` / `rh_manager`. |
+
+---
+
 # PARTIE 2 : DÉPLOIEMENT LINÉAIRE SUR VM UBUNTU 24.04 LTS DESKTOP (`dms-Ubuntu-24-04-PC-Q35-ICH9-2009`)
 
 > **Statut global** : **`[NON TESTÉ EN RÉEL]`** sur la VM cible.  
@@ -129,92 +143,76 @@
 
 ---
 
-## Étape 0 — Préparation VM QEMU/KVM, IP fixe `192.168.100.131` sur `enp1s0`, énergie/GNOME et verrous `apt` (`[NON TESTÉ EN RÉEL]`)
+## Étape 0 — Préparation VM QEMU/KVM, IP fixe `<SERVER_IP>` via Netplan (`/etc/netplan/*.yaml`), énergie/GNOME et verrous `apt` (`[NON TESTÉ EN RÉEL]`)
 
-> **Objectif** : Transformer un Ubuntu 24.04 Desktop fraîchement installé dans la VM QEMU/KVM **`dms-Ubuntu-24-04-PC-Q35-ICH9-2009`** en hôte serveur fiable avant toute installation de paquets DMS. **L'IP `192.168.100.131/24` sur `enp1s0` doit être épinglée en statique avant de générer le certificat TLS à l'Étape 6.**
+> **Objectif** : Transformer un Ubuntu 24.04 (`noble`) fraîchement installé dans la VM QEMU/KVM **`dms-Ubuntu-24-04-PC-Q35-ICH9-2009`** en hôte serveur fiable avant toute installation de paquets DMS. **L'IP statique `<SERVER_IP>/24` doit être configurée avant de générer le certificat TLS (Étape 6) et avant de finaliser `.env` / Nginx.**
 
 ### 0.1 Réglages hyperviseur QEMU/KVM sur l'hôte physique
 1. **CPU, Firmware, Disque & Réseau (`virt-manager` / `virsh`)** :
    - **CPU** : mode **`host-passthrough`** (expose AVX/AVX2 pour `node-llama-cpp`), **4 à 8 vCPU** sans dépasser les cœurs physiques de l'hôte.
    - **RAM** : **18 à 24 Go** si le bureau GNOME reste actif (ou **16 Go** si bascule en `multi-user.target` au §0.3), et désactiver le *Memory Ballooning* (`<memballoon model='none'/>` dans `sudo virsh edit dms-Ubuntu-24-04-PC-Q35-ICH9-2009`) pour éviter les conflits OOM avec les ~5 Go de modèles GGUF chargés en permanence.
    - **Disque** : format **`qcow2`** sur bus **VirtIO** (`/dev/vda`).
-   - **Réseau KVM** : vérifier que la VM est en mode **Bridge** sur le LAN (si elle est déjà joignable en `192.168.100.131` depuis les postes clients, vérifier simplement que la passerelle et le sous-réseau `192.168.100.0/24` correspondent au LAN cible).
+   - **Réseau KVM** : vérifier que la VM est en mode **Bridge** sur le LAN afin qu'elle soit joignable sur `<SERVER_IP>` depuis les postes clients (vérifier la passerelle `<GATEWAY_IP>` et le masque du sous-réseau LAN cible).
 2. **Démarrage automatique de la VM avec l'hôte KVM** (sur l'hôte physique) :
    ```bash
    sudo virsh autostart dms-Ubuntu-24-04-PC-Q35-ICH9-2009
    virsh dominfo dms-Ubuntu-24-04-PC-Q35-ICH9-2009 | grep -iE 'Name|State|Autostart|CPU|Max memory'
    ```
 
-### 0.2 Épingler l'IP fixe `192.168.100.131/24` sur `enp1s0` (`nmcli` / Netplan) — OBLIGATOIRE AVANT TLS
-> Sur Ubuntu 24.04 Desktop, `NetworkManager` pilote souvent l'interface via un profil `netplan-enp1s0` ou `"Wired connection 1"`. Un renouvellement DHCP qui changerait `192.168.100.131` casserait l'URL applicative, `ALLOWED_ORIGINS` et le certificat TLS.
+### 0.2 Configurer une IP statique `<SERVER_IP>/24` sur Ubuntu 24.04 LTS (`/etc/netplan/*.yaml` + `sudo netplan apply`)
+> Un renouvellement DHCP qui modifierait l'adresse du serveur casserait l'URL applicative, `ALLOWED_ORIGINS` / `CORS_ORIGINS`, `server_name` Nginx et le certificat TLS.
 
-1. **Relever la passerelle, le DNS et le profil actif actuels dans la VM** :
+1. **Identifier l'interface réseau (ex. `enp1s0` ou `eth0`), la passerelle et le DNS actuels** :
    ```bash
-   ip -br addr show dev enp1s0
+   ip -br link
+   ip -br addr
    ip route show default
-   resolvectl status enp1s0 | grep -E 'DNS Servers|Current DNS'
-   nmcli -t -f NAME,UUID,DEVICE,STATE con show
-   ```
-   *(Noter la passerelle `<PASSERELLE>`, ex. `192.168.100.1`, et le(s) serveur(s) DNS `<DNS>`, ex. `192.168.100.1` ou votre DNS interne.)*
-
-2. **Méthode A — Via `nmcli` (si `NetworkManager` gère `enp1s0`)** :
-   ```bash
-   # Identifier le nom exact du profil actif attaché à enp1s0 :
-   CON_NAME="$(nmcli -t -f NAME,DEVICE con show --active | awk -F: '$2=="enp1s0"{print $1; exit}')"
-   echo "Profil actif : ${CON_NAME}"
-
-   # Épingler 192.168.100.131/24 en manuel (remplacer <PASSERELLE> et <DNS> par les valeurs relevées ci-dessus) :
-   sudo nmcli con mod "${CON_NAME}" \
-     connection.interface-name enp1s0 \
-     ipv4.method manual \
-     ipv4.addresses "192.168.100.131/24" \
-     ipv4.gateway "<PASSERELLE>" \
-     ipv4.dns "<DNS>" \
-     ipv4.ignore-auto-dns yes \
-     connection.autoconnect yes
-
-   sudo nmcli con up "${CON_NAME}"
-   ```
-   *(Si `nmcli con show` révèle un doublon de profil DHCP résiduel sur `enp1s0`, le supprimer avec `sudo nmcli con delete "<ANCIEN_PROFIL>"`.)*
-
-3. **Méthode B — Via Netplan (`/etc/netplan/`) si un YAML Netplan réécrit le profil au boot (`renderer: NetworkManager`)** :
-   ```bash
+   resolvectl status | grep -E 'DNS Servers|Current DNS'
    ls -la /etc/netplan/
-   # Sauvegarder les fichiers existants avant modification :
-   sudo cp -a /etc/netplan /etc/netplan.bak.$(date +%Y%m%d)
    ```
-   Écrire `/etc/netplan/01-dms-static.yaml` (adapter `<PASSERELLE>` et `<DNS>`, permissions strictes `600`) :
+   *(Noter `<INTERFACE>` ex. `enp1s0`, la passerelle `<GATEWAY_IP>` et le(s) serveur(s) DNS `<DNS_IP>`.)*
+
+2. **Sauvegarder la configuration Netplan existante et écrire `/etc/netplan/01-dms-static.yaml`** :
    ```bash
+   sudo cp -a /etc/netplan /etc/netplan.bak.$(date +%Y%m%d)
+
    sudo tee /etc/netplan/01-dms-static.yaml > /dev/null <<'EOF'
    network:
      version: 2
-     renderer: NetworkManager
+     # Sur Ubuntu Desktop géré par NetworkManager, décommenter la ligne suivante :
+     # renderer: NetworkManager
      ethernets:
-       enp1s0:
+       <INTERFACE>:
          dhcp4: false
          addresses:
-           - 192.168.100.131/24
+           - <SERVER_IP>/24
          routes:
            - to: default
-             via: <PASSERELLE>
+             via: <GATEWAY_IP>
          nameservers:
-           addresses: [<DNS>]
+           addresses: [<DNS_IP>]
    EOF
+
    sudo chmod 600 /etc/netplan/01-dms-static.yaml
-   # Tester (rollback auto après 120s si non confirmé) puis valider :
-   sudo netplan try
    ```
+   *(S'il existe un autre fichier `/etc/netplan/*.yaml` qui active `dhcp4: true` sur la même interface, désactivez-le ou remplacez-le proprement après sauvegarde dans `/etc/netplan.bak.*`.)*
 
-4. **Nom d'hôte & `/etc/hosts`, puis vérification réseau** :
+3. **Tester puis appliquer avec `sudo netplan apply`** :
    ```bash
-   sudo hostnamectl set-hostname dms-vm
-   grep -q "192.168.100.131" /etc/hosts || echo "192.168.100.131 dms-vm dms.local" | sudo tee -a /etc/hosts
-
-   ip -br addr show dev enp1s0
+   sudo netplan try
+   sudo netplan apply
+   ip -br addr show dev <INTERFACE>
    ip route
-   nmcli -f ipv4.method,ipv4.addresses,ipv4.gateway,ipv4.dns con show "${CON_NAME}"
    ```
-   Attendu : `192.168.100.131/24` en `manual`, passerelle par défaut active, résolution DNS OK (`getent hosts dms-vm`).
+
+4. *(Optionnel)* **Configurer le nom d'hôte local `dms-server.local` (Avahi mDNS + `/etc/hosts`)** :
+   ```bash
+   sudo hostnamectl set-hostname dms-server
+   grep -q "dms-server.local" /etc/hosts || echo "<SERVER_IP> dms-server dms-server.local" | sudo tee -a /etc/hosts
+   sudo apt-get update && sudo apt-get install -y avahi-daemon
+   sudo systemctl enable --now avahi-daemon
+   ```
+   *(Une fois `<SERVER_IP>` assignée, pensez à reporter cette IP dans `/var/www/dms/.env` (`ALLOWED_ORIGINS` / `CORS_ORIGINS` / `CLIENT_URL`) et `/etc/nginx/sites-available/dms` (`server_name`).)*
 
 ### 0.3 RAM, énergie (veille/hibernation/GNOME), agents invité & locales
 1. **Empêcher toute mise en veille ou hibernation (obligatoire sur Ubuntu Desktop)** :
@@ -271,8 +269,8 @@
    Depuis le poste d'administration (copier votre clé SSH avant de désactiver l'auth par mot de passe) :
    ```bash
    ssh-keygen -t ed25519 -C "admin-dms"   # Si vous n'avez pas encore de clé
-   ssh-copy-id dms@192.168.100.131
-   ssh dms@192.168.100.131                # Vérifier que la connexion par clé fonctionne !
+   ssh-copy-id dms@<SERVER_IP>
+   ssh dms@<SERVER_IP>                # Vérifier que la connexion par clé fonctionne !
    ```
    Une fois la connexion par clé confirmée dans un second terminal, durcir SSH dans la VM :
    ```bash
@@ -302,7 +300,7 @@
    watch -n 2 virsh domstate dms-Ubuntu-24-04-PC-Q35-ICH9-2009   # Attendre "shut off"
    sudo virsh snapshot-create-as --domain dms-Ubuntu-24-04-PC-Q35-ICH9-2009 \
      --name "etape0-vm-prete-$(date +%Y%m%d-%H%M)" \
-     --description "Ubuntu 24.04 Desktop pret, IP 192.168.100.131 figee, SSH durci"
+     --description "Ubuntu 24.04 pret, IP statique <SERVER_IP> figee, SSH durci"
    sudo virsh start dms-Ubuntu-24-04-PC-Q35-ICH9-2009
    ```
 
@@ -379,18 +377,18 @@ Attendu : `active`, `enabled`, écoute exclusivement sur `127.0.0.1:27017`, `con
 - **Règle d'emplacement stricte** : le code applicatif et les données (`backend/courrier`, `backend/uploads`, `models`, `dist`, `logs`) doivent résider **strictement dans `/var/www/dms`** sous **`dms:dms`**, **jamais dans `/home/dms/Desktop`**.
 - **État du dépôt (`[INTÉGRÉ DANS LE DÉPÔT — À VALIDER SUR VM]`)** :
   - `package.json:70,81` et `backend/package.json:15,21` sont alignés sur `express ^5.2.1` et `mongoose ^9.10.2` (installation racine unique pour `npm ci`).
-  - `server.ts:127-159,161-175,217-232` applique la liste blanche dynamique **`ALLOWED_ORIGINS`** sur Express et Socket.IO : fixer **`ALLOWED_ORIGINS=https://192.168.100.131`** dans `/var/www/dms/.env`.
+  - `server.ts:135-167,170-182` applique la liste blanche dynamique **`ALLOWED_ORIGINS` / `CORS_ORIGINS`** (plus `CLIENT_URL` / `FRONTEND_URL`) sur Express et Socket.IO : dès que `<SERVER_IP>` est assignée, renseignez **`ALLOWED_ORIGINS=https://<SERVER_IP>,https://dms-server.local`** et **`CORS_ORIGINS=https://<SERVER_IP>,https://dms-server.local`** dans `/var/www/dms/.env` (et redémarrez/rechargez PM2 avec `--update-env`).
 
 ### Commandes
 ```bash
-# 0) (Depuis le poste source) Transfert propre via rsync vers /var/www/dms
+# 0) (Depuis le poste source) Transfert propre via rsync vers dms@<SERVER_IP>:/var/www/dms/
 #    Exclut node_modules, dist, .env, données locales, modèles .gguf et journaux :
-# rsync -avz --delete \
-#   --exclude='.git/' --exclude='node_modules/' --exclude='backend/node_modules/' \
-#   --exclude='dist/' --exclude='.env' --exclude='.env.*' --exclude='backend/.env*' \
-#   --exclude='models/*.gguf' --exclude='backend/courrier/' --exclude='backend/uploads/' \
-#   --exclude='backups/' --exclude='logs/' --exclude='*.log' \
-#   ./ dms@192.168.100.131:/var/www/dms/
+rsync -avz --delete \
+  --exclude='.git/' --exclude='node_modules/' --exclude='backend/node_modules/' \
+  --exclude='dist/' --exclude='.env' --exclude='.env.*' --exclude='backend/.env*' \
+  --exclude='models/*.gguf' --exclude='backend/courrier/' --exclude='backend/uploads/' \
+  --exclude='backups/' --exclude='logs/' --exclude='*.log' \
+  ./ dms@<SERVER_IP>:/var/www/dms/
 
 # 1) Vérifier l'emplacement, supprimer tout backend/.env concurrent et garantir dms:dms sur /var/www/dms
 sudo mkdir -p /var/www/dms/{backend/courrier,backend/uploads/attachments,backend/uploads/usersphoto,backend/uploads/personnelphoto,backend/uploads/templates,backend/uploads/temp,models,backups,logs}
@@ -424,8 +422,11 @@ JWT_SECRET=<JWT_SECRET_HEX>
 JWT_EXPIRE=8h
 JWT_COOKIE_EXPIRE=1
 
-ALLOWED_ORIGINS=https://192.168.100.131
-FRONTEND_URL=https://192.168.100.131
+# Mettre à jour <SERVER_IP> dès que l'IP statique est assignée (et redémarrer PM2 --update-env) :
+CLIENT_URL=https://<SERVER_IP>
+FRONTEND_URL=https://<SERVER_IP>
+CORS_ORIGINS=https://<SERVER_IP>,https://dms-server.local
+ALLOWED_ORIGINS=https://<SERVER_IP>,https://dms-server.local
 
 DOCUMENT_PATH=/var/www/dms/backend/courrier
 UPLOAD_DIR=/var/www/dms/backend/uploads
@@ -536,26 +537,27 @@ Attendu : `mongod` et `pm2-dms` `active`, `dms-backend` `online` (`1` instance `
 
 ---
 
-## Étape 6 — Nginx, certificat auto-signé SAN `IP:192.168.100.131`, import poste client et `ufw` (`[NON TESTÉ EN RÉEL]`)
+## Étape 6 — Nginx, certificat auto-signé SAN `IP:<SERVER_IP>`, import poste client et `ufw` (`[NON TESTÉ EN RÉEL]`)
 
 - **Fichiers sources (`FAIT`)** : `deploy/ubuntu/scripts/gen-selfsigned-cert.sh:1-73`, `deploy/ubuntu/dms.nginx.conf:1-148`.
 - **Points intégrés (`[INTÉGRÉ DANS LE DÉPÔT — À VALIDER SUR VM]`)** :
-  - `gen-selfsigned-cert.sh 192.168.100.131` génère un certificat RSA 4096 bits valide 3 ans dans **`/etc/ssl/dms/`** avec **`IP.2 = 192.168.100.131`** dans l'extension **Subject Alternative Name (SAN)** (`:19-63`), exigé par Chrome/Edge.
-  - `deploy/ubuntu/dms.nginx.conf` configure **`client_max_body_size 100M;`**, les en-têtes WebSocket `/socket.io/`, les certificats sous `/etc/ssl/dms/` et le préfixe **`^~`** sur `location ^~ /courrier/` et `location ^~ /uploads/` (`:72,82`) afin qu'aucune règle regex statique (`:142`) ne contourne l'authentification Express (`protect`).
+  - `gen-selfsigned-cert.sh <SERVER_IP>` génère un certificat RSA 4096 bits valide 3 ans dans **`/etc/ssl/dms/`** avec **`IP.2 = <SERVER_IP>`** et **`DNS.4 = dms-server.local`** dans l'extension **Subject Alternative Name (SAN)** (`:19-63`), exigé par Chrome/Edge.
+  - `deploy/ubuntu/dms.nginx.conf` configure **`client_max_body_size 100M;`**, les en-têtes WebSocket `/socket.io/`, le proxy vers `http://127.0.0.1:5000`, les certificats sous `/etc/ssl/dms/` et le préfixe **`^~`** sur `location ^~ /courrier/` et `location ^~ /uploads/` (`:72,82`) afin qu'aucune règle regex statique (`:142`) ne contourne l'authentification Express (`protect`).
+  - **À mettre à jour après attribution de l'IP** : remplacer `<SERVER_IP>` dans `server_name` de `/etc/nginx/sites-available/dms` (ou `/etc/nginx/sites-available/dms.conf` selon le nom choisi lors de la copie).
 
 ### Commandes (dans la VM)
 ```bash
-# 1) Générer le certificat auto-signé SAN pour 192.168.100.131 sous /etc/ssl/dms/
-sudo bash /var/www/dms/deploy/ubuntu/scripts/gen-selfsigned-cert.sh 192.168.100.131
+# 1) Générer le certificat auto-signé SAN pour <SERVER_IP> (et dms-server.local) sous /etc/ssl/dms/
+sudo bash /var/www/dms/deploy/ubuntu/scripts/gen-selfsigned-cert.sh <SERVER_IP>
 
-# Vérifier que IP Address:192.168.100.131 figure bien dans le SAN :
-openssl x509 -in /etc/ssl/dms/dms-selfsigned.crt -noout -text | grep -A3 "Subject Alternative Name"
+# Vérifier que IP Address:<SERVER_IP> et dms-server.local figurent bien dans le SAN :
+openssl x509 -in /etc/ssl/dms/dms-selfsigned.crt -noout -text | grep -A4 "Subject Alternative Name"
 
-# 2) Installer et adapter la configuration Nginx pour 192.168.100.131
-sudo cp /var/www/dms/deploy/ubuntu/dms.nginx.conf /etc/nginx/sites-available/dms.conf
-sudo sed -i 's|server_name dms.local;|server_name 192.168.100.131;|g' /etc/nginx/sites-available/dms.conf
+# 2) Installer et adapter la configuration Nginx (/etc/nginx/sites-available/dms) avec <SERVER_IP>
+sudo cp /var/www/dms/deploy/ubuntu/dms.nginx.conf /etc/nginx/sites-available/dms
+sudo sed -i 's|server_name dms.local;|server_name <SERVER_IP> dms-server.local;|g' /etc/nginx/sites-available/dms
 
-sudo ln -sf /etc/nginx/sites-available/dms.conf /etc/nginx/sites-enabled/dms.conf
+sudo ln -sf /etc/nginx/sites-available/dms /etc/nginx/sites-enabled/dms
 sudo rm -f /etc/nginx/sites-enabled/default
 
 sudo nginx -t
@@ -567,10 +569,10 @@ sudo ufw status verbose
 ```
 
 ### Import obligatoire du certificat sur chaque poste client (et navigateur local)
-> `NODE_ENV=production` active `cookie.secure = true` (`backend/controllers/auth/utils.js:17-19`). Sans confiance TLS sur le certificat, le navigateur bloquera l'accès ou refusera les cookies/WebSockets (`wss://192.168.100.131`).
+> `NODE_ENV=production` active `cookie.secure = true` (`backend/controllers/auth/utils.js:17-19`). Sans confiance TLS sur le certificat, le navigateur bloquera l'accès ou refusera les cookies/WebSockets (`wss://<SERVER_IP>` ou `wss://dms-server.local`).
 
 - **Récupérer le certificat public depuis la VM** : `/etc/ssl/dms/dms-selfsigned.crt` (ne **jamais** copier `.key` !).
-  - Exemple depuis un poste admin : `scp dms@192.168.100.131:/etc/ssl/dms/dms-selfsigned.crt ./dms-selfsigned.crt`
+  - Exemple depuis un poste admin : `scp dms@<SERVER_IP>:/etc/ssl/dms/dms-selfsigned.crt ./dms-selfsigned.crt`
 - **Poste client Windows (PowerShell Administrateur)** :
   ```powershell
   certutil -addstore -f "Root" .\dms-selfsigned.crt
@@ -588,9 +590,9 @@ sudo ufw status verbose
 sudo nginx -t
 sudo nginx -T | grep -nE 'server_name|client_max_body_size|ssl_certificate|location \^~ /(courrier|uploads)'
 ss -ltnp | grep -E ':(80|443)\b'
-curl -skI https://192.168.100.131/api/health
-curl -sk -o /dev/null -w "%{http_code}\n" https://192.168.100.131/uploads/attachments/test.jpg
-curl -sk -i "https://192.168.100.131/socket.io/?EIO=4&transport=polling" | head -n 5
+curl -skI https://<SERVER_IP>/api/health
+curl -sk -o /dev/null -w "%{http_code}\n" https://<SERVER_IP>/uploads/attachments/test.jpg
+curl -sk -i "https://<SERVER_IP>/socket.io/?EIO=4&transport=polling" | head -n 5
 ```
 Attendu : `/api/health` retourne `200` ; `/uploads/attachments/test.jpg` sans jeton retourne `401` ou `403` (jamais `404` Nginx) ; `/socket.io/` répond sans `502`/`404` Nginx.
 
@@ -664,32 +666,35 @@ sudo -u dms -H bash -c "
    ```
    *(Vigilance Ubuntu Desktop : ne pas laisser **Document Scanner / `simple-scan`** ouvert sur le bureau GNOME, et vérifier `sudo fuser -v /dev/bus/usb/*/*` en cas d'erreur `device busy` / conflit `ipp-usb`.)*
 
-### 7.4 Recette complète (`smoke-test.mjs` + tests S1 / S2 / RBAC sur `https://192.168.100.131` avec données fictives)
+### 7.4 Recette complète (`smoke-test.mjs` + tests S1 / S2 / RBAC sur `https://<SERVER_IP>` avec données fictives)
 
 1. **Suite automatisée `deploy/scripts/smoke-test.mjs`** :
    ```bash
-   # Depuis la VM (NODE_TLS_REJECT_UNAUTHORIZED=0 uniquement pour le test local du certificat auto-signé) :
-   NODE_TLS_REJECT_UNAUTHORIZED=0 node /var/www/dms/deploy/scripts/smoke-test.mjs "https://192.168.100.131" --strict-security
+   # Test local direct du runtime unifié Node/Express sur PORT=5000 :
+   node /var/www/dms/deploy/scripts/smoke-test.mjs http://127.0.0.1:5000
+
+   # Test complet derrière Nginx HTTPS (NODE_TLS_REJECT_UNAUTHORIZED=0 uniquement pour le certificat auto-signé) :
+   NODE_TLS_REJECT_UNAUTHORIZED=0 node /var/www/dms/deploy/scripts/smoke-test.mjs "https://<SERVER_IP>" --strict-security
    ```
    - **Attendu avec le code actuel (`[INTÉGRÉ DANS LE DÉPÔT — À VALIDER SUR VM]`)** :
      - **Groupe 1 Déploiement (`DEP-01`..`DEP-04`)** : `4/4 PASS` (`/api/health` 200 `connected`, `/api/departments` sans jeton `401`, `GET /` HTML SPA, route inconnue `404`).
      - **Groupe 2 Sécurité (`SEC-01`..`SEC-09`)** :
        - `SEC-01/02` (`reset-admin`, `test-admin` → `404`), `SEC-03/04` (`helmet` masque `X-Powered-By` et injecte `X-Content-Type-Options: nosniff`),
-       - `SEC-05` (CORS `Origin: http://evil.test` rejeté grâce à `ALLOWED_ORIGINS` dans `server.ts:139-159,218-232`),
+       - `SEC-05` (CORS `Origin: http://evil.test` rejeté grâce à `ALLOWED_ORIGINS` / `CORS_ORIGINS` dans `server.ts:135-167`),
        - `SEC-06/07` (`/uploads/usersphoto/...` et `/uploads/attachments/...` → `401`/`403` via `server.ts:282-295` et `^~` dans `dms.nginx.conf:82`),
        - `SEC-08` (`loginLimiter` `server.ts:255-268` bloque au bout de 5 échecs avec HTTP `429`),
        - `SEC-09` (`/api/departments?x=/messages` sans jeton → `401`).
    - *Note opérationnelle (`server.ts:124,255-268`)* : `SEC-08` déclenche volontairement le rate-limiter `loginLimiter` (fenêtre de 15 minutes par IP) depuis l'IP qui lance `smoke-test.mjs`. Si vous testez ensuite le login depuis la même IP, attendez 15 minutes ou exécutez `sudo -u dms -H pm2 reload dms-backend` pour réinitialiser le compteur en mémoire.
 
-2. **Matrice de recette fonctionnelle et sécurité sur données fictives (`https://192.168.100.131`)** :
+2. **Matrice de recette fonctionnelle et sécurité sur données fictives (`https://<SERVER_IP>`)** :
 
 | Contrôle à valider avant toute donnée réelle | Commande / Action de vérification | Résultat attendu (critère de passage) |
 |---|---|---|
-| **R-01 : Protection fichiers (`/courrier/`, `/uploads/`)** | `for p in /courrier/2026/test.pdf /uploads/attachments/test.pdf /uploads/attachments/test.jpg /uploads/usersphoto/test.jpg /uploads/personnelphoto/test.jpg; do printf "$p -> "; curl -sk -o /dev/null -w "%{http_code}\n" "https://192.168.100.131$p"; done` | HTTP **`401` ou `403`** sur les 5 chemins (jamais `404` Nginx ni `200`). |
-| **R-02 : Swagger Admin-only (`/api-docs`)** | `curl -sk -o /dev/null -w "%{http_code}\n" https://192.168.100.131/api-docs` *(sans jeton puis avec jeton rôle `User`)* | `401` sans jeton ; `403` avec rôle `User` ; accessible uniquement avec rôle `Admin` (`server.ts:301-305`). |
-| **R-03 : Coupure MongoDB → refus strict (S1)** | `sudo systemctl stop mongod && sleep 2 && curl -sk -w " (HTTP %{http_code})\n" https://192.168.100.131/api/health && curl -sk -o /dev/null -w "LOGIN:%{http_code}\n" -X POST -H "Content-Type: application/json" -d '{"username":"x","password":"y"}' https://192.168.100.131/api/auth/login` *(puis `sudo systemctl start mongod`)* | `/api/health` indique `"database":"disconnected"` ; `POST /api/auth/login` retourne **`503`** (aucun login hors ligne ni fallback `200` en production, `server.ts:418-421`). |
-| **R-04 : Validation S1 / S2 / RBAC dans le navigateur (données fictives)** | Depuis un poste client ayant importé `dms-selfsigned.crt`, ouvrir **`https://192.168.100.131`**, vérifier l'absence de compte par défaut, créer des départements/utilisateurs **fictifs** (`Admin`, `AdminDepartment`, `AdminTuningDesk`, `User`), créer un courrier et un agent RH fictifs, tester la mise à jour d'un PDF scanné (versioning `v1`/`v2`), le chat RAG IA, et l'isolation RBAC entre départements. | Cadenas HTTPS valide, cookie `Secure` conservé, chaque rôle ne voit/modifie que son périmètre, l'ancien PDF n'est pas écrasé (`documentVersionHelper`), `pm2 logs dms-backend` sans erreur critique. |
-| **R-05 : Isolation réseau externe** | Depuis un poste du LAN : `curl -sI http://192.168.100.131/` et `nc -zv 192.168.100.131 5000` / `27017` / `3000` | Port `80` redirige `301` vers `https://192.168.100.131/...` ; ports `3000`, `5000` et `27017` filtrés/refusés. |
+| **R-01 : Protection fichiers (`/courrier/`, `/uploads/`)** | `for p in /courrier/2026/test.pdf /uploads/attachments/test.pdf /uploads/attachments/test.jpg /uploads/usersphoto/test.jpg /uploads/personnelphoto/test.jpg; do printf "$p -> "; curl -sk -o /dev/null -w "%{http_code}\n" "https://<SERVER_IP>$p"; done` | HTTP **`401` ou `403`** sur les 5 chemins (jamais `404` Nginx ni `200`). |
+| **R-02 : Swagger Admin-only (`/api-docs`)** | `curl -sk -o /dev/null -w "%{http_code}\n" https://<SERVER_IP>/api-docs` *(sans jeton puis avec jeton rôle `User`)* | `401` sans jeton ; `403` avec rôle `User` ; accessible uniquement avec rôle `Admin` (`server.ts:301-305`). |
+| **R-03 : Coupure MongoDB → refus strict (S1)** | `sudo systemctl stop mongod && sleep 2 && curl -sk -w " (HTTP %{http_code})\n" https://<SERVER_IP>/api/health && curl -sk -o /dev/null -w "LOGIN:%{http_code}\n" -X POST -H "Content-Type: application/json" -d '{"username":"x","password":"y"}' https://<SERVER_IP>/api/auth/login` *(puis `sudo systemctl start mongod`)* | `/api/health` indique `"database":"disconnected"` ; `POST /api/auth/login` retourne **`503`** (aucun login hors ligne ni fallback `200` en production, `server.ts:418-421`). |
+| **R-04 : Validation S1 / S2 / RBAC dans le navigateur (données fictives)** | Depuis un poste client ayant importé `dms-selfsigned.crt`, ouvrir **`https://<SERVER_IP>`** (ou `https://dms-server.local`), vérifier l'absence de compte par défaut, créer des départements/utilisateurs **fictifs** (`Admin`, `rh_manager`, `AdminTuningDesk`, `Directeur`, `AdminDepartment`, `User`), vérifier que **seul `Admin`** gère Utilisateurs/Départements/Paramètres/Audit Trail, que **`rh_manager`** gère les RH/Pointage inter-départements sans accès aux Utilisateurs, que **`AdminTuningDesk`** gère Options courrier & numérotation, et que **`Directeur`** a la visibilité exécutive. | Cadenas HTTPS valide, cookie `Secure` conservé, chaque rôle ne voit/modifie que son périmètre, l'ancien PDF n'est pas écrasé (`documentVersionHelper`), `pm2 logs dms-backend` sans erreur critique. |
+| **R-05 : Isolation réseau externe** | Depuis un poste du LAN : `curl -sI http://<SERVER_IP>/` et `nc -zv <SERVER_IP> 5000` / `27017` / `3000` | Port `80` redirige `301` vers `https://<SERVER_IP>/...` ; ports `3000`, `5000` et `27017` filtrés/refusés. |
 
 ---
 
@@ -715,13 +720,13 @@ sudo -u dms -H bash /var/www/dms/deploy/ubuntu/rollback.sh
 | Symptôme | Cause probable vérifiée | Diagnostic et résolution |
 |---|---|---|
 | **Erreur `apt` / `dpkg` verrouillé** | `unattended-upgrades` ou `packagekitd` détient `/var/lib/dpkg/lock-frontend`. | `sudo lsof /var/lib/dpkg/lock-frontend /var/lib/apt/lists/lock` ; attendre ou désactiver `unattended-upgrades` (Étape 0.4). Si `dpkg` interrompu : `sudo dpkg --configure -a`. |
-| **Changement d'IP ou conflit DNS sur `enp1s0`** | Profil DHCP résiduel ou conflit Netplan/NetworkManager. | `ip -br a && nmcli -f NAME,UUID,DEVICE,STATE con show` ; supprimer l'ancien profil DHCP et réappliquer `192.168.100.131/24` (Étape 0.2). |
-| **HTTP `502 Bad Gateway` sur `https://192.168.100.131`** | `dms-backend` arrêté (crash `JWT_SECRET` absent, MongoDB arrêté, OOM) ou désaccord de port (`5000`). | `sudo -u dms -H pm2 status && tail -n 50 /var/www/dms/logs/err.log` ; `ss -ltnp \| grep ':5000'` ; `sudo systemctl status mongod`. |
-| **CORS bloqué (`Origine non autorisée par CORS`)** | Requête depuis une origine non listée dans `ALLOWED_ORIGINS` (`server.ts:139-159`). | Vérifier `grep ALLOWED_ORIGINS /var/www/dms/.env` (`https://192.168.100.131`) puis `sudo -u dms -H pm2 reload dms-backend --update-env`. |
+| **Changement d'IP ou conflit DNS sur l'interface réseau** | Profil DHCP résiduel ou conflit Netplan/NetworkManager. | `ip -br a && ls -la /etc/netplan/` ; corriger `/etc/netplan/01-dms-static.yaml` et réappliquer `sudo netplan apply` avec `<SERVER_IP>/24` (Étape 0.2). |
+| **HTTP `502 Bad Gateway` sur `https://<SERVER_IP>`** | `dms-backend` arrêté (crash `JWT_SECRET` absent, MongoDB arrêté, OOM) ou désaccord de port (`5000`). | `sudo -u dms -H pm2 status && tail -n 50 /var/www/dms/logs/err.log` ; `ss -ltnp \| grep ':5000'` ; `sudo systemctl status mongod`. |
+| **CORS bloqué (`Origine non autorisée par CORS`)** | Requête depuis une origine non listée dans `ALLOWED_ORIGINS` / `CORS_ORIGINS` (`server.ts:135-167`). | Mettre à jour `ALLOWED_ORIGINS` et `CORS_ORIGINS` dans `/var/www/dms/.env` (`https://<SERVER_IP>,https://dms-server.local`) puis `sudo -u dms -H pm2 reload dms-backend --update-env`. |
 | **HTTP `429` au login après `smoke-test.mjs`** | `loginLimiter` (`server.ts:255-268`, max 5 échecs / 15 min) activé par `SEC-08`. | Attendre 15 min ou recharger PM2 (`sudo -u dms -H pm2 reload dms-backend`). |
-| **Cookie de session rejeté / TLS avertissement** | Certificat `dms-selfsigned.crt` non importé dans les autorités racines du poste client (`cookie.secure=true`). | Réimporter `/etc/ssl/dms/dms-selfsigned.crt` sur le poste client (Étape 6) et vérifier la présence de `IP:192.168.100.131` dans le SAN. |
+| **Cookie de session rejeté / TLS avertissement** | Certificat `dms-selfsigned.crt` non importé dans les autorités racines du poste client (`cookie.secure=true`). | Réimporter `/etc/ssl/dms/dms-selfsigned.crt` sur le poste client (Étape 6) et vérifier la présence de `IP:<SERVER_IP>` et `dms-server.local` dans le SAN. |
 | **OOM / PM2 redémarre (`↺` augmente)** | GNOME Desktop + `.gguf` (~5 Go) + build Vite dépassent la RAM VM. | `free -h && sudo dmesg -T \| grep -iE 'oom|killed process'`. Basculer la VM en `sudo systemctl set-default multi-user.target` ou augmenter la RAM VM à 24 Go. |
-| **Écran noir console `virt-manager`** | Veille `gdm3` / pilote QXL/Virtio sous Wayland. | Tester en SSH (`ssh dms@192.168.100.131`), vérifier Étape 0.3 (cibles `sleep`/`suspend` masquées), basculer TTY (`Ctrl+Alt+F3`) ou passer en `multi-user.target`. |
+| **Écran noir console `virt-manager`** | Veille `gdm3` / pilote QXL/Virtio sous Wayland. | Tester en SSH (`ssh dms@<SERVER_IP>`), vérifier Étape 0.3 (cibles `sleep`/`suspend` masquées), basculer TTY (`Ctrl+Alt+F3`) ou passer en `multi-user.target`. |
 | **Scanner USB non vu sous `dms`** | Passthrough absent, droits `/dev/bus/usb`, ou conflit *Simple Scan* / `ipp-usb`. | `lsusb`, `sudo -u dms -H scanimage -L`, fermer *Simple Scan*, vérifier `id dms` (`scanner,lp`) et `SCANNER_ENABLED=true` dans `.env`. |
 
 ---
@@ -751,10 +756,10 @@ sudo -u dms -H bash /var/www/dms/deploy/ubuntu/rollback.sh
 
 ## 3.4 Résumé exécutif Ubuntu 24.04 VM
 
-1. La VM cible **`dms-Ubuntu-24-04-PC-Q35-ICH9-2009`** tourne sous **Ubuntu 24.04 LTS (`noble`) Desktop**, avec le compte **`dms`**, l'interface **`enp1s0`** épinglée en IP fixe **`192.168.100.131/24`**, et **MongoDB 8.0**.
-2. Avant toute donnée réelle, tout déploiement se fait sur **données fictives** jusqu'à validation de **S1, S2 et RBAC** sur **`https://192.168.100.131`**.
-3. Le déploiement applicatif vit exclusivement sous **`/var/www/dms`** (`dms:dms`, jamais dans `/home/dms/Desktop`), avec un unique **`.env`** (`chmod 600`), `PORT=5000`, `ALLOWED_ORIGINS=https://192.168.100.131` et `BACKUP_*=/var/backups/dms`.
-4. L'enchaînement complet suit linéairement **Étape 0** (VM, `enp1s0` statique, énergie/GNOME, SSH, `apt`) → **Étape 1** (`setup-system.sh`) → **Étape 2** (`install-mongodb.sh`) → **Étape 3** (`npm ci` & `.env`) → **Étape 4** (`.gguf`, `build`, `create-superadmin.js`) → **Étape 5** (PM2 + `pm2 startup` + reboot sans GNOME) → **Étape 6** (Nginx `^~`, certificat SAN `192.168.100.131`, import client, `ufw`) → **Étape 7** (`logrotate`, backups, restauration test, scanner USB, recette `smoke-test.mjs`).
+1. L'hôte cible tourne sous **Ubuntu 24.04 LTS (`noble`)**, avec le compte **`dms`**, l'interface réseau configurée en IP statique **`<SERVER_IP>/24`** (`/etc/netplan/*.yaml` + `sudo netplan apply`, et nom local optionnel `dms-server.local`), **Node.js 22 LTS** et **MongoDB 8.0** (`document-management`).
+2. Avant toute donnée réelle, tout déploiement se fait sur **données fictives** jusqu'à validation de **S1, S2 et RBAC** sur **`https://<SERVER_IP>`** (`Admin` exclusif sur Utilisateurs/Départements/Paramètres/Audit Trail, `rh_manager` sur RH/Pointage inter-départements, `AdminTuningDesk` sur Options courrier & numérotation, `Directeur` sur la visibilité exécutive).
+3. Le déploiement applicatif vit exclusivement sous **`/var/www/dms`** (`dms:dms`, jamais dans `/home/dms/Desktop`), avec synchronisation `rsync` vers `dms@<SERVER_IP>:/var/www/dms/`, un unique **`.env`** (`chmod 600`), `PORT=5000` via PM2 (`dms-backend`) derrière Nginx, modèles `.gguf` dans `/var/www/dms/models/`, `ALLOWED_ORIGINS` / `CORS_ORIGINS` mis à jour dès attribution de `<SERVER_IP>` et `BACKUP_*=/var/backups/dms`.
+4. L'enchaînement complet suit linéairement **Étape 0** (`/etc/netplan/*.yaml` + `sudo netplan apply`, énergie, SSH, `apt`) → **Étape 1** (`setup-system.sh`) → **Étape 2** (`install-mongodb.sh`) → **Étape 3** (`rsync`, `npm ci`, `.env`, `node deploy/scripts/check-env.mjs`) → **Étape 4** (`.gguf` dans `/var/www/dms/models/`, `build`, `create-superadmin.js`) → **Étape 5** (PM2 `dms-backend` + `pm2 startup`) → **Étape 6** (Nginx `server_name <SERVER_IP> dms-server.local;`, certificat SAN `<SERVER_IP>`, import client, `ufw`) → **Étape 7** (`logrotate`, backups, restauration test, scanner USB, recette `node deploy/scripts/smoke-test.mjs http://127.0.0.1:5000` et HTTPS).
 
 ---
 
