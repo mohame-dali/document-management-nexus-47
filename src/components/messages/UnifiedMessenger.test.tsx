@@ -242,4 +242,136 @@ describe('Unified Split-Pane Messenger', () => {
     fireEvent.keyDown(textarea, { key: 'Enter', shiftKey: false });
     expect(onSend).toHaveBeenCalledWith('مرحباً', []);
   });
+
+  it('restores focus to message textarea after Enter, Send button click, and temporary isSending disabled re-renders', async () => {
+    const Wrapper: React.FC = () => {
+      const [isSending, setIsSending] = React.useState(false);
+      return (
+        <MessageInput
+          disabled={isSending}
+          onSend={() => {
+            setIsSending(true);
+            setTimeout(() => setIsSending(false), 20);
+          }}
+        />
+      );
+    };
+
+    render(<Wrapper />);
+    const textarea = screen.getByPlaceholderText('اكتب رسالتك هنا...') as HTMLTextAreaElement;
+
+    // 1. Send via Enter
+    textarea.focus();
+    expect(document.activeElement).toBe(textarea);
+    fireEvent.change(textarea, { target: { value: 'رسالة أولى' } });
+    fireEvent.keyDown(textarea, { key: 'Enter', shiftKey: false });
+
+    await waitFor(() => {
+      expect(textarea.disabled).toBe(false);
+      expect(document.activeElement).toBe(textarea);
+    });
+
+    // 2. Send via Send button click (move focus to button before click to simulate mouse click)
+    fireEvent.change(textarea, { target: { value: 'رسالة ثانية' } });
+    const sendButton = screen.getByRole('button', { name: 'إرسال' });
+    sendButton.focus();
+    expect(document.activeElement).toBe(sendButton);
+    fireEvent.click(sendButton);
+
+    await waitFor(() => {
+      expect(textarea.disabled).toBe(false);
+      expect(document.activeElement).toBe(textarea);
+    });
+  });
+
+  it('restores focus to composer on conversation switch and after sending in MessagesPage', async () => {
+    vi.mocked(messageService.getMessages).mockResolvedValue({
+      count: 2,
+      unreadCount: 1,
+      oneToOneCount: 1,
+      groupCount: 1,
+      data: [
+        {
+          _id: 'msg-1',
+          sender: {
+            _id: 'user-labo',
+            username: 'sami_labo',
+            prenom: 'سامي',
+            nom: 'المخبر',
+            role: 'AdminDepartment',
+            activeDepartment: { _id: 'dept-labo', name: 'LABO' },
+          } as never,
+          recipients: [{ user: 'user-me', read: false }],
+          subject: 'تقرير التحاليل',
+          content: 'تم رفع نتائج المخبر',
+          messageType: 'one-to-one',
+          isRead: false,
+          isSender: false,
+          createdAt: '2026-11-29T07:00:00.000Z',
+        },
+        {
+          _id: 'msg-2',
+          sender: {
+            _id: 'user-me',
+            username: 'me_user',
+            role: 'AdminDepartment',
+          } as never,
+          recipients: [
+            {
+              user: {
+                _id: 'user-rh',
+                username: 'nadia_rh',
+                prenom: 'نادية',
+                nom: 'الموارد',
+                role: 'AdminDepartment',
+                activeDepartment: { _id: 'dept-rh', name: 'RH' },
+              } as never,
+              read: true,
+            },
+          ],
+          subject: 'موضوع إداري',
+          content: 'مرحباً نادية',
+          messageType: 'one-to-one',
+          isRead: true,
+          isSender: true,
+          createdAt: '2026-11-29T06:00:00.000Z',
+        },
+      ],
+    });
+    vi.mocked(messageService.markAsRead).mockResolvedValue({} as never);
+    vi.mocked(messageService.sendMessage).mockResolvedValue({ data: { _id: 'msg-3' } } as never);
+
+    const queryClient = new QueryClient({
+      defaultOptions: { queries: { retry: false } },
+    });
+
+    render(
+      <QueryClientProvider client={queryClient}>
+        <MessagesPage />
+      </QueryClientProvider>
+    );
+
+    const textarea = await screen.findByPlaceholderText('اكتب رسالتك هنا...');
+    await waitFor(() => {
+      expect(document.activeElement).toBe(textarea);
+    });
+
+    // Switch conversation to نادية الموارد
+    fireEvent.click(screen.getByText('نادية الموارد'));
+    await waitFor(() => {
+      expect(document.activeElement).toBe(textarea);
+    });
+
+    // Send via button click and verify focus returns to textarea
+    fireEvent.change(textarea, { target: { value: 'شكراً جزيلاً' } });
+    const sendButton = screen.getByRole('button', { name: 'إرسال' });
+    sendButton.focus();
+    fireEvent.click(sendButton);
+
+    await waitFor(() => {
+      expect(messageService.sendMessage).toHaveBeenCalledTimes(1);
+      expect((textarea as HTMLTextAreaElement).disabled).toBe(false);
+      expect(document.activeElement).toBe(textarea);
+    });
+  });
 });

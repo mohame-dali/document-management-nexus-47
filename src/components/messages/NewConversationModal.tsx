@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useRef } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import {
   Dialog,
@@ -50,6 +50,7 @@ export const NewConversationModal: React.FC<NewConversationModalProps> = ({
   const [searchTerm, setSearchTerm] = useState('');
   const [selectedDeptKey, setSelectedDeptKey] = useState<string>('all');
   const [selectedUsers, setSelectedUsers] = useState<User[]>([]);
+  const startedChatRef = useRef(false);
 
   const currentUserId = String(currentUser?._id || (currentUser as User & { id?: string })?.id || '');
 
@@ -143,6 +144,7 @@ export const NewConversationModal: React.FC<NewConversationModalProps> = ({
   };
 
   const handleStartDirect = (user: User) => {
+    startedChatRef.current = true;
     resetAndClose();
     onStartDirectChat(user);
   };
@@ -151,6 +153,7 @@ export const NewConversationModal: React.FC<NewConversationModalProps> = ({
     if (!activeDepartmentTab || activeDepartmentTab.users.length === 0) return;
     const deptUsers = activeDepartmentTab.users;
     const label = activeDepartmentTab.label;
+    startedChatRef.current = true;
     resetAndClose();
     if (deptUsers.length === 1) {
       onStartDirectChat(deptUsers[0]);
@@ -162,6 +165,7 @@ export const NewConversationModal: React.FC<NewConversationModalProps> = ({
   const handleStartSelectedGroup = () => {
     if (selectedUsers.length === 0) return;
     const picked = [...selectedUsers];
+    startedChatRef.current = true;
     resetAndClose();
     if (picked.length === 1) {
       onStartDirectChat(picked[0]);
@@ -172,6 +176,7 @@ export const NewConversationModal: React.FC<NewConversationModalProps> = ({
 
   const handleFormalCompose = () => {
     const picked = [...selectedUsers];
+    startedChatRef.current = false;
     resetAndClose();
     onOpenFormalCompose(picked);
   };
@@ -180,7 +185,9 @@ export const NewConversationModal: React.FC<NewConversationModalProps> = ({
     <Dialog
       open={open}
       onOpenChange={(next) => {
-        if (!next) {
+        if (next) {
+          startedChatRef.current = false;
+        } else {
           setSearchTerm('');
           setSelectedDeptKey('all');
           setSelectedUsers([]);
@@ -190,6 +197,12 @@ export const NewConversationModal: React.FC<NewConversationModalProps> = ({
     >
       <DialogContent
         dir={dir}
+        onCloseAutoFocus={(e) => {
+          if (startedChatRef.current) {
+            e.preventDefault();
+            startedChatRef.current = false;
+          }
+        }}
         className="w-[95vw] sm:max-w-2xl max-h-[88vh] flex flex-col p-0 gap-0 bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800 overflow-hidden"
       >
         <DialogHeader className="px-5 py-4 border-b border-slate-200/80 dark:border-slate-800 text-start">

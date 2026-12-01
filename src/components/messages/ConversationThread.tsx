@@ -85,6 +85,7 @@ export interface ConversationThreadProps {
   onNewMessage?: () => void;
   onConversationDeleted?: (conversationId: string) => void;
   isSending?: boolean;
+  messageInputRef?: React.RefObject<HTMLTextAreaElement | null>;
 }
 
 interface ThreadAttachmentItem {
@@ -103,6 +104,7 @@ export const ConversationThread: React.FC<ConversationThreadProps> = ({
   onNewMessage,
   onConversationDeleted,
   isSending = false,
+  messageInputRef,
 }) => {
   const { t, language } = useLanguage();
   const { dir, isRTL } = useDirection();
@@ -110,6 +112,8 @@ export const ConversationThread: React.FC<ConversationThreadProps> = ({
   const queryClient = useQueryClient();
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const searchInputRef = useRef<HTMLInputElement>(null);
+  const internalMessageInputRef = useRef<HTMLTextAreaElement>(null);
+  const activeMessageInputRef = messageInputRef ?? internalMessageInputRef;
   const { isUserOnline } = useOnlineUsers();
 
   const [showSearchBar, setShowSearchBar] = useState(false);
@@ -633,6 +637,7 @@ export const ConversationThread: React.FC<ConversationThreadProps> = ({
       <MessageInput
         onSend={onSendMessage}
         disabled={isSending}
+        inputRef={activeMessageInputRef}
       />
 
       {/* Shared Attachment Preview Modal */}

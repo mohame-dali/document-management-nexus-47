@@ -8,6 +8,7 @@ export interface MessageInputProps {
   onSend: (content: string, files: File[]) => void;
   disabled?: boolean;
   placeholder?: string;
+  inputRef?: React.RefObject<HTMLTextAreaElement | null>;
 }
 
 const ALLOWED_TYPES = [
@@ -116,36 +117,66 @@ export const MessageInput: React.FC<MessageInputProps> = ({
   onSend,
   disabled = false,
   placeholder,
+  inputRef,
 }) => {
   const { t } = useLanguage();
   const [content, setContent] = useState('');
   const [selectedFiles, setSelectedFiles] = useState<File[]>([]);
   const [previewFile, setPreviewFile] = useState<File | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
-  const textareaRef = useRef<HTMLTextAreaElement>(null);
+  const internalInputRef = useRef<HTMLTextAreaElement>(null);
+  const messageInputRef = inputRef ?? internalInputRef;
+  const shouldRestoreFocusRef = useRef(false);
+  const wasDisabledRef = useRef(disabled);
 
   const effectivePlaceholder = placeholder || t('messages.composerPlaceholder');
 
+  const focusMessageInput = React.useCallback(() => {
+    const el = messageInputRef.current;
+    if (el && !el.disabled) {
+      el.focus();
+    }
+  }, [messageInputRef]);
+
   useEffect(() => {
-    const el = textareaRef.current;
+    const el = messageInputRef.current;
     if (!el) return;
     el.style.height = 'auto';
     el.style.height = `${Math.min(el.scrollHeight, 128)}px`;
-  }, [content]);
+  }, [content, messageInputRef]);
+
+  useEffect(() => {
+    if (wasDisabledRef.current && !disabled && shouldRestoreFocusRef.current) {
+      shouldRestoreFocusRef.current = false;
+      focusMessageInput();
+      requestAnimationFrame(() => {
+        focusMessageInput();
+      });
+    }
+    wasDisabledRef.current = disabled;
+  }, [disabled, focusMessageInput]);
 
   const handleSend = () => {
     const trimmed = content.trim();
     if ((!trimmed && selectedFiles.length === 0) || disabled) return;
 
+    shouldRestoreFocusRef.current = true;
     onSend(trimmed, selectedFiles);
     setContent('');
     setSelectedFiles([]);
     if (fileInputRef.current) {
       fileInputRef.current.value = '';
     }
-    if (textareaRef.current) {
-      textareaRef.current.style.height = 'auto';
+    if (messageInputRef.current) {
+      messageInputRef.current.style.height = 'auto';
     }
+    focusMessageInput();
+    requestAnimationFrame(() => {
+      if (messageInputRef.current && !messageInputRef.current.disabled) {
+        shouldRestoreFocusRef.current = false;
+        messageInputRef.current.focus();
+      }
+    });
   };
 
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -249,7 +280,7 @@ export const MessageInput: React.FC<MessageInputProps> = ({
 
         {/* Multi-line textarea (Enter to send, Shift+Enter for newline) */}
         <textarea
-          ref={textareaRef}
+          ref={messageInputRef}
           rows={1}
           value={content}
           onChange={(e) => setContent(e.target.value)}

@@ -55,6 +55,8 @@ const MessagesPage: React.FC = () => {
   const { dir } = useDirection();
   const queryClient = useQueryClient();
   const markingReadRef = useRef<Set<string>>(new Set());
+  const messageInputRef = useRef<HTMLTextAreaElement>(null);
+  const lastFocusedConversationRef = useRef<string | null>(null);
   const errorLang: 'ar' | 'fr' = language === 'fr' ? 'fr' : 'ar';
 
   const currentUserId = String(
@@ -305,6 +307,24 @@ const MessagesPage: React.FC = () => {
     );
   }, [allConversations, selectedConversationId, draftConversation]);
 
+  // Restore composer focus when opening or switching conversations
+  useEffect(() => {
+    if (!selectedConversationId) {
+      lastFocusedConversationRef.current = null;
+      return;
+    }
+    if (isDirectoryOpen || isComposingFormal || isLoading || isError) {
+      return;
+    }
+    if (lastFocusedConversationRef.current !== selectedConversationId) {
+      lastFocusedConversationRef.current = selectedConversationId;
+      const rafId = requestAnimationFrame(() => {
+        messageInputRef.current?.focus();
+      });
+      return () => cancelAnimationFrame(rafId);
+    }
+  }, [selectedConversationId, isDirectoryOpen, isComposingFormal, isLoading, isError]);
+
   // Mark single message as read
   const markAsReadMutation = useMutation({
     mutationFn: markAsRead,
@@ -543,6 +563,9 @@ const MessagesPage: React.FC = () => {
       });
     } finally {
       setIsSending(false);
+      requestAnimationFrame(() => {
+        messageInputRef.current?.focus();
+      });
     }
   };
 
@@ -610,6 +633,9 @@ const MessagesPage: React.FC = () => {
               onSelect={(id) => {
                 setSelectedConversationId(id);
                 setMobileShowThread(true);
+                requestAnimationFrame(() => {
+                  messageInputRef.current?.focus();
+                });
               }}
               onNewConversation={() => setIsDirectoryOpen(true)}
               onMarkAllRead={() => markAllAsReadMutation.mutate()}
@@ -637,6 +663,7 @@ const MessagesPage: React.FC = () => {
               onNewMessage={() => setIsDirectoryOpen(true)}
               onConversationDeleted={handleConversationDeleted}
               isSending={isSending}
+              messageInputRef={messageInputRef}
             />
           </section>
         </div>
