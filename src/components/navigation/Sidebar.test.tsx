@@ -75,7 +75,7 @@ describe('Sidebar Admin & Role Navigation', () => {
     });
   });
 
-  it('renders Administration & Modèles as a direct hub link without duplicating Hub tabs in the sidebar for Admin', async () => {
+  it('renders Administration linking directly to /dashboard/admin/users without duplicating Hub tabs for Admin', async () => {
     mockUseAuth.mockReturnValue({
       currentUser: { _id: 'u1', username: 'admin', role: 'Admin' },
     });
@@ -85,9 +85,10 @@ describe('Sidebar Admin & Role Navigation', () => {
     await waitFor(() => {
       expect(screen.getByText('sidebar.dashboard')).toBeInTheDocument();
       expect(screen.getByText('sidebar.humanResources')).toBeInTheDocument();
-      expect(screen.getByText('sidebar.organizationAndTemplates')).toBeInTheDocument();
+      expect(screen.getByText('sidebar.administration')).toBeInTheDocument();
     });
 
+    expect(screen.queryByText('sidebar.organizationAndTemplates')).not.toBeInTheDocument();
     expect(screen.queryByText('sidebar.manageDepartments')).not.toBeInTheDocument();
     expect(screen.queryByText('sidebar.manageUsers')).not.toBeInTheDocument();
     expect(screen.queryByText('sidebar.auditJournal')).not.toBeInTheDocument();

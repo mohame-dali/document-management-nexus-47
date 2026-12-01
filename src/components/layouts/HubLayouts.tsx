@@ -142,7 +142,8 @@ export const HRHubLayout: React.FC = () => {
  */
 export const OrganizationHubLayout: React.FC = () => {
   const { currentUser } = useAuth();
-  const { t } = useLanguage();
+  const { t, language } = useLanguage();
+  const isAdmin = currentUser?.role === 'Admin';
 
   const tabs: HubTab[] = [
     {
@@ -150,26 +151,28 @@ export const OrganizationHubLayout: React.FC = () => {
       label: t('organizationHub.tabTemplates'),
       icon: FileText,
       color: 'text-[#2c5282] dark:text-blue-400',
+      allowedRoles: ['Director', 'Directeur', 'AdminDepartment', 'AdminTuningDesk', 'User'],
     },
     {
       to: '/dashboard/organization/chart',
       label: t('organizationHub.tabChart'),
       icon: Network,
       color: 'text-emerald-600 dark:text-emerald-400',
-    },
-    {
-      to: '/dashboard/organization/settings',
-      label: t('organizationHub.tabSettings'),
-      icon: Settings,
-      color: 'text-slate-700 dark:text-slate-300',
-      allowedRoles: ['Admin'],
+      allowedRoles: ['Director', 'Directeur', 'AdminDepartment', 'AdminTuningDesk', 'User'],
     },
     {
       to: '/dashboard/organization/document-options',
       label: t('sidebar.numberingOptions'),
       icon: Sliders,
       color: 'text-purple-600 dark:text-purple-400',
-      allowedRoles: ['Admin', 'AdminTuningDesk'],
+      allowedRoles: ['AdminTuningDesk'],
+    },
+    {
+      to: '/dashboard/admin/users',
+      label: t('sidebar.manageUsers'),
+      icon: Users2,
+      color: 'text-green-600 dark:text-green-400',
+      allowedRoles: ['Admin'],
     },
     {
       to: '/dashboard/admin/departments',
@@ -179,10 +182,10 @@ export const OrganizationHubLayout: React.FC = () => {
       allowedRoles: ['Admin', 'Director', 'Directeur'],
     },
     {
-      to: '/dashboard/admin/users',
-      label: t('sidebar.manageUsers'),
-      icon: Users2,
-      color: 'text-green-600 dark:text-green-400',
+      to: '/dashboard/organization/settings',
+      label: t('organizationHub.tabSettings'),
+      icon: Settings,
+      color: 'text-slate-700 dark:text-slate-300',
       allowedRoles: ['Admin'],
     },
     {
@@ -202,13 +205,19 @@ export const OrganizationHubLayout: React.FC = () => {
   ];
 
   const breadcrumb = [
-    { label: t('sidebar.organizationAndTemplates') },
+    { label: isAdmin ? t('sidebar.administration') : t('sidebar.organizationAndTemplates') },
   ];
 
   return (
     <HubLayout
-      title={t('sidebar.organizationAndTemplates')}
-      description={t('organizationHub.description')}
+      title={isAdmin ? t('sidebar.administration') : t('sidebar.organizationAndTemplates')}
+      description={
+        isAdmin
+          ? language === 'fr'
+            ? 'Administration du système, utilisateurs et paramètres'
+            : 'إدارة النظام والمستخدمين والإعدادات'
+          : t('organizationHub.description')
+      }
       icon={Building2}
       tabs={tabs}
       currentUserRole={currentUser?.role}
@@ -284,6 +293,13 @@ export const AdminHubLayout: React.FC = () => {
       allowedRoles: ['Admin', 'Director', 'Directeur'],
     },
     {
+      to: '/dashboard/admin/settings',
+      label: t('organizationHub.tabSettings'),
+      icon: Settings,
+      color: 'text-slate-700 dark:text-slate-300',
+      allowedRoles: ['Admin'],
+    },
+    {
       to: '/dashboard/admin/audit-trail',
       label: t('sidebar.auditJournal'),
       icon: History,
@@ -291,39 +307,32 @@ export const AdminHubLayout: React.FC = () => {
       allowedRoles: ['Admin', 'Director', 'Directeur'],
     },
     {
-      to: '/dashboard/admin/document-options',
-      label: t('sidebar.numberingOptions'),
-      icon: Sliders,
-      color: 'text-purple-600 dark:text-purple-400',
-      allowedRoles: ['Admin', 'AdminTuningDesk'],
+      to: '/dashboard/admin/guide',
+      label: t('sidebar.setupGuide'),
+      icon: BookOpen,
+      color: 'text-teal-500',
+      allowedRoles: ['Admin', 'Director', 'Directeur'],
     },
     {
       to: '/dashboard/organization/templates',
       label: t('organizationHub.tabTemplates'),
       icon: FileText,
       color: 'text-[#2c5282] dark:text-blue-400',
-      allowedRoles: ['Admin', 'Director', 'Directeur', 'AdminTuningDesk'],
+      allowedRoles: ['Director', 'Directeur', 'AdminTuningDesk'],
     },
     {
       to: '/dashboard/organization/chart',
       label: t('organizationHub.tabChart'),
       icon: Network,
       color: 'text-emerald-600 dark:text-emerald-400',
-      allowedRoles: ['Admin', 'Director', 'Directeur', 'AdminTuningDesk'],
+      allowedRoles: ['Director', 'Directeur', 'AdminTuningDesk'],
     },
     {
-      to: '/dashboard/admin/settings',
-      label: t('sidebar.orgSettings'),
-      icon: Settings,
-      color: 'text-slate-700 dark:text-slate-300',
-      allowedRoles: ['Admin'],
-    },
-    {
-      to: '/dashboard/admin/guide',
-      label: t('sidebar.setupGuide'),
-      icon: BookOpen,
-      color: 'text-teal-500',
-      allowedRoles: ['Admin', 'Director', 'Directeur'],
+      to: '/dashboard/admin/document-options',
+      label: t('sidebar.numberingOptions'),
+      icon: Sliders,
+      color: 'text-purple-600 dark:text-purple-400',
+      allowedRoles: ['AdminTuningDesk'],
     },
   ];
 

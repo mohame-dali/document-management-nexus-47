@@ -54,26 +54,28 @@ describe('HubLayouts Completeness & RBAC', () => {
     mockGetOrganizationSettings.mockResolvedValue({ rhDepartmentId: 'dept-rh' });
   });
 
-  it('OrganizationHubLayout exposes all admin management tabs to Admin', async () => {
+  it('OrganizationHubLayout exposes only the 5 admin tabs to Admin and hides templates, chart, and document options', async () => {
     mockUseAuth.mockReturnValue({
       currentUser: { _id: 'u1', role: 'Admin' },
     });
 
-    renderWithHub(<OrganizationHubLayout />, '/dashboard/organization/templates');
+    renderWithHub(<OrganizationHubLayout />, '/dashboard/organization/settings');
 
     await waitFor(() => {
-      expect(screen.getByText('organizationHub.tabTemplates')).toBeInTheDocument();
-      expect(screen.getByText('organizationHub.tabChart')).toBeInTheDocument();
-      expect(screen.getByText('organizationHub.tabSettings')).toBeInTheDocument();
-      expect(screen.getByText('sidebar.numberingOptions')).toBeInTheDocument();
-      expect(screen.getByText('sidebar.manageDepartments')).toBeInTheDocument();
       expect(screen.getByText('sidebar.manageUsers')).toBeInTheDocument();
+      expect(screen.getByText('sidebar.manageDepartments')).toBeInTheDocument();
+      expect(screen.getByText('organizationHub.tabSettings')).toBeInTheDocument();
       expect(screen.getByText('sidebar.auditJournal')).toBeInTheDocument();
       expect(screen.getByText('sidebar.setupGuide')).toBeInTheDocument();
     });
+
+    expect(screen.getAllByRole('tab')).toHaveLength(5);
+    expect(screen.queryByText('organizationHub.tabTemplates')).not.toBeInTheDocument();
+    expect(screen.queryByText('organizationHub.tabChart')).not.toBeInTheDocument();
+    expect(screen.queryByText('sidebar.numberingOptions')).not.toBeInTheDocument();
   });
 
-  it('OrganizationHubLayout hides manageUsers tab from RH Manager and Director', async () => {
+  it('OrganizationHubLayout preserves templates, chart, and document options for RH Manager, Director, and AdminTuningDesk', async () => {
     mockUseAuth.mockReturnValue({
       currentUser: {
         _id: 'u2',
@@ -86,6 +88,7 @@ describe('HubLayouts Completeness & RBAC', () => {
 
     await waitFor(() => {
       expect(screen.getByText('organizationHub.tabTemplates')).toBeInTheDocument();
+      expect(screen.getByText('organizationHub.tabChart')).toBeInTheDocument();
     });
 
     expect(screen.queryByText('sidebar.manageUsers')).not.toBeInTheDocument();
@@ -97,15 +100,29 @@ describe('HubLayouts Completeness & RBAC', () => {
     mockUseAuth.mockReturnValue({
       currentUser: { _id: 'u-dir', role: 'Director' },
     });
-    renderWithHub(<OrganizationHubLayout />, '/dashboard/organization/templates');
+    const dirView = renderWithHub(<OrganizationHubLayout />, '/dashboard/organization/templates');
     await waitFor(() => {
+      expect(screen.getByText('organizationHub.tabTemplates')).toBeInTheDocument();
+      expect(screen.getByText('organizationHub.tabChart')).toBeInTheDocument();
       expect(screen.getByText('sidebar.manageDepartments')).toBeInTheDocument();
+      expect(screen.getByText('sidebar.auditJournal')).toBeInTheDocument();
     });
     expect(screen.queryByText('sidebar.manageUsers')).not.toBeInTheDocument();
-    expect(screen.getByText('sidebar.auditJournal')).toBeInTheDocument();
+    dirView.unmount();
+
+    mockUseAuth.mockReturnValue({
+      currentUser: { _id: 'u-bo', role: 'AdminTuningDesk' },
+    });
+    renderWithHub(<OrganizationHubLayout />, '/dashboard/organization/document-options');
+    await waitFor(() => {
+      expect(screen.getByText('organizationHub.tabTemplates')).toBeInTheDocument();
+      expect(screen.getByText('organizationHub.tabChart')).toBeInTheDocument();
+      expect(screen.getByText('sidebar.numberingOptions')).toBeInTheDocument();
+    });
+    expect(screen.queryByText('sidebar.manageUsers')).not.toBeInTheDocument();
   });
 
-  it('AdminHubLayout exposes manageUsers exclusively to Admin and hides it from Director and RH Manager', async () => {
+  it('AdminHubLayout exposes ONLY the 5 pure admin tabs to Admin while preserving templates, chart, and document options for authorized roles', async () => {
     mockUseAuth.mockReturnValue({
       currentUser: { _id: 'u1', role: 'Admin' },
     });
@@ -114,8 +131,14 @@ describe('HubLayouts Completeness & RBAC', () => {
     await waitFor(() => {
       expect(screen.getByText('sidebar.manageUsers')).toBeInTheDocument();
       expect(screen.getByText('sidebar.manageDepartments')).toBeInTheDocument();
-      expect(screen.getByText('sidebar.orgSettings')).toBeInTheDocument();
+      expect(screen.getByText('organizationHub.tabSettings')).toBeInTheDocument();
+      expect(screen.getByText('sidebar.auditJournal')).toBeInTheDocument();
+      expect(screen.getByText('sidebar.setupGuide')).toBeInTheDocument();
     });
+    expect(screen.getAllByRole('tab')).toHaveLength(5);
+    expect(screen.queryByText('organizationHub.tabTemplates')).not.toBeInTheDocument();
+    expect(screen.queryByText('organizationHub.tabChart')).not.toBeInTheDocument();
+    expect(screen.queryByText('sidebar.numberingOptions')).not.toBeInTheDocument();
     unmount();
 
     for (const user of [
@@ -140,7 +163,7 @@ describe('HubLayouts Completeness & RBAC', () => {
     expect(screen.queryByText('sidebar.manageUsers')).not.toBeInTheDocument();
     expect(screen.queryByText('sidebar.manageDepartments')).not.toBeInTheDocument();
     expect(screen.queryByText('sidebar.auditJournal')).not.toBeInTheDocument();
-    expect(screen.queryByText('sidebar.orgSettings')).not.toBeInTheDocument();
+    expect(screen.queryByText('organizationHub.tabSettings')).not.toBeInTheDocument();
     expect(screen.queryByText('sidebar.setupGuide')).not.toBeInTheDocument();
   });
 

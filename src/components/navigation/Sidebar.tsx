@@ -135,11 +135,11 @@ const Sidebar = () => {
         location.pathname.startsWith('/dashboard/hr/my-'),
     },
 
-    // 5. 🏢 الإدارة والنماذج (hub unifié — les onglets internes gèrent les sous-sections sans duplication)
+    // 5. 🏢 الإدارة (Admin -> /dashboard/admin/users) أو الإدارة والنماذج (autres rôles -> /dashboard/organization)
     {
       id: 'organization',
-      path: '/dashboard/organization',
-      label: t('sidebar.organizationAndTemplates'),
+      path: isAdmin ? '/dashboard/admin/users' : '/dashboard/organization',
+      label: isAdmin ? t('sidebar.administration') : t('sidebar.organizationAndTemplates'),
       icon: Building2,
       isActive: () => isOrgSectionActive,
     },

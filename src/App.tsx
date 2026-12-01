@@ -213,6 +213,49 @@ const AdminHubIndexRedirect = () => {
   return <Navigate to="/dashboard/admin/departments" replace />;
 };
 
+/** Bloque l'accès de l'Admin système aux écrans métier (Modèles, Organigramme, Options de documents) */
+const NonAdminRoute = ({
+  children,
+  allowedRoles,
+}: {
+  children: React.ReactNode;
+  allowedRoles?: string[];
+}) => {
+  const { currentUser, loading } = useAuth();
+
+  if (loading) {
+    return (
+      <div className="flex items-center justify-center min-h-screen">
+        <div className="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-primary"></div>
+      </div>
+    );
+  }
+
+  if (!currentUser) {
+    return <Navigate to="/" replace />;
+  }
+
+  const role = String(currentUser.role || '');
+  if (role === 'Admin') {
+    return <Navigate to="/dashboard/admin/users" replace />;
+  }
+
+  if (allowedRoles && allowedRoles.length > 0 && !allowedRoles.includes(role)) {
+    return <Navigate to="/403" replace />;
+  }
+
+  return <>{children}</>;
+};
+
+/** Redirection par défaut de l'index /dashboard/organization */
+const OrganizationHubIndexRedirect = () => {
+  const { currentUser } = useAuth();
+  if (currentUser?.role === 'Admin') {
+    return <Navigate to="/dashboard/admin/users" replace />;
+  }
+  return <Navigate to="/dashboard/organization/templates" replace />;
+};
+
 function App() {
   return (
     <ErrorBoundary>
@@ -332,18 +375,26 @@ function App() {
 
                         {/* Hub 3 : الإدارة والنماذج (Administration & Modèles) */}
                         <Route path="organization" element={<OrganizationHubLayout />}>
-                          <Route index element={<Navigate to="/dashboard/organization/templates" replace />} />
-                          <Route path="templates" element={<TemplatesPage />} />
-                          <Route path="chart" element={<OrganizationChartPage />} />
+                          <Route index element={<OrganizationHubIndexRedirect />} />
+                          <Route path="templates" element={
+                            <NonAdminRoute>
+                              <TemplatesPage />
+                            </NonAdminRoute>
+                          } />
+                          <Route path="chart" element={
+                            <NonAdminRoute>
+                              <OrganizationChartPage />
+                            </NonAdminRoute>
+                          } />
                           <Route path="settings" element={
                             <ProtectedRoute allowedRoles={['Admin']}>
                               <SettingsPage />
                             </ProtectedRoute>
                           } />
                           <Route path="document-options" element={
-                            <ProtectedRoute allowedRoles={['Admin', 'AdminTuningDesk']}>
+                            <NonAdminRoute allowedRoles={['AdminTuningDesk']}>
                               <DocumentOptionsPage />
-                            </ProtectedRoute>
+                            </NonAdminRoute>
                           } />
                         </Route>
 
@@ -410,9 +461,9 @@ function App() {
                             </ProtectedRoute>
                           } />
                           <Route path="document-options" element={
-                            <ProtectedRoute allowedRoles={['Admin', 'AdminTuningDesk']}>
+                            <NonAdminRoute allowedRoles={['AdminTuningDesk']}>
                               <DocumentOptionsPage />
-                            </ProtectedRoute>
+                            </NonAdminRoute>
                           } />
                           <Route path="settings" element={
                             <ProtectedRoute allowedRoles={['Admin']}>
@@ -595,9 +646,9 @@ function App() {
                           ENABLE_REDIRECTS ? (
                             <Navigate to="/dashboard/organization/document-options" replace />
                           ) : (
-                            <ProtectedRoute allowedRoles={['Admin', 'AdminTuningDesk']}>
+                            <NonAdminRoute allowedRoles={['AdminTuningDesk']}>
                               <DocumentOptionsPage />
-                            </ProtectedRoute>
+                            </NonAdminRoute>
                           )
                         } />
                         
@@ -606,9 +657,9 @@ function App() {
                           ENABLE_REDIRECTS ? (
                             <Navigate to="/dashboard/organization/templates" replace />
                           ) : (
-                            <ProtectedRoute>
+                            <NonAdminRoute>
                               <TemplatesPage />
-                            </ProtectedRoute>
+                            </NonAdminRoute>
                           )
                         } />
                         
@@ -691,7 +742,9 @@ function App() {
                           ENABLE_REDIRECTS ? (
                             <Navigate to="/dashboard/organization/chart" replace />
                           ) : (
-                            <OrganizationChartPage />
+                            <NonAdminRoute>
+                              <OrganizationChartPage />
+                            </NonAdminRoute>
                           )
                         } />
 

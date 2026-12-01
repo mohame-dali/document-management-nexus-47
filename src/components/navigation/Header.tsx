@@ -198,10 +198,12 @@ const Header = () => {
                 <span>{isRTL ? 'كلمة المرور والأمان' : 'Mot de passe & sécurité'}</span>
               </DropdownMenuItem>
 
-              <DropdownMenuItem onClick={() => navigate('/dashboard/organization/chart')} className="cursor-pointer">
-                <Network className="w-4 h-4 ms-2" />
-                <span>{t('header.organizationChart')}</span>
-              </DropdownMenuItem>
+              {currentUser.role !== 'Admin' && (
+                <DropdownMenuItem onClick={() => navigate('/dashboard/organization/chart')} className="cursor-pointer">
+                  <Network className="w-4 h-4 ms-2" />
+                  <span>{t('header.organizationChart')}</span>
+                </DropdownMenuItem>
+              )}
 
               {(currentUser.role === 'Admin' || currentUser.role === 'Director' || currentUser.role === 'Directeur') && (
                 <>
@@ -222,7 +224,7 @@ const Header = () => {
                   </DropdownMenuItem>
                   {currentUser.role === 'Admin' && (
                     <DropdownMenuItem
-                      onClick={() => navigate('/dashboard/organization/settings')}
+                      onClick={() => navigate('/dashboard/admin/settings')}
                       className="cursor-pointer"
                     >
                       <Settings className="w-4 h-4 ms-2" />
