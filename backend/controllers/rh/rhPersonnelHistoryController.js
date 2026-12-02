@@ -9,6 +9,17 @@ const RHSanction = require('../../models/rh/RHSanction');
 // 1. PROMOTIONS (الترقيات)
 // ============================================================
 
+async function syncPersonnelGrade(personnelId, fallbackGrade = '') {
+  if (!personnelId) return;
+  const latestPromotion = await RHPromotion.findOne({ personnelId })
+    .sort({ datePromotion: -1, createdAt: -1 })
+    .lean();
+  const nextGrade = latestPromotion?.gradeNouveau
+    ? String(latestPromotion.gradeNouveau).trim()
+    : fallbackGrade;
+  await Personnel.findByIdAndUpdate(personnelId, { grade: nextGrade });
+}
+
 // @desc    Obtenir les promotions d'un personnel
 // @route   GET /api/hr/personnel/:personnelId/promotions
 // @access  Private
@@ -88,6 +99,8 @@ exports.createPromotion = async (req, res, next) => {
       updatedBy: req.user ? req.user._id : null
     });
 
+    await syncPersonnelGrade(personnelId, newPromotion.gradeNouveau);
+
     res.status(201).json({
       success: true,
       message: 'Promotion créée avec succès',
@@ -139,6 +152,8 @@ exports.updatePromotion = async (req, res, next) => {
       });
     }
 
+    await syncPersonnelGrade(promotion.personnelId, promotion.gradeNouveau || '');
+
     res.status(200).json({
       success: true,
       message: 'Promotion mise à jour avec succès',
@@ -170,6 +185,8 @@ exports.deletePromotion = async (req, res, next) => {
         message: 'Promotion introuvable'
       });
     }
+
+    await syncPersonnelGrade(promotion.personnelId, '');
 
     res.status(200).json({
       success: true,

@@ -30,6 +30,8 @@ export interface Step3AdminProps {
   setNumeroUnite: (val: string) => void;
   numeroArmee: string;
   setNumeroArmee: (val: string) => void;
+  grade: string;
+  setGrade: (val: string) => void;
   dateEngagement: string;
   setDateEngagement: (val: string) => void;
   typeEngagement: string;
@@ -64,6 +66,8 @@ export const Step3Admin: React.FC<Step3AdminProps> = ({
   setNumeroUnite,
   numeroArmee,
   setNumeroArmee,
+  grade,
+  setGrade,
   dateEngagement,
   setDateEngagement,
   typeEngagement,
@@ -84,7 +88,51 @@ export const Step3Admin: React.FC<Step3AdminProps> = ({
   setErrors,
 }) => {
   const { t } = useTranslation();
-  const { dir } = useDirection();
+  const { dir, isRTL } = useDirection();
+
+  const gradeSuggestions = isRTL
+    ? [
+        'جندي',
+        'جندي أول',
+        'رقيب',
+        'رقيب أول',
+        'عريف',
+        'عريف أول',
+        'وكيل',
+        'وكيل أول',
+        'وكيل أعلى',
+        'ملازم',
+        'ملازم أول',
+        'نقيب',
+        'رائد',
+        'مقدم',
+        'عقيد',
+        'عميد',
+        'أمير لواء',
+        'فريق',
+        'فريق أول',
+      ]
+    : [
+        'Soldat',
+        'Soldat de 1ère classe',
+        'Caporal',
+        'Caporal-chef',
+        'Sergent',
+        'Sergent-chef',
+        'Adjudant',
+        'Adjudant-chef',
+        'Adjudant-major',
+        'Sous-lieutenant',
+        'Lieutenant',
+        'Capitaine',
+        'Commandant',
+        'Lieutenant-colonel',
+        'Colonel',
+        'Colonel-major',
+        'Général de brigade',
+        'Général de division',
+        'Général de corps d\'armée',
+      ];
 
   return (
     <div className="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-lg p-6 shadow-sm">
@@ -188,6 +236,26 @@ export const Step3Admin: React.FC<Step3AdminProps> = ({
             placeholder={t('hr.form.admin.numeroArmee.placeholder')}
             className="h-11 text-base bg-white dark:bg-slate-900 border-slate-300 dark:border-slate-700 text-slate-900 dark:text-slate-100 rounded-lg focus:border-[#2c5282] focus:ring-1 focus:ring-[#2c5282]"
           />
+        </div>
+
+        {/* الرتبة (Military Rank / Grade) */}
+        <div className="space-y-2">
+          <Label htmlFor="grade" className="text-base font-semibold text-slate-800 dark:text-slate-200">
+            {t('hr.form.admin.grade.label')}
+          </Label>
+          <Input
+            id="grade"
+            list="hr-military-grades"
+            value={grade}
+            onChange={(e) => setGrade(e.target.value)}
+            placeholder={t('hr.form.admin.grade.placeholder')}
+            className="h-11 text-base bg-white dark:bg-slate-900 border-slate-300 dark:border-slate-700 text-slate-900 dark:text-slate-100 rounded-lg focus:border-[#2c5282] focus:ring-1 focus:ring-[#2c5282]"
+          />
+          <datalist id="hr-military-grades">
+            {gradeSuggestions.map((g) => (
+              <option key={g} value={g} />
+            ))}
+          </datalist>
         </div>
 
         {/* Date d'engagement */}

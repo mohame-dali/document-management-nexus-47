@@ -93,6 +93,7 @@ const personnelSchema = new mongoose.Schema({
 
   // Groupe B — Situation administrative
   dateEmissionCin: { type: Date, default: null },
+  grade: { type: String, default: '', trim: true },
   numeroUnite: { type: String, default: '', trim: true },
   numeroArmee: { type: String, default: '', trim: true },
   dateEngagement: { type: Date, default: null },

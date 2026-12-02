@@ -1394,6 +1394,8 @@
   "hr.form.admin.numeroUnite.placeholder": "Ex. : 104",
   "hr.form.admin.numeroArmee.label": "Numéro matricule militaire",
   "hr.form.admin.numeroArmee.placeholder": "Ex. : 12345/A",
+  "hr.form.admin.grade.label": "Grade",
+  "hr.form.admin.grade.placeholder": "Ex. : Lieutenant / Caporal / Sergent-chef...",
   "hr.form.admin.dateEngagement.label": "Date d'engagement",
   "hr.form.admin.typeEngagement.label": "Type d'engagement",
   "hr.form.admin.typeEngagement.placeholder": "Ex. : Direct / Contractuel / Volontaire...",

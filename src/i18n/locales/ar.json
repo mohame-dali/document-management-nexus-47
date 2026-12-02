@@ -1394,6 +1394,8 @@
   "hr.form.admin.numeroUnite.placeholder": "مثال: 104",
   "hr.form.admin.numeroArmee.label": "الرقم العسكري",
   "hr.form.admin.numeroArmee.placeholder": "مثال: 12345/A",
+  "hr.form.admin.grade.label": "الرتبة",
+  "hr.form.admin.grade.placeholder": "مثال: ملازم / عريف / رقيب أول...",
   "hr.form.admin.dateEngagement.label": "تاريخ الانخراط",
   "hr.form.admin.typeEngagement.label": "نوع الانخراط",
   "hr.form.admin.typeEngagement.placeholder": "مثال: مباشر / متعاقد / تطوع...",

@@ -8,6 +8,7 @@ const IncomingDocument = require('../models/IncomingDocument');
 const OutgoingDocument = require('../models/OutgoingDocument');
 const User = require('../models/User');
 const OrganizationSettings = require('../models/OrganizationSettings');
+const RHPromotion = require('../models/rh/RHPromotion');
 const { sanitizeSearchQuery } = require('../utils/regexUtils');
 const { logAuditAction } = require('../utils/auditLogger');
 const {
@@ -56,6 +57,8 @@ exports.createPersonnel = async (req, res, next) => {
       groupeSanguin,
       // Groupe B — Situation administrative
       dateEmissionCin,
+      grade,
+      rank,
       numeroUnite,
       numeroArmee,
       dateEngagement,
@@ -145,6 +148,11 @@ exports.createPersonnel = async (req, res, next) => {
       (typeof fonction === 'string' && fonction.trim()) ||
       '';
 
+    const resolvedGrade =
+      (typeof grade === 'string' && grade.trim()) ||
+      (typeof rank === 'string' && rank.trim()) ||
+      '';
+
     const initialDepartments = Array.isArray(departments) ? [...departments] : [];
     if (activeDepartment) {
       const activeDeptStr = activeDepartment.toString();
@@ -193,6 +201,7 @@ exports.createPersonnel = async (req, res, next) => {
       groupeSanguin: groupeSanguin || '',
       // Groupe B — Situation administrative
       dateEmissionCin: dateEmissionCin || null,
+      grade: resolvedGrade,
       numeroUnite: numeroUnite ? numeroUnite.trim() : '',
       numeroArmee: numeroArmee ? numeroArmee.trim() : '',
       dateEngagement: dateEngagement || null,
@@ -220,6 +229,25 @@ exports.createPersonnel = async (req, res, next) => {
     };
 
     const personnel = await Personnel.create(personnelData);
+
+    // Création automatique de la promotion initiale si une رتبة / grade initial est saisi
+    if (resolvedGrade) {
+      try {
+        await RHPromotion.create({
+          personnelId: personnel._id,
+          gradePrecedent: '',
+          gradeNouveau: resolvedGrade,
+          datePromotion: dateEngagement || dateEmbauche || dateRecrutement || new Date(),
+          reference: '',
+          motif: 'الرتبة الأولية عند التسجيل',
+          observations: '',
+          createdBy: req.user ? (req.user._id || req.user.id) : null,
+          updatedBy: req.user ? (req.user._id || req.user.id) : null
+        });
+      } catch (promoErr) {
+        console.warn('Erreur lors de la création de la promotion initiale:', promoErr.message);
+      }
+    }
 
     // Synchronisation du département vers le User s'il est lié à la création
     if (personnel.userId && personnel.activeDepartment) {
@@ -337,7 +365,7 @@ exports.getPersonnelList = async (req, res, next) => {
     // Projection minimale hors Admin/Director/RH : masquer strictement cin, groupeSanguin, numeroPasseport, personnesAPrevenir et autres PII
     const personnelQuery = Personnel.find(query);
     if (!hasFullHRAccess) {
-      personnelQuery.select('_id nom prenom activeDepartment poste posteActuel');
+      personnelQuery.select('_id nom prenom activeDepartment poste posteActuel grade');
     } else {
       personnelQuery.populate({
         path: 'userId',
@@ -546,6 +574,7 @@ exports.updatePersonnel = async (req, res, next) => {
       'groupeSanguin',
       // Groupe B — Situation administrative
       'dateEmissionCin',
+      'grade',
       'numeroUnite',
       'numeroArmee',
       'dateEngagement',
@@ -586,6 +615,10 @@ exports.updatePersonnel = async (req, res, next) => {
         }
       }
     });
+
+    if (req.body.grade === undefined && typeof req.body.rank === 'string') {
+      personnel.grade = req.body.rank.trim();
+    }
 
     // Tolérer req.body.fonction comme alias et garder poste/posteActuel cohérents
     if (typeof req.body.fonction === 'string') {

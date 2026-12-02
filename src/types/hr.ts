@@ -39,6 +39,8 @@ export interface Personnel {
   photo?: string;
   matricule?: string;
   grade?: string;
+  numeroArmee?: string;
+  arme?: string;
   categorie?: string;
   echelon?: string;
   etatCivil?: string;

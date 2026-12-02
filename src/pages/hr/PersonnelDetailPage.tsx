@@ -180,6 +180,9 @@ export const PersonnelDetailPage: React.FC = () => {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['personnel-full-history', id] });
+      queryClient.invalidateQueries({ queryKey: ['personnel', id] });
+      queryClient.invalidateQueries({ queryKey: ['personnel'] });
+      queryClient.invalidateQueries({ queryKey: ['hr', 'personnel'] });
       toast.success('تم الحذف بنجاح');
       setHistoryItemToDelete(null);
     },
@@ -265,6 +268,21 @@ export const PersonnelDetailPage: React.FC = () => {
             </div>
 
             <div className="text-sm text-slate-600 dark:text-slate-300 flex flex-wrap items-center gap-x-4 gap-y-1">
+              {personnel.grade && (
+                <span>
+                  {isRTL ? 'الرتبة' : 'Grade'}: <strong className="text-slate-900 dark:text-slate-100">{personnel.grade}</strong>
+                </span>
+              )}
+              {personnel.numeroArmee && (
+                <span>
+                  {isRTL ? 'الرقم العسكري' : 'Matricule militaire'}: <strong className="text-slate-900 dark:text-slate-100 font-mono tabular-nums">{personnel.numeroArmee}</strong>
+                </span>
+              )}
+              {personnel.arme && (
+                <span>
+                  {isRTL ? 'السلاح' : 'Arme'}: <strong className="text-slate-900 dark:text-slate-100">{personnel.arme}</strong>
+                </span>
+              )}
               {personnel.matricule && (
                 <span>
                   المعرف الوحيد: <strong className="text-slate-900 dark:text-slate-100 font-mono tabular-nums">{personnel.matricule}</strong>

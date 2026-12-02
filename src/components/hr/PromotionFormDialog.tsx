@@ -83,6 +83,9 @@ export const PromotionFormDialog: React.FC<PromotionFormDialogProps> = ({
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['personnel-full-history', personnelId] });
       queryClient.invalidateQueries({ queryKey: ['personnel-promotions', personnelId] });
+      queryClient.invalidateQueries({ queryKey: ['personnel', personnelId] });
+      queryClient.invalidateQueries({ queryKey: ['personnel'] });
+      queryClient.invalidateQueries({ queryKey: ['hr', 'personnel'] });
       toast.success(isEditing ? 'تم تعديل الترقية بنجاح' : 'تمت إضافة الترقية بنجاح');
       onOpenChange(false);
       if (onSuccess) onSuccess();

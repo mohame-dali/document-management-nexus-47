@@ -4,7 +4,7 @@ import { Personnel } from '@/types/hr';
 import { Department } from '@/types';
 import PersonnelStatusBadge from './PersonnelStatusBadge';
 import PersonnelAvatar from './PersonnelAvatar';
-import { Phone, Mail, Building2, Briefcase, Eye, CheckCircle, Clock } from 'lucide-react';
+import { Phone, Mail, Building2, Briefcase, Eye, CheckCircle, Clock, Shield } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { useDirection } from '@/i18n/useDirection';
 import { useLanguage } from '@/contexts/LanguageProvider';
@@ -91,6 +91,25 @@ export const PersonnelCard: React.FC<PersonnelCardProps> = ({
       </div>
 
       <div className="space-y-2.5 text-sm text-slate-600 dark:text-slate-300 border-t border-slate-100 dark:border-slate-800 pt-3 mb-4">
+        {personnel.grade && (
+          <div className="flex items-center gap-2 flex-wrap">
+            <Shield className="w-4 h-4 text-[#2c5282] dark:text-blue-400 shrink-0" />
+            <span className="font-semibold text-slate-900 dark:text-slate-100">
+              {isRTL ? 'الرتبة:' : 'Grade :'} {personnel.grade}
+            </span>
+            {personnel.numeroArmee && (
+              <span className="text-xs text-slate-600 dark:text-slate-400 font-mono tabular-nums">
+                • {personnel.numeroArmee}
+              </span>
+            )}
+            {personnel.arme && (
+              <span className="text-xs text-slate-600 dark:text-slate-400">
+                • {personnel.arme}
+              </span>
+            )}
+          </div>
+        )}
+
         {personnel.poste && (
           <div className="flex items-center gap-2">
             <Briefcase className="w-4 h-4 text-slate-700 dark:text-slate-300 shrink-0" />

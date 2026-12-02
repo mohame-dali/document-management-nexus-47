@@ -57,6 +57,7 @@ export interface PersonnelExtendedData extends Partial<Personnel> {
   nomGrandPere?: string;
   groupeSanguin?: string;
   dateEmissionCin?: string | Date | null;
+  grade?: string;
   numeroUnite?: string;
   numeroArmee?: string;
   dateEngagement?: string | Date | null;
@@ -169,6 +170,7 @@ export const PersonnelForm: React.FC<PersonnelFormProps> = ({
       ? new Date(initialData.dateEmissionCin).toISOString().split('T')[0]
       : ''
   );
+  const [grade, setGrade] = useState(initialData?.grade || '');
   const [numeroUnite, setNumeroUnite] = useState(initialData?.numeroUnite || '');
   const [numeroArmee, setNumeroArmee] = useState(initialData?.numeroArmee || '');
   const [dateEngagement, setDateEngagement] = useState(
@@ -277,6 +279,7 @@ export const PersonnelForm: React.FC<PersonnelFormProps> = ({
           ? new Date(initialData.dateEmissionCin).toISOString().split('T')[0]
           : ''
       );
+      setGrade(initialData.grade || '');
       setNumeroUnite(initialData.numeroUnite || '');
       setNumeroArmee(initialData.numeroArmee || '');
       setDateEngagement(
@@ -538,6 +541,7 @@ export const PersonnelForm: React.FC<PersonnelFormProps> = ({
 
       // Groupe B — Situation administrative
       dateEmissionCin: dateEmissionCin ? new Date(dateEmissionCin).toISOString() : null,
+      grade: grade.trim(),
       numeroUnite: numeroUnite.trim(),
       numeroArmee: numeroArmee.trim(),
       dateEngagement: dateEngagement ? new Date(dateEngagement).toISOString() : null,
@@ -723,6 +727,8 @@ export const PersonnelForm: React.FC<PersonnelFormProps> = ({
             setNumeroUnite={setNumeroUnite}
             numeroArmee={numeroArmee}
             setNumeroArmee={setNumeroArmee}
+            grade={grade}
+            setGrade={setGrade}
             dateEngagement={dateEngagement}
             setDateEngagement={setDateEngagement}
             typeEngagement={typeEngagement}
