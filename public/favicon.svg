@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" fill="none">
+  <defs>
+    <linearGradient id="dmsBg" x1="6" y1="4" x2="58" y2="60" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#1a202c" />
+      <stop offset="100%" stop-color="#2c5282" />
+    </linearGradient>
+    <linearGradient id="dmsBadge" x1="34" y1="34" x2="56" y2="56" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#10b981" />
+      <stop offset="100%" stop-color="#059669" />
+    </linearGradient>
+  </defs>
+
+  <!-- Rounded app badge matching sidebar dark slate/blue theme -->
+  <rect x="2" y="2" width="60" height="60" rx="14" fill="url(#dmsBg)" stroke="#3b6ca8" stroke-width="1.5" />
+
+  <!-- Crisp document sheet with folded corner -->
+  <path
+    d="M18 12H36.5L46 21.5V48C46 49.6569 44.6569 51 43 51H18C16.3431 51 15 49.6569 15 48V15C15 13.3431 16.3431 12 18 12Z"
+    fill="#ffffff"
+  />
+  <path
+    d="M36.5 12V19.5C36.5 20.6046 37.3954 21.5 38.5 21.5H46L36.5 12Z"
+    fill="#90cdf4"
+  />
+
+  <!-- Clean document lines -->
+  <rect x="20.5" y="22.5" width="12" height="3" rx="1.5" fill="#2c5282" />
+  <rect x="20.5" y="29" width="19" height="3" rx="1.5" fill="#64748b" />
+  <rect x="20.5" y="35.5" width="14" height="3" rx="1.5" fill="#94a3b8" />
+
+  <!-- Emerald verification checkmark badge -->
+  <circle cx="45" cy="45" r="12.5" fill="url(#dmsBadge)" stroke="#1e3a5f" stroke-width="2.5" />
+  <path
+    d="M39.5 45.2L43.2 48.9L50.8 41.3"
+    stroke="#ffffff"
+    stroke-width="3.2"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+  />
+</svg>
