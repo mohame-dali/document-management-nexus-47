@@ -136,6 +136,9 @@ outgoingDocumentSchema.post('save', function (doc) {
         console.log(`[RAG Auto-Index] 🗑️ Outgoing #${doc._id} supprimé de l'index (soft-delete)`);
         return;
       }
+      if (doc.ocrStatus === 'pending' || doc.ocrStatus === 'processing') {
+        return;
+      }
       const result = await indexDocument(doc, 'outgoing');
       if (result && result.success) {
         await doc.constructor.updateOne(
@@ -183,6 +186,9 @@ outgoingDocumentSchema.post('findOneAndUpdate', function (doc) {
           { $set: { isIndexed: false, indexError: null } }
         );
         console.log(`[RAG Auto-Index] 🗑️ Outgoing #${doc._id} retiré après update soft-delete`);
+        return;
+      }
+      if (doc.ocrStatus === 'pending' || doc.ocrStatus === 'processing') {
         return;
       }
       const result = await indexDocument(doc, 'outgoing');

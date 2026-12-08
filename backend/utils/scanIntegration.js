@@ -102,22 +102,41 @@ function launchBackgroundOcr({ scanId, filePath, documentType = 'temp', language
         `[Scanner Async OCR] ✅ OCR terminé (scanId=${scanId}, chars=${ocrText.length})`
       );
 
-      // ASYNC OCR FIX: If the user already saved the document while OCR was running, persist OCR text to MongoDB
+      // ASYNC OCR FIX: If the user already saved the document while OCR was running, persist OCR text to MongoDB and enqueue semantic indexing
       if (latestJob?.targetDocumentId && latestJob?.targetDocumentType) {
         const Model = getDocumentModelByType(latestJob.targetDocumentType);
         if (Model) {
           try {
-            await Model.findByIdAndUpdate(
-              latestJob.targetDocumentId,
-              {
-                ocrText,
-                ocrStatus: 'completed',
-                ocrError: null,
-              },
-              { new: true }
-            );
+            const existingDoc = await Model.findById(latestJob.targetDocumentId)
+              .select('currentVersion versions')
+              .lean();
+            const updateFields = {
+              ocrText,
+              ocrStatus: 'completed',
+              ocrError: null,
+            };
+            if (Array.isArray(existingDoc?.versions) && existingDoc.versions.length > 0) {
+              const targetVer =
+                Number(existingDoc.currentVersion) ||
+                existingDoc.versions[existingDoc.versions.length - 1]?.version;
+              const idx = existingDoc.versions.findIndex((v) => Number(v?.version) === targetVer);
+              const resolvedIdx = idx >= 0 ? idx : existingDoc.versions.length - 1;
+              if (resolvedIdx >= 0) {
+                updateFields[`versions.${resolvedIdx}.ocrText`] = ocrText;
+                updateFields[`versions.${resolvedIdx}.ocrStatus`] = 'completed';
+                updateFields[`versions.${resolvedIdx}.ocrError`] = null;
+              }
+            }
+            await Model.updateOne({ _id: latestJob.targetDocumentId }, { $set: updateFields });
+            const { enqueueDocumentProcessing } = require('../services/documentProcessingQueue');
+            enqueueDocumentProcessing({
+              docType: latestJob.targetDocumentType,
+              documentId: latestJob.targetDocumentId,
+              forceIndex: true,
+              reason: 'scan-ocr-complete',
+            });
             console.log(
-              `[Scanner Async OCR] ✅ Document ${latestJob.targetDocumentType}#${latestJob.targetDocumentId} mis à jour avec le texte OCR`
+              `[Scanner Async OCR] ✅ Document ${latestJob.targetDocumentType}#${latestJob.targetDocumentId} mis à jour avec le texte OCR et mis en file d'indexation`
             );
           } catch (dbErr) {
             console.error(

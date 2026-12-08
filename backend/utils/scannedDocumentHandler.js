@@ -39,6 +39,8 @@ exports.handleScannedDocument = async (
   // ASYNC OCR FIX: Inherit completed or in-progress OCR state from active scan job when available
   let ocrStatus = ocrText ? 'completed' : 'pending';
   let ocrError = null;
+  let needsBackgroundOcr = false;
+  const runSyncOcr = options?.syncOcr === true;
 
   if (!ocrText && activeJob) {
     if (activeJob.ocrStatus === 'completed' && activeJob.ocrText) {
@@ -77,26 +79,28 @@ exports.handleScannedDocument = async (
         finalDocumentPath = providedScannedDocumentPath;
         absoluteFilePath = fullPath;
 
-        // ASYNC OCR FIX: Skip synchronous OCR if background OCR is already running/completed on the scan job
+        // ASYNC OCR FIX: Defer PDF OCR to background queue unless syncOcr is explicitly requested
         if (!ocrText && ocrStatus !== 'processing' && ocrStatus !== 'failed' && path.extname(fullPath).toLowerCase() === '.pdf') {
-          try {
-            console.log('Extracting Arabic OCR text from existing file:', fullPath);
-            ocrText = await extractTextFromPDF(fullPath, ocrLanguages);
-            ocrStatus = 'completed';
-            console.log('Enhanced Arabic OCR extraction completed successfully');
-
-            if (ocrText) {
-              const arabicCharCount = (ocrText.match(/[\u0600-\u06FF]/g) || []).length;
-              console.log(`Arabic OCR result: ${ocrText.length} total chars, ${arabicCharCount} Arabic chars`);
+          if (runSyncOcr) {
+            try {
+              console.log('Extracting Arabic OCR text from existing file:', fullPath);
+              ocrText = await extractTextFromPDF(fullPath, ocrLanguages);
+              ocrStatus = 'completed';
+              console.log('Enhanced Arabic OCR extraction completed successfully');
+            } catch (ocrErr) {
+              ocrStatus = 'failed';
+              ocrError = ocrErr.message;
+              console.error('Arabic OCR processing failed for existing scanned document:', ocrErr);
             }
-          } catch (ocrErr) {
-            ocrStatus = 'failed';
-            ocrError = ocrErr.message;
-            console.error('Arabic OCR processing failed for existing scanned document:', ocrErr);
+          } else {
+            ocrStatus = 'pending';
+            needsBackgroundOcr = true;
           }
+        } else if (path.extname(fullPath).toLowerCase() !== '.pdf' && ocrStatus === 'pending') {
+          ocrStatus = 'completed';
         }
 
-        return { finalDocumentPath, absoluteFilePath, copiedToDisk: false, ocrText, ocrStatus, ocrError };
+        return { finalDocumentPath, absoluteFilePath, copiedToDisk: false, ocrText, ocrStatus, ocrError, needsBackgroundOcr };
       }
     }
 
@@ -185,7 +189,7 @@ exports.handleScannedDocument = async (
           statusManager.updateJob(scanId, { finalFilePath: newFilePath });
         }
 
-        // ASYNC OCR FIX: Do NOT block document creation with synchronous OCR when background OCR is active on scanId
+        // ASYNC OCR FIX: Do NOT block document creation with synchronous OCR
         if (ocrStatus === 'processing' && activeJob?.ocrInProgress) {
           console.log(`[ASYNC OCR] Conservation de l'OCR en arrière-plan pour scanId=${scanId}`);
         } else if (
@@ -194,22 +198,21 @@ exports.handleScannedDocument = async (
           ocrStatus !== 'failed' &&
           path.extname(newFilePath).toLowerCase() === '.pdf'
         ) {
-          try {
-            console.log('Extracting Arabic OCR text from:', newFilePath);
-            ocrText = await extractTextFromPDF(newFilePath, ocrLanguages);
-            ocrStatus = 'completed';
-            console.log('Enhanced Arabic OCR extraction completed successfully');
-
-            if (ocrText) {
-              const arabicCharCount = (ocrText.match(/[\u0600-\u06FF]/g) || []).length;
-              const totalCharCount = ocrText.replace(/\s/g, '').length;
-              console.log(`Arabic OCR extracted: ${ocrText.length} total chars, ${arabicCharCount} Arabic chars, ${totalCharCount} non-space chars`);
-              console.log('First 100 characters of Arabic OCR:', ocrText.substring(0, 100));
+          if (runSyncOcr) {
+            try {
+              console.log('Extracting Arabic OCR text from:', newFilePath);
+              ocrText = await extractTextFromPDF(newFilePath, ocrLanguages);
+              ocrStatus = 'completed';
+              console.log('Enhanced Arabic OCR extraction completed successfully');
+            } catch (ocrErr) {
+              ocrStatus = 'failed';
+              ocrError = ocrErr.message;
+              console.error('Enhanced Arabic OCR processing failed for scanned document:', ocrErr);
             }
-          } catch (ocrErr) {
-            ocrStatus = 'failed';
-            ocrError = ocrErr.message;
-            console.error('Enhanced Arabic OCR processing failed for scanned document:', ocrErr);
+          } else {
+            ocrStatus = 'pending';
+            needsBackgroundOcr = true;
+            console.log(`[ASYNC OCR] Extraction différée en file d'attente pour ${finalDocumentPath}`);
           }
         } else if (path.extname(newFilePath).toLowerCase() !== '.pdf' && ocrStatus === 'pending') {
           ocrStatus = 'completed';
@@ -247,5 +250,5 @@ exports.handleScannedDocument = async (
   console.log('Returning final document path:', finalDocumentPath);
   console.log('Returning Arabic OCR text length:', ocrText ? ocrText.length : 0);
 
-  return { finalDocumentPath, absoluteFilePath, copiedToDisk, ocrText, ocrStatus, ocrError };
+  return { finalDocumentPath, absoluteFilePath, copiedToDisk, ocrText, ocrStatus, ocrError, needsBackgroundOcr };
 };

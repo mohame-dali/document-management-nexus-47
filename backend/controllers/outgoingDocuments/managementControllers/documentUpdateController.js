@@ -9,6 +9,7 @@ const { handleScannedDocument } = require('../../../utils/scannedDocumentHandler
 const { getDocumentPath, createYearFolder, resolveCourrierFilePath } = require('../../../utils/documentHelper');
 const { isSameDocumentPath, prepareNextVersionState, appendNewVersion } = require('../../../utils/documentVersionHelper');
 const { computeFileSha256 } = require('../../../utils/fileSecurity');
+const { enqueueDocumentProcessing } = require('../../../services/documentProcessingQueue');
 const fs = require('fs');
 
 function cleanupFileOnRollback(filePath) {
@@ -254,6 +255,9 @@ exports.updateOutgoingDocument = async (req, res, next) => {
       !isSameDocumentPath(scannedDocumentPath, document.scannedDocument)
     );
 
+    let hasNewFileAttached = false;
+    let needsBackgroundOcr = false;
+
     if (req.file || hasNewScannedPath) {
       // Get year and serial number from document or updated data
       const docYear = updateData.year || document.year;
@@ -278,6 +282,7 @@ exports.updateOutgoingDocument = async (req, res, next) => {
         docOcrText = result.ocrText;
         docOcrStatus = result.ocrStatus || (docOcrText ? 'completed' : null);
         docOcrError = result.ocrError || null;
+        needsBackgroundOcr = Boolean(result.needsBackgroundOcr) && !docOcrText;
       } else if (hasNewScannedPath) {
         // Handle scanned document with next version suffix
         const result = await handleScannedDocument(
@@ -296,9 +301,11 @@ exports.updateOutgoingDocument = async (req, res, next) => {
         docOcrText = result.ocrText || ocrText;
         docOcrStatus = result.ocrStatus || (docOcrText ? 'completed' : null);
         docOcrError = result.ocrError || null;
+        needsBackgroundOcr = Boolean(result.needsBackgroundOcr) && !docOcrText;
       }
 
       if (documentPath) {
+        hasNewFileAttached = true;
         let sha256 = null;
         let fileSize = null;
         try {
@@ -321,13 +328,11 @@ exports.updateOutgoingDocument = async (req, res, next) => {
         updateData.scannedDocument = documentPath;
         updateData.currentVersion = versionState.currentVersion;
         updateData.versions = versionState.versions;
-        if (docOcrText) {
-          updateData.ocrText = docOcrText;
-        }
-        if (docOcrStatus) {
-          updateData.ocrStatus = docOcrStatus;
-          updateData.ocrError = docOcrError;
-        }
+        updateData.ocrText = docOcrText || null;
+        updateData.ocrStatus = docOcrStatus;
+        updateData.ocrError = docOcrError;
+        updateData.isIndexed = false;
+        updateData.indexError = null;
       }
     }
 
@@ -348,6 +353,7 @@ exports.updateOutgoingDocument = async (req, res, next) => {
 
     // ASYNC OCR FIX: Link updated document to background OCR job if still running
     const updateScanId = req.body.scanId ? String(req.body.scanId).trim() : '';
+    let scanOcrInProgress = false;
     if (updateScanId) {
       const scannerService = require('../../../utils/scanner');
       const statusManager = scannerService.getStatusManager();
@@ -362,12 +368,23 @@ exports.updateOutgoingDocument = async (req, res, next) => {
             .populate('reference')
             .populate('createdBy', 'username');
         } else if (job.ocrInProgress || job.ocrStatus === 'processing') {
+          scanOcrInProgress = true;
           statusManager.attachDocumentToJob(updateScanId, {
             targetDocumentId: document._id,
             targetDocumentType: 'outgoing',
           });
         }
       }
+    }
+
+    if (!scanOcrInProgress && hasNewFileAttached && document.scannedDocument) {
+      enqueueDocumentProcessing({
+        docType: 'outgoing',
+        documentId: document._id,
+        forceOcr: needsBackgroundOcr || !document.ocrText,
+        forceIndex: true,
+        reason: 'update-file',
+      });
     }
 
     // Update the incoming document references if referenceId was provided

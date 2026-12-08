@@ -37,9 +37,11 @@ function buildIndexingInfo(doc, semanticRecord = null) {
   const lastIndexedAt = semanticRecord?.indexedAt || doc?.lastIndexAttempt || null;
 
   let overallStatus = 'pending';
-  if (ocrStatus === 'failed' || (Boolean(indexError) && !ragIndexed)) {
+  if (ocrStatus === 'processing' || ocrStatus === 'pending') {
+    overallStatus = 'pending';
+  } else if (ocrStatus === 'failed' || (Boolean(indexError) && !ragIndexed)) {
     overallStatus = 'failed';
-  } else if (ragIndexed && ocrStatus !== 'processing' && ocrStatus !== 'pending') {
+  } else if (ragIndexed) {
     overallStatus = 'indexed';
   }
 
@@ -275,17 +277,30 @@ async function reindexDocumentRecord({
     nextIndexError = idxErr?.message || 'Échec de l’indexation sémantique.';
   }
 
+  const updateSet = {
+    ocrText: nextOcrText,
+    ocrStatus: nextOcrStatus,
+    ocrError: nextOcrError,
+    isIndexed: nextIsIndexed,
+    indexError: nextIndexError,
+    lastIndexAttempt: new Date(),
+  };
+
+  if (Array.isArray(doc.versions) && doc.versions.length > 0) {
+    const targetVer = Number(doc.currentVersion) || doc.versions[doc.versions.length - 1]?.version;
+    const idx = doc.versions.findIndex((v) => Number(v?.version) === targetVer);
+    const resolvedIdx = idx >= 0 ? idx : doc.versions.length - 1;
+    if (resolvedIdx >= 0) {
+      updateSet[`versions.${resolvedIdx}.ocrText`] = nextOcrText;
+      updateSet[`versions.${resolvedIdx}.ocrStatus`] = nextOcrStatus;
+      updateSet[`versions.${resolvedIdx}.ocrError`] = nextOcrError;
+    }
+  }
+
   await Model.updateOne(
     { _id: doc._id },
     {
-      $set: {
-        ocrText: nextOcrText,
-        ocrStatus: nextOcrStatus,
-        ocrError: nextOcrError,
-        isIndexed: nextIsIndexed,
-        indexError: nextIndexError,
-        lastIndexAttempt: new Date(),
-      },
+      $set: updateSet,
       $inc: { indexAttempts: 1 },
     }
   );

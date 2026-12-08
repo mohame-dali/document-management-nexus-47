@@ -30,7 +30,8 @@ import {
   FileSearch,
   ExternalLink,
   Maximize2,
-  Minimize2
+  Minimize2,
+  Loader2
 } from 'lucide-react';
 
 import { Button } from '@/components/ui/button';
@@ -142,6 +143,25 @@ const ViewOutgoingDocument: React.FC = () => {
     queryKey: ['outgoingDocument', id],
     queryFn: () => getOutgoingDocument(id!),
     enabled: Boolean(id),
+    refetchInterval: (query) => {
+      const doc = query.state.data;
+      if (!doc) return false;
+      const ocrStatus = doc.indexingInfo?.ocrStatus ?? doc.ocrStatus;
+      if (ocrStatus === 'pending' || ocrStatus === 'processing') {
+        return 2500;
+      }
+      const hasScannedFile = Boolean(doc.scannedDocument && doc.scannedDocument.trim());
+      const hasError = Boolean(
+        doc.indexingInfo?.ocrError ||
+          doc.ocrError ||
+          doc.indexingInfo?.indexError ||
+          doc.indexError
+      );
+      if (hasScannedFile && doc.indexingInfo?.overallStatus === 'pending' && !hasError) {
+        return 2500;
+      }
+      return false;
+    },
   });
 
   // 2. Fetch reference incoming document (if linked and not soft-deleted)
@@ -1314,7 +1334,24 @@ const ViewOutgoingDocument: React.FC = () => {
             )}
           </div>
 
-          {/* Card 6: OCR Extracted Text & Assistant IA (if present) */}
+          {/* Card 6: OCR Extracted Text & Assistant IA (or live background extraction status) */}
+          {!document.ocrText &&
+            (document.ocrStatus === 'pending' || document.ocrStatus === 'processing') && (
+              <div className="bg-amber-50/70 dark:bg-amber-950/30 border border-amber-200/80 dark:border-amber-800/60 rounded-xl shadow-xs p-4 flex items-center gap-3">
+                <Loader2 className="h-5 w-5 text-amber-600 dark:text-amber-400 animate-spin shrink-0" />
+                <div className="space-y-0.5">
+                  <p className="text-sm font-bold text-amber-900 dark:text-amber-200">
+                    {isFr ? 'Extraction et indexation en cours...' : 'قيد الاستخراج والفهرسة'}
+                  </p>
+                  <p className="text-xs text-amber-800/80 dark:text-amber-300/80">
+                    {isFr
+                      ? 'Le texte OCR apparaîtra automatiquement dès la fin du traitement en arrière-plan.'
+                      : 'يتم استخراج النص وفهرسة الوثيقة تلقائياً في الخلفية وسيتم تحديث الصفحة فور الانتهاء.'}
+                  </p>
+                </div>
+              </div>
+            )}
+
           {document.ocrText && (
             <div className="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-xl shadow-xs p-5 space-y-3.5">
               <div className="flex items-center justify-between gap-2 pb-3 border-b border-slate-200/80 dark:border-slate-800">

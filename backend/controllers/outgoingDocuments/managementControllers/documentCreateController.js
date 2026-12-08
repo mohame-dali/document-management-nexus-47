@@ -8,6 +8,7 @@ const { handleUploadedFile } = require('../../../utils/fileUploadHandler');
 const { handleScannedDocument } = require('../../../utils/scannedDocumentHandler');
 const { buildInitialVersionState } = require('../../../utils/documentVersionHelper');
 const { computeFileSha256 } = require('../../../utils/fileSecurity');
+const { enqueueDocumentProcessing } = require('../../../services/documentProcessingQueue');
 const fs = require('fs');
 
 function cleanupFileOnRollback(filePath) {
@@ -78,6 +79,7 @@ exports.createOutgoingDocument = async (req, res, next) => {
     let ocrText = providedOcrText || null;
     let ocrStatus = ocrText ? 'completed' : null;
     let ocrError = null;
+    let needsBackgroundOcr = false;
     const scanId = req.body.scanId ? String(req.body.scanId).trim() : '';
     
     if (req.file) {
@@ -88,6 +90,7 @@ exports.createOutgoingDocument = async (req, res, next) => {
       ocrText = result.ocrText || ocrText;
       ocrStatus = result.ocrStatus || (ocrText ? 'completed' : null);
       ocrError = result.ocrError || null;
+      needsBackgroundOcr = Boolean(result.needsBackgroundOcr) && !ocrText;
       console.log('Handled uploaded file, path:', finalDocumentPath);
     } else if (providedScannedDocumentPath) {
       // Handle scanned document
@@ -108,6 +111,7 @@ exports.createOutgoingDocument = async (req, res, next) => {
       ocrText = result.ocrText || ocrText;
       ocrStatus = result.ocrStatus || (ocrText ? 'completed' : null);
       ocrError = result.ocrError || null;
+      needsBackgroundOcr = Boolean(result.needsBackgroundOcr) && !ocrText;
       console.log('Handled scanned document, path:', finalDocumentPath);
     }
 
@@ -186,6 +190,7 @@ exports.createOutgoingDocument = async (req, res, next) => {
     documentSaved = true;
 
     // ASYNC OCR FIX: Link newly created document to active scanId so background OCR persists ocrText to DB when finished
+    let scanOcrInProgress = false;
     if (scanId) {
       const scannerService = require('../../../utils/scanner');
       const statusManager = scannerService.getStatusManager();
@@ -198,12 +203,24 @@ exports.createOutgoingDocument = async (req, res, next) => {
             { new: true }
           );
         } else if (job.ocrInProgress || job.ocrStatus === 'processing') {
+          scanOcrInProgress = true;
           statusManager.attachDocumentToJob(scanId, {
             targetDocumentId: document._id,
             targetDocumentType: 'outgoing',
           });
         }
       }
+    }
+
+    // Automatically enqueue non-blocking background OCR + indexing when a file/PDF is attached
+    if (!scanOcrInProgress && document.scannedDocument && (needsBackgroundOcr || document.ocrStatus === 'pending' || !document.ocrText)) {
+      enqueueDocumentProcessing({
+        docType: 'outgoing',
+        documentId: document._id,
+        forceOcr: !document.ocrText,
+        forceIndex: true,
+        reason: 'create',
+      });
     }
 
     // Update the incoming document if reference was set

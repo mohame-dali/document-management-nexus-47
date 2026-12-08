@@ -40,9 +40,11 @@ function deriveIndexingInfo(
   const indexError = doc.indexError || null;
 
   let overallStatus: 'indexed' | 'pending' | 'failed' = 'pending';
-  if (ocrStatus === 'failed' || (Boolean(indexError) && !ragIndexed)) {
+  if (ocrStatus === 'processing' || ocrStatus === 'pending') {
+    overallStatus = 'pending';
+  } else if (ocrStatus === 'failed' || (Boolean(indexError) && !ragIndexed)) {
     overallStatus = 'failed';
-  } else if (ragIndexed && ocrStatus !== 'processing' && ocrStatus !== 'pending') {
+  } else if (ragIndexed) {
     overallStatus = 'indexed';
   }
 
@@ -120,26 +122,34 @@ export const DocumentIndexingStatusBar: React.FC<DocumentIndexingStatusBarProps>
     },
   });
 
+  const isRunning =
+    info.overallStatus === 'pending' &&
+    (info.ocrStatus === 'pending' || info.ocrStatus === 'processing' || info.hasScannedFile);
+
   const statusConfig =
     info.overallStatus === 'indexed'
       ? {
-          label: isFr ? 'Indexé (OCR / Recherche)' : 'مفهرس (OCR والبحث الدلالي)',
+          label: isFr ? 'Terminé (Indexé)' : 'مكتمل',
           badgeClass:
             'bg-emerald-50/90 dark:bg-emerald-950/50 text-emerald-800 dark:text-emerald-200 border-emerald-200/80 dark:border-emerald-800/60',
           icon: <CheckCircle2 className="h-3.5 w-3.5 text-emerald-600 dark:text-emerald-400 shrink-0" />,
         }
       : info.overallStatus === 'failed'
       ? {
-          label: isFr ? 'Échec OCR / Indexation' : 'فشل الاستخراج أو الفهرسة',
+          label: isFr ? 'Échec' : 'فشل',
           badgeClass:
             'bg-red-50/90 dark:bg-red-950/50 text-red-800 dark:text-red-200 border-red-200/80 dark:border-red-800/60',
           icon: <AlertTriangle className="h-3.5 w-3.5 text-red-600 dark:text-red-400 shrink-0" />,
         }
       : {
-          label: isFr ? 'Indexation en attente' : 'في انتظار الفهرسة',
+          label: isFr ? 'Extraction et indexation en cours...' : 'قيد الاستخراج والفهرسة',
           badgeClass:
             'bg-amber-50/90 dark:bg-amber-950/50 text-amber-900 dark:text-amber-200 border-amber-300/80 dark:border-amber-800/60',
-          icon: <Clock className="h-3.5 w-3.5 text-amber-600 dark:text-amber-400 shrink-0" />,
+          icon: isRunning ? (
+            <Loader2 className="h-3.5 w-3.5 text-amber-600 dark:text-amber-400 animate-spin shrink-0" />
+          ) : (
+            <Clock className="h-3.5 w-3.5 text-amber-600 dark:text-amber-400 shrink-0" />
+          ),
         };
 
   const errorDetail = info.ocrError || info.indexError;

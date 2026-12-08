@@ -69,13 +69,17 @@ exports.handleUploadedFile = async (file, serialNumber, finalFolderPath, documen
 
   console.log('Generated relative path for database:', finalDocumentPath);
 
-  // Extract text from PDF using enhanced Arabic OCR
+  // Defer PDF OCR extraction to background worker by default so HTTP uploads return immediately
   let ocrText = null;
   let ocrError = null;
   const fileExt = path.extname(newFilename).toLowerCase();
-  let ocrStatus = fileExt === '.pdf' ? 'pending' : 'completed';
+  const isPdfFile = fileExt === '.pdf';
+  const runSyncOcr = options?.syncOcr === true;
+  let ocrStatus = isPdfFile ? 'pending' : 'completed';
+  let needsBackgroundOcr = isPdfFile;
 
-  if (fileExt === '.pdf') {
+  if (isPdfFile && runSyncOcr) {
+    needsBackgroundOcr = false;
     try {
       console.log('Extracting Arabic OCR text from uploaded file:', newFilePath);
       ocrText = await extractTextFromPDF(newFilePath, 'ara+fra+eng');
@@ -83,20 +87,18 @@ exports.handleUploadedFile = async (file, serialNumber, finalFolderPath, documen
       ocrError = null;
       console.log('Enhanced Arabic OCR extraction completed successfully');
 
-      // Log Arabic OCR results for debugging
       if (ocrText) {
         const arabicCharCount = (ocrText.match(/[\u0600-\u06FF]/g) || []).length;
         const totalCharCount = ocrText.replace(/\s/g, '').length;
         console.log(`Arabic OCR from upload: ${ocrText.length} total chars, ${arabicCharCount} Arabic chars, ${totalCharCount} non-space chars`);
-
-        // Log first 100 characters for debugging
-        console.log('First 100 characters of Arabic OCR from upload:', ocrText.substring(0, 100));
       }
     } catch (ocrErr) {
       ocrStatus = 'failed';
       ocrError = ocrErr?.message || 'Erreur lors de l’extraction OCR.';
       console.error('Enhanced Arabic OCR processing failed:', ocrErr);
     }
+  } else if (isPdfFile) {
+    console.log('Deferring PDF OCR extraction to background queue for:', finalDocumentPath);
   }
 
   return {
@@ -105,5 +107,6 @@ exports.handleUploadedFile = async (file, serialNumber, finalFolderPath, documen
     ocrText,
     ocrStatus,
     ocrError,
+    needsBackgroundOcr,
   };
 };
