@@ -46,7 +46,9 @@ const AuditLogSchema = new mongoose.Schema({
       'documents_batch_moved',
       'backup_policy_update',
       'backup_create',
-      'admin_collection_export'
+      'admin_collection_export',
+      'admin_documents_json_import',
+      'admin_courrier_pdfs_upload'
     ]
   },
   entityType: {

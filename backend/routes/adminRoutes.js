@@ -6,6 +6,11 @@ const {
   getAdminSystemHealth,
   exportAdminCollection,
 } = require('../controllers/dashboardController');
+const {
+  importDocumentsJson,
+  uploadCourrierPdfs,
+  uploadArchivePdfsMiddleware,
+} = require('../controllers/adminArchiveImportController');
 
 /**
  * POST /api/admin/reindex-failed
@@ -66,5 +71,25 @@ router.get('/system-health', protect, authorize('Admin'), getAdminSystemHealth);
  * @access Private/Admin
  */
 router.get('/collections/:name/export', protect, authorize('Admin'), exportAdminCollection);
+
+/**
+ * POST /api/admin/import-documents-json
+ * Import JSON d'archives (incomingdocuments / outgoingdocuments) avec journalisation AuditLog
+ * @access Private/Admin
+ */
+router.post('/import-documents-json', protect, authorize('Admin'), importDocumentsJson);
+
+/**
+ * POST /api/admin/upload-courrier-pdfs
+ * Import en lot de fichiers PDF par année vers courrier/<année>/<Incoming-Doc|Outgoing-Doc>/
+ * @access Private/Admin
+ */
+router.post(
+  '/upload-courrier-pdfs',
+  protect,
+  authorize('Admin'),
+  uploadArchivePdfsMiddleware,
+  uploadCourrierPdfs
+);
 
 module.exports = router;

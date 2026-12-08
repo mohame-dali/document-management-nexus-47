@@ -5,6 +5,7 @@ import {
   Bell,
   Building2,
   Database,
+  FolderUp,
   LogOut,
   MessageCircle,
   Save,
@@ -44,12 +45,14 @@ import ScannerWorkstationSettings from '@/components/scanner/ScannerWorkstationS
 import OrganizationIdentityPanel from '@/components/settings/OrganizationIdentityPanel';
 import BackupManagementPanel from '@/components/settings/BackupManagementPanel';
 import MessageRetentionPanel from '@/components/settings/MessageRetentionPanel';
+import ArchiveImportPanel from '@/components/settings/ArchiveImportPanel';
 
 type SettingsSectionId =
   | 'organization'
   | 'scanner'
   | 'preferences'
   | 'backup'
+  | 'archiveImport'
   | 'retention'
   | 'notifications';
 
@@ -58,6 +61,7 @@ const VALID_SECTIONS = new Set<SettingsSectionId>([
   'scanner',
   'preferences',
   'backup',
+  'archiveImport',
   'retention',
   'notifications',
 ]);
@@ -65,6 +69,7 @@ const VALID_SECTIONS = new Set<SettingsSectionId>([
 function normalizeTabParam(rawTab: string | null): SettingsSectionId {
   if (!rawTab) return 'organization';
   if (rawTab === 'security') return 'preferences';
+  if (rawTab === 'archive-import') return 'archiveImport';
   if (VALID_SECTIONS.has(rawTab as SettingsSectionId)) {
     return rawTab as SettingsSectionId;
   }
@@ -94,13 +99,18 @@ const SettingsPage: React.FC = () => {
     normalizeTabParam(rawTabParam)
   );
 
+  const isAdminOnly = currentUser?.role === 'Admin';
+  const canManageOrg =
+    currentUser?.role === 'Admin' || currentUser?.role === 'Director';
+
   useEffect(() => {
     if (rawTabParam === 'profile') return;
     const normalized = normalizeTabParam(rawTabParam);
-    if (normalized !== activeSection) {
-      setActiveSection(normalized);
+    const effective = normalized === 'archiveImport' && !isAdminOnly ? 'scanner' : normalized;
+    if (effective !== activeSection) {
+      setActiveSection(effective);
     }
-  }, [rawTabParam, activeSection]);
+  }, [rawTabParam, activeSection, isAdminOnly]);
 
   const handleSectionChange = (nextSection: SettingsSectionId) => {
     setActiveSection(nextSection);
@@ -170,9 +180,6 @@ const SettingsPage: React.FC = () => {
   const [dailyDigest, setDailyDigest] = useState(
     () => localStorage.getItem('pref_daily_digest') === 'true'
   );
-
-  const canManageOrg =
-    currentUser?.role === 'Admin' || currentUser?.role === 'Director';
 
   const handleSavePreferencesAndSecurity = async () => {
     localStorage.setItem('pref_table_density', tableDensity);
@@ -279,6 +286,15 @@ const SettingsPage: React.FC = () => {
           label: isRTL ? 'النسخ الاحتياطي' : 'Sauvegardes',
           icon: Database,
         },
+        ...(isAdminOnly
+          ? [
+              {
+                id: 'archiveImport' as SettingsSectionId,
+                label: isRTL ? 'استيراد الأرشيف' : "Import d'archives",
+                icon: FolderUp,
+              },
+            ]
+          : []),
         {
           id: 'retention',
           label: isRTL ? 'حفظ الرسائل' : 'Rétention des messages',
@@ -587,6 +603,8 @@ const SettingsPage: React.FC = () => {
           )}
 
           {activeSection === 'backup' && <BackupManagementPanel />}
+
+          {activeSection === 'archiveImport' && isAdminOnly && <ArchiveImportPanel />}
 
           {activeSection === 'retention' && (
             <MessageRetentionPanel onOpenBackup={() => handleSectionChange('backup')} />

@@ -103,6 +103,9 @@ const ACTION_DEFINITIONS: AuditActionMeta[] = [
   { value: 'documents_batch_moved', labelAr: 'نقل جماعي للمستندات', labelFr: 'Déplacement groupé de documents', tone: 'info', icon: 'folder' },
   { value: 'backup_policy_update', labelAr: 'تحديث سياسة النسخ الاحتياطي', labelFr: 'Mise à jour politique de sauvegarde', tone: 'warning', icon: 'sliders' },
   { value: 'backup_create', labelAr: 'إنشاء نسخة احتياطية', labelFr: 'Création de sauvegarde', tone: 'success', icon: 'database' },
+  { value: 'admin_collection_export', labelAr: 'تصدير بيانات النظام', labelFr: 'Export de collection JSON', tone: 'info', icon: 'database' },
+  { value: 'admin_documents_json_import', labelAr: 'استيراد أرشيف JSON', labelFr: 'Import d’archives JSON', tone: 'success', icon: 'database' },
+  { value: 'admin_courrier_pdfs_upload', labelAr: 'رفع دفعة ملفات PDF للأرشيف', labelFr: 'Import en lot de PDF d’archives', tone: 'success', icon: 'plus' },
 
   { value: 'REINDEX', labelAr: 'إعادة فهرسة البحث', labelFr: 'Réindexation de recherche', tone: 'view', icon: 'refresh' },
   { value: 'BACKUP_CREATE', labelAr: 'إنشاء نسخة احتياطية', labelFr: 'Création de sauvegarde', tone: 'success', icon: 'database' },
