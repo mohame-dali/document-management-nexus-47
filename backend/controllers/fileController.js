@@ -3,6 +3,7 @@ const fs = require('fs');
 const mongoose = require('mongoose');
 const IncomingDocument = require('../models/IncomingDocument');
 const OutgoingDocument = require('../models/OutgoingDocument');
+const { resolveCourrierRoot } = require('../utils/documentHelper');
 
 const GLOBAL_FILE_ROLES = ['Admin', 'Director', 'AdminTuningDesk'];
 
@@ -109,7 +110,7 @@ exports.serveProtectedFile = async (req, res) => {
     }
 
     const safeFilename = path.basename(filename);
-    const ROOT = path.resolve(process.env.DOCUMENT_PATH || path.join(__dirname, '../courrier'));
+    const ROOT = resolveCourrierRoot();
     const BACKEND_ROOT = path.resolve(__dirname, '..');
     const ALLOWED_ROOT = path.resolve(process.cwd());
 
@@ -206,9 +207,7 @@ exports.serveCourrierStatic = async (req, res, next) => {
       return res.status(401).json({ success: false, message: 'Non autorisé' });
     }
 
-    const ROOT = path.resolve(
-      process.env.DOCUMENT_PATH || path.join(__dirname, '../../backend/courrier')
-    );
+    const ROOT = resolveCourrierRoot();
     const relativePath = req.path.replace(/^\/courrier/, '');
     const safePath = path.resolve(ROOT, '.' + relativePath);
 

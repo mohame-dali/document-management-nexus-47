@@ -694,28 +694,39 @@ export const getOutgoingDocumentsByDepartment = async (departmentId: string): Pr
   }
 };
 
-// Document file access helper - Fixed to handle Windows paths
+// Document file access helper - Handles Windows & Linux absolute paths cleanly
 export const getDocumentUrl = (documentPath: string): string => {
   if (!documentPath) return '';
-  
-  if (documentPath.startsWith('http')) {
-    return documentPath;
+  const trimmed = documentPath.trim();
+  if (!trimmed) return '';
+
+  if (/^https?:\/\//i.test(trimmed)) {
+    return trimmed;
   }
-  
-  // Clean up Windows-style paths and convert to web paths
-  let cleanPath = documentPath;
-  
+
+  // Normalize Windows backslashes first before stripping drive letters
+  let cleanPath = trimmed.replace(/\\/g, '/');
+
   // Remove drive letters like "S:/" or "C:/"
   cleanPath = cleanPath.replace(/^[A-Za-z]:\//, '');
-  
-  // Replace backslashes with forward slashes
-  cleanPath = cleanPath.replace(/\\/g, '/');
-  
-  // Remove any leading slashes
-  cleanPath = cleanPath.replace(/^\/+/, '');
-  
-  const baseUrl = API_URL.replace('/api', '');
-  const url = `${baseUrl}/${cleanPath}`;
+
+  // Extract served route prefix if path is an absolute server path containing /courrier/, /uploads/, or /api/
+  const apiMatch = cleanPath.match(/(?:^|\/)(api\/.+)$/i);
+  const courrierMatch = cleanPath.match(/(?:^|\/)(courrier\/.+)$/i);
+  const uploadsMatch = cleanPath.match(/(?:^|\/)(uploads\/.+)$/i);
+
+  if (apiMatch) {
+    cleanPath = apiMatch[1];
+  } else if (courrierMatch) {
+    cleanPath = courrierMatch[1];
+  } else if (uploadsMatch) {
+    cleanPath = uploadsMatch[1];
+  } else {
+    cleanPath = cleanPath.replace(/^\/+/, '');
+  }
+
+  const baseUrl = API_URL.replace(/\/api\/?$/, '').replace(/\/+$/, '');
+  const url = baseUrl ? `${baseUrl}/${cleanPath}` : `/${cleanPath}`;
 
   // Append token for protected iframe and file access
   const token = typeof window !== 'undefined' ? localStorage.getItem('token') : null;
@@ -727,12 +738,29 @@ export const getDocumentUrl = (documentPath: string): string => {
   return url;
 };
 
+// Versioned protected file access helper (/api/files/:type/:id/:filename?version=N)
+export const getDocumentVersionUrl = (
+  type: 'incoming' | 'outgoing',
+  documentId: string,
+  filename: string,
+  version?: number
+): string => {
+  if (!type || !documentId) return '';
+  const rawName = (filename || 'document.pdf').split(/[\\/]/).pop() || 'document.pdf';
+  const safeName = encodeURIComponent(rawName);
+  const versionQuery = version && Number.isInteger(version) && version >= 1 ? `?version=${version}` : '';
+  return getDocumentUrl(`/api/files/${type}/${documentId}/${safeName}${versionQuery}`);
+};
+
 // Document download helper - Updated to use fixed URL construction
 export const downloadDocument = async (documentPath: string, filename?: string): Promise<void> => {
   try {
     const url = getDocumentUrl(documentPath);
-    const response = await api.get(url, {
+    const token = typeof window !== 'undefined' ? localStorage.getItem('token') : null;
+    const response = await axios.get(url, {
       responseType: 'blob',
+      withCredentials: true,
+      headers: token ? { Authorization: `Bearer ${token}` } : undefined,
     });
     
     const blob = new Blob([response.data], { type: 'application/pdf' });
@@ -740,7 +768,7 @@ export const downloadDocument = async (documentPath: string, filename?: string):
     
     const link = document.createElement('a');
     link.href = downloadUrl;
-    link.download = filename || documentPath.split('/').pop() || 'document.pdf';
+    link.download = filename || documentPath.split(/[\\/]/).pop() || 'document.pdf';
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);

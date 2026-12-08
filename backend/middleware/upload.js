@@ -7,6 +7,7 @@ const {
   validateUploadedFile,
   removeFileSafe,
 } = require('../utils/fileSecurity');
+const { resolveCourrierRoot, isPathInsideRoot } = require('../utils/documentHelper');
 
 // Create uploads directory if it doesn't exist (shared application root)
 const uploadDir = path.resolve(
@@ -207,10 +208,23 @@ exports.handleScannedDocument = (req, res, next) => {
   }
 
   // Fallback for courrier/... relative DB paths or direct temp upload paths
-  const courrierRoot = path.resolve(__dirname, '..', 'courrier');
+  const courrierRoot = resolveCourrierRoot();
   if (rawPath.startsWith('courrier/')) {
-    const courrierPath = path.resolve(__dirname, '..', rawPath);
-    if (!courrierPath.startsWith(courrierRoot + path.sep) || !fs.existsSync(courrierPath)) {
+    const cleanRel = rawPath.replace(/\\/g, '/').replace(/^\/+/, '');
+    const primaryCourrierPath = path.resolve(courrierRoot, cleanRel.slice('courrier/'.length));
+    const legacyCourrierRoot = path.resolve(__dirname, '..', 'courrier');
+    const legacyCourrierPath = path.resolve(__dirname, '..', cleanRel);
+
+    const isPrimaryValid =
+      isPathInsideRoot(primaryCourrierPath, courrierRoot) &&
+      fs.existsSync(primaryCourrierPath) &&
+      fs.statSync(primaryCourrierPath).isFile();
+    const isLegacyValid =
+      isPathInsideRoot(legacyCourrierPath, legacyCourrierRoot) &&
+      fs.existsSync(legacyCourrierPath) &&
+      fs.statSync(legacyCourrierPath).isFile();
+
+    if (!isPrimaryValid && !isLegacyValid) {
       return res.status(400).json({ success: false, message: 'Invalid file path' });
     }
     return next();

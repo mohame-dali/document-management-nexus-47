@@ -7,6 +7,7 @@ const OrganizationSettings = require('../models/OrganizationSettings');
 const ErrorResponse = require('./errorResponse');
 const { extractTextFromPDF } = require('./ocrProcessor');
 const { indexDocument } = require('../services/semanticIndexer');
+const { resolveCourrierRoot } = require('./documentHelper');
 
 function extractId(value) {
   if (!value) return null;
@@ -71,8 +72,10 @@ function resolveSafeScannedFilePath(scannedDocument, options = {}) {
   }
 
   const backendRoot = path.resolve(options.backendRoot || path.join(__dirname, '..'));
+  const courrierRoot = resolveCourrierRoot({ ensureDir: false });
   const allowedRoots = [
     backendRoot,
+    courrierRoot,
     path.resolve(backendRoot, 'uploads'),
     path.resolve(backendRoot, 'courrier'),
     process.env.UPLOAD_PATH ? path.resolve(process.env.UPLOAD_PATH) : null,
@@ -103,6 +106,16 @@ function resolveSafeScannedFilePath(scannedDocument, options = {}) {
     }
     if (fs.existsSync(candidate)) {
       return { safe: true, exists: true, filePath: candidate };
+    }
+
+    if (root === courrierRoot && normalizedInput.startsWith('courrier/')) {
+      const withinCourrier = path.resolve(courrierRoot, normalizedInput.slice('courrier/'.length));
+      if (!isInsideRoot(withinCourrier, courrierRoot)) {
+        return { safe: false, exists: false, reason: 'unsafe_path' };
+      }
+      if (fs.existsSync(withinCourrier)) {
+        return { safe: true, exists: true, filePath: withinCourrier };
+      }
     }
   }
 

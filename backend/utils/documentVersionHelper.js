@@ -1,6 +1,7 @@
 const fs = require('fs');
 const path = require('path');
 const { computeFileSha256 } = require('./fileSecurity');
+const { resolveCourrierFilePath } = require('./documentHelper');
 
 function normalizeRelPath(p) {
   if (!p || typeof p !== 'string') return '';
@@ -16,8 +17,8 @@ function isSameDocumentPath(providedPath, existingScannedDocument) {
 function getLegacyFileStats(relPath) {
   if (!relPath) return { sha256: null, fileSize: null };
   try {
-    const absPath = path.resolve(__dirname, '..', normalizeRelPath(relPath));
-    if (fs.existsSync(absPath) && fs.statSync(absPath).isFile()) {
+    const absPath = resolveCourrierFilePath(relPath) || path.resolve(__dirname, '..', normalizeRelPath(relPath));
+    if (absPath && fs.existsSync(absPath) && fs.statSync(absPath).isFile()) {
       return {
         fileSize: fs.statSync(absPath).size,
         sha256: computeFileSha256(absPath),

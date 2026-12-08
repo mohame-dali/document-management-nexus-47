@@ -744,7 +744,14 @@ const ViewOutgoingDocument: React.FC = () => {
                         </Button>
                       </div>
                       <div className="border border-slate-200/80 dark:border-slate-800 rounded-lg bg-slate-50 dark:bg-slate-950 min-h-[540px] overflow-hidden">
-                        <PDFViewer documentPath={document.scannedDocument} expanded={isPdfExpanded} />
+                        <PDFViewer
+                          documentPath={document.scannedDocument}
+                          documentId={document._id}
+                          documentType="outgoing"
+                          currentVersion={document.currentVersion}
+                          versions={document.versions}
+                          expanded={isPdfExpanded}
+                        />
                       </div>
                     </div>
 
@@ -768,7 +775,14 @@ const ViewOutgoingDocument: React.FC = () => {
                         </Button>
                       </div>
                       <div className="border border-slate-200/80 dark:border-slate-800 rounded-lg bg-slate-50 dark:bg-slate-950 min-h-[540px] overflow-hidden">
-                        <PDFViewer documentPath={referenceDocument.scannedDocument} expanded={isPdfExpanded} />
+                        <PDFViewer
+                          documentPath={referenceDocument.scannedDocument}
+                          documentId={referenceDocument._id}
+                          documentType="incoming"
+                          currentVersion={referenceDocument.currentVersion}
+                          versions={referenceDocument.versions}
+                          expanded={isPdfExpanded}
+                        />
                       </div>
                     </div>
                   </div>
@@ -793,7 +807,14 @@ const ViewOutgoingDocument: React.FC = () => {
                       </Button>
                     </div>
                     <div className="border border-slate-200/80 dark:border-slate-800 rounded-lg bg-slate-50 dark:bg-slate-950 min-h-[600px] overflow-hidden">
-                      <PDFViewer documentPath={referenceDocument.scannedDocument} expanded={isPdfExpanded} />
+                      <PDFViewer
+                        documentPath={referenceDocument.scannedDocument}
+                        documentId={referenceDocument._id}
+                        documentType="incoming"
+                        currentVersion={referenceDocument.currentVersion}
+                        versions={referenceDocument.versions}
+                        expanded={isPdfExpanded}
+                      />
                     </div>
                   </div>
                 ) : document.scannedDocument ? (
@@ -817,7 +838,14 @@ const ViewOutgoingDocument: React.FC = () => {
                       </Button>
                     </div>
                     <div className="border border-slate-200/80 dark:border-slate-800 rounded-lg bg-slate-50 dark:bg-slate-950 min-h-[600px] overflow-hidden">
-                      <PDFViewer documentPath={document.scannedDocument} expanded={isPdfExpanded} />
+                      <PDFViewer
+                        documentPath={document.scannedDocument}
+                        documentId={document._id}
+                        documentType="outgoing"
+                        currentVersion={document.currentVersion}
+                        versions={document.versions}
+                        expanded={isPdfExpanded}
+                      />
                     </div>
                   </div>
                 ) : (

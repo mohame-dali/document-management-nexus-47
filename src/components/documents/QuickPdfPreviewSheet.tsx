@@ -103,7 +103,14 @@ const QuickPdfPreviewSheet: React.FC<QuickPdfPreviewSheetProps> = ({
 
         <div className="flex-1 overflow-y-auto bg-slate-50/60 dark:bg-slate-950 p-3 sm:p-4">
           {document?.scannedDocument ? (
-            <PDFViewer documentPath={document.scannedDocument} expanded />
+            <PDFViewer
+              documentPath={document.scannedDocument}
+              documentId={document._id}
+              documentType={direction}
+              currentVersion={document.currentVersion}
+              versions={document.versions}
+              expanded
+            />
           ) : (
             <div className="flex flex-col items-center justify-center h-64 text-slate-600 dark:text-slate-300">
               <FileText className="h-10 w-10 mb-2 opacity-60" />

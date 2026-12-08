@@ -4,6 +4,7 @@ import { IncomingDocument, OutgoingDocument } from '@/types';
 import { FileInput, AlertCircle, Calendar, Building, User, FileText, Hash, Mail, MapPin } from 'lucide-react';
 import { useDirection } from '@/i18n/useDirection';
 import { formatShortDate } from '@/utils/formatDate';
+import { getDocumentUrl } from '@/services/documentService';
 
 interface DocumentPreviewProps {
   hoveredDoc: string | null;
@@ -22,14 +23,6 @@ const DocumentPreview: React.FC<DocumentPreviewProps> = ({
 }) => {
   const { dir } = useDirection();
   const [loadError, setLoadError] = useState<string | null>(null);
-
-  const getDocumentUrl = (documentPath: string) => {
-    if (!documentPath) return '';
-    const API_URL = import.meta.env.VITE_API_URL || '/api';
-    return documentPath.startsWith('http') 
-      ? documentPath 
-      : `${API_URL.replace('/api', '')}/${documentPath}`;
-  };
 
   const formatDate = (dateString: string) => {
     return formatShortDate(dateString);

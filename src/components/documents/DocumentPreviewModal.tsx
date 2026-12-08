@@ -67,8 +67,14 @@ const DocumentPreviewModal = ({
 
         {/* BODY */}
         <div className="p-4 overflow-y-auto flex-1 bg-slate-50/70 dark:bg-slate-950">
-          {hasAttachment ? (
-            <PDFViewer documentPath={document?.scannedDocument} />
+          {hasAttachment && document ? (
+            <PDFViewer
+              documentPath={document.scannedDocument}
+              documentId={document._id}
+              documentType={direction}
+              currentVersion={document.currentVersion}
+              versions={document.versions}
+            />
           ) : (
             <div className="flex flex-col items-center justify-center 
                             py-12 text-slate-700 dark:text-slate-300">

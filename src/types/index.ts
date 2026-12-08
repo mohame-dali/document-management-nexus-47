@@ -79,6 +79,19 @@ export interface DocumentIndexingInfo {
   embeddingDimension?: number | null;
 }
 
+export interface DocumentVersion {
+  version: number;
+  filePath: string;
+  ocrText?: string | null;
+  ocrStatus?: 'pending' | 'processing' | 'completed' | 'failed' | null;
+  ocrError?: string | null;
+  sha256?: string | null;
+  fileSize?: number | null;
+  uploadedBy?: User | string | null;
+  uploadedAt?: string;
+  note?: string;
+}
+
 export interface IncomingDocument {
   _id: string;
   serialNumber: number;
@@ -93,6 +106,7 @@ export interface IncomingDocument {
   subject: string;
   scannedDocument?: string;
   currentVersion?: number;
+  versions?: DocumentVersion[];
   ocrText?: string;
   ocrStatus?: 'pending' | 'processing' | 'completed' | 'failed' | null;
   ocrError?: string | null;
@@ -137,6 +151,7 @@ export interface OutgoingDocument {
   indexingInfo?: DocumentIndexingInfo;
   scannedDocument?: string;
   currentVersion?: number;
+  versions?: DocumentVersion[];
   reference?: IncomingDocument | string | null;
   referenceId?: string | null;
   folder?: Folder | string | null;

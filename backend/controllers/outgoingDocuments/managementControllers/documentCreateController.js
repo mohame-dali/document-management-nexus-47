@@ -3,18 +3,31 @@ const OutgoingDocument = require('../../../models/OutgoingDocument');
 const IncomingDocument = require('../../../models/IncomingDocument');
 const Department = require('../../../models/Department');
 const ErrorResponse = require('../../../utils/errorResponse');
-const { getNextSerialNumber, createYearFolder, getDocumentPath } = require('../../../utils/documentHelper');
+const { getNextSerialNumber, createYearFolder, getDocumentPath, resolveCourrierFilePath } = require('../../../utils/documentHelper');
 const { handleUploadedFile } = require('../../../utils/fileUploadHandler');
 const { handleScannedDocument } = require('../../../utils/scannedDocumentHandler');
 const { buildInitialVersionState } = require('../../../utils/documentVersionHelper');
 const { computeFileSha256 } = require('../../../utils/fileSecurity');
 const fs = require('fs');
-const path = require('path');
+
+function cleanupFileOnRollback(filePath) {
+  if (!filePath) return;
+  try {
+    if (fs.existsSync(filePath) && fs.statSync(filePath).isFile()) {
+      fs.unlinkSync(filePath);
+      console.log('[Rollback] Deleted orphan file after DB failure:', filePath);
+    }
+  } catch (cleanupErr) {
+    console.warn('[Rollback] Failed to delete orphan file:', filePath, cleanupErr.message);
+  }
+}
 
 // @desc    Create new outgoing document
 // @route   POST /api/outgoing-documents
 // @access  Private/Admin/AdminTuningDesk
 exports.createOutgoingDocument = async (req, res, next) => {
+  let newlyStoredFileAbsPath = null;
+  let documentSaved = false;
   try {
     console.log('Creating outgoing document with body:', JSON.stringify(req.body, null, 2));
     console.log('File info:', req.file ? {
@@ -71,8 +84,10 @@ exports.createOutgoingDocument = async (req, res, next) => {
       // Handle file upload
       const result = await handleUploadedFile(req.file, serialNumber, finalFolderPath, 'outgoing');
       finalDocumentPath = result.finalDocumentPath;
+      newlyStoredFileAbsPath = result.absoluteFilePath || resolveCourrierFilePath(finalDocumentPath);
       ocrText = result.ocrText || ocrText;
-      ocrStatus = ocrText ? 'completed' : null;
+      ocrStatus = result.ocrStatus || (ocrText ? 'completed' : null);
+      ocrError = result.ocrError || null;
       console.log('Handled uploaded file, path:', finalDocumentPath);
     } else if (providedScannedDocumentPath) {
       // Handle scanned document
@@ -87,6 +102,9 @@ exports.createOutgoingDocument = async (req, res, next) => {
         { scanId }
       );
       finalDocumentPath = result.finalDocumentPath;
+      if (result.copiedToDisk && result.absoluteFilePath) {
+        newlyStoredFileAbsPath = result.absoluteFilePath;
+      }
       ocrText = result.ocrText || ocrText;
       ocrStatus = result.ocrStatus || (ocrText ? 'completed' : null);
       ocrError = result.ocrError || null;
@@ -113,8 +131,8 @@ exports.createOutgoingDocument = async (req, res, next) => {
     let initialFileSize = null;
     if (finalDocumentPath) {
       try {
-        const absFilePath = path.resolve(__dirname, '../../..', finalDocumentPath);
-        if (fs.existsSync(absFilePath) && fs.statSync(absFilePath).isFile()) {
+        const absFilePath = newlyStoredFileAbsPath || resolveCourrierFilePath(finalDocumentPath);
+        if (absFilePath && fs.existsSync(absFilePath) && fs.statSync(absFilePath).isFile()) {
           initialFileSize = fs.statSync(absFilePath).size;
           initialSha256 = computeFileSha256(absFilePath);
         }
@@ -157,6 +175,7 @@ exports.createOutgoingDocument = async (req, res, next) => {
       const incomingDocument = await IncomingDocument.findById(referenceId);
       
       if (!incomingDocument) {
+        cleanupFileOnRollback(newlyStoredFileAbsPath);
         return next(new ErrorResponse(`Referenced incoming document not found`, 404));
       }
       
@@ -164,6 +183,7 @@ exports.createOutgoingDocument = async (req, res, next) => {
     }
 
     let document = await OutgoingDocument.create(documentData);
+    documentSaved = true;
 
     // ASYNC OCR FIX: Link newly created document to active scanId so background OCR persists ocrText to DB when finished
     if (scanId) {
@@ -202,6 +222,12 @@ exports.createOutgoingDocument = async (req, res, next) => {
     });
   } catch (err) {
     console.error('Error creating outgoing document:', err);
+    if (!documentSaved) {
+      cleanupFileOnRollback(newlyStoredFileAbsPath);
+      if (req.file?.path && req.file.path !== newlyStoredFileAbsPath) {
+        cleanupFileOnRollback(req.file.path);
+      }
+    }
     // Handle duplicate serial number for the year
     if (err.code === 11000) {
       return next(

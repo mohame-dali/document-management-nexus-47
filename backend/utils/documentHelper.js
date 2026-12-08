@@ -144,6 +144,108 @@ exports.createYearFolder = async (folderPath) => {
   }
 };
 
+const BACKEND_ROOT = path.resolve(__dirname, '..');
+const PROJECT_ROOT = path.resolve(__dirname, '../..');
+
+function isPathInsideRoot(candidatePath, rootPath) {
+  const resolvedCandidate = path.resolve(candidatePath);
+  const resolvedRoot = path.resolve(rootPath);
+  return resolvedCandidate === resolvedRoot || resolvedCandidate.startsWith(resolvedRoot + path.sep);
+}
+
+/**
+ * Resolve the shared root folder for courrier PDFs (DOCUMENT_PATH or backend/courrier)
+ * and ensure the directory exists on disk.
+ * @param {{ documentPath?: string, ensureDir?: boolean }} options
+ * @returns {string} Absolute path to the courrier root directory
+ */
+function resolveCourrierRoot(options = {}) {
+  const rawEnv = options.documentPath !== undefined ? options.documentPath : process.env.DOCUMENT_PATH;
+  const trimmed = typeof rawEnv === 'string' ? rawEnv.trim() : '';
+
+  let resolved;
+  if (trimmed) {
+    if (path.isAbsolute(trimmed)) {
+      resolved = path.resolve(trimmed);
+    } else {
+      const normalizedRel = trimmed.replace(/\\/g, '/').replace(/^\.\//, '');
+      if (normalizedRel === 'backend' || normalizedRel.startsWith('backend/')) {
+        resolved = path.resolve(PROJECT_ROOT, normalizedRel);
+      } else {
+        const backendCandidate = path.resolve(BACKEND_ROOT, normalizedRel);
+        const projectCandidate = path.resolve(PROJECT_ROOT, normalizedRel);
+        resolved =
+          !fs.existsSync(backendCandidate) && fs.existsSync(projectCandidate)
+            ? projectCandidate
+            : backendCandidate;
+      }
+    }
+  } else {
+    resolved = path.join(BACKEND_ROOT, 'courrier');
+  }
+
+  if (options.ensureDir !== false && !fs.existsSync(resolved)) {
+    fs.mkdirSync(resolved, { recursive: true });
+  }
+
+  return resolved;
+}
+
+/**
+ * Resolve a stored courrier file path (e.g. "courrier/2026/Incoming-Doc/1.pdf" or absolute)
+ * safely against the active courrierRoot (with fallback to backend/courrier).
+ * @param {string} inputPath
+ * @param {{ documentPath?: string, backendRoot?: string, ensureDir?: boolean }} options
+ * @returns {string | null}
+ */
+function resolveCourrierFilePath(inputPath, options = {}) {
+  if (!inputPath || typeof inputPath !== 'string') return null;
+  const trimmed = inputPath.trim();
+  if (!trimmed || trimmed.includes('\0')) return null;
+
+  const courrierRoot = resolveCourrierRoot({ ensureDir: false, ...options });
+  const backendRoot = options.backendRoot ? path.resolve(options.backendRoot) : BACKEND_ROOT;
+
+  if (path.isAbsolute(trimmed)) {
+    return path.resolve(trimmed);
+  }
+
+  const cleanRel = trimmed.replace(/\\/g, '/').replace(/^\/+/, '');
+  const candidates = [];
+
+  const pushIfInside = (baseRoot, relSubPath) => {
+    const candidate = path.resolve(baseRoot, relSubPath);
+    if (isPathInsideRoot(candidate, baseRoot)) {
+      candidates.push(candidate);
+    }
+  };
+
+  if (cleanRel.startsWith('courrier/')) {
+    pushIfInside(courrierRoot, cleanRel.slice('courrier/'.length));
+    pushIfInside(backendRoot, cleanRel);
+  } else if (cleanRel.startsWith('backend/courrier/')) {
+    pushIfInside(courrierRoot, cleanRel.slice('backend/courrier/'.length));
+    pushIfInside(PROJECT_ROOT, cleanRel);
+  } else {
+    pushIfInside(courrierRoot, cleanRel);
+    pushIfInside(backendRoot, cleanRel);
+  }
+
+  for (const candidate of candidates) {
+    try {
+      if (fs.existsSync(candidate) && fs.statSync(candidate).isFile()) {
+        return candidate;
+      }
+    } catch (_) {}
+  }
+
+  return candidates[0] || null;
+}
+
+exports.isPathInsideRoot = isPathInsideRoot;
+exports.resolveCourrierRoot = resolveCourrierRoot;
+exports.resolveCourrierFilePath = resolveCourrierFilePath;
+
 /**
  * Get the appropriate document path based on type and year
  * @param {string} type - Either 'incoming' or 'outgoing'
@@ -152,11 +254,5 @@ exports.createYearFolder = async (folderPath) => {
  */
 exports.getDocumentPath = (type, year) => {
   const docType = type === 'incoming' ? 'Incoming-Doc' : 'Outgoing-Doc';
-  return path.join(
-    __dirname,
-    '..',
-    'courrier',
-    `${year}`,
-    docType
-  );
+  return path.join(resolveCourrierRoot(), `${year}`, docType);
 };

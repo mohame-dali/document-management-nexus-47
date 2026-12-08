@@ -2,6 +2,7 @@
 const fs = require('fs');
 const path = require('path');
 const { extractTextFromPDF } = require('./ocrProcessor');
+const { resolveCourrierRoot, isPathInsideRoot } = require('./documentHelper');
 
 /**
  * Handle scanned document processing with enhanced Arabic text support
@@ -32,6 +33,8 @@ exports.handleScannedDocument = async (
   const activeJob = scanId ? statusManager.getJob(scanId) : null;
 
   let finalDocumentPath = null;
+  let absoluteFilePath = null;
+  let copiedToDisk = false;
   let ocrText = providedOcrText || null;
   // ASYNC OCR FIX: Inherit completed or in-progress OCR state from active scan job when available
   let ocrStatus = ocrText ? 'completed' : 'pending';
@@ -56,12 +59,23 @@ exports.handleScannedDocument = async (
     if (providedScannedDocumentPath.startsWith('courrier/')) {
       console.log('Path appears to be a relative database path already:', providedScannedDocumentPath);
 
-      // Construct the full file path to verify it exists
-      const fullPath = path.join(__dirname, '..', providedScannedDocumentPath);
+      const courrierRoot = resolveCourrierRoot({ ensureDir: false });
+      const cleanRel = providedScannedDocumentPath.replace(/\\/g, '/').replace(/^\/+/, '');
+      const primaryPath = path.resolve(courrierRoot, cleanRel.slice('courrier/'.length));
+      const legacyCourrierRoot = path.resolve(__dirname, '..', 'courrier');
+      const legacyPath = path.resolve(__dirname, '..', cleanRel);
 
-      if (fs.existsSync(fullPath)) {
+      const fullPath =
+        isPathInsideRoot(primaryPath, courrierRoot) && fs.existsSync(primaryPath)
+          ? primaryPath
+          : isPathInsideRoot(legacyPath, legacyCourrierRoot) && fs.existsSync(legacyPath)
+            ? legacyPath
+            : null;
+
+      if (fullPath) {
         console.log('File exists at database path, using as-is');
         finalDocumentPath = providedScannedDocumentPath;
+        absoluteFilePath = fullPath;
 
         // ASYNC OCR FIX: Skip synchronous OCR if background OCR is already running/completed on the scan job
         if (!ocrText && ocrStatus !== 'processing' && ocrStatus !== 'failed' && path.extname(fullPath).toLowerCase() === '.pdf') {
@@ -82,7 +96,7 @@ exports.handleScannedDocument = async (
           }
         }
 
-        return { finalDocumentPath, ocrText, ocrStatus, ocrError };
+        return { finalDocumentPath, absoluteFilePath, copiedToDisk: false, ocrText, ocrStatus, ocrError };
       }
     }
 
@@ -163,6 +177,8 @@ exports.handleScannedDocument = async (
         const year = path.basename(path.dirname(finalFolderPath));
         const docTypeFolder = documentType === 'incoming' ? 'Incoming-Doc' : 'Outgoing-Doc';
         finalDocumentPath = `courrier/${year}/${docTypeFolder}/${newFilename}`;
+        absoluteFilePath = newFilePath;
+        copiedToDisk = true;
         console.log('Generated relative path for database:', finalDocumentPath);
 
         if (activeJob) {
@@ -231,5 +247,5 @@ exports.handleScannedDocument = async (
   console.log('Returning final document path:', finalDocumentPath);
   console.log('Returning Arabic OCR text length:', ocrText ? ocrText.length : 0);
 
-  return { finalDocumentPath, ocrText, ocrStatus, ocrError };
+  return { finalDocumentPath, absoluteFilePath, copiedToDisk, ocrText, ocrStatus, ocrError };
 };

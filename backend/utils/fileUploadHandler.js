@@ -16,17 +16,25 @@ exports.handleUploadedFile = async (file, serialNumber, finalFolderPath, documen
   console.log('Using serial number for filename:', serialNumber);
 
   const requestedVersion = Number(options?.version);
-  let newFilename =
+  const versionTag =
     Number.isInteger(requestedVersion) && requestedVersion > 1
-      ? `${serialNumber}_v${requestedVersion}.pdf`
-      : `${serialNumber}.pdf`;
+      ? `_v${requestedVersion}`
+      : '';
+  let newFilename = `${serialNumber}${versionTag}.pdf`;
   let newFilePath = path.join(finalFolderPath, newFilename);
 
-  // Never overwrite an existing immutable file on disk if filename collides
-  if (fs.existsSync(newFilePath) && (!Number.isInteger(requestedVersion) || requestedVersion <= 1)) {
+  // Never overwrite an existing immutable file on disk for any version (v1, v2, ...)
+  if (fs.existsSync(newFilePath)) {
     const suffix = Date.now();
-    newFilename = `${serialNumber}_v_${suffix}.pdf`;
-    newFilePath = path.join(finalFolderPath, newFilename);
+    let attempt = 0;
+    do {
+      const uniquePart = attempt === 0 ? `${suffix}` : `${suffix}_${attempt}`;
+      newFilename = versionTag
+        ? `${serialNumber}${versionTag}_${uniquePart}.pdf`
+        : `${serialNumber}_v_${uniquePart}.pdf`;
+      newFilePath = path.join(finalFolderPath, newFilename);
+      attempt += 1;
+    } while (fs.existsSync(newFilePath));
   }
 
   console.log('Target file path:', newFilePath);
@@ -58,31 +66,44 @@ exports.handleUploadedFile = async (file, serialNumber, finalFolderPath, documen
   const year = path.basename(path.dirname(finalFolderPath));
   const docTypeFolder = documentType === 'incoming' ? 'Incoming-Doc' : 'Outgoing-Doc';
   const finalDocumentPath = `courrier/${year}/${docTypeFolder}/${newFilename}`;
-  
+
   console.log('Generated relative path for database:', finalDocumentPath);
-  
+
   // Extract text from PDF using enhanced Arabic OCR
   let ocrText = null;
+  let ocrError = null;
   const fileExt = path.extname(newFilename).toLowerCase();
+  let ocrStatus = fileExt === '.pdf' ? 'pending' : 'completed';
+
   if (fileExt === '.pdf') {
     try {
       console.log('Extracting Arabic OCR text from uploaded file:', newFilePath);
       ocrText = await extractTextFromPDF(newFilePath, 'ara+fra+eng');
+      ocrStatus = 'completed';
+      ocrError = null;
       console.log('Enhanced Arabic OCR extraction completed successfully');
-      
+
       // Log Arabic OCR results for debugging
       if (ocrText) {
         const arabicCharCount = (ocrText.match(/[\u0600-\u06FF]/g) || []).length;
         const totalCharCount = ocrText.replace(/\s/g, '').length;
         console.log(`Arabic OCR from upload: ${ocrText.length} total chars, ${arabicCharCount} Arabic chars, ${totalCharCount} non-space chars`);
-        
+
         // Log first 100 characters for debugging
         console.log('First 100 characters of Arabic OCR from upload:', ocrText.substring(0, 100));
       }
     } catch (ocrErr) {
+      ocrStatus = 'failed';
+      ocrError = ocrErr?.message || 'Erreur lors de l’extraction OCR.';
       console.error('Enhanced Arabic OCR processing failed:', ocrErr);
     }
   }
-  
-  return { finalDocumentPath, ocrText };
+
+  return {
+    finalDocumentPath,
+    absoluteFilePath: newFilePath,
+    ocrText,
+    ocrStatus,
+    ocrError,
+  };
 };

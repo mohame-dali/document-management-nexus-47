@@ -6,11 +6,22 @@ const Department = require('../../../models/Department');
 const ErrorResponse = require('../../../utils/errorResponse');
 const { handleUploadedFile } = require('../../../utils/fileUploadHandler');
 const { handleScannedDocument } = require('../../../utils/scannedDocumentHandler');
-const { getDocumentPath, createYearFolder } = require('../../../utils/documentHelper');
+const { getDocumentPath, createYearFolder, resolveCourrierFilePath } = require('../../../utils/documentHelper');
 const { isSameDocumentPath, prepareNextVersionState, appendNewVersion } = require('../../../utils/documentVersionHelper');
 const { computeFileSha256 } = require('../../../utils/fileSecurity');
 const fs = require('fs');
-const path = require('path');
+
+function cleanupFileOnRollback(filePath) {
+  if (!filePath) return;
+  try {
+    if (fs.existsSync(filePath) && fs.statSync(filePath).isFile()) {
+      fs.unlinkSync(filePath);
+      console.log('[Rollback] Deleted orphan file after DB failure:', filePath);
+    }
+  } catch (cleanupErr) {
+    console.warn('[Rollback] Failed to delete orphan file:', filePath, cleanupErr.message);
+  }
+}
 
 function extractId(value) {
   if (!value) return null;
@@ -59,6 +70,8 @@ async function syncBidirectionalReference(outgoingId, previousReferenceId, newRe
 // @route   PUT /api/outgoing-documents/:id
 // @access  Private/Admin/AdminTuningDesk/AdminDepartment
 exports.updateOutgoingDocument = async (req, res, next) => {
+  let newlyStoredFileAbsPath = null;
+  let documentSaved = false;
   try {
     let document = await OutgoingDocument.findById(req.params.id);
 
@@ -261,8 +274,10 @@ exports.updateOutgoingDocument = async (req, res, next) => {
         // Handle file upload with next version suffix
         const result = await handleUploadedFile(req.file, docSerialNumber, finalFolderPath, 'outgoing', { version: nextVersion });
         documentPath = result.finalDocumentPath;
+        newlyStoredFileAbsPath = result.absoluteFilePath || resolveCourrierFilePath(documentPath);
         docOcrText = result.ocrText;
-        docOcrStatus = docOcrText ? 'completed' : null;
+        docOcrStatus = result.ocrStatus || (docOcrText ? 'completed' : null);
+        docOcrError = result.ocrError || null;
       } else if (hasNewScannedPath) {
         // Handle scanned document with next version suffix
         const result = await handleScannedDocument(
@@ -275,6 +290,9 @@ exports.updateOutgoingDocument = async (req, res, next) => {
           { scanId, version: nextVersion }
         );
         documentPath = result.finalDocumentPath;
+        if (result.copiedToDisk && result.absoluteFilePath) {
+          newlyStoredFileAbsPath = result.absoluteFilePath;
+        }
         docOcrText = result.ocrText || ocrText;
         docOcrStatus = result.ocrStatus || (docOcrText ? 'completed' : null);
         docOcrError = result.ocrError || null;
@@ -284,8 +302,8 @@ exports.updateOutgoingDocument = async (req, res, next) => {
         let sha256 = null;
         let fileSize = null;
         try {
-          const absFilePath = path.resolve(__dirname, '../../..', documentPath);
-          if (fs.existsSync(absFilePath) && fs.statSync(absFilePath).isFile()) {
+          const absFilePath = newlyStoredFileAbsPath || resolveCourrierFilePath(documentPath);
+          if (absFilePath && fs.existsSync(absFilePath) && fs.statSync(absFilePath).isFile()) {
             fileSize = fs.statSync(absFilePath).size;
             sha256 = computeFileSha256(absFilePath);
           }
@@ -322,6 +340,12 @@ exports.updateOutgoingDocument = async (req, res, next) => {
       .populate('reference')
       .populate('createdBy', 'username');
 
+    if (!document) {
+      cleanupFileOnRollback(newlyStoredFileAbsPath);
+      return next(new ErrorResponse(`Document not found with id of ${req.params.id}`, 404));
+    }
+    documentSaved = true;
+
     // ASYNC OCR FIX: Link updated document to background OCR job if still running
     const updateScanId = req.body.scanId ? String(req.body.scanId).trim() : '';
     if (updateScanId) {
@@ -356,6 +380,12 @@ exports.updateOutgoingDocument = async (req, res, next) => {
       data: document
     });
   } catch (err) {
+    if (!documentSaved) {
+      cleanupFileOnRollback(newlyStoredFileAbsPath);
+      if (req.file?.path && req.file.path !== newlyStoredFileAbsPath) {
+        cleanupFileOnRollback(req.file.path);
+      }
+    }
     // Handle duplicate serial number for the year
     if (err.code === 11000) {
       return next(
