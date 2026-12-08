@@ -149,6 +149,56 @@ export interface SystemHealthResponse {
   timestamp: string;
 }
 
+export interface AdminCollectionStat {
+  name:
+    | 'incomingdocuments'
+    | 'outgoingdocuments'
+    | 'personnels'
+    | 'users'
+    | 'departments'
+    | 'auditlogs'
+    | 'semanticindexes';
+  count: number;
+}
+
+export interface AdminDiskStat {
+  id: 'courrier' | 'backup';
+  path: string;
+  available: boolean;
+  totalBytes: number;
+  usedBytes: number;
+  freeBytes: number;
+  totalGb: number;
+  usedGb: number;
+  freeGb: number;
+  usedPercent: number;
+  freePercent: number;
+  lowSpaceAlert: boolean;
+  error?: string;
+}
+
+export interface AdminSystemHealthData {
+  timestamp: string;
+  mongodb: {
+    readyState: number;
+    readyStateLabel: string;
+    connected: boolean;
+    dbName: string;
+    serverVersion: string | null;
+    stats: {
+      dataSizeBytes: number;
+      storageSizeBytes: number;
+      indexSizeBytes: number;
+      totalSizeBytes: number;
+      objects: number;
+      collectionsCount: number;
+    };
+  };
+  collections: AdminCollectionStat[];
+  disks: AdminDiskStat[];
+  lowDiskSpaceAlert: boolean;
+}
+
 export const getDashboardSummaryAPI = async (year?: string | number): Promise<DashboardSummaryData> => {
   const params = year ? `?year=${year}` : '';
   const response = await api.get(`/dashboard/summary${params}`);
@@ -158,6 +208,35 @@ export const getDashboardSummaryAPI = async (year?: string | number): Promise<Da
 export const getSystemHealthAPI = async (): Promise<SystemHealthResponse> => {
   const response = await api.get('/health');
   return response.data;
+};
+
+export const getAdminSystemHealthAPI = async (): Promise<AdminSystemHealthData> => {
+  const response = await api.get('/admin/system-health');
+  return response.data.data;
+};
+
+export const exportAdminCollectionJSONAPI = async (collectionName: string): Promise<string> => {
+  const response = await api.get(`/admin/collections/${encodeURIComponent(collectionName)}/export`, {
+    responseType: 'blob',
+  });
+
+  const contentDisposition = String(response.headers?.['content-disposition'] || '');
+  const filenameMatch = contentDisposition.match(/filename="?([^";\n]+)"?/i);
+  const dateStamp = new Date().toISOString().slice(0, 10);
+  const filename = filenameMatch?.[1] || `${collectionName}-export-${dateStamp}.json`;
+
+  const blob = new Blob([response.data], { type: 'application/json;charset=utf-8' });
+  const downloadUrl = window.URL.createObjectURL(blob);
+
+  const link = document.createElement('a');
+  link.href = downloadUrl;
+  link.download = filename;
+  document.body.appendChild(link);
+  link.click();
+  document.body.removeChild(link);
+  window.URL.revokeObjectURL(downloadUrl);
+
+  return filename;
 };
 
 export const triggerReindexFailedAPI = async (): Promise<{

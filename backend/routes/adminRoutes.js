@@ -2,6 +2,10 @@ const express = require('express');
 const router = express.Router();
 const { protect, authorize } = require('../middleware/auth');
 const { retryFailedIndexes } = require('../services/indexRetryScheduler');
+const {
+  getAdminSystemHealth,
+  exportAdminCollection,
+} = require('../controllers/dashboardController');
 
 /**
  * POST /api/admin/reindex-failed
@@ -48,5 +52,19 @@ router.post('/reindex-failed', protect, authorize('Admin', 'Director'), async (r
     });
   }
 });
+
+/**
+ * GET /api/admin/system-health
+ * Métriques détaillées MongoDB, collections et espace disque Ubuntu/Linux
+ * @access Private/Admin
+ */
+router.get('/system-health', protect, authorize('Admin'), getAdminSystemHealth);
+
+/**
+ * GET /api/admin/collections/:name/export
+ * Export JSON propre d'une collection autorisée avec journalisation AuditLog
+ * @access Private/Admin
+ */
+router.get('/collections/:name/export', protect, authorize('Admin'), exportAdminCollection);
 
 module.exports = router;

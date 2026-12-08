@@ -12,9 +12,11 @@ import {
   CheckCircle2,
   Cpu,
   Database,
+  Download,
   FileInput,
   FileOutput,
   GraduationCap,
+  HardDrive,
   Mail,
   Network,
   RefreshCw,
@@ -26,8 +28,11 @@ import {
 import { User } from '@/types';
 import { useLanguage } from '@/contexts/LanguageProvider';
 import {
+  AdminSystemHealthData,
   DashboardStatsData,
   DashboardSummaryData,
+  exportAdminCollectionJSONAPI,
+  getAdminSystemHealthAPI,
   getDashboardStatsAPI,
   getDashboardSummaryAPI,
   getSystemHealthAPI,
@@ -73,6 +78,46 @@ const RoleExecutiveSection: React.FC<RoleExecutiveSectionProps> = ({
     refetchInterval: 30 * 1000,
     staleTime: 15 * 1000,
   });
+
+  const {
+    data: adminSystemHealth,
+    isLoading: isAdminHealthLoading,
+    isFetching: isAdminHealthFetching,
+    isError: isAdminHealthError,
+    refetch: refetchAdminHealth,
+  } = useQuery<AdminSystemHealthData>({
+    queryKey: ['adminSystemHealth'],
+    queryFn: getAdminSystemHealthAPI,
+    enabled: currentUser?.role === 'Admin',
+    refetchInterval: 60 * 1000,
+    staleTime: 20 * 1000,
+  });
+
+  const [exportingCollection, setExportingCollection] = React.useState<string | null>(null);
+
+  const handleExportCollection = async (collectionName: string) => {
+    try {
+      setExportingCollection(collectionName);
+      await exportAdminCollectionJSONAPI(collectionName);
+      toast.success(t('dashboard.dbHealth.exportSuccess', { collection: collectionName }));
+    } catch (err: unknown) {
+      const msg =
+        (err as { response?: { data?: { message?: string } } })?.response?.data?.message ||
+        t('dashboard.dbHealth.exportError', { collection: collectionName });
+      toast.error(msg);
+    } finally {
+      setExportingCollection(null);
+    }
+  };
+
+  const formatBytes = (bytes?: number) => {
+    const val = Number(bytes || 0);
+    if (!Number.isFinite(val) || val <= 0) return '0 Mo';
+    const unit = language === 'fr' ? ['o', 'Ko', 'Mo', 'Go', 'To'] : ['B', 'KB', 'MB', 'GB', 'TB'];
+    const idx = Math.min(unit.length - 1, Math.floor(Math.log(val) / Math.log(1024)));
+    const scaled = val / Math.pow(1024, idx);
+    return `${scaled.toFixed(idx >= 2 ? 2 : 0)} ${unit[idx]}`;
+  };
 
   const myPersonnelId =
     summary?.department?.myPersonnelId ||
@@ -402,6 +447,305 @@ const RoleExecutiveSection: React.FC<RoleExecutiveSectionProps> = ({
               </div>
             )}
           </div>
+        </div>
+
+        {/* Detailed Database & Ubuntu/Linux System Health Panel (Admin only) */}
+        <div className="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-lg shadow-sm overflow-hidden">
+          <div className="px-5 py-3.5 border-b border-slate-200 dark:border-slate-800 flex flex-wrap items-center justify-between gap-3">
+            <div className="min-w-0">
+              <div className="flex items-center gap-2.5 flex-wrap">
+                <HardDrive className="h-4 w-4 text-[#2c5282] dark:text-blue-400 shrink-0" />
+                <h2 className="text-sm font-bold text-slate-900 dark:text-slate-100">
+                  {t('dashboard.dbHealth.title')}
+                </h2>
+                {adminSystemHealth && (
+                  <div className="flex items-center gap-1.5 text-xs text-slate-500 dark:text-slate-400 tabular-nums">
+                    <span aria-hidden="true">·</span>
+                    <span className="font-mono">{adminSystemHealth.mongodb.dbName}</span>
+                    {adminSystemHealth.mongodb.serverVersion && (
+                      <>
+                        <span aria-hidden="true">·</span>
+                        <span className="font-mono">v{adminSystemHealth.mongodb.serverVersion}</span>
+                      </>
+                    )}
+                  </div>
+                )}
+              </div>
+            </div>
+
+            <Button
+              type="button"
+              size="sm"
+              variant="outline"
+              onClick={() => refetchAdminHealth()}
+              disabled={isAdminHealthFetching}
+              className="h-8 px-3 border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 text-xs font-medium whitespace-nowrap shrink-0"
+            >
+              <RefreshCw className={`h-3.5 w-3.5 me-1.5 ${isAdminHealthFetching ? 'animate-spin' : ''}`} />
+              {t('dashboard.dbHealth.refresh')}
+            </Button>
+          </div>
+
+          {isAdminHealthLoading ? (
+            <div className="p-5 space-y-4">
+              <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+                <Skeleton className="h-32 w-full bg-slate-100 dark:bg-slate-800/70" />
+                <Skeleton className="h-32 w-full bg-slate-100 dark:bg-slate-800/70" />
+              </div>
+              <Skeleton className="h-44 w-full bg-slate-100 dark:bg-slate-800/70" />
+            </div>
+          ) : isAdminHealthError || !adminSystemHealth ? (
+            <div className="p-5 flex items-center justify-between gap-4 text-xs text-red-700 dark:text-red-300">
+              <div className="flex items-center gap-2">
+                <AlertTriangle className="h-4 w-4 shrink-0" />
+                <span>{t('dashboard.dbHealth.loadError')}</span>
+              </div>
+              <Button
+                type="button"
+                size="sm"
+                variant="outline"
+                onClick={() => refetchAdminHealth()}
+                className="h-8 border-red-200 dark:border-red-800 text-red-700 dark:text-red-300 whitespace-nowrap shrink-0"
+              >
+                {t('common.retry')}
+              </Button>
+            </div>
+          ) : (
+            <div className="divide-y divide-slate-200 dark:divide-slate-800">
+              {/* Top 2-Column Strip: MongoDB Stats + Server Disk Space */}
+              <div className="grid grid-cols-1 lg:grid-cols-2 divide-y lg:divide-y-0 lg:divide-x rtl:lg:divide-x-reverse divide-slate-200 dark:divide-slate-800">
+                {/* MongoDB Instance & Storage Stats */}
+                <div className="p-5 space-y-3.5">
+                  <div className="flex items-center justify-between gap-2">
+                    <h3 className="text-xs font-semibold text-slate-700 dark:text-slate-300 flex items-center gap-2">
+                      <Database className="h-3.5 w-3.5 text-[#2c5282] dark:text-blue-400" />
+                      {t('dashboard.dbHealth.mongodbSection')}
+                    </h3>
+                    <span
+                      className={`inline-flex items-center gap-1.5 text-xs font-semibold tabular-nums whitespace-nowrap ${
+                        adminSystemHealth.mongodb.connected
+                          ? 'text-emerald-700 dark:text-emerald-400'
+                          : 'text-red-700 dark:text-red-400'
+                      }`}
+                    >
+                      {adminSystemHealth.mongodb.connected ? (
+                        <CheckCircle2 className="h-3.5 w-3.5" />
+                      ) : (
+                        <AlertTriangle className="h-3.5 w-3.5" />
+                      )}
+                      {adminSystemHealth.mongodb.connected
+                        ? t('dashboard.exec.connected')
+                        : t('dashboard.exec.disconnected')}
+                      <span className="font-mono text-[11px] text-slate-500 dark:text-slate-400">
+                        ({adminSystemHealth.mongodb.readyState})
+                      </span>
+                    </span>
+                  </div>
+
+                  <dl className="grid grid-cols-2 gap-x-4 gap-y-2.5 text-xs">
+                    <div className="space-y-0.5">
+                      <dt className="text-slate-500 dark:text-slate-400">
+                        {t('dashboard.dbHealth.databaseName')}
+                      </dt>
+                      <dd className="font-mono font-semibold text-slate-900 dark:text-slate-100 truncate">
+                        {adminSystemHealth.mongodb.dbName}
+                      </dd>
+                    </div>
+                    <div className="space-y-0.5">
+                      <dt className="text-slate-500 dark:text-slate-400">
+                        {t('dashboard.dbHealth.serverVersion')}
+                      </dt>
+                      <dd className="font-mono font-semibold text-slate-900 dark:text-slate-100 tabular-nums">
+                        {adminSystemHealth.mongodb.serverVersion || '—'}
+                      </dd>
+                    </div>
+                    <div className="space-y-0.5">
+                      <dt className="text-slate-500 dark:text-slate-400">
+                        {t('dashboard.dbHealth.dataSize')}
+                      </dt>
+                      <dd className="font-semibold text-slate-900 dark:text-slate-100 tabular-nums">
+                        {formatBytes(adminSystemHealth.mongodb.stats.dataSizeBytes)}
+                      </dd>
+                    </div>
+                    <div className="space-y-0.5">
+                      <dt className="text-slate-500 dark:text-slate-400">
+                        {t('dashboard.dbHealth.indexSize')}
+                      </dt>
+                      <dd className="font-semibold text-slate-900 dark:text-slate-100 tabular-nums">
+                        {formatBytes(adminSystemHealth.mongodb.stats.indexSizeBytes)}
+                      </dd>
+                    </div>
+                    <div className="col-span-2 pt-2 border-t border-slate-100 dark:border-slate-800/80 flex items-center justify-between gap-2">
+                      <dt className="text-slate-600 dark:text-slate-300 font-medium">
+                        {t('dashboard.dbHealth.totalSize')}
+                      </dt>
+                      <dd className="font-bold text-slate-900 dark:text-slate-100 tabular-nums">
+                        {formatBytes(adminSystemHealth.mongodb.stats.totalSizeBytes)}
+                      </dd>
+                    </div>
+                  </dl>
+                </div>
+
+                {/* Server Disk Space (Courrier & Backup) */}
+                <div className="p-5 space-y-3.5">
+                  <div className="flex items-center justify-between gap-2">
+                    <h3 className="text-xs font-semibold text-slate-700 dark:text-slate-300 flex items-center gap-2">
+                      <HardDrive className="h-3.5 w-3.5 text-[#2c5282] dark:text-blue-400" />
+                      {t('dashboard.dbHealth.diskSection')}
+                    </h3>
+                  </div>
+
+                  {adminSystemHealth.lowDiskSpaceAlert && (
+                    <div className="p-2.5 rounded-md border border-red-200 dark:border-red-900/70 bg-red-50/70 dark:bg-red-950/30 flex items-center gap-2 text-xs text-red-700 dark:text-red-300 font-medium">
+                      <AlertTriangle className="h-4 w-4 shrink-0" />
+                      <span>{t('dashboard.dbHealth.lowDiskAlert')}</span>
+                    </div>
+                  )}
+
+                  <div className="space-y-3">
+                    {adminSystemHealth.disks.map((disk) => {
+                      const label =
+                        disk.id === 'courrier'
+                          ? t('dashboard.dbHealth.diskCourrier')
+                          : t('dashboard.dbHealth.diskBackup');
+                      return (
+                        <div key={disk.id} className="space-y-1.5">
+                          <div className="flex items-center justify-between gap-3 text-xs">
+                            <span className="font-semibold text-slate-800 dark:text-slate-200 shrink-0">
+                              {label}
+                            </span>
+                            <span
+                              dir="ltr"
+                              title={disk.path}
+                              className="font-mono text-[11px] text-slate-500 dark:text-slate-400 truncate max-w-[240px]"
+                            >
+                              {disk.path}
+                            </span>
+                          </div>
+
+                          {disk.available ? (
+                            <>
+                              <div className="w-full h-2 rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden">
+                                <div
+                                  className={`h-full transition-all duration-200 ${
+                                    disk.lowSpaceAlert
+                                      ? 'bg-red-600 dark:bg-red-500'
+                                      : 'bg-[#2c5282] dark:bg-blue-500'
+                                  }`}
+                                  style={{ width: `${Math.min(100, Math.max(0, disk.usedPercent))}%` }}
+                                />
+                              </div>
+                              <div className="flex items-center justify-between gap-2 text-[11px] tabular-nums">
+                                <span
+                                  className={
+                                    disk.lowSpaceAlert
+                                      ? 'font-semibold text-red-700 dark:text-red-400 inline-flex items-center gap-1'
+                                      : 'font-medium text-emerald-700 dark:text-emerald-400'
+                                  }
+                                >
+                                  {disk.lowSpaceAlert && <AlertTriangle className="h-3 w-3 shrink-0" />}
+                                  {t('dashboard.dbHealth.freeLabel', {
+                                    free: disk.freeGb,
+                                    percent: disk.freePercent,
+                                  })}
+                                </span>
+                                <span className="text-slate-600 dark:text-slate-400">
+                                  {t('dashboard.dbHealth.usedOfTotal', {
+                                    used: disk.usedGb,
+                                    total: disk.totalGb,
+                                  })}
+                                </span>
+                              </div>
+                            </>
+                          ) : (
+                            <p className="text-[11px] text-amber-700 dark:text-amber-400">
+                              {t('dashboard.dbHealth.diskUnavailable')}
+                              {disk.error ? ` (${disk.error})` : ''}
+                            </p>
+                          )}
+                        </div>
+                      );
+                    })}
+                  </div>
+                </div>
+              </div>
+
+              {/* Main Collections Table with Export JSON */}
+              <div>
+                <div className="px-5 py-3 bg-slate-50/70 dark:bg-slate-800/40 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between gap-2">
+                  <h3 className="text-xs font-semibold text-slate-700 dark:text-slate-200">
+                    {t('dashboard.dbHealth.collectionsTitle')}
+                  </h3>
+                  <span className="text-[11px] font-mono text-slate-500 dark:text-slate-400 tabular-nums">
+                    {adminSystemHealth.collections.length}
+                  </span>
+                </div>
+
+                <div className="overflow-x-auto">
+                  <table className="w-full text-xs">
+                    <thead>
+                      <tr className="border-b border-slate-200 dark:border-slate-800 text-slate-500 dark:text-slate-400">
+                        <th className="py-2.5 px-5 text-start font-semibold">
+                          {t('dashboard.dbHealth.colCollection')}
+                        </th>
+                        <th className="py-2.5 px-4 text-end font-semibold">
+                          {t('dashboard.dbHealth.colDocuments')}
+                        </th>
+                        <th className="py-2.5 px-5 text-end font-semibold">
+                          {t('dashboard.dbHealth.colAction')}
+                        </th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-slate-200 dark:divide-slate-800">
+                      {adminSystemHealth.collections.map((col) => {
+                        const isExporting = exportingCollection === col.name;
+                        return (
+                          <tr
+                            key={col.name}
+                            className="hover:bg-slate-50 dark:hover:bg-slate-800/40 transition-colors"
+                          >
+                            <td className="py-2.5 px-5">
+                              <div className="flex items-center gap-2 flex-wrap">
+                                <span className="font-semibold text-slate-900 dark:text-slate-100">
+                                  {t(`dashboard.dbHealth.collection.${col.name}`)}
+                                </span>
+                                <span aria-hidden="true" className="text-slate-400">·</span>
+                                <span className="font-mono text-[11px] text-slate-500 dark:text-slate-400">
+                                  {col.name}
+                                </span>
+                              </div>
+                            </td>
+                            <td className="py-2.5 px-4 text-end font-mono font-semibold text-slate-900 dark:text-slate-100 tabular-nums">
+                              {col.count.toLocaleString(language === 'fr' ? 'fr-FR' : 'ar-DZ')}
+                            </td>
+                            <td className="py-2.5 px-5 text-end">
+                              <Button
+                                type="button"
+                                size="sm"
+                                variant="outline"
+                                onClick={() => handleExportCollection(col.name)}
+                                disabled={Boolean(exportingCollection)}
+                                className="h-7 px-2.5 text-[11px] font-medium border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 whitespace-nowrap shrink-0"
+                              >
+                                {isExporting ? (
+                                  <RefreshCw className="h-3 w-3 me-1.5 animate-spin" />
+                                ) : (
+                                  <Download className="h-3 w-3 me-1.5" />
+                                )}
+                                {isExporting
+                                  ? t('dashboard.dbHealth.exporting')
+                                  : t('dashboard.dbHealth.exportJson')}
+                              </Button>
+                            </td>
+                          </tr>
+                        );
+                      })}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          )}
         </div>
       </section>
     );

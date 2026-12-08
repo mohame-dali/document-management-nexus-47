@@ -45,7 +45,8 @@ const AuditLogSchema = new mongoose.Schema({
       'document_folder_assigned',
       'documents_batch_moved',
       'backup_policy_update',
-      'backup_create'
+      'backup_create',
+      'admin_collection_export'
     ]
   },
   entityType: {
@@ -64,7 +65,8 @@ const AuditLogSchema = new mongoose.Schema({
       'PresenceSettings',
       'Personnel',
       'RHStage',
-      'AttendanceDeclaration'
+      'AttendanceDeclaration',
+      'system'
     ]
   },
   entityId: {
