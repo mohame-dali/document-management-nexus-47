@@ -1129,47 +1129,74 @@ exports.linkUserToPersonnel = async (req, res, next) => {
     }
 
     // h. Sauvegarde atomique avec Transaction Mongoose et Fallback par compensation
+    const isStandaloneTransactionError = (err) => {
+      if (!err) return false;
+      const msg = typeof err.message === 'string' ? err.message : '';
+      return (
+        err.code === 20 ||
+        err.codeName === 'IllegalOperation' ||
+        msg.includes('Transaction numbers are only allowed on a replica set member or mongos') ||
+        msg.includes('Transaction numbers are only allowed') ||
+        msg.includes('replica set')
+      );
+    };
+
+    const saveWithCompensation = async () => {
+      await personnel.save();
+      try {
+        await user.save();
+      } catch (userSaveErr) {
+        // Annulation atomique directe de la première sauvegarde
+        await Personnel.updateOne(
+          { _id: personnel._id },
+          { $set: { userId: originalPersonnelUserId || null, statut: originalPersonnelStatut } }
+        ).catch(() => {});
+        personnel.userId = originalPersonnelUserId;
+        personnel.statut = originalPersonnelStatut;
+        user.personnelId = originalUserPersonnelId;
+        throw userSaveErr;
+      }
+    };
+
     let session = null;
+    let inTransaction = false;
     try {
       session = await mongoose.startSession();
-      session.startTransaction();
-      await personnel.save({ session });
-      await user.save({ session });
-      await session.commitTransaction();
-    } catch (txError) {
-      if (session) {
-        await session.abortTransaction().catch(() => {});
+      try {
+        session.startTransaction();
+        inTransaction = true;
+      } catch (startTxError) {
+        if (!isStandaloneTransactionError(startTxError)) {
+          throw startTxError;
+        }
+        inTransaction = false;
       }
 
-      const isStandalone = txError.message && (
-        txError.message.includes('replica set') ||
-        txError.message.includes('Transaction numbers are only allowed') ||
-        txError.code === 20 ||
-        txError.codeName === 'IllegalOperation'
-      );
-
-      if (isStandalone) {
-        // Fallback par compensation pour les instances MongoDB standalone
-        await personnel.save();
+      if (inTransaction) {
+        const sessionOpts = inTransaction ? { session } : {};
         try {
-          await user.save();
-        } catch (userSaveErr) {
-          // Annulation atomique directe de la première sauvegarde
-          await Personnel.updateOne(
-            { _id: personnel._id },
-            { $set: { userId: originalPersonnelUserId || null, statut: originalPersonnelStatut } }
-          ).catch(() => {});
-          personnel.userId = originalPersonnelUserId;
-          personnel.statut = originalPersonnelStatut;
-          user.personnelId = originalUserPersonnelId;
-          throw userSaveErr;
+          await personnel.save(sessionOpts);
+          await user.save(sessionOpts);
+          await session.commitTransaction();
+        } catch (txError) {
+          if (inTransaction) {
+            await session.abortTransaction().catch(() => {});
+            inTransaction = false;
+          }
+
+          if (isStandaloneTransactionError(txError)) {
+            // Fallback par compensation pour les instances MongoDB standalone
+            await saveWithCompensation();
+          } else {
+            throw txError;
+          }
         }
       } else {
-        throw txError;
+        await saveWithCompensation();
       }
     } finally {
       if (session) {
-        session.endSession().catch(() => {});
+        await Promise.resolve(session.endSession()).catch(() => {});
       }
     }
 

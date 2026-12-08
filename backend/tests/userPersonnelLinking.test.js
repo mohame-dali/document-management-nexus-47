@@ -432,3 +432,225 @@ test('Frontend components contain rollback, multi-page personnel fetch, and 8-ch
   assert.doesNotMatch(userFormSrc, /6 أحرف على الأقل/);
   assert.match(userFormSrc, /8 أحرف على الأقل/);
 });
+
+test('linkUserToPersonnel skips commit/abort and omits { session } when startTransaction throws standalone error', async () => {
+  const personnelId = new mongoose.Types.ObjectId();
+  const userId = new mongoose.Types.ObjectId();
+  const saveOptions = [];
+  let abortCalled = false;
+  let commitCalled = false;
+  let endSessionCalled = false;
+
+  const personnelDoc = {
+    _id: personnelId,
+    userId: null,
+    statut: 'en_attente',
+    activeDepartment: null,
+    isDeleted: false,
+    async save(opts) {
+      saveOptions.push(['personnel', opts]);
+      return this;
+    },
+  };
+
+  const userDoc = {
+    _id: userId,
+    username: 'standalone1',
+    role: 'User',
+    personnelId: null,
+    departments: [],
+    activeDepartment: null,
+    isDeleted: false,
+    async save(opts) {
+      saveOptions.push(['user', opts]);
+      return this;
+    },
+  };
+
+  await withStubs(
+    [
+      [User, 'updateMany', async () => ({ modifiedCount: 0 })],
+      [Personnel, 'updateMany', async () => ({ modifiedCount: 0 })],
+      [Personnel, 'findOne', () => createChainableQuery(personnelDoc)],
+      [User, 'findOne', () => createChainableQuery(userDoc)],
+      [AuditLog, 'create', async () => ({ _id: new mongoose.Types.ObjectId() })],
+      [mongoose, 'startSession', async () => ({
+        startTransaction() {
+          const err = new Error('Transaction numbers are only allowed on a replica set member or mongos');
+          err.code = 20;
+          throw err;
+        },
+        async commitTransaction() { commitCalled = true; },
+        async abortTransaction() { abortCalled = true; },
+        async endSession() { endSessionCalled = true; },
+      })],
+    ],
+    async () => {
+      const req = {
+        params: { personnelId: String(personnelId) },
+        body: { userId: String(userId) },
+        user: { _id: new mongoose.Types.ObjectId(), role: 'Admin' },
+      };
+      const res = createMockRes();
+      let nextErr = null;
+
+      await linkUserToPersonnel(req, res, (err) => { nextErr = err; });
+
+      assert.equal(nextErr, null);
+      assert.equal(res.statusCode, 200);
+      assert.equal(commitCalled, false);
+      assert.equal(abortCalled, false);
+      assert.equal(endSessionCalled, true);
+      assert.deepEqual(saveOptions, [
+        ['personnel', undefined],
+        ['user', undefined],
+      ]);
+    }
+  );
+});
+
+test('linkUserToPersonnel falls back without { session } when first transactional write fails on standalone MongoDB, and uses { session } on replica sets', async () => {
+  const personnelId = new mongoose.Types.ObjectId();
+  const userId = new mongoose.Types.ObjectId();
+
+  // Case A: startTransaction() succeeds client-side, then personnel.save({ session }) throws code 20
+  const fallbackSaveOptions = [];
+  let endSessionCountA = 0;
+
+  const personnelDocA = {
+    _id: personnelId,
+    userId: null,
+    statut: 'en_attente',
+    activeDepartment: null,
+    isDeleted: false,
+    async save(opts) {
+      fallbackSaveOptions.push(['personnel', opts]);
+      if (opts && opts.session) {
+        const err = new Error('Transaction numbers are only allowed on a replica set member or mongos');
+        err.code = 20;
+        throw err;
+      }
+      return this;
+    },
+  };
+
+  const userDocA = {
+    _id: userId,
+    username: 'standalone2',
+    role: 'User',
+    personnelId: null,
+    departments: [],
+    activeDepartment: null,
+    isDeleted: false,
+    async save(opts) {
+      fallbackSaveOptions.push(['user', opts]);
+      return this;
+    },
+  };
+
+  await withStubs(
+    [
+      [User, 'updateMany', async () => ({ modifiedCount: 0 })],
+      [Personnel, 'updateMany', async () => ({ modifiedCount: 0 })],
+      [Personnel, 'findOne', () => createChainableQuery(personnelDocA)],
+      [User, 'findOne', () => createChainableQuery(userDocA)],
+      [AuditLog, 'create', async () => ({ _id: new mongoose.Types.ObjectId() })],
+      [mongoose, 'startSession', async () => ({
+        startTransaction() {},
+        async commitTransaction() {},
+        async abortTransaction() {},
+        async endSession() { endSessionCountA += 1; },
+      })],
+    ],
+    async () => {
+      const req = {
+        params: { personnelId: String(personnelId) },
+        body: { userId: String(userId) },
+        user: { _id: new mongoose.Types.ObjectId(), role: 'Admin' },
+      };
+      const res = createMockRes();
+      let nextErr = null;
+
+      await linkUserToPersonnel(req, res, (err) => { nextErr = err; });
+
+      assert.equal(nextErr, null);
+      assert.equal(res.statusCode, 200);
+      assert.equal(endSessionCountA, 1);
+      assert.equal(fallbackSaveOptions.length, 3);
+      assert.ok(fallbackSaveOptions[0][1]?.session);
+      assert.equal(fallbackSaveOptions[1][1], undefined);
+      assert.equal(fallbackSaveOptions[2][1], undefined);
+    }
+  );
+
+  // Case B: Replica set succeeds with { session } and commits transaction
+  const rsSaveOptions = [];
+  let rsCommitted = false;
+  let rsAborted = false;
+  let rsEnded = false;
+  const fakeSession = {
+    startTransaction() {},
+    async commitTransaction() { rsCommitted = true; },
+    async abortTransaction() { rsAborted = true; },
+    async endSession() { rsEnded = true; },
+  };
+
+  const personnelDocB = {
+    _id: personnelId,
+    userId: null,
+    statut: 'en_attente',
+    activeDepartment: null,
+    isDeleted: false,
+    async save(opts) {
+      rsSaveOptions.push(['personnel', opts]);
+      return this;
+    },
+  };
+
+  const userDocB = {
+    _id: userId,
+    username: 'replicaset1',
+    role: 'User',
+    personnelId: null,
+    departments: [],
+    activeDepartment: null,
+    isDeleted: false,
+    async save(opts) {
+      rsSaveOptions.push(['user', opts]);
+      return this;
+    },
+  };
+
+  await withStubs(
+    [
+      [User, 'updateMany', async () => ({ modifiedCount: 0 })],
+      [Personnel, 'updateMany', async () => ({ modifiedCount: 0 })],
+      [Personnel, 'findOne', () => createChainableQuery(personnelDocB)],
+      [User, 'findOne', () => createChainableQuery(userDocB)],
+      [AuditLog, 'create', async () => ({ _id: new mongoose.Types.ObjectId() })],
+      [mongoose, 'startSession', async () => fakeSession],
+    ],
+    async () => {
+      const req = {
+        params: { personnelId: String(personnelId) },
+        body: { userId: String(userId) },
+        user: { _id: new mongoose.Types.ObjectId(), role: 'Admin' },
+      };
+      const res = createMockRes();
+      let nextErr = null;
+
+      await linkUserToPersonnel(req, res, (err) => { nextErr = err; });
+
+      assert.equal(nextErr, null);
+      assert.equal(res.statusCode, 200);
+      assert.equal(rsCommitted, true);
+      assert.equal(rsAborted, false);
+      assert.equal(rsEnded, true);
+      assert.deepEqual(rsSaveOptions, [
+        ['personnel', { session: fakeSession }],
+        ['user', { session: fakeSession }],
+      ]);
+    }
+  );
+});
+
