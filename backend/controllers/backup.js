@@ -42,6 +42,7 @@ const HR_COLLECTIONS = [
   { key: 'PersonnelDocument', fileName: 'personnel-documents.json', model: PersonnelDocument },
 ];
 
+const UPLOAD_BACKUP_SUBDIRS = ['attachments', 'templates', 'personnelphoto', 'usersphoto'];
 const HR_PHOTO_UPLOAD_SUBDIRS = ['personnelphoto', 'usersphoto'];
 
 function getDefaultBackupDir() {
@@ -49,19 +50,57 @@ function getDefaultBackupDir() {
 }
 
 function getAllowedBackupDirs() {
+  const extraEnvDirs = (process.env.BACKUP_ALLOWED_DIRS || '')
+    .split(',')
+    .map((d) => d.trim())
+    .filter(Boolean)
+    .map((d) => path.resolve(d));
+
   return Array.from(new Set([
     path.resolve(process.env.BACKUP_PATH || path.join(process.cwd(), 'backups')),
     path.resolve(process.env.BACKUP_DIR || path.join(process.cwd(), 'backups')),
     path.resolve(process.cwd(), 'backups'),
     path.resolve(BACKEND_ROOT, 'backups'),
+    ...extraEnvDirs,
   ]));
 }
 
 function isPathWithinAllowedBackupDirs(targetPath, extraAllowedDir = null) {
+  if (!targetPath || typeof targetPath !== 'string' || targetPath.includes('\0')) {
+    return false;
+  }
   const resolved = path.resolve(targetPath);
   const dirs = getAllowedBackupDirs();
-  if (extraAllowedDir) dirs.push(path.resolve(extraAllowedDir));
-  return dirs.some(dir => resolved.startsWith(dir + path.sep) || resolved === dir);
+  if (extraAllowedDir && typeof extraAllowedDir === 'string' && !extraAllowedDir.includes('\0')) {
+    const resolvedExtra = path.resolve(extraAllowedDir);
+    if (dirs.some((dir) => resolvedExtra.startsWith(dir + path.sep) || resolvedExtra === dir)) {
+      dirs.push(resolvedExtra);
+    }
+  }
+  return dirs.some((dir) => resolved.startsWith(dir + path.sep) || resolved === dir);
+}
+
+function getResolvedCourrierDirs() {
+  const candidates = [
+    process.env.DOCUMENT_PATH ? path.resolve(process.env.DOCUMENT_PATH) : null,
+    path.join(BACKEND_ROOT, 'courrier'),
+    path.join(PROJECT_ROOT, 'courrier'),
+  ].filter(Boolean);
+
+  return Array.from(new Set(candidates.map((d) => path.resolve(d))))
+    .filter((d) => fsSync.existsSync(d) && fsSync.statSync(d).isDirectory());
+}
+
+function getResolvedUploadDirs() {
+  const candidates = [
+    process.env.UPLOAD_PATH ? path.resolve(process.env.UPLOAD_PATH) : null,
+    process.env.UPLOAD_DIR ? path.resolve(process.env.UPLOAD_DIR) : null,
+    path.join(BACKEND_ROOT, 'uploads'),
+    path.join(PROJECT_ROOT, 'uploads'),
+  ].filter(Boolean);
+
+  return Array.from(new Set(candidates.map((d) => path.resolve(d))))
+    .filter((d) => fsSync.existsSync(d) && fsSync.statSync(d).isDirectory());
 }
 
 /**
@@ -107,10 +146,8 @@ async function measureDirectorySize(dirPath) {
  */
 async function measureStoredDocumentsSize() {
   const candidateDirs = Array.from(new Set([
-    path.join(BACKEND_ROOT, 'courrier'),
-    path.join(BACKEND_ROOT, 'uploads'),
-    path.join(PROJECT_ROOT, 'courrier'),
-    path.join(PROJECT_ROOT, 'uploads'),
+    ...getResolvedCourrierDirs(),
+    ...getResolvedUploadDirs(),
   ]));
 
   let totalBytes = 0;
@@ -191,30 +228,59 @@ function resolveDocumentPdfInfo(doc, fallbackPrefix) {
 }
 
 /**
+ * Ajoute récursivement un dossier à l'archive ZIP en ignorant les liens symboliques et les doublons.
+ */
+async function appendDirectoryToArchive(archive, sourceDir, zipPrefix, addedEntries) {
+  if (!sourceDir || !fsSync.existsSync(sourceDir)) return;
+  const entries = await fs.readdir(sourceDir, { withFileTypes: true });
+
+  for (const entry of entries) {
+    if (entry.isSymbolicLink()) continue;
+    const fullPath = path.join(sourceDir, entry.name);
+    const entryName = zipPrefix ? `${zipPrefix}/${entry.name}` : entry.name;
+
+    if (entry.isDirectory()) {
+      await appendDirectoryToArchive(archive, fullPath, entryName, addedEntries);
+    } else if (entry.isFile()) {
+      if (!addedEntries.has(entryName)) {
+        addedEntries.add(entryName);
+        archive.file(fullPath, { name: entryName });
+      }
+    }
+  }
+}
+
+/**
  * Exécute la création complète d'une archive ZIP de sauvegarde (MongoDB dump + JSON + PDFs)
  * et retourne le BackupHistory finalisé avec sa taille réelle mesurée sur disque.
  */
 async function runBackupArchive(backupId, includeAttachments, compressionLevel, year = null) {
   let dumpDirToCleanup = null;
+  let backupFilePath = null;
 
   try {
     const backup = await BackupHistory.findById(backupId);
     if (!backup) {
       throw new Error(`BackupHistory introuvable: ${backupId}`);
     }
+    backupFilePath = backup.filePath;
 
     await fs.mkdir(path.dirname(backup.filePath), { recursive: true });
 
-    // Trigger MongoDB dump (mongodump) if available
-    let dumpResult = null;
-    try {
-      const { dumpMongoDB } = require('../services/backupScheduler');
-      dumpResult = await dumpMongoDB();
-      if (dumpResult && dumpResult.dir) {
-        dumpDirToCleanup = dumpResult.dir;
-      }
-    } catch (dumpErr) {
-      console.warn('[Backup] MongoDB dump notice in processBackup:', dumpErr.message);
+    // Exécuter mongodump (unifié & obligatoire : tout échec ou dump vide fait échouer la sauvegarde)
+    const { dumpMongoDB, directoryContainsBson } = require('../services/backupScheduler');
+    const dumpResult = await dumpMongoDB();
+    if (dumpResult && dumpResult.dir) {
+      dumpDirToCleanup = dumpResult.dir;
+    }
+
+    if (!dumpResult || !dumpResult.success || !dumpResult.dir) {
+      throw new Error(dumpResult?.error || 'Échec de mongodump lors de la création de la sauvegarde');
+    }
+
+    const hasBsonFiles = await directoryContainsBson(dumpResult.dir);
+    if (!hasBsonFiles) {
+      throw new Error('Échec de mongodump : le dossier mongodb-dump est vide (aucun fichier .bson)');
     }
 
     // Filter documents by year if specified
@@ -253,6 +319,10 @@ async function runBackupArchive(backupId, includeAttachments, compressionLevel, 
       }, {}),
     };
 
+    const courrierDirs = getResolvedCourrierDirs();
+    const uploadDirs = getResolvedUploadDirs();
+    const addedEntries = new Set();
+
     await new Promise((resolve, reject) => {
       const output = fsSync.createWriteStream(backup.filePath);
       const archive = archiver('zip', {
@@ -282,69 +352,92 @@ async function runBackupArchive(backupId, includeAttachments, compressionLevel, 
 
       archive.pipe(output);
 
-      // Inclure le dump MongoDB dans l'archive si mongodump a réussi
-      if (dumpResult && dumpResult.success && dumpResult.dir && fsSync.existsSync(dumpResult.dir)) {
-        archive.directory(dumpResult.dir, 'mongodb-dump');
-      }
+      (async () => {
+        // Inclure le dump MongoDB vérifié
+        await appendDirectoryToArchive(archive, dumpResult.dir, 'mongodb-dump', addedEntries);
 
-      // Inclure les exports JSON structurés de toutes les collections RH
-      archive.append(JSON.stringify(hrManifest, null, 2), { name: 'hr/manifest.json' });
-      for (const item of hrSnapshots) {
-        archive.append(JSON.stringify(item.docs, null, 2), { name: `hr/${item.fileName}` });
-      }
-
-      // Inclure la copie physique des dossiers photos RH (/backend/uploads/personnelphoto et usersphoto)
-      for (const subDir of HR_PHOTO_UPLOAD_SUBDIRS) {
-        const absPhotoDir = path.join(BACKEND_ROOT, 'uploads', subDir);
-        if (fsSync.existsSync(absPhotoDir) && fsSync.statSync(absPhotoDir).isDirectory()) {
-          archive.directory(absPhotoDir, `uploads/${subDir}`);
+        // Inclure les exports JSON structurés de toutes les collections RH
+        archive.append(JSON.stringify(hrManifest, null, 2), { name: 'hr/manifest.json' });
+        for (const item of hrSnapshots) {
+          archive.append(JSON.stringify(item.docs, null, 2), { name: `hr/${item.fileName}` });
         }
-      }
 
-      if (year) {
-        const yearFolder = `courrier/${year}`;
-        archive.append(JSON.stringify(incomingDocs, null, 2), { name: `${yearFolder}/incoming-documents-${year}.json` });
-        archive.append(JSON.stringify(outgoingDocs, null, 2), { name: `${yearFolder}/outgoing-documents-${year}.json` });
-
-        if (includeAttachments) {
-          for (const doc of incomingDocs) {
-            const { pdfPath, pdfName } = resolveDocumentPdfInfo(doc, 'incoming');
-            if (pdfPath && fsSync.existsSync(pdfPath) && fsSync.statSync(pdfPath).isFile()) {
-              archive.file(pdfPath, { name: `${yearFolder}/Incoming-Doc/${pdfName}` });
-            }
-          }
-
-          for (const doc of outgoingDocs) {
-            const { pdfPath, pdfName } = resolveDocumentPdfInfo(doc, 'outgoing');
-            if (pdfPath && fsSync.existsSync(pdfPath) && fsSync.statSync(pdfPath).isFile()) {
-              archive.file(pdfPath, { name: `${yearFolder}/Outgoing-Doc/${pdfName}` });
+        // Inclure les sous-dossiers uploads (attachments, templates, personnelphoto, usersphoto)
+        const targetUploadSubdirs = includeAttachments ? UPLOAD_BACKUP_SUBDIRS : HR_PHOTO_UPLOAD_SUBDIRS;
+        for (const uploadRoot of uploadDirs) {
+          for (const subDir of targetUploadSubdirs) {
+            const absSubDir = path.join(uploadRoot, subDir);
+            if (fsSync.existsSync(absSubDir) && fsSync.statSync(absSubDir).isDirectory()) {
+              await appendDirectoryToArchive(archive, absSubDir, `uploads/${subDir}`, addedEntries);
             }
           }
         }
-      } else {
-        archive.append(JSON.stringify(incomingDocs, null, 2), { name: 'incoming-documents.json' });
-        archive.append(JSON.stringify(outgoingDocs, null, 2), { name: 'outgoing-documents.json' });
 
-        if (includeAttachments) {
-          for (const doc of incomingDocs) {
-            const { pdfPath, pdfName } = resolveDocumentPdfInfo(doc, 'incoming');
-            if (pdfPath && fsSync.existsSync(pdfPath) && fsSync.statSync(pdfPath).isFile()) {
+        if (year) {
+          const yearFolder = `courrier/${year}`;
+          archive.append(JSON.stringify(incomingDocs, null, 2), { name: `${yearFolder}/incoming-documents-${year}.json` });
+          archive.append(JSON.stringify(outgoingDocs, null, 2), { name: `${yearFolder}/outgoing-documents-${year}.json` });
+
+          if (includeAttachments) {
+            for (const courrierDir of courrierDirs) {
+              const yearCourrierDir = path.join(courrierDir, String(year));
+              if (fsSync.existsSync(yearCourrierDir) && fsSync.statSync(yearCourrierDir).isDirectory()) {
+                await appendDirectoryToArchive(archive, yearCourrierDir, yearFolder, addedEntries);
+              }
+            }
+
+            for (const doc of incomingDocs) {
+              const { pdfPath, pdfName } = resolveDocumentPdfInfo(doc, 'incoming');
+              const zipName = `${yearFolder}/Incoming-Doc/${pdfName}`;
+              if (pdfPath && !addedEntries.has(zipName) && fsSync.existsSync(pdfPath) && fsSync.statSync(pdfPath).isFile()) {
+                addedEntries.add(zipName);
+                archive.file(pdfPath, { name: zipName });
+              }
+            }
+
+            for (const doc of outgoingDocs) {
+              const { pdfPath, pdfName } = resolveDocumentPdfInfo(doc, 'outgoing');
+              const zipName = `${yearFolder}/Outgoing-Doc/${pdfName}`;
+              if (pdfPath && !addedEntries.has(zipName) && fsSync.existsSync(pdfPath) && fsSync.statSync(pdfPath).isFile()) {
+                addedEntries.add(zipName);
+                archive.file(pdfPath, { name: zipName });
+              }
+            }
+          }
+        } else {
+          archive.append(JSON.stringify(incomingDocs, null, 2), { name: 'incoming-documents.json' });
+          archive.append(JSON.stringify(outgoingDocs, null, 2), { name: 'outgoing-documents.json' });
+
+          if (includeAttachments) {
+            // Inclure l'intégralité du répertoire résolu courrier/
+            for (const courrierDir of courrierDirs) {
+              await appendDirectoryToArchive(archive, courrierDir, 'courrier', addedEntries);
+            }
+
+            for (const doc of incomingDocs) {
+              const { pdfPath, pdfName } = resolveDocumentPdfInfo(doc, 'incoming');
               const docYear = doc.year || new Date(doc.createdAt).getFullYear();
-              archive.file(pdfPath, { name: `courrier/${docYear}/Incoming-Doc/${pdfName}` });
+              const zipName = `courrier/${docYear}/Incoming-Doc/${pdfName}`;
+              if (pdfPath && !addedEntries.has(zipName) && fsSync.existsSync(pdfPath) && fsSync.statSync(pdfPath).isFile()) {
+                addedEntries.add(zipName);
+                archive.file(pdfPath, { name: zipName });
+              }
             }
-          }
 
-          for (const doc of outgoingDocs) {
-            const { pdfPath, pdfName } = resolveDocumentPdfInfo(doc, 'outgoing');
-            if (pdfPath && fsSync.existsSync(pdfPath) && fsSync.statSync(pdfPath).isFile()) {
+            for (const doc of outgoingDocs) {
+              const { pdfPath, pdfName } = resolveDocumentPdfInfo(doc, 'outgoing');
               const docYear = doc.year || new Date(doc.createdAt).getFullYear();
-              archive.file(pdfPath, { name: `courrier/${docYear}/Outgoing-Doc/${pdfName}` });
+              const zipName = `courrier/${docYear}/Outgoing-Doc/${pdfName}`;
+              if (pdfPath && !addedEntries.has(zipName) && fsSync.existsSync(pdfPath) && fsSync.statSync(pdfPath).isFile()) {
+                addedEntries.add(zipName);
+                archive.file(pdfPath, { name: zipName });
+              }
             }
           }
         }
-      }
 
-      archive.finalize();
+        await archive.finalize();
+      })().catch(fail);
     });
 
     // Mesurer la taille réelle du fichier ZIP écrit sur disque
@@ -372,11 +465,15 @@ async function runBackupArchive(backupId, includeAttachments, compressionLevel, 
 
     return updatedBackup;
   } catch (error) {
+    if (backupFilePath && fsSync.existsSync(backupFilePath)) {
+      await fs.unlink(backupFilePath).catch(() => {});
+    }
     await BackupHistory.findByIdAndUpdate(backupId, {
       status: 'failed',
       endTime: new Date(),
       errorMessage: error.message
     }).catch(() => {});
+    error.backupRecorded = true;
     throw error;
   } finally {
     if (dumpDirToCleanup) {
@@ -621,18 +718,29 @@ exports.updateBackupPolicy = asyncHandler(async (req, res, next) => {
 
   let policy = await BackupPolicy.findOne().sort({ updatedAt: -1 });
 
+  const resolvedHour = hour !== undefined && hour !== null ? Number(hour) : (policy?.hour ?? 2);
+  const resolvedMinute = minute !== undefined && minute !== null ? Number(minute) : (policy?.minute ?? 0);
+  const resolvedDayOfWeek = dayOfWeek !== undefined && dayOfWeek !== null ? Number(dayOfWeek) : (policy?.dayOfWeek ?? 0);
+  const resolvedDayOfMonth = dayOfMonth !== undefined && dayOfMonth !== null ? Number(dayOfMonth) : (policy?.dayOfMonth ?? 1);
+  const resolvedRetentionCount = retentionCount !== undefined && retentionCount !== null
+    ? Number(retentionCount)
+    : (policy?.retentionCount ?? 10);
+  const resolvedRetentionDays = retentionDays !== undefined && retentionDays !== null
+    ? Number(retentionDays)
+    : (policy?.retentionDays ?? 30);
+
   if (!policy) {
     policy = await BackupPolicy.create({
       enabled,
       frequency,
       includeAttachments,
       compressionLevel,
-      retentionDays,
-      hour: hour !== undefined ? hour : 2,
-      minute: minute !== undefined ? minute : 0,
-      dayOfWeek: dayOfWeek !== undefined ? dayOfWeek : 0,
-      dayOfMonth: dayOfMonth !== undefined ? dayOfMonth : 1,
-      retentionCount: retentionCount !== undefined ? retentionCount : 10,
+      retentionDays: resolvedRetentionDays,
+      hour: resolvedHour,
+      minute: resolvedMinute,
+      dayOfWeek: resolvedDayOfWeek,
+      dayOfMonth: resolvedDayOfMonth,
+      retentionCount: resolvedRetentionCount,
       createdBy: req.user?.id || req.user?._id,
       updatedBy: req.user?.id || req.user?._id
     });
@@ -644,16 +752,24 @@ exports.updateBackupPolicy = asyncHandler(async (req, res, next) => {
         frequency,
         includeAttachments,
         compressionLevel,
-        retentionDays,
-        hour: hour !== undefined ? hour : (policy.hour || 2),
-        minute: minute !== undefined ? minute : (policy.minute || 0),
-        dayOfWeek: dayOfWeek !== undefined ? dayOfWeek : (policy.dayOfWeek || 0),
-        dayOfMonth: dayOfMonth !== undefined ? dayOfMonth : (policy.dayOfMonth || 1),
-        retentionCount: retentionCount !== undefined ? retentionCount : (policy.retentionCount || 10),
+        retentionDays: resolvedRetentionDays,
+        hour: resolvedHour,
+        minute: resolvedMinute,
+        dayOfWeek: resolvedDayOfWeek,
+        dayOfMonth: resolvedDayOfMonth,
+        retentionCount: resolvedRetentionCount,
         updatedBy: req.user?.id || req.user?._id
       },
       { new: true, runValidators: true }
     );
+  }
+
+  // Recharger le planificateur CRON immédiatement pour refléter les changements
+  try {
+    const { reloadBackupScheduler } = require('../services/backupScheduler');
+    await reloadBackupScheduler();
+  } catch (schedErr) {
+    console.warn('[Backup Policy] Rechargement CRON différé:', schedErr.message);
   }
 
   res.status(200).json({
@@ -667,8 +783,33 @@ exports.updateBackupPolicy = asyncHandler(async (req, res, next) => {
 // @access  Private (Admin roles only)
 exports.createBackup = asyncHandler(async (req, res, next) => {
   const isAutomatic = req.isAutomatic || req.body?.isAutomatic || false;
+  const awaitCompletion = Boolean(req.awaitCompletion);
   const year = req.body?.year || req.year;
-  const exportPath = req.body?.exportPath || req.exportPath;
+  const rawExportPath = req.body?.exportPath || req.exportPath;
+
+  let backupDir = getDefaultBackupDir();
+  let normalizedExportPath = null;
+
+  if (rawExportPath !== undefined && rawExportPath !== null && String(rawExportPath).trim() !== '') {
+    if (typeof rawExportPath !== 'string' || rawExportPath.includes('\0')) {
+      return res.status(400).json({
+        success: false,
+        message: 'Chemin d\'export invalide'
+      });
+    }
+    const trimmedExportPath = rawExportPath.trim();
+    const resolvedExportDir = path.resolve(trimmedExportPath);
+
+    if (!isPathWithinAllowedBackupDirs(resolvedExportDir)) {
+      return res.status(403).json({
+        success: false,
+        message: 'Accès refusé : le dossier d\'export doit se trouver dans les répertoires de sauvegarde autorisés'
+      });
+    }
+
+    backupDir = resolvedExportDir;
+    normalizedExportPath = resolvedExportDir;
+  }
 
   const policy = await BackupPolicy.findOne().sort({ updatedAt: -1 });
   const includeAttachments = policy ? policy.includeAttachments : true;
@@ -676,8 +817,14 @@ exports.createBackup = asyncHandler(async (req, res, next) => {
 
   const timestamp = new Date().toISOString().replace(/[:.]/g, '-');
   const fileName = year ? `backup-${year}-${timestamp}.zip` : `backup-${timestamp}.zip`;
-  const backupDir = exportPath ? path.resolve(exportPath) : getDefaultBackupDir();
-  const filePath = path.join(backupDir, fileName);
+  const filePath = path.resolve(backupDir, fileName);
+
+  if (!isPathWithinAllowedBackupDirs(filePath)) {
+    return res.status(403).json({
+      success: false,
+      message: 'Accès refusé : chemin du fichier de sauvegarde hors périmètre autorisé'
+    });
+  }
 
   await fs.mkdir(backupDir, { recursive: true });
 
@@ -691,10 +838,14 @@ exports.createBackup = asyncHandler(async (req, res, next) => {
     compressionLevel,
     createdBy: userId,
     backupYear: year || null,
-    exportPath: exportPath || null
+    exportPath: normalizedExportPath
   });
 
-  // Start backup process in background
+  if (awaitCompletion) {
+    return await runBackupArchive(backupRecord._id, includeAttachments, compressionLevel, year);
+  }
+
+  // Start backup process in background for HTTP calls
   runBackupArchive(backupRecord._id, includeAttachments, compressionLevel, year).catch((err) => {
     console.error('[Backup] Erreur en arrière-plan:', err.message);
   });
@@ -930,32 +1081,37 @@ exports.restoreBackup = async (req, res) => {
       ? await restoreHrCollectionsFromJson(tempRestoreDir)
       : {};
 
-    // 4. Restauration des fichiers physiques (courrier & uploads dont personnelphoto / usersphoto) vers backend/
+    // 4. Restauration des fichiers physiques (courrier & uploads dont attachments, templates, personnelphoto, usersphoto)
+    const targetCourrierDir = path.resolve(process.env.DOCUMENT_PATH || path.join(BACKEND_ROOT, 'courrier'));
     const extractedCourrierDir = path.join(tempRestoreDir, 'courrier');
     if (fsSync.existsSync(extractedCourrierDir)) {
-      await copyDirectorySafe(extractedCourrierDir, path.join(BACKEND_ROOT, 'courrier'));
+      await copyDirectorySafe(extractedCourrierDir, targetCourrierDir);
     }
 
-    const backendUploadsDir = path.join(BACKEND_ROOT, 'uploads');
+    const targetUploadsDir = path.resolve(
+      process.env.UPLOAD_PATH || process.env.UPLOAD_DIR || path.join(BACKEND_ROOT, 'uploads')
+    );
     const extractedUploadsDir = path.join(tempRestoreDir, 'uploads');
     if (fsSync.existsSync(extractedUploadsDir)) {
-      await copyDirectorySafe(extractedUploadsDir, backendUploadsDir);
+      await copyDirectorySafe(extractedUploadsDir, targetUploadsDir);
     }
 
-    // S'assurer explicitement que personnelphoto et usersphoto existent et ont les bonnes permissions (0755 dossiers, 0644 fichiers)
+    // S'assurer explicitement que tous les sous-répertoires uploads existent avec les bonnes permissions (0755 dossiers, 0644 fichiers)
     let restoredPhotoFilesCount = 0;
-    for (const subDir of HR_PHOTO_UPLOAD_SUBDIRS) {
-      const targetPhotoDir = path.join(backendUploadsDir, subDir);
-      await fs.mkdir(targetPhotoDir, { recursive: true, mode: 0o755 });
-      await fs.chmod(targetPhotoDir, 0o755).catch(() => {});
+    for (const subDir of UPLOAD_BACKUP_SUBDIRS) {
+      const targetSubDir = path.join(targetUploadsDir, subDir);
+      await fs.mkdir(targetSubDir, { recursive: true, mode: 0o755 });
+      await fs.chmod(targetSubDir, 0o755).catch(() => {});
 
       const nestedSourceDir = path.join(tempRestoreDir, 'uploads', subDir);
       const rootSourceDir = path.join(tempRestoreDir, subDir);
 
       if (fsSync.existsSync(nestedSourceDir)) {
-        restoredPhotoFilesCount += await copyDirectorySafe(nestedSourceDir, targetPhotoDir);
+        const copied = await copyDirectorySafe(nestedSourceDir, targetSubDir);
+        if (HR_PHOTO_UPLOAD_SUBDIRS.includes(subDir)) restoredPhotoFilesCount += copied;
       } else if (fsSync.existsSync(rootSourceDir)) {
-        restoredPhotoFilesCount += await copyDirectorySafe(rootSourceDir, targetPhotoDir);
+        const copied = await copyDirectorySafe(rootSourceDir, targetSubDir);
+        if (HR_PHOTO_UPLOAD_SUBDIRS.includes(subDir)) restoredPhotoFilesCount += copied;
       }
     }
 
@@ -1116,5 +1272,116 @@ exports.deleteBackup = async (req, res) => {
   }
 };
 
+// @desc    Importer une archive ZIP de sauvegarde externe pour restauration
+// @route   POST /api/backup/upload
+// @access  Private (Admin)
+exports.uploadBackup = async (req, res) => {
+  const uploadedFile = req.file;
+  if (!uploadedFile || !uploadedFile.path) {
+    return res.status(400).json({
+      success: false,
+      message: 'Aucun fichier .zip fourni',
+    });
+  }
+
+  const resolvedUploadedPath = path.resolve(uploadedFile.path);
+
+  try {
+    if (!isPathWithinAllowedBackupDirs(resolvedUploadedPath)) {
+      await fs.unlink(resolvedUploadedPath).catch(() => {});
+      return res.status(403).json({
+        success: false,
+        message: 'Destination de sauvegarde non autorisée',
+      });
+    }
+
+    const stat = await fs.stat(resolvedUploadedPath);
+    if (!stat.isFile() || stat.size < 4) {
+      await fs.unlink(resolvedUploadedPath).catch(() => {});
+      return res.status(415).json({
+        success: false,
+        message: 'Fichier invalide ou vide : archive ZIP requise',
+      });
+    }
+
+    // Validation stricte des magic bytes ZIP (PK\x03\x04)
+    const fh = await fs.open(resolvedUploadedPath, 'r');
+    let header;
+    try {
+      header = Buffer.alloc(4);
+      const { bytesRead } = await fh.read(header, 0, 4, 0);
+      if (
+        bytesRead < 4 ||
+        header[0] !== 0x50 ||
+        header[1] !== 0x4b ||
+        header[2] !== 0x03 ||
+        header[3] !== 0x04
+      ) {
+        await fs.unlink(resolvedUploadedPath).catch(() => {});
+        return res.status(415).json({
+          success: false,
+          message: 'Fichier rejeté : signature ZIP (PK\\x03\\x04) invalide',
+        });
+      }
+    } finally {
+      await fh.close();
+    }
+
+    const sanitizedOriginal = path
+      .basename(String(uploadedFile.originalname || uploadedFile.filename || 'backup.zip'))
+      .replace(/[^a-zA-Z0-9._-]/g, '_');
+
+    const now = new Date();
+    const backupRecord = await BackupHistory.create({
+      type: 'manual',
+      status: 'completed',
+      fileName: sanitizedOriginal.toLowerCase().endsWith('.zip') ? sanitizedOriginal : uploadedFile.filename,
+      filePath: resolvedUploadedPath,
+      fileSize: stat.size,
+      includeAttachments: true,
+      compressionLevel: 'medium',
+      startTime: now,
+      endTime: now,
+      createdBy: req.user?._id || req.user?.id || null,
+    });
+
+    try {
+      const AuditLog = require('../models/AuditLog');
+      await AuditLog.create({
+        action: 'UPLOAD_BACKUP',
+        entityType: 'backup',
+        entityId: backupRecord._id.toString(),
+        userId: req.user?._id || req.user?.id,
+        details: {
+          fileName: backupRecord.fileName,
+          fileSize: stat.size,
+        },
+        ipAddress: req.ip || 'unknown',
+      });
+    } catch (auditErr) {
+      console.warn('[Backup Upload] Audit échoué:', auditErr.message);
+    }
+
+    return res.status(201).json({
+      success: true,
+      message: 'Archive ZIP importée avec succès',
+      data: backupRecord,
+    });
+  } catch (error) {
+    await fs.unlink(resolvedUploadedPath).catch(() => {});
+    console.error('[Backup Upload] Erreur:', error.message);
+    return res.status(500).json({
+      success: false,
+      message: error.message,
+    });
+  }
+};
+
 exports.runBackupArchive = runBackupArchive;
 exports.HR_COLLECTIONS = HR_COLLECTIONS;
+exports.getDefaultBackupDir = getDefaultBackupDir;
+exports.getAllowedBackupDirs = getAllowedBackupDirs;
+exports.isPathWithinAllowedBackupDirs = isPathWithinAllowedBackupDirs;
+exports.getResolvedCourrierDirs = getResolvedCourrierDirs;
+exports.getResolvedUploadDirs = getResolvedUploadDirs;
+exports.UPLOAD_BACKUP_SUBDIRS = UPLOAD_BACKUP_SUBDIRS;

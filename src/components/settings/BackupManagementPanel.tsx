@@ -1,10 +1,9 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
 import {
   Archive,
-  AlertTriangle,
   Calendar,
   CheckCircle2,
   ChevronLeft,
@@ -22,6 +21,7 @@ import {
   Save,
   Settings,
   Trash2,
+  Upload,
   XCircle,
 } from 'lucide-react';
 import { useLanguage } from '@/contexts/LanguageProvider';
@@ -36,6 +36,7 @@ import {
   getBackupHistory,
   reloadBackupScheduler,
   restoreBackup,
+  uploadBackup,
 } from '@/services/backupService';
 import { RestoreBackupDialog } from '@/components/backup/RestoreBackupDialog';
 import { formatDateTime, formatLongDate } from '@/utils/formatDate';
@@ -91,6 +92,11 @@ export const BackupManagementPanel: React.FC<BackupManagementPanelProps> = ({
     enabled: false,
     frequency: 'daily',
     retentionDays: 30,
+    retentionCount: 10,
+    hour: 2,
+    minute: 0,
+    dayOfWeek: 0,
+    dayOfMonth: 1,
     includeAttachments: true,
     compressionLevel: 'medium',
   });
@@ -98,6 +104,9 @@ export const BackupManagementPanel: React.FC<BackupManagementPanelProps> = ({
   const [savingPolicy, setSavingPolicy] = useState(false);
   const [isBackingUp, setIsBackingUp] = useState(false);
   const [backupProgress, setBackupProgress] = useState(0);
+  const [isUploading, setIsUploading] = useState(false);
+  const [uploadProgress, setUploadProgress] = useState(0);
+  const zipFileInputRef = useRef<HTMLInputElement | null>(null);
   const [selectedYear, setSelectedYear] = useState<string>(new Date().getFullYear().toString());
   const [isYearlyBackup, setIsYearlyBackup] = useState(false);
   const [exportPath, setExportPath] = useState<string>('');
@@ -134,7 +143,14 @@ export const BackupManagementPanel: React.FC<BackupManagementPanelProps> = ({
         backupService.getBackupPolicy(),
       ]);
       setStats(statsData);
-      setPolicy(policyData);
+      setPolicy({
+        ...policyData,
+        retentionCount: policyData.retentionCount ?? 10,
+        hour: policyData.hour ?? 2,
+        minute: policyData.minute ?? 0,
+        dayOfWeek: policyData.dayOfWeek ?? 0,
+        dayOfMonth: policyData.dayOfMonth ?? 1,
+      });
     } catch {
       toast.error(isRTL ? 'خطأ في تحميل بيانات النسخ الاحتياطي' : 'Erreur lors du chargement des données de sauvegarde');
     } finally {
@@ -238,6 +254,7 @@ export const BackupManagementPanel: React.FC<BackupManagementPanelProps> = ({
                 ? `فشل إنشاء النسخة الاحتياطية: ${status.errorMessage || 'خطأ غير معروف'}`
                 : `Échec de la sauvegarde : ${status.errorMessage || 'Erreur inconnue'}`
             );
+            loadBackupHistory();
           } else {
             setBackupProgress((prev) => Math.min(prev + 12, 90));
             setTimeout(pollStatus, 2000);
@@ -251,9 +268,46 @@ export const BackupManagementPanel: React.FC<BackupManagementPanelProps> = ({
       };
 
       setTimeout(pollStatus, 2000);
-    } catch {
-      toast.error(isRTL ? 'تعذر إنشاء النسخة الاحتياطية' : 'Impossible de créer la sauvegarde');
+    } catch (error) {
+      toast.error(isRTL ? 'تعذر إنشاء النسخة الاحتياطية' : 'Impossible de créer la sauvegarde', {
+        description: getErrorMessage(error),
+      });
       setIsBackingUp(false);
+    }
+  };
+
+  const handleZipFileSelected = async (event: React.ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    event.target.value = '';
+    if (!file) return;
+
+    if (!file.name.toLowerCase().endsWith('.zip')) {
+      toast.error(
+        isRTL
+          ? 'صيغة الملف غير مدعومة. يرجى اختيار ملف أرشيف بصيغة .zip'
+          : 'Format invalide : veuillez sélectionner une archive .zip'
+      );
+      return;
+    }
+
+    try {
+      setIsUploading(true);
+      setUploadProgress(0);
+      const imported = await uploadBackup(file, (pct) => setUploadProgress(pct));
+      toast.success(
+        isRTL
+          ? `تم استيراد الأرشيف "${imported.fileName}" بنجاح. يمكنك الآن استعادته من السجل.`
+          : `Archive « ${imported.fileName} » importée avec succès. Vous pouvez la restaurer depuis l'historique.`
+      );
+      await Promise.all([loadBackupHistory(), loadData()]);
+    } catch (error) {
+      toast.error(
+        isRTL ? 'فشل استيراد ملف النسخة الاحتياطية' : "Échec de l'importation de l'archive .zip",
+        { description: getErrorMessage(error) }
+      );
+    } finally {
+      setIsUploading(false);
+      setUploadProgress(0);
     }
   };
 
@@ -409,6 +463,37 @@ export const BackupManagementPanel: React.FC<BackupManagementPanelProps> = ({
         </div>
 
         <div className="flex flex-wrap items-center gap-2 shrink-0">
+          <input
+            ref={zipFileInputRef}
+            type="file"
+            accept=".zip,application/zip,application/x-zip-compressed"
+            onChange={handleZipFileSelected}
+            className="hidden"
+          />
+
+          <Button
+            type="button"
+            variant="outline"
+            onClick={() => zipFileInputRef.current?.click()}
+            disabled={isUploading}
+            className="h-10 px-3.5 rounded-lg border-slate-300 dark:border-slate-700 text-[#2c5282] dark:text-blue-300 hover:bg-blue-50/70 dark:hover:bg-slate-800 text-sm font-medium gap-2 whitespace-nowrap"
+          >
+            {isUploading ? (
+              <Loader2 className="h-4 w-4 animate-spin" />
+            ) : (
+              <Upload className="h-4 w-4" />
+            )}
+            <span>
+              {isUploading
+                ? isRTL
+                  ? `جاري الاستيراد (${uploadProgress}%)...`
+                  : `Import (${uploadProgress}%)...`
+                : isRTL
+                  ? 'استيراد أرشيف .zip'
+                  : 'Importer une archive .zip'}
+            </span>
+          </Button>
+
           <Button
             type="button"
             variant="outline"
@@ -699,7 +784,7 @@ export const BackupManagementPanel: React.FC<BackupManagementPanelProps> = ({
 
         {policy.enabled && (
           <div className="space-y-4 pt-4 border-t border-slate-200 dark:border-slate-800">
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
               <div className="space-y-1.5">
                 <Label htmlFor="frequency" className="text-sm font-semibold text-slate-900 dark:text-slate-100">
                   {isRTL ? 'التكرار' : 'Fréquence'}
@@ -714,11 +799,30 @@ export const BackupManagementPanel: React.FC<BackupManagementPanelProps> = ({
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="daily">{isRTL ? 'يومياً (منتصف الليل)' : 'Quotidienne (minuit)'}</SelectItem>
-                    <SelectItem value="weekly">{isRTL ? 'أسبوعياً (نهاية الأسبوع)' : 'Hebdomadaire'}</SelectItem>
-                    <SelectItem value="monthly">{isRTL ? 'شهرياً (أول الشهر)' : 'Mensuelle'}</SelectItem>
+                    <SelectItem value="daily">{isRTL ? 'يومياً' : 'Quotidienne'}</SelectItem>
+                    <SelectItem value="weekly">{isRTL ? 'أسبوعياً' : 'Hebdomadaire'}</SelectItem>
+                    <SelectItem value="monthly">{isRTL ? 'شهرياً' : 'Mensuelle'}</SelectItem>
                   </SelectContent>
                 </Select>
+              </div>
+
+              <div className="space-y-1.5">
+                <Label htmlFor="cron-time" className="text-sm font-semibold text-slate-900 dark:text-slate-100">
+                  {isRTL ? 'وقت التشغيل (ساعة:دقيقة)' : 'Heure CRON (HH:MM)'}
+                </Label>
+                <Input
+                  id="cron-time"
+                  type="time"
+                  dir="ltr"
+                  value={`${String(policy.hour ?? 2).padStart(2, '0')}:${String(policy.minute ?? 0).padStart(2, '0')}`}
+                  onChange={(e) => {
+                    const [hStr, mStr] = (e.target.value || '02:00').split(':');
+                    const h = Math.min(23, Math.max(0, parseInt(hStr, 10) || 0));
+                    const m = Math.min(59, Math.max(0, parseInt(mStr, 10) || 0));
+                    setPolicy((prev) => ({ ...prev, hour: h, minute: m }));
+                  }}
+                  className="h-10 text-sm font-mono border-slate-300 dark:border-slate-700 rounded-lg bg-white dark:bg-slate-950 tabular-nums"
+                />
               </div>
 
               <div className="space-y-1.5">
@@ -743,22 +847,80 @@ export const BackupManagementPanel: React.FC<BackupManagementPanelProps> = ({
               </div>
 
               <div className="space-y-1.5">
-                <Label htmlFor="retention" className="text-sm font-semibold text-slate-900 dark:text-slate-100">
-                  {isRTL ? 'الاحتفاظ بالنسخ (بالأيام)' : 'Rétention (jours)'}
+                <Label htmlFor="retention-count" className="text-sm font-semibold text-slate-900 dark:text-slate-100">
+                  {isRTL ? 'عدد النسخ المحفوظة (الاحتفاظ)' : 'Rétention (nb de sauvegardes)'}
                 </Label>
                 <Input
-                  id="retention"
+                  id="retention-count"
                   type="number"
                   min="1"
-                  max="365"
-                  value={policy.retentionDays}
-                  onChange={(e) =>
-                    setPolicy((prev) => ({ ...prev, retentionDays: parseInt(e.target.value, 10) || 30 }))
-                  }
+                  max="100"
+                  value={policy.retentionCount ?? 10}
+                  onChange={(e) => {
+                    const parsed = parseInt(e.target.value, 10);
+                    setPolicy((prev) => ({
+                      ...prev,
+                      retentionCount: Number.isNaN(parsed) ? 10 : Math.min(100, Math.max(1, parsed)),
+                    }));
+                  }}
                   className="h-10 text-sm border-slate-300 dark:border-slate-700 rounded-lg bg-white dark:bg-slate-950 tabular-nums"
                 />
               </div>
             </div>
+
+            {policy.frequency === 'weekly' && (
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div className="space-y-1.5">
+                  <Label htmlFor="day-of-week" className="text-sm font-semibold text-slate-900 dark:text-slate-100">
+                    {isRTL ? 'يوم التنفيذ الأسبوعي' : 'Jour de la semaine'}
+                  </Label>
+                  <Select
+                    value={String(policy.dayOfWeek ?? 0)}
+                    onValueChange={(value) =>
+                      setPolicy((prev) => ({ ...prev, dayOfWeek: parseInt(value, 10) }))
+                    }
+                  >
+                    <SelectTrigger id="day-of-week" className="h-10 text-sm border-slate-300 dark:border-slate-700 rounded-lg bg-white dark:bg-slate-950">
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="0">{isRTL ? 'الأحد' : 'Dimanche'}</SelectItem>
+                      <SelectItem value="1">{isRTL ? 'الإثنين' : 'Lundi'}</SelectItem>
+                      <SelectItem value="2">{isRTL ? 'الثلاثاء' : 'Mardi'}</SelectItem>
+                      <SelectItem value="3">{isRTL ? 'الأربعاء' : 'Mercredi'}</SelectItem>
+                      <SelectItem value="4">{isRTL ? 'الخميس' : 'Jeudi'}</SelectItem>
+                      <SelectItem value="5">{isRTL ? 'الجمعة' : 'Vendredi'}</SelectItem>
+                      <SelectItem value="6">{isRTL ? 'السبت' : 'Samedi'}</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+              </div>
+            )}
+
+            {policy.frequency === 'monthly' && (
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div className="space-y-1.5">
+                  <Label htmlFor="day-of-month" className="text-sm font-semibold text-slate-900 dark:text-slate-100">
+                    {isRTL ? 'يوم التنفيذ الشهري (1-28)' : 'Jour du mois (1-28)'}
+                  </Label>
+                  <Input
+                    id="day-of-month"
+                    type="number"
+                    min="1"
+                    max="28"
+                    value={policy.dayOfMonth ?? 1}
+                    onChange={(e) => {
+                      const parsed = parseInt(e.target.value, 10);
+                      setPolicy((prev) => ({
+                        ...prev,
+                        dayOfMonth: Number.isNaN(parsed) ? 1 : Math.min(28, Math.max(1, parsed)),
+                      }));
+                    }}
+                    className="h-10 text-sm border-slate-300 dark:border-slate-700 rounded-lg bg-white dark:bg-slate-950 tabular-nums"
+                  />
+                </div>
+              </div>
+            )}
 
             <div className="flex items-center justify-between p-3.5 rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/40">
               <div>
@@ -768,7 +930,7 @@ export const BackupManagementPanel: React.FC<BackupManagementPanelProps> = ({
                 <p className="text-xs text-slate-600 dark:text-slate-300">
                   {isRTL
                     ? 'نسخ كافة الملفات المرفقة والممسوحة ضوئياً مع قاعدة البيانات'
-                    : 'Inclure les documents numérisés et pièces jointes'}
+                    : 'Inclure les documents numérisés, modèles et pièces jointes'}
                 </p>
               </div>
               <Switch
@@ -786,8 +948,8 @@ export const BackupManagementPanel: React.FC<BackupManagementPanelProps> = ({
           <p className="text-xs text-slate-600 dark:text-slate-300">
             {policy.enabled
               ? isRTL
-                ? `النسخ التلقائي مفعّل (${getFrequencyLabel(policy.frequency)}) — الاحتفاظ لمدة ${policy.retentionDays} يوماً.`
-                : `Planification active (${getFrequencyLabel(policy.frequency)}) — rétention ${policy.retentionDays} jours.`
+                ? `النسخ التلقائي مفعّل (${getFrequencyLabel(policy.frequency)} الساعة ${String(policy.hour ?? 2).padStart(2, '0')}:${String(policy.minute ?? 0).padStart(2, '0')}) — الاحتفاظ بـ ${policy.retentionCount ?? 10} نسخ.`
+                : `Planification active (${getFrequencyLabel(policy.frequency)} à ${String(policy.hour ?? 2).padStart(2, '0')}:${String(policy.minute ?? 0).padStart(2, '0')}) — rétention ${policy.retentionCount ?? 10} sauvegarde(s).`
               : isRTL
                 ? 'النسخ التلقائي المجدول معطّل حالياً.'
                 : 'La sauvegarde automatique est actuellement désactivée.'}
@@ -927,10 +1089,15 @@ export const BackupManagementPanel: React.FC<BackupManagementPanelProps> = ({
                       </bdi>
                     </TableCell>
                     <TableCell
-                      className="text-xs sm:text-sm max-w-[220px] truncate font-mono text-slate-800 dark:text-slate-200"
-                      title={backup.fileName}
+                      className="text-xs sm:text-sm max-w-[260px] font-mono text-slate-800 dark:text-slate-200"
+                      title={backup.errorMessage || backup.fileName}
                     >
-                      {backup.fileName}
+                      <div className="truncate">{backup.fileName}</div>
+                      {backup.status === 'failed' && backup.errorMessage && (
+                        <div className="text-[11px] font-sans text-red-600 dark:text-red-400 truncate mt-0.5">
+                          {backup.errorMessage}
+                        </div>
+                      )}
                     </TableCell>
                     <TableCell>
                       <Badge variant="outline" className="text-xs font-medium">

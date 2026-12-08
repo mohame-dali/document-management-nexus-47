@@ -17,6 +17,11 @@ export interface BackupPolicy {
   includeAttachments: boolean;
   compressionLevel: 'low' | 'medium' | 'high';
   retentionDays: number;
+  retentionCount?: number;
+  hour?: number;
+  minute?: number;
+  dayOfWeek?: number;
+  dayOfMonth?: number;
   lastBackupDate?: string | null;
   nextScheduledBackup?: string | null;
 }
@@ -103,6 +108,21 @@ class BackupService {
     const response = await api.post('/backup/reload-scheduler');
     return response.data;
   }
+
+  async uploadBackup(file: File, onProgress?: (percent: number) => void): Promise<BackupHistoryItem> {
+    const formData = new FormData();
+    formData.append('backup', file);
+    const response = await api.post('/backup/upload', formData, {
+      headers: { 'Content-Type': 'multipart/form-data' },
+      onUploadProgress: (progressEvent) => {
+        if (onProgress && progressEvent.total) {
+          const percent = Math.round((progressEvent.loaded * 100) / progressEvent.total);
+          onProgress(percent);
+        }
+      },
+    });
+    return response.data.data;
+  }
 }
 
 export const backupService = new BackupService();
@@ -123,6 +143,13 @@ export const restoreBackup = async (backupId: string): Promise<Record<string, un
 export const reloadBackupScheduler = async (): Promise<Record<string, unknown>> => {
   const response = await api.post('/backup/reload-scheduler');
   return response.data;
+};
+
+export const uploadBackup = async (
+  file: File,
+  onProgress?: (percent: number) => void
+): Promise<BackupHistoryItem> => {
+  return backupService.uploadBackup(file, onProgress);
 };
 
 export const deleteBackup = async (backupId: string): Promise<Record<string, unknown>> => {
