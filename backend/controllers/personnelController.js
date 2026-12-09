@@ -1131,14 +1131,22 @@ exports.linkUserToPersonnel = async (req, res, next) => {
     // h. Sauvegarde atomique avec Transaction Mongoose et Fallback par compensation
     const isStandaloneTransactionError = (err) => {
       if (!err) return false;
-      const msg = typeof err.message === 'string' ? err.message : '';
-      return (
-        err.code === 20 ||
-        err.codeName === 'IllegalOperation' ||
-        msg.includes('Transaction numbers are only allowed on a replica set member or mongos') ||
-        msg.includes('Transaction numbers are only allowed') ||
-        msg.includes('replica set')
-      );
+      const candidates = [err, err.cause, err.errorResponse].filter(Boolean);
+      return candidates.some((item) => {
+        const msg =
+          typeof item.message === 'string'
+            ? item.message
+            : (typeof item.errmsg === 'string' ? item.errmsg : '');
+        return (
+          item.code === 20 ||
+          item.codeName === 'IllegalOperation' ||
+          msg.includes('Transaction numbers are only allowed on a replica set member or mongos') ||
+          msg.includes('Transaction numbers are only allowed') ||
+          msg.includes('does not support retryable writes') ||
+          msg.includes('Sessions are not supported') ||
+          msg.includes('replica set')
+        );
+      });
     };
 
     const saveWithCompensation = async () => {
@@ -1161,8 +1169,8 @@ exports.linkUserToPersonnel = async (req, res, next) => {
     let session = null;
     let inTransaction = false;
     try {
-      session = await mongoose.startSession();
       try {
+        session = await mongoose.startSession();
         session.startTransaction();
         inTransaction = true;
       } catch (startTxError) {
@@ -1173,11 +1181,11 @@ exports.linkUserToPersonnel = async (req, res, next) => {
       }
 
       if (inTransaction) {
-        const sessionOpts = inTransaction ? { session } : {};
         try {
-          await personnel.save(sessionOpts);
-          await user.save(sessionOpts);
+          await personnel.save({ session });
+          await user.save({ session });
           await session.commitTransaction();
+          inTransaction = false;
         } catch (txError) {
           if (inTransaction) {
             await session.abortTransaction().catch(() => {});

@@ -305,6 +305,20 @@ async function reindexDocumentRecord({
     }
   );
 
+  const activeVersion = Number(doc.currentVersion) || 1;
+  if (Array.isArray(doc.versions) && doc.versions.length > 0) {
+    await Model.updateOne(
+      { _id: doc._id, 'versions.version': activeVersion },
+      {
+        $set: {
+          'versions.$.ocrText': nextOcrText,
+          'versions.$.ocrStatus': nextOcrStatus,
+          'versions.$.ocrError': nextOcrError,
+        },
+      }
+    ).catch(() => {});
+  }
+
   const updatedDoc = fetchUpdatedDoc
     ? await fetchUpdatedDoc(doc._id)
     : await Model.findById(doc._id);
