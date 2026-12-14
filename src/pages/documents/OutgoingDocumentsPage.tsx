@@ -422,8 +422,8 @@ const OutgoingDocumentsPage: React.FC = () => {
   // Loading view — Afficher un skeleton pendant le chargement initial
   if (isLoading && isValidYear) {
     return (
-      <div className="min-h-screen bg-slate-50/70 dark:bg-slate-950 text-[#1a202c] dark:text-slate-100 py-3 sm:py-4">
-        <div className="container mx-auto px-4 sm:px-6 lg:px-8 space-y-4 max-w-7xl">
+      <div className="min-h-[calc(100vh-4rem)] bg-slate-50/70 dark:bg-slate-950 text-[#1a202c] dark:text-slate-100 p-3 sm:p-4 lg:p-5 space-y-4">
+        <div className="w-full space-y-4">
           <Skeleton className="h-5 w-52 rounded-md" />
           <div className="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-xl p-5 sm:p-6 shadow-xs flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
             <div className="flex items-center gap-4">
@@ -452,8 +452,8 @@ const OutgoingDocumentsPage: React.FC = () => {
   }
 
   return (
-    <div className="min-h-screen bg-slate-50/70 dark:bg-slate-950 text-[#1a202c] dark:text-slate-100 py-3 sm:py-4">
-      <div className="container mx-auto px-4 sm:px-6 lg:px-8 space-y-4 max-w-7xl">
+    <div className="min-h-[calc(100vh-4rem)] bg-slate-50/70 dark:bg-slate-950 text-[#1a202c] dark:text-slate-100 p-2 sm:p-4 lg:p-5 space-y-4">
+      <div className="w-full space-y-4">
         
         {/* Breadcrumb */}
         <PageBreadcrumb
