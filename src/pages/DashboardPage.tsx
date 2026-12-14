@@ -261,7 +261,7 @@ const DashboardPage: React.FC = () => {
                   >
                     <bdi dir="ltr">{urgentOrOverdueCount}</bdi>
                   </span>
-                  <DirectionalArrow className="w-4 h-4 text-slate-400 group-hover:text-[#2c5282] dark:group-hover:text-blue-400 transition-colors shrink-0" />
+                  <DirectionalArrow className="w-4 h-4 text-slate-700 dark:text-slate-400 group-hover:text-[#2c5282] dark:group-hover:text-blue-400 transition-colors shrink-0" />
                 </div>
               </button>
 
@@ -307,7 +307,7 @@ const DashboardPage: React.FC = () => {
                   >
                     <bdi dir="ltr">{unassignedResponsibleCount}</bdi>
                   </span>
-                  <DirectionalArrow className="w-4 h-4 text-slate-400 group-hover:text-[#2c5282] dark:group-hover:text-blue-400 transition-colors shrink-0" />
+                  <DirectionalArrow className="w-4 h-4 text-slate-700 dark:text-slate-400 group-hover:text-[#2c5282] dark:group-hover:text-blue-400 transition-colors shrink-0" />
                 </div>
               </button>
 
@@ -353,7 +353,7 @@ const DashboardPage: React.FC = () => {
                   >
                     <bdi dir="ltr">{pendingHrRequestsCount}</bdi>
                   </span>
-                  <DirectionalArrow className="w-4 h-4 text-slate-400 group-hover:text-[#2c5282] dark:group-hover:text-blue-400 transition-colors shrink-0" />
+                  <DirectionalArrow className="w-4 h-4 text-slate-700 dark:text-slate-400 group-hover:text-[#2c5282] dark:group-hover:text-blue-400 transition-colors shrink-0" />
                 </div>
               </button>
             </div>
@@ -396,21 +396,21 @@ const DashboardPage: React.FC = () => {
           ) : (
             <div className="overflow-x-auto">
               <Table>
-                <TableHeader className="bg-slate-50/90 dark:bg-slate-800/70">
-                  <TableRow className="border-slate-200/80 dark:border-slate-800 hover:bg-transparent">
-                    <TableHead className="w-[120px] font-bold text-xs text-slate-700 dark:text-slate-200 whitespace-nowrap">
+                <TableHeader className="bg-slate-200/80 dark:bg-slate-800">
+                  <TableRow className="border-b-2 border-slate-300 dark:border-slate-600 hover:bg-transparent">
+                    <TableHead className="w-[120px] font-bold text-xs text-black dark:text-white whitespace-nowrap">
                       {t('dashboard.executive.table.colReference')}
                     </TableHead>
-                    <TableHead className="font-bold text-xs text-slate-700 dark:text-slate-200">
+                    <TableHead className="font-bold text-xs text-black dark:text-white">
                       {t('dashboard.executive.table.colSubject')}
                     </TableHead>
-                    <TableHead className="w-[210px] font-bold text-xs text-slate-700 dark:text-slate-200 whitespace-nowrap">
+                    <TableHead className="w-[210px] font-bold text-xs text-black dark:text-white whitespace-nowrap">
                       {t('dashboard.executive.table.colDepartment')}
                     </TableHead>
-                    <TableHead className="w-[140px] font-bold text-xs text-slate-700 dark:text-slate-200 whitespace-nowrap">
+                    <TableHead className="w-[140px] font-bold text-xs text-black dark:text-white whitespace-nowrap">
                       {t('dashboard.executive.table.colArrivalDate')}
                     </TableHead>
-                    <TableHead className="w-[220px] font-bold text-xs text-slate-700 dark:text-slate-200 whitespace-nowrap">
+                    <TableHead className="w-[220px] font-bold text-xs text-black dark:text-white whitespace-nowrap">
                       {t('dashboard.executive.table.colStatus')}
                     </TableHead>
                   </TableRow>
@@ -430,7 +430,7 @@ const DashboardPage: React.FC = () => {
                         onClick={() => handleRowClick(doc._id)}
                         onKeyDown={(e) => handleRowKeyDown(e, doc._id)}
                         className={cn(
-                          'cursor-pointer border-slate-100 dark:border-slate-800/80 transition-colors hover:bg-slate-50/90 dark:hover:bg-slate-800/50 focus-visible:outline-none focus-visible:bg-blue-50/60 dark:focus-visible:bg-blue-950/30',
+                          'cursor-pointer border-slate-300/80 dark:border-slate-800/80 transition-colors hover:bg-blue-50/70 dark:hover:bg-slate-800/50 focus-visible:outline-none focus-visible:bg-blue-50/60 dark:focus-visible:bg-blue-950/30',
                           doc.urgencyStatus === 'overdue' && 'border-s-2 border-s-red-500',
                           doc.urgencyStatus === 'urgent' && 'border-s-2 border-s-amber-500'
                         )}
@@ -442,11 +442,11 @@ const DashboardPage: React.FC = () => {
                         </TableCell>
 
                         <TableCell className="py-3.5 align-middle min-w-[220px] max-w-md">
-                          <p className="text-sm font-semibold text-slate-900 dark:text-slate-100 line-clamp-1">
+                          <p className="text-sm font-bold text-black dark:text-white line-clamp-1">
                             {doc.subject}
                           </p>
                           {doc.activity && (
-                            <p className="text-xs text-slate-600 dark:text-slate-400 mt-0.5 line-clamp-1">
+                            <p className="text-xs font-medium text-black dark:text-slate-300 mt-0.5 line-clamp-1">
                               {doc.activity}
                               {doc.dateActivity && (
                                 <span className="ms-1.5 tabular-nums">
@@ -460,17 +460,17 @@ const DashboardPage: React.FC = () => {
                         <TableCell className="py-3.5 align-middle">
                           <span
                             className={cn(
-                              'text-xs font-medium line-clamp-1',
+                              'text-xs font-semibold line-clamp-1',
                               doc.departments.length > 0
-                                ? 'text-slate-800 dark:text-slate-200'
-                                : 'text-slate-500 dark:text-slate-400 italic'
+                                ? 'text-black dark:text-slate-200'
+                                : 'text-black dark:text-slate-400 italic'
                             )}
                           >
                             {deptLabel}
                           </span>
                         </TableCell>
 
-                        <TableCell className="py-3.5 align-middle text-xs font-medium text-slate-700 dark:text-slate-300 tabular-nums whitespace-nowrap">
+                        <TableCell className="py-3.5 align-middle text-xs font-semibold text-black dark:text-slate-200 tabular-nums whitespace-nowrap">
                           {doc.arrivalDate ? (
                             <bdi dir="ltr">{formatShortDate(doc.arrivalDate)}</bdi>
                           ) : (
@@ -483,13 +483,13 @@ const DashboardPage: React.FC = () => {
                             <div className="flex flex-wrap items-center gap-1.5">
                               {renderStatusPill(doc)}
                               {doc.isUrgentOrOverdue && !doc.hasResponsible && (
-                                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-700 border border-slate-300/80 dark:bg-slate-800 dark:text-slate-300 dark:border-slate-700 whitespace-nowrap">
+                                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-semibold bg-slate-100 text-black border border-slate-300 dark:bg-slate-800 dark:text-slate-300 dark:border-slate-700 whitespace-nowrap">
                                   <UserX className="w-3 h-3 shrink-0" />
                                   <span>{t('dashboard.executive.table.noResponsibleBadge')}</span>
                                 </span>
                               )}
                             </div>
-                            <RowChevron className="w-4 h-4 text-slate-400 shrink-0" />
+                            <RowChevron className="w-4 h-4 text-slate-700 dark:text-slate-400 shrink-0" />
                           </div>
                         </TableCell>
                       </TableRow>

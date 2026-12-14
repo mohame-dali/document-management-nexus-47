@@ -14,21 +14,21 @@ const EmptyState = React.forwardRef<HTMLDivElement, EmptyStateProps>(
       <div
         ref={ref}
         className={cn(
-          "flex flex-col items-center justify-center rounded-lg border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-slate-900 px-6 py-10 text-center",
+          "flex flex-col items-center justify-center rounded-lg border border-slate-300 dark:border-slate-800 bg-white dark:bg-slate-900 px-6 py-10 text-center",
           className
         )}
         {...props}
       >
         {icon && (
-          <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-100 dark:bg-slate-800 text-[#1e3a5f] dark:text-sky-400">
+          <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-lg border border-slate-300 dark:border-slate-700 bg-slate-100 dark:bg-slate-800 text-[#1e3a5f] dark:text-sky-400">
             {icon}
           </div>
         )}
-        <h3 className="text-base sm:text-lg font-bold text-slate-900 dark:text-slate-100">
+        <h3 className="text-base sm:text-lg font-bold text-slate-950 dark:text-slate-100">
           {title}
         </h3>
         {description && (
-          <p className="mt-1.5 max-w-md text-sm text-slate-700 dark:text-slate-300 leading-relaxed">
+          <p className="mt-1.5 max-w-md text-sm text-slate-800 dark:text-slate-300 leading-relaxed">
             {description}
           </p>
         )}

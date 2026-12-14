@@ -32,7 +32,7 @@
     --destructive: 0 74% 42%;       /* #b91c1c (>= 6.4:1 on #ffffff) */
     --destructive-foreground: 0 0% 100%;
 
-    --border: 214 32% 82%;          /* #cbd5e1 */
+    --border: 214.3 25% 75%;        /* crisp visible card/divider boundary */
     --input: 215 16% 58%;           /* #8594a6 crisp 1.5px input boundary (>= 3:1) */
     --ring: 214 49% 34%;            /* #2c5282 */
 
@@ -303,7 +303,7 @@
 
   /* Standardized crisp 1px card surface with soft shadow */
   .enhanced-card {
-    @apply bg-card border border-slate-200/80 dark:border-slate-800 rounded-lg shadow-sm hover:shadow transition-shadow duration-200;
+    @apply bg-card border border-slate-300/90 dark:border-slate-800 rounded-lg shadow-sm hover:shadow transition-shadow duration-200;
   }
 
   /* Calm professional primary button */
@@ -782,12 +782,25 @@ html[lang="ar"] [class*="tracking-"] {
   color: #0f172a;
 }
 
+:where(:root:not(.dark)) .text-muted-foreground {
+  color: #1e293b;
+}
+
 :where(:root:not(.dark)) [data-surface="dark"] :is(.text-slate-400, .text-gray-400, .text-zinc-400, .text-neutral-400) {
   color: #cbd5e1;
 }
 
-:where(:root:not(.dark)) [data-surface="dark"] :is(.text-slate-500, .text-slate-600, .text-gray-500, .text-gray-600, .text-zinc-500, .text-zinc-600, .text-neutral-500, .text-neutral-600) {
+:where(:root:not(.dark)) [data-surface="dark"] :is(.text-slate-500, .text-slate-600, .text-gray-500, .text-gray-600, .text-zinc-500, .text-zinc-600, .text-neutral-500, .text-neutral-600, .text-muted-foreground) {
   color: #e2e8f0;
+}
+
+/* Strengthen washed-out light-mode card/table/divider borders without heavy appearance */
+:where(:root:not(.dark)) :is(.border-slate-100, .border-slate-200, .border-slate-200\/80, .border-slate-200\/90, .border-gray-100, .border-gray-200, [class*="border-[#e2e8f0]"]) {
+  border-color: #cbd5e1;
+}
+
+:where(:root:not(.dark)) :is(.divide-slate-100, .divide-slate-200, .divide-slate-200\/90, .divide-gray-100, .divide-gray-200) > :not([hidden]) ~ :not([hidden]) {
+  border-color: #cbd5e1;
 }
 
 /* Readable light-mode input, textarea, and select placeholders */

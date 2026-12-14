@@ -86,7 +86,7 @@ const Header = () => {
   const photoSource = currentUser?.photo || myProfile?.photo;
 
   return (
-    <header className="sticky top-0 z-30 shrink-0 flex justify-between items-center h-16 px-3 sm:px-4 md:px-6 bg-white/85 dark:bg-slate-900/85 backdrop-blur-md border-b border-slate-200/80 dark:border-slate-800 shadow-sm select-none gap-2 min-w-0 w-full transition-colors duration-200 print:hidden">
+    <header className="sticky top-0 z-30 shrink-0 flex justify-between items-center h-16 px-3 sm:px-4 md:px-6 bg-white/95 dark:bg-slate-900/85 backdrop-blur-md border-b border-slate-300 dark:border-slate-800 shadow-sm select-none gap-2 min-w-0 w-full transition-colors duration-200 print:hidden">
       {/* Branding à DROITE (RTL: premier élément) */}
       <div className="flex items-center gap-2 sm:gap-3 min-w-0 flex-1 sm:flex-initial sm:max-w-[240px] lg:max-w-[300px] xl:max-w-sm">
         <Button 
@@ -95,7 +95,7 @@ const Header = () => {
           onClick={toggle}
           title={t('header.toggleSidebar')}
           aria-label={t('header.toggleSidebar') || t('header.sidebarFallback')}
-          className="h-10 w-10 sm:min-w-[44px] sm:min-h-[44px] shrink-0 text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100/80 dark:hover:bg-slate-800/80 rounded-lg transition-colors duration-200"
+          className="h-10 w-10 sm:min-w-[44px] sm:min-h-[44px] shrink-0 text-slate-800 dark:text-slate-300 hover:text-slate-950 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800/80 rounded-lg transition-colors duration-200"
         >
           <Menu className="h-5 w-5" />
         </Button>
@@ -117,7 +117,7 @@ const Header = () => {
             <h1 className="text-sm sm:text-base md:text-lg font-bold text-[#2c5282] dark:text-slate-100 leading-tight truncate">
               {nomAdmin || t('header.title')}
             </h1>
-            <p className="hidden md:block text-xs text-slate-700 dark:text-slate-300 truncate">
+            <p className="hidden md:block text-xs text-slate-800 dark:text-slate-300 truncate">
               {currentUser.role === 'AdminDepartment' && currentUser.activeDepartment
                 ? currentUser.activeDepartment.name
                 : t('header.subtitle')}
@@ -145,7 +145,7 @@ const Header = () => {
               onClick={handleNotificationClick}
               title={t('header.unreadMessagesCount')}
               aria-label={t('header.unreadMessagesCount')}
-              className="h-9 w-9 sm:h-10 sm:w-10 text-slate-600 dark:text-slate-300 hover:text-[#2c5282] dark:hover:text-blue-300 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-lg relative transition-colors duration-200 flex items-center justify-center"
+              className="h-9 w-9 sm:h-10 sm:w-10 text-slate-800 dark:text-slate-300 hover:text-[#2c5282] dark:hover:text-blue-300 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-lg relative transition-colors duration-200 flex items-center justify-center"
             >
               <MessageSquare className="h-4 w-4 sm:h-5 sm:w-5" />
               {unreadCount > 0 && (
@@ -158,12 +158,12 @@ const Header = () => {
         </div>
 
         {/* PROFIL UTILISATEUR (à gauche) */}
-        <div className="border-s border-slate-200/80 dark:border-slate-800 ps-2 sm:ps-3">
+        <div className="border-s border-slate-300 dark:border-slate-800 ps-2 sm:ps-3">
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
               <button 
                 aria-label={t('header.userMenu')}
-                className="flex items-center min-h-[40px] gap-2 bg-white/90 dark:bg-slate-800/80 hover:bg-slate-100/80 dark:hover:bg-slate-800 border border-slate-200/80 dark:border-slate-700/80 rounded-lg p-1 lg:px-2.5 lg:py-1 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-[#2c5282] focus-visible:ring-offset-2 shadow-2xs"
+                className="flex items-center min-h-[40px] gap-2 bg-white/95 dark:bg-slate-800/80 hover:bg-slate-100/90 dark:hover:bg-slate-800 border border-slate-300 dark:border-slate-700/80 rounded-lg p-1 lg:px-2.5 lg:py-1 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-[#2c5282] focus-visible:ring-offset-2 shadow-2xs"
               >
                 <PersonnelAvatar
                   photo={photoSource}
@@ -171,17 +171,17 @@ const Header = () => {
                   prenom={myProfile?.prenom}
                   username={currentUser.username}
                   size="md"
-                  className="w-8 h-8 sm:w-9 sm:h-9 rounded-full border border-slate-200/80 dark:border-slate-700 shrink-0"
+                  className="w-8 h-8 sm:w-9 sm:h-9 rounded-full border border-slate-300 dark:border-slate-700 shrink-0"
                 />
                 <div className="hidden lg:block text-start max-w-[140px] min-w-0">
-                  <p className="text-sm font-bold text-slate-900 dark:text-slate-100 leading-tight truncate">
+                  <p className="text-sm font-bold text-slate-950 dark:text-slate-100 leading-tight truncate">
                     {currentUser.username}
                   </p>
-                  <p className="text-xs text-slate-700 dark:text-slate-300 leading-tight mt-0.5 truncate">
+                  <p className="text-xs text-slate-800 dark:text-slate-300 leading-tight mt-0.5 truncate">
                     {t(`roles.${currentUser.role}`)}
                   </p>
                 </div>
-                <ChevronDown className="hidden lg:block h-4 w-4 text-slate-700 dark:text-slate-300 shrink-0" />
+                <ChevronDown className="hidden lg:block h-4 w-4 text-slate-800 dark:text-slate-300 shrink-0" />
               </button>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end" className="w-60 text-start">

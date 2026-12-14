@@ -936,10 +936,10 @@ const OutgoingDocumentsPage: React.FC = () => {
             />
           ) : viewMode === 'table' ? (
             /* TABULAR VIEW (AdminLTE style, 8h/day professional ergonomics, line height >= 64px) */
-            <div className="overflow-x-auto custom-scrollbar border border-slate-200/80 dark:border-slate-800 rounded-lg">
+            <div className="overflow-x-auto custom-scrollbar border border-slate-300 dark:border-slate-800 rounded-lg">
               <table className="w-full text-start border-collapse text-sm">
                 <thead>
-                  <tr className="bg-slate-200/80 dark:bg-slate-800 border-b-2 border-slate-300 dark:border-slate-600 text-slate-950 dark:text-white font-bold">
+                  <tr className="bg-slate-200/80 dark:bg-slate-800 border-b-2 border-slate-300 dark:border-slate-600 text-black dark:text-white font-bold">
                     {canOrganizeDocuments && (
                       <th className="py-3.5 ps-4 pe-1 w-10 text-center">
                         <Checkbox
@@ -961,7 +961,7 @@ const OutgoingDocumentsPage: React.FC = () => {
                         <span>{t('outgoing.table.serialNumber')}</span>
                         {sortField === 'serialNumber' && sortDirection === 'asc' && <ChevronUp className="w-4 h-4 text-[#2c5282] dark:text-blue-300" />}
                         {sortField === 'serialNumber' && sortDirection === 'desc' && <ChevronDown className="w-4 h-4 text-[#2c5282] dark:text-blue-300" />}
-                        {sortField !== 'serialNumber' && <ChevronsUpDown className="w-4 h-4 text-slate-300 dark:text-slate-600" />}
+                        {sortField !== 'serialNumber' && <ChevronsUpDown className="w-4 h-4 text-slate-700 dark:text-slate-400" />}
                       </button>
                     </th>
                     <th
@@ -976,7 +976,7 @@ const OutgoingDocumentsPage: React.FC = () => {
                         <span>{t('outgoing.table.issueDate')}</span>
                         {sortField === 'issueDate' && sortDirection === 'asc' && <ChevronUp className="w-4 h-4 text-[#2c5282] dark:text-blue-300" />}
                         {sortField === 'issueDate' && sortDirection === 'desc' && <ChevronDown className="w-4 h-4 text-[#2c5282] dark:text-blue-300" />}
-                        {sortField !== 'issueDate' && <ChevronsUpDown className="w-4 h-4 text-slate-300 dark:text-slate-600" />}
+                        {sortField !== 'issueDate' && <ChevronsUpDown className="w-4 h-4 text-slate-700 dark:text-slate-400" />}
                       </button>
                     </th>
                     <th
@@ -991,7 +991,7 @@ const OutgoingDocumentsPage: React.FC = () => {
                         <span>{t('outgoing.table.subjectAndType')}</span>
                         {sortField === 'subject' && sortDirection === 'asc' && <ChevronUp className="w-4 h-4 text-[#2c5282] dark:text-blue-300" />}
                         {sortField === 'subject' && sortDirection === 'desc' && <ChevronDown className="w-4 h-4 text-[#2c5282] dark:text-blue-300" />}
-                        {sortField !== 'subject' && <ChevronsUpDown className="w-4 h-4 text-slate-300 dark:text-slate-600" />}
+                        {sortField !== 'subject' && <ChevronsUpDown className="w-4 h-4 text-slate-700 dark:text-slate-400" />}
                       </button>
                     </th>
                     <th className="py-3.5 px-4 font-bold text-sm text-start">{t('outgoing.table.source')}</th>
@@ -1008,13 +1008,13 @@ const OutgoingDocumentsPage: React.FC = () => {
                         <span>{t('outgoing.table.classification')}</span>
                         {sortField === 'status' && sortDirection === 'asc' && <ChevronUp className="w-4 h-4 text-[#2c5282] dark:text-blue-300" />}
                         {sortField === 'status' && sortDirection === 'desc' && <ChevronDown className="w-4 h-4 text-[#2c5282] dark:text-blue-300" />}
-                        {sortField !== 'status' && <ChevronsUpDown className="w-4 h-4 text-slate-300 dark:text-slate-600" />}
+                        {sortField !== 'status' && <ChevronsUpDown className="w-4 h-4 text-slate-700 dark:text-slate-400" />}
                       </button>
                     </th>
                     <th className="py-3.5 px-4 font-bold text-sm text-center whitespace-nowrap">{t('common.actions')}</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-200/90 dark:divide-slate-700 bg-white dark:bg-slate-900">
+                <tbody className="divide-y divide-slate-300/80 dark:divide-slate-700 bg-white dark:bg-slate-900">
                   {paginatedDocuments.map((doc: OutgoingDocument) => {
                     const refDoc = typeof doc.reference === 'object' && doc.reference ? doc.reference : null;
                     const priority = getDocumentPriority(refDoc, isFr);
@@ -1026,7 +1026,7 @@ const OutgoingDocumentsPage: React.FC = () => {
                     return (
                       <tr 
                         key={doc._id}
-                        className={`group border-b border-slate-200/90 dark:border-slate-700 odd:bg-white even:bg-slate-50/90 dark:odd:bg-slate-900 dark:even:bg-slate-800/60 hover:bg-blue-50/70 dark:hover:bg-blue-950/40 transition-colors duration-150 min-h-[64px] ${
+                        className={`group border-b border-slate-300/80 dark:border-slate-700 odd:bg-white even:bg-slate-50/90 dark:odd:bg-slate-900 dark:even:bg-slate-800/60 hover:bg-blue-50/70 dark:hover:bg-blue-950/40 transition-colors duration-150 min-h-[64px] ${
                           selectedDocIds.includes(doc._id) ? '!bg-blue-50/60 dark:!bg-blue-950/30' : ''
                         } ${priority.rowAccentClasses}`}
                       >
@@ -1055,13 +1055,13 @@ const OutgoingDocumentsPage: React.FC = () => {
                                       : 'bg-[#2c5282] dark:bg-blue-400'
                                 }`}
                               />
-                              <span className="font-mono text-sm font-bold text-slate-950 dark:text-white tabular-nums tracking-tight whitespace-nowrap">
+                              <span className="font-mono text-sm font-bold text-black dark:text-white tabular-nums tracking-tight whitespace-nowrap">
                                 <bdi dir="ltr">#{highlightMatch(String(doc.serialNumber), searchQuery)} / {doc.year}</bdi>
                               </span>
                               <CopyReferenceButton value={serialLabel} />
                             </div>
                             {refLabel && (
-                              <div className="flex items-center gap-1 ps-3.5 text-xs font-medium text-slate-700 dark:text-slate-300 font-mono tabular-nums">
+                              <div className="flex items-center gap-1 ps-3.5 text-xs font-medium text-black dark:text-slate-300 font-mono tabular-nums">
                                 <span><bdi dir="ltr">{refLabel}</bdi></span>
                                 <CopyReferenceButton
                                   value={refLabel}
@@ -1073,9 +1073,9 @@ const OutgoingDocumentsPage: React.FC = () => {
                         </td>
 
                         {/* Issue Date */}
-                        <td className="py-3.5 px-4 whitespace-nowrap text-[13px] text-slate-900 dark:text-slate-100 font-semibold tabular-nums">
+                        <td className="py-3.5 px-4 whitespace-nowrap text-[13px] text-black dark:text-slate-100 font-semibold tabular-nums">
                           <div className="flex items-center gap-1.5">
-                            <Clock className="h-3.5 w-3.5 text-slate-700 dark:text-slate-300 flex-shrink-0" />
+                            <Clock className="h-3.5 w-3.5 text-black dark:text-slate-300 flex-shrink-0" />
                             <bdi dir={isFr ? 'ltr' : 'rtl'}>{formatLongDate(doc.issueDate, isFr ? 'fr' : 'ar')}</bdi>
                           </div>
                         </td>
@@ -1087,7 +1087,7 @@ const OutgoingDocumentsPage: React.FC = () => {
                               <button
                                 type="button"
                                 onClick={() => handleView(doc._id)}
-                                className="text-start font-bold text-base text-slate-950 dark:text-white hover:text-[#2c5282] dark:hover:text-blue-300 cursor-pointer leading-relaxed transition-colors duration-200 rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2c5282]"
+                                className="text-start font-bold text-base text-black dark:text-white hover:text-[#2c5282] dark:hover:text-blue-300 cursor-pointer leading-relaxed transition-colors duration-200 rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2c5282]"
                                 title={doc.subject}
                               >
                                 {highlightMatch(doc.subject, searchQuery)}
@@ -1107,7 +1107,7 @@ const OutgoingDocumentsPage: React.FC = () => {
                               </span>
 
                               {doc.typeDocument && (
-                                <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-slate-100/90 dark:bg-slate-800 text-[#2d3748] dark:text-slate-200 border border-slate-200/80 dark:border-slate-700">
+                                <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-slate-100/90 dark:bg-slate-800 text-black dark:text-slate-200 border border-slate-300 dark:border-slate-700">
                                   {doc.typeDocument}
                                 </span>
                               )}
@@ -1124,8 +1124,8 @@ const OutgoingDocumentsPage: React.FC = () => {
 
                         {/* Source */}
                         <td className="py-3.5 px-4">
-                          <div className="flex items-center gap-1.5 text-sm font-semibold text-slate-900 dark:text-slate-100">
-                            <Building2 className="h-4 w-4 text-slate-700 dark:text-slate-300 flex-shrink-0" />
+                          <div className="flex items-center gap-1.5 text-sm font-semibold text-black dark:text-slate-100">
+                            <Building2 className="h-4 w-4 text-black dark:text-slate-300 flex-shrink-0" />
                             <span className="line-clamp-1" title={doc.source?.name || t('outgoing.source.unspecified')}>
                               {highlightMatch(doc.source?.name || t('outgoing.source.unspecified'), searchQuery)}
                             </span>
@@ -1145,13 +1145,13 @@ const OutgoingDocumentsPage: React.FC = () => {
                                 </span>
                               ))}
                               {doc.assignedTo.length > 2 && (
-                                <span className="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-semibold bg-slate-100/90 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-200/80 dark:border-slate-700 tabular-nums">
+                                <span className="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-semibold bg-slate-100/90 dark:bg-slate-800 text-black dark:text-slate-300 border border-slate-300 dark:border-slate-700 tabular-nums">
                                   {t('outgoing.table.otherRecipients', { count: doc.assignedTo.length - 2 })}
                                 </span>
                               )}
                             </div>
                           ) : (
-                            <span className="text-xs font-medium text-slate-700 dark:text-slate-300">{t('outgoing.source.unspecified')}</span>
+                            <span className="text-xs font-medium text-black dark:text-slate-300">{t('outgoing.source.unspecified')}</span>
                           )}
                         </td>
 

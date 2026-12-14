@@ -92,8 +92,8 @@ const FolderStatusPill: React.FC<FolderStatusPillProps> = ({
         title={isFr ? 'Classer dans un dossier' : 'تصنيف في مجلد'}
         className={cn(
           'inline-flex items-center gap-1 rounded-full font-medium',
-          'border border-dashed border-slate-300 dark:border-slate-700',
-          'text-slate-600 dark:text-slate-300 bg-slate-50/70 dark:bg-slate-800/50',
+          'border border-dashed border-slate-400 dark:border-slate-700',
+          'text-slate-900 dark:text-slate-200 bg-slate-50/90 dark:bg-slate-800/50',
           'hover:border-[#2c5282] dark:hover:border-blue-500 hover:text-[#2c5282] dark:hover:text-blue-300',
           'hover:bg-blue-50/70 dark:hover:bg-blue-950/40',
           'transition-colors cursor-pointer whitespace-nowrap shrink-0',
@@ -112,8 +112,8 @@ const FolderStatusPill: React.FC<FolderStatusPillProps> = ({
     <span
       className={cn(
         'inline-flex items-center gap-1 rounded-full font-medium',
-        'bg-slate-100/90 dark:bg-slate-800 text-slate-700 dark:text-slate-300',
-        'border border-slate-200/80 dark:border-slate-700 whitespace-nowrap shrink-0',
+        'bg-slate-100/90 dark:bg-slate-800 text-black dark:text-slate-300',
+        'border border-slate-300 dark:border-slate-700 whitespace-nowrap shrink-0',
         sizeClasses,
         className
       )}

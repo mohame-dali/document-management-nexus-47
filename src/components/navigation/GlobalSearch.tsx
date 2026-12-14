@@ -650,16 +650,16 @@ const GlobalSearch: React.FC = () => {
         id="global-search-trigger"
         type="button"
         onClick={() => setIsOpen(true)}
-        className="relative flex items-center justify-between h-9 w-full ps-9 pe-2.5 text-xs bg-slate-100/80 dark:bg-slate-800/80 border border-slate-200/80 dark:border-slate-700/80 hover:bg-slate-200/60 dark:hover:bg-slate-800 hover:border-slate-300 dark:hover:border-slate-600 transition-colors rounded-full text-slate-600 dark:text-slate-300 text-start focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2c5282]"
+        className="relative flex items-center justify-between h-9 w-full ps-9 pe-2.5 text-xs bg-slate-100/90 dark:bg-slate-800/80 border border-slate-300 dark:border-slate-700/80 hover:bg-slate-200/70 dark:hover:bg-slate-800 hover:border-slate-400 dark:hover:border-slate-600 transition-colors rounded-full text-slate-800 dark:text-slate-300 text-start focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2c5282]"
         aria-label={isRtl ? 'فتح البحث الشامل (Ctrl+K)' : 'Ouvrir la recherche globale (Ctrl+K)'}
       >
-        <Search className="absolute start-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-500 dark:text-slate-300 pointer-events-none select-none" />
+        <Search className="absolute start-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-700 dark:text-slate-300 pointer-events-none select-none" />
         <span className="truncate font-medium">
           {isRtl ? 'بحث شامل في النظام...' : 'Recherche globale...'}
         </span>
         <kbd
           dir="ltr"
-          className="hidden sm:inline-flex items-center gap-0.5 px-2 py-0.5 text-[12px] leading-none font-mono font-semibold text-slate-600 dark:text-slate-200 bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-700 rounded-full shadow-2xs pointer-events-none select-none tabular-nums shrink-0"
+          className="hidden sm:inline-flex items-center gap-0.5 px-2 py-0.5 text-[12px] leading-none font-mono font-semibold text-slate-800 dark:text-slate-200 bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-full shadow-2xs pointer-events-none select-none tabular-nums shrink-0"
         >
           <span>Ctrl</span>K
         </kbd>
@@ -669,7 +669,7 @@ const GlobalSearch: React.FC = () => {
       <Dialog open={isOpen} onOpenChange={setIsOpen}>
         <DialogContent
           dir={isRtl ? 'rtl' : 'ltr'}
-          className="p-0 gap-0 w-[95vw] sm:max-w-[620px] overflow-hidden bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-2xl rounded-xl [&>button]:hidden print:hidden"
+          className="p-0 gap-0 w-[95vw] sm:max-w-[620px] overflow-hidden bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-800 shadow-2xl rounded-xl [&>button]:hidden print:hidden"
         >
           <DialogTitle className="sr-only">
             {isRtl ? 'البحث الشامل والوصول السريع' : 'Recherche globale et accès rapide'}
@@ -699,7 +699,7 @@ const GlobalSearch: React.FC = () => {
                   : 'Rechercher par n° courrier, objet, CIN, employé ou page...'
               }
               autoComplete="off"
-              className="border-0 bg-transparent shadow-none focus-visible:ring-0 focus-visible:ring-offset-0 h-8 px-0 text-sm text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500"
+              className="border-0 bg-transparent shadow-none focus-visible:ring-0 focus-visible:ring-offset-0 h-8 px-0 text-sm text-slate-950 dark:text-slate-100 placeholder:text-slate-600 dark:placeholder:text-slate-400"
             />
             <div className="flex items-center gap-1.5 shrink-0 ms-2">
               {showLoading && <Loader2 className="w-4 h-4 animate-spin text-[#2c5282] dark:text-blue-400" />}
@@ -728,7 +728,7 @@ const GlobalSearch: React.FC = () => {
           </div>
 
           {/* Search Capabilities Helper Hint */}
-          <div className="border-b border-slate-100 dark:border-slate-800/80 bg-slate-50/50 dark:bg-slate-900/70 px-3 py-1.5 flex items-center gap-2 text-[12px] text-slate-600 dark:text-slate-300">
+          <div className="border-b border-slate-200 dark:border-slate-800/80 bg-slate-50/70 dark:bg-slate-900/70 px-3 py-1.5 flex items-center gap-2 text-[12px] text-slate-800 dark:text-slate-300">
             <Info className="h-3.5 w-3.5 text-[#2c5282] dark:text-blue-400 shrink-0" />
             <span className="leading-snug">
               {isRtl
@@ -790,7 +790,7 @@ const GlobalSearch: React.FC = () => {
                         </div>
                         <CornerDownLeft
                           className={`w-3.5 h-3.5 shrink-0 ${
-                            isActive ? 'text-[#2c5282] dark:text-blue-400' : 'text-slate-400 dark:text-slate-500'
+                            isActive ? 'text-[#2c5282] dark:text-blue-400' : 'text-slate-600 dark:text-slate-500'
                           }`}
                         />
                       </button>

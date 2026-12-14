@@ -215,7 +215,7 @@ const Sidebar = () => {
                       expanded ? "justify-start gap-3 px-3.5" : "justify-center px-2",
                       active
                         ? "bg-[#2c5282]/95 text-white shadow-sm ring-1 ring-white/15 font-semibold"
-                        : "text-slate-300 hover:text-white hover:bg-slate-800/80"
+                        : "text-slate-200 hover:text-white hover:bg-slate-800/80"
                     )}
                     onClick={() => handleNavClick(item.path)}
                     title={item.label}
@@ -228,7 +228,7 @@ const Sidebar = () => {
                     )}
                     <item.icon className={cn(
                       "h-4 w-4 flex-shrink-0 transition-colors duration-200",
-                      active ? "text-[#FFCB56]" : "text-slate-300 group-hover:text-white"
+                      active ? "text-[#FFCB56]" : "text-slate-200 group-hover:text-white"
                     )} />
                     {expanded ? (
                       <>

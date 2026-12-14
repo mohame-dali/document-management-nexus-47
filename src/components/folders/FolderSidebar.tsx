@@ -131,7 +131,7 @@ const FolderSidebar: React.FC<FolderSidebarProps> = ({ className, onNavigate }) 
   }
 
   return (
-    <Card className={cn("bg-[#242d3d] border border-slate-700/60 rounded text-slate-100 shadow-sm", className)} dir={dir}>
+    <Card data-surface="dark" className={cn("bg-[#242d3d] border border-slate-700/60 rounded text-slate-100 shadow-sm", className)} dir={dir}>
       <CardHeader className="p-3 pb-2 border-b border-slate-700/40">
         <CardTitle className="text-xs font-semibold flex items-center gap-2 text-slate-200">
           <FolderOpen className="h-3.5 w-3.5 text-[#90cdf4]" />
@@ -150,8 +150,8 @@ const FolderSidebar: React.FC<FolderSidebarProps> = ({ className, onNavigate }) 
             <p className="text-[13px] text-slate-300 mt-2">جاري التحميل...</p>
           </div>
         ) : rootFolders.length === 0 ? (
-          <div className="text-center py-3 text-slate-300">
-            <Folder className="h-6 w-6 mx-auto mb-1 opacity-60 text-slate-300" />
+          <div className="text-center py-3 text-slate-200">
+            <Folder className="h-6 w-6 mx-auto mb-1 text-slate-300" />
             <p className="text-xs">لا توجد مجلدات</p>
           </div>
         ) : (
