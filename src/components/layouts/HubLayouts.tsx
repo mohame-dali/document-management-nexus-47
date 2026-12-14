@@ -22,6 +22,7 @@ import {
   Network,
   Settings,
   BookOpen,
+  Database,
 } from 'lucide-react';
 
 /**
@@ -202,6 +203,13 @@ export const OrganizationHubLayout: React.FC = () => {
       color: 'text-teal-500',
       allowedRoles: ['Admin', 'Director', 'Directeur'],
     },
+    {
+      to: '/dashboard/organization/access-migration',
+      label: language === 'fr' ? 'Import depuis Access' : 'استيراد من Access',
+      icon: Database,
+      color: 'text-indigo-600 dark:text-indigo-400',
+      allowedRoles: ['Admin'],
+    },
   ];
 
   const breadcrumb = [
@@ -312,6 +320,13 @@ export const AdminHubLayout: React.FC = () => {
       icon: BookOpen,
       color: 'text-teal-500',
       allowedRoles: ['Admin', 'Director', 'Directeur'],
+    },
+    {
+      to: '/dashboard/organization/access-migration',
+      label: language === 'fr' ? 'Import depuis Access' : 'استيراد من Access',
+      icon: Database,
+      color: 'text-indigo-600 dark:text-indigo-400',
+      allowedRoles: ['Admin'],
     },
     {
       to: '/dashboard/organization/templates',

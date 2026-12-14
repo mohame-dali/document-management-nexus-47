@@ -66,6 +66,7 @@ import MyAttendanceCalendarPage from './pages/hr/MyAttendanceCalendarPage';
 import AllPersonnelSituationPage from './pages/hr/AllPersonnelSituationPage';
 import RHStagesPage from './pages/hr/RHStagesPage';
 import OrganizationChartPage from './pages/organization/OrganizationChartPage';
+import AccessMigrationPage from './pages/organization/AccessMigrationPage';
 import TrashPage from './pages/trash/TrashPage';
 import SetupWizardPage from './pages/setup/SetupWizardPage';
 import InstallationGuidePage from './pages/guide/InstallationGuidePage';
@@ -395,6 +396,11 @@ function App() {
                             <NonAdminRoute allowedRoles={['AdminTuningDesk']}>
                               <DocumentOptionsPage />
                             </NonAdminRoute>
+                          } />
+                          <Route path="access-migration" element={
+                            <ProtectedRoute allowedRoles={['Admin']}>
+                              <AccessMigrationPage />
+                            </ProtectedRoute>
                           } />
                         </Route>
 

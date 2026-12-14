@@ -1,6 +1,12 @@
 import jsPDF from 'jspdf';
-import autoTable from 'jspdf-autotable';
 import { formatShortDate } from './formatDate';
+import {
+  containsArabic,
+  drawPdfText,
+  ensureArabicPdfFonts,
+  reshapeArabicLogical,
+  runRtlAutoTable,
+} from './pdfArabic';
 
 export interface PdfExportColumn {
   header: string;
@@ -20,50 +26,14 @@ export interface PdfExportOptions {
   rtl?: boolean;
 }
 
-const ARABIC_CHAR_REGEX = /[\u0600-\u06FF\u0750-\u077F\u08A0-\u08FF\uFB50-\uFDFF\uFE70-\uFEFF]/;
-
-let cachedAmiriRegular: string | null = null;
-let cachedAmiriBold: string | null = null;
-
-async function loadFontBase64(url: string): Promise<string> {
-  const response = await fetch(url);
-  if (!response.ok) {
-    throw new Error(`Failed to load font from ${url}: ${response.statusText}`);
-  }
-  const buffer = await response.arrayBuffer();
-  const bytes = new Uint8Array(buffer);
-  let binary = '';
-  for (let i = 0; i < bytes.byteLength; i++) {
-    binary += String.fromCharCode(bytes[i]);
-  }
-  return window.btoa(binary);
-}
-
-async function ensureAmiriFontsLoaded(doc: jsPDF): Promise<boolean> {
-  try {
-    if (!cachedAmiriRegular) {
-      cachedAmiriRegular = await loadFontBase64('/fonts/Amiri-Regular.ttf');
-    }
-    if (!cachedAmiriBold) {
-      cachedAmiriBold = await loadFontBase64('/fonts/Amiri-Bold.ttf');
-    }
-
-    doc.addFileToVFS('Amiri-Regular.ttf', cachedAmiriRegular);
-    doc.addFileToVFS('Amiri-Bold.ttf', cachedAmiriBold);
-    doc.addFont('Amiri-Regular.ttf', 'Amiri', 'normal');
-    doc.addFont('Amiri-Bold.ttf', 'Amiri', 'bold');
-    doc.setFont('Amiri', 'normal');
-    return true;
-  } catch (error) {
-    console.warn('Could not load Amiri fonts for PDF export:', error);
-    return false;
-  }
-}
-
 /**
- * Shapes Arabic text via jsPDF's built-in Arabic processor when available.
+ * Legacy helper preserved for backward-compatibility with existing callers
+ * (e.g., carteInstructionService.ts). Shapes Arabic glyphs in logical order.
  */
-export function processArabicText(doc: jsPDF, text: string | number | null | undefined): string {
+export function processArabicText(
+  doc: jsPDF,
+  text: string | number | null | undefined
+): string {
   if (text === null || text === undefined) {
     return '';
   }
@@ -73,8 +43,11 @@ export function processArabicText(doc: jsPDF, text: string | number | null | und
   }
 
   try {
-    if (ARABIC_CHAR_REGEX.test(str) && typeof doc.processArabic === 'function') {
-      return doc.processArabic(str);
+    if (containsArabic(str)) {
+      if (typeof doc.processArabic === 'function') {
+        return doc.processArabic(str);
+      }
+      return reshapeArabicLogical(str);
     }
   } catch (error) {
     console.warn('Arabic text processing fallback:', error);
@@ -97,7 +70,8 @@ function formatCellValue(value: unknown): string {
 }
 
 /**
- * Exports tabular data to a formatted A4 PDF with Arabic RTL & Amiri font support.
+ * Exports tabular data to a formatted A4 PDF with bundled Amiri font,
+ * connected Arabic shaping, deterministic BiDi ordering, and safe multi-line wrapping.
  */
 export async function exportTableToPdf(options: PdfExportOptions): Promise<void> {
   const {
@@ -116,59 +90,61 @@ export async function exportTableToPdf(options: PdfExportOptions): Promise<void>
     format: 'a4',
   });
 
-  const fontsLoaded = await ensureAmiriFontsLoaded(doc);
+  const fontsLoaded = await ensureArabicPdfFonts(doc);
   const activeFont = fontsLoaded ? 'Amiri' : 'helvetica';
 
-  const sampleText = [title, subtitle, ...columns.map((c) => c.header)].filter(Boolean).join(' ');
-  const isRtl = options.rtl ?? ARABIC_CHAR_REGEX.test(sampleText);
+  const sampleText = [
+    title,
+    subtitle,
+    footerText,
+    ...columns.map((c) => c.header),
+    ...rows.slice(0, 5).flatMap((r) => columns.map((c) => formatCellValue(r[c.dataKey]))),
+  ]
+    .filter(Boolean)
+    .join(' ');
+  const isRtl = options.rtl ?? containsArabic(sampleText);
 
   const pageWidth = doc.internal.pageSize.getWidth();
   const pageHeight = doc.internal.pageSize.getHeight();
   const marginX = 14;
+  const headerTextMaxWidth = pageWidth - marginX * 2 - 36;
 
-  // Header title
+  // Export timestamp on opposite side of title
+  const exportDateStr = formatShortDate(new Date());
+  doc.setFont(activeFont, 'normal');
+  doc.setFontSize(8.5);
+  doc.setTextColor(100, 116, 139);
+  drawPdfText(doc, exportDateStr, isRtl ? marginX : pageWidth - marginX, 16, {
+    align: isRtl ? 'left' : 'right',
+  });
+
+  // Header title (wrapped safely before BiDi reversal if long)
   doc.setFont(activeFont, 'bold');
   doc.setFontSize(16);
   doc.setTextColor(30, 58, 138); // #1e3a8a
-  doc.text(
-    processArabicText(doc, title),
-    isRtl ? pageWidth - marginX : marginX,
-    16,
-    { align: isRtl ? 'right' : 'left' }
-  );
+  drawPdfText(doc, title, isRtl ? pageWidth - marginX : marginX, 16, {
+    align: isRtl ? 'right' : 'left',
+    maxWidth: headerTextMaxWidth,
+  });
 
   let startY = 23;
   if (subtitle) {
     doc.setFont(activeFont, 'normal');
     doc.setFontSize(10.5);
     doc.setTextColor(71, 85, 105);
-    doc.text(
-      processArabicText(doc, subtitle),
-      isRtl ? pageWidth - marginX : marginX,
-      startY,
-      { align: isRtl ? 'right' : 'left' }
-    );
+    drawPdfText(doc, subtitle, isRtl ? pageWidth - marginX : marginX, startY, {
+      align: isRtl ? 'right' : 'left',
+      maxWidth: pageWidth - marginX * 2,
+    });
     startY += 6;
   }
 
-  // Export timestamp on opposite side
-  const exportDateStr = formatShortDate(new Date());
-  doc.setFont(activeFont, 'normal');
-  doc.setFontSize(8.5);
-  doc.setTextColor(100, 116, 139);
-  doc.text(
-    processArabicText(doc, exportDateStr),
-    isRtl ? marginX : pageWidth - marginX,
-    16,
-    { align: isRtl ? 'left' : 'right' }
-  );
-
-  // Order columns visually: reverse for RTL so first column appears on the right
+  // Order columns visually: reverse for RTL so primary/first column appears on the right
   const orderedColumns = isRtl ? [...columns].reverse() : columns;
 
-  const headRow = orderedColumns.map((col) => processArabicText(doc, col.header));
+  const headRow = orderedColumns.map((col) => col.header);
   const bodyRows = rows.map((row) =>
-    orderedColumns.map((col) => processArabicText(doc, formatCellValue(row[col.dataKey])))
+    orderedColumns.map((col) => formatCellValue(row[col.dataKey]))
   );
 
   const columnStyles: Record<
@@ -182,7 +158,9 @@ export async function exportTableToPdf(options: PdfExportOptions): Promise<void>
     };
   });
 
-  autoTable(doc, {
+  runRtlAutoTable(doc, {
+    rtl: isRtl,
+    activeFont,
     startY: startY + 2,
     head: [headRow],
     body: bodyRows,
@@ -195,6 +173,7 @@ export async function exportTableToPdf(options: PdfExportOptions): Promise<void>
       lineColor: [203, 213, 225],
       lineWidth: 0.15,
       halign: isRtl ? 'right' : 'left',
+      valign: 'middle',
       overflow: 'linebreak',
     },
     headStyles: {
@@ -204,6 +183,7 @@ export async function exportTableToPdf(options: PdfExportOptions): Promise<void>
       fillColor: [44, 82, 130], // #2c5282
       textColor: [255, 255, 255],
       halign: isRtl ? 'right' : 'left',
+      valign: 'middle',
     },
     alternateRowStyles: {
       fillColor: [248, 250, 252],
@@ -225,21 +205,15 @@ export async function exportTableToPdf(options: PdfExportOptions): Promise<void>
     doc.setTextColor(100, 116, 139);
 
     if (footerText) {
-      doc.text(
-        processArabicText(doc, footerText),
-        isRtl ? pageWidth - marginX : marginX,
-        pageHeight - 7,
-        { align: isRtl ? 'right' : 'left' }
-      );
+      drawPdfText(doc, footerText, isRtl ? pageWidth - marginX : marginX, pageHeight - 7, {
+        align: isRtl ? 'right' : 'left',
+      });
     }
 
     const pageLabel = isRtl ? `صفحة ${i} من ${totalPages}` : `Page ${i} / ${totalPages}`;
-    doc.text(
-      processArabicText(doc, pageLabel),
-      isRtl ? marginX : pageWidth - marginX,
-      pageHeight - 7,
-      { align: isRtl ? 'left' : 'right' }
-    );
+    drawPdfText(doc, pageLabel, isRtl ? marginX : pageWidth - marginX, pageHeight - 7, {
+      align: isRtl ? 'left' : 'right',
+    });
   }
 
   const normalizedName = fileName.toLowerCase().endsWith('.pdf') ? fileName : `${fileName}.pdf`;

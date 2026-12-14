@@ -329,6 +329,7 @@ app.use('/api', (req: express.Request, _res: express.Response, next: express.Nex
 // Real backend routes (used when MongoDB is connected)
 try {
   app.use('/api/auth', require('./backend/routes/auth'));
+  app.use('/api/admin/access-migration', require('./backend/routes/accessMigration'));
   app.use('/api/admin', require('./backend/routes/adminRoutes'));
   app.use('/api/dashboard', require('./backend/routes/dashboardRoutes'));
   app.use('/api/users', require('./backend/routes/users'));
