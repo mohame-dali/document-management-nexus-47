@@ -726,6 +726,12 @@ html[lang="ar"] [class*="tracking-"] {
   .text-gray-700,
   .text-gray-800,
   .text-gray-900,
+  .text-zinc-400,
+  .text-zinc-500,
+  .text-zinc-600,
+  .text-neutral-400,
+  .text-neutral-500,
+  .text-neutral-600,
   .text-muted-foreground,
   [class*="text-[#1a202c]"],
   [class*="text-[#2d3748]"],
@@ -745,6 +751,12 @@ html[lang="ar"] [class*="tracking-"] {
   .text-gray-700,
   .text-gray-800,
   .text-gray-900,
+  .text-zinc-400,
+  .text-zinc-500,
+  .text-zinc-600,
+  .text-neutral-400,
+  .text-neutral-500,
+  .text-neutral-600,
   .text-muted-foreground,
   [class*="text-[#1a202c]"],
   [class*="text-[#2d3748]"],
@@ -754,19 +766,27 @@ html[lang="ar"] [class*="tracking-"] {
 }
 
 /* Darken pale gray text utilities across light-mode UI while preserving dark surfaces */
-:where(:root:not(.dark)) :is(.text-slate-400, .text-slate-500, .text-gray-400, .text-gray-500) {
+:where(:root:not(.dark)) :is(.text-slate-400, .text-gray-400, .text-zinc-400, .text-neutral-400) {
+  color: #334155;
+}
+
+:where(:root:not(.dark)) :is(.text-slate-500, .text-gray-500, .text-zinc-500, .text-neutral-500) {
   color: #1e293b;
 }
 
-:where(:root:not(.dark)) :is(.text-slate-600, .text-gray-600) {
+:where(:root:not(.dark)) :is(.text-slate-500, .text-gray-500, .text-zinc-500, .text-neutral-500):where(:not(.font-semibold):not(.font-bold):not(.font-extrabold)) {
+  font-weight: 500;
+}
+
+:where(:root:not(.dark)) :is(.text-slate-600, .text-gray-600, .text-zinc-600, .text-neutral-600) {
   color: #0f172a;
 }
 
-:where(:root:not(.dark)) [data-surface="dark"] :is(.text-slate-400, .text-gray-400) {
+:where(:root:not(.dark)) [data-surface="dark"] :is(.text-slate-400, .text-gray-400, .text-zinc-400, .text-neutral-400) {
   color: #cbd5e1;
 }
 
-:where(:root:not(.dark)) [data-surface="dark"] :is(.text-slate-500, .text-slate-600, .text-gray-500, .text-gray-600) {
+:where(:root:not(.dark)) [data-surface="dark"] :is(.text-slate-500, .text-slate-600, .text-gray-500, .text-gray-600, .text-zinc-500, .text-zinc-600, .text-neutral-500, .text-neutral-600) {
   color: #e2e8f0;
 }
 
