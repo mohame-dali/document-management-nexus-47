@@ -5,6 +5,11 @@ const IncomingDocument = require('../models/IncomingDocument');
 const OutgoingDocument = require('../models/OutgoingDocument');
 const OrganizationSettings = require('../models/OrganizationSettings');
 const { isRHDeptMeta, isDirectorRole, isRHAdminDepartment } = require('../utils/rhAuthHelper');
+const {
+  resolveIncomingAccessContext,
+  isIncomingDocAssignedToDirector,
+  canUserAccessIncomingDocument,
+} = require('../utils/incomingVisibilityHelper');
 
 // Helper pour récupérer les types d'association valides configurés
 const getValidAssociationTypes = async () => {
@@ -188,6 +193,22 @@ exports.associerDocument = async (req, res, next) => {
       });
     }
 
+    if (documentType === 'IncomingDocument') {
+      const accessCtx = await resolveIncomingAccessContext(req.user);
+      if (
+        !accessCtx.hasPrivilegedIncomingAccess &&
+        isIncomingDocAssignedToDirector(documentExists, accessCtx)
+      ) {
+        const directAccess = await canUserAccessIncomingDocument(req.user, documentExists, { useAllUserDepts: true });
+        if (!directAccess.allowed) {
+          return res.status(403).json({
+            success: false,
+            message: 'Accès refusé : document confidentiel du bureau du directeur'
+          });
+        }
+      }
+    }
+
     // 5. Validation de typeAssociation par rapport à OrganizationSettings
     if (!typeAssociation || typeof typeAssociation !== 'string') {
       return res.status(400).json({
@@ -312,8 +333,17 @@ exports.listerDocumentsDuPersonnel = async (req, res, next) => {
         : []
     ]);
 
+    const accessCtx = await resolveIncomingAccessContext(req.user);
     const docsMap = new Map();
     for (const doc of incomingDocs) {
+      const isConfidentialDirectorDoc = isIncomingDocAssignedToDirector(doc, accessCtx);
+      if (isConfidentialDirectorDoc && !accessCtx.hasPrivilegedIncomingAccess) {
+        const directAccess = await canUserAccessIncomingDocument(req.user, doc, { useAllUserDepts: true });
+        if (directAccess.allowed) {
+          docsMap.set(doc._id.toString(), doc);
+        }
+        continue;
+      }
       if (isGlobalHR || (await canUserAccessDocument(req.user, doc, 'IncomingDocument'))) {
         docsMap.set(doc._id.toString(), doc);
       }
@@ -325,7 +355,7 @@ exports.listerDocumentsDuPersonnel = async (req, res, next) => {
     }
 
     const formattedData = associations
-      .filter((assoc) => isGlobalHR || docsMap.has(assoc.documentId.toString()))
+      .filter((assoc) => docsMap.has(assoc.documentId.toString()))
       .map((assoc) => {
         const doc = docsMap.get(assoc.documentId.toString()) || null;
         return {
@@ -383,7 +413,18 @@ exports.listerPersonnelDuDocument = async (req, res, next) => {
     }
 
     const isGlobalHR = await hasGlobalHRAccess(req.user);
-    const canAccessDoc = isGlobalHR || (await canUserAccessDocument(req.user, doc, documentType));
+    const accessCtx = await resolveIncomingAccessContext(req.user);
+    let canAccessDoc = isGlobalHR || (await canUserAccessDocument(req.user, doc, documentType));
+
+    if (
+      documentType === 'IncomingDocument' &&
+      !accessCtx.hasPrivilegedIncomingAccess &&
+      isIncomingDocAssignedToDirector(doc, accessCtx)
+    ) {
+      const directAccess = await canUserAccessIncomingDocument(req.user, doc, { useAllUserDepts: true });
+      canAccessDoc = directAccess.allowed;
+    }
+
     if (!canAccessDoc) {
       return res.status(403).json({
         success: false,

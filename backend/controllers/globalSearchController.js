@@ -3,6 +3,7 @@ const OutgoingDocument = require('../models/OutgoingDocument');
 const Personnel = require('../models/Personnel');
 const User = require('../models/User');
 const { sanitizeSearchQuery } = require('../utils/regexUtils');
+const { resolveIncomingAccessContext } = require('../utils/incomingVisibilityHelper');
 
 /**
  * Extrait les identifiants de départements autorisés pour l'utilisateur
@@ -70,15 +71,23 @@ exports.globalSearch = async (req, res) => {
 
     // RBAC: Vérification du rôle et des départements
     const currentUser = req.user;
-    const isGlobalAdmin = currentUser && ['Admin', 'Director', 'AdminTuningDesk'].includes(currentUser.role);
+    const accessCtx = await resolveIncomingAccessContext(currentUser);
+    const isGlobalAdmin = Boolean(
+      currentUser &&
+      (['Admin', 'Director', 'Directeur', 'AdminTuningDesk'].includes(currentUser.role) ||
+        accessCtx.isDirectorRole ||
+        accessCtx.isDirectorDeptUser)
+    );
+    const hasGlobalIncomingSearch = isGlobalAdmin || accessCtx.hasPrivilegedIncomingAccess;
     const userDeptIds = resolveUserDepartmentIds(currentUser);
 
     // Si non-admin global et aucun département assigné : cloisonnement strict sans crasher
     const hasDeptAccess = isGlobalAdmin || userDeptIds.length > 0;
+    const hasIncomingAccess = hasGlobalIncomingSearch || userDeptIds.length > 0;
 
     // 1. Requête Courriers entrants
     let incomingPromise;
-    if (!hasDeptAccess) {
+    if (!hasIncomingAccess) {
       incomingPromise = Promise.resolve([]);
     } else {
       const incomingFilter = {
@@ -92,7 +101,7 @@ exports.globalSearch = async (req, res) => {
       if (numVal !== null) {
         incomingFilter.$or.push({ serialNumber: numVal });
       }
-      if (!isGlobalAdmin) {
+      if (!hasGlobalIncomingSearch) {
         incomingFilter['assignedTo.id'] = { $in: userDeptIds };
       }
       incomingPromise = IncomingDocument.find(incomingFilter)

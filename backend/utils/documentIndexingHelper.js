@@ -8,6 +8,7 @@ const ErrorResponse = require('./errorResponse');
 const { extractTextFromPDF } = require('./ocrProcessor');
 const { indexDocument } = require('../services/semanticIndexer');
 const { resolveCourrierRoot } = require('./documentHelper');
+const { canUserAccessIncomingDocument } = require('./incomingVisibilityHelper');
 
 function extractId(value) {
   if (!value) return null;
@@ -135,6 +136,12 @@ async function canUserReindexDocument(user, doc, docType) {
   if (user.role === 'Admin' || user.role === 'AdminTuningDesk') {
     return true;
   }
+
+  if (docType === 'incoming') {
+    const access = await canUserAccessIncomingDocument(user, doc);
+    return access.allowed;
+  }
+
   if (user.role !== 'AdminDepartment') {
     return false;
   }
@@ -142,23 +149,6 @@ async function canUserReindexDocument(user, doc, docType) {
   const userActiveDeptId = extractId(user.activeDepartment);
   if (!userActiveDeptId) {
     return false;
-  }
-
-  if (docType === 'incoming') {
-    if (!doc.assignedTo || doc.assignedTo.length === 0) {
-      const settings = await OrganizationSettings.findOne()
-        .select('bureauOrdreDepartmentId')
-        .lean();
-      const bureauOrdreId = settings?.bureauOrdreDepartmentId
-        ? settings.bureauOrdreDepartmentId.toString()
-        : null;
-      return Boolean(bureauOrdreId && userActiveDeptId === bureauOrdreId);
-    }
-
-    return doc.assignedTo.some((dept) => {
-      const deptId = extractId(dept?.id !== undefined ? dept.id : dept);
-      return deptId === userActiveDeptId;
-    });
   }
 
   if (docType === 'outgoing') {

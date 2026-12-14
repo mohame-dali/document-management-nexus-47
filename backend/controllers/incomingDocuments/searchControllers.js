@@ -2,6 +2,7 @@
 const IncomingDocument = require('../../models/IncomingDocument');
 const ErrorResponse = require('../../utils/errorResponse');
 const { escapeRegex, sanitizeSearchQuery } = require('../../utils/regexUtils');
+const { resolveIncomingAccessContext } = require('../../utils/incomingVisibilityHelper');
 
 // @desc    Search incoming documents
 // @route   GET /api/incoming-documents/search
@@ -87,13 +88,13 @@ exports.searchIncomingDocuments = async (req, res, next) => {
       }
     }
     
-    // Filter by department for AdminDepartment and User roles (not for Director, AdminTuningDesk, Admin)
-    if (req.user.role === 'AdminDepartment' || req.user.role === 'User') {
-      if (!req.user.activeDepartment) {
+    // Filter by department for standard roles (not for Director, AdminTuningDesk, Admin, BO, Bureau Directeur)
+    const accessCtx = await resolveIncomingAccessContext(req.user);
+    if (!accessCtx.hasPrivilegedIncomingAccess) {
+      if (!accessCtx.activeDeptId) {
         return next(new ErrorResponse('No active department selected', 403));
       }
-      
-      query['assignedTo.id'] = req.user.activeDepartment._id;
+      query['assignedTo.id'] = accessCtx.activeDeptId;
     }
     
     // Pagination parameters

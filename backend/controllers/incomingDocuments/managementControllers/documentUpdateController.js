@@ -1,6 +1,7 @@
 
 const IncomingDocument = require('../../../models/IncomingDocument');
 const Department = require('../../../models/Department');
+const SemanticIndex = require('../../../models/SemanticIndex');
 const ErrorResponse = require('../../../utils/errorResponse');
 const { handleUploadedFile } = require('../../../utils/fileUploadHandler');
 const { handleScannedDocument } = require('../../../utils/scannedDocumentHandler');
@@ -9,6 +10,7 @@ const { createActivityNotifications, updateActivityNotifications } = require('..
 const { isSameDocumentPath, prepareNextVersionState, appendNewVersion } = require('../../../utils/documentVersionHelper');
 const { computeFileSha256 } = require('../../../utils/fileSecurity');
 const { enqueueDocumentProcessing } = require('../../../services/documentProcessingQueue');
+const { resolveIncomingAccessContext } = require('../../../utils/incomingVisibilityHelper');
 const fs = require('fs');
 
 function cleanupFileOnRollback(filePath) {
@@ -39,8 +41,9 @@ exports.updateIncomingDocument = async (req, res, next) => {
       );
     }
     
-    // Only AdminTuningDesk and Admin can update documents (AdminDepartment is handled separately for specific fields)
-    if (req.user.role !== 'AdminTuningDesk' && req.user.role !== 'Admin') {
+    // Only AdminTuningDesk, BO department users, and Admin can update documents
+    const accessCtx = await resolveIncomingAccessContext(req.user);
+    if (!accessCtx.isAdmin && !accessCtx.isAdminTuningDesk && !accessCtx.isBureauOrdreDeptUser) {
       return next(
         new ErrorResponse(`Not authorized to update this document`, 403)
       );
@@ -262,6 +265,23 @@ exports.updateIncomingDocument = async (req, res, next) => {
         forceIndex: true,
         reason: 'update-file',
       });
+    } else if (updateData.assignedTo) {
+      try {
+        const updatedDeptIds = (document.assignedTo || [])
+          .map((item) => item?.id?._id || item?.id || item?._id || null)
+          .filter(Boolean);
+        await SemanticIndex.updateOne(
+          { documentId: document._id, documentType: 'incoming' },
+          {
+            $set: {
+              'metadata.departmentIds': updatedDeptIds,
+              'metadata.departmentId': updatedDeptIds[0] || null,
+            },
+          }
+        );
+      } catch (syncIndexErr) {
+        console.warn('Warning: failed to sync SemanticIndex departmentIds:', syncIndexErr.message);
+      }
     }
     
     // Handle activity notifications update

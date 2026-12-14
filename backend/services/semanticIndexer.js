@@ -25,12 +25,22 @@ function extractSearchableText(doc) {
  */
 function extractDepartmentIds(doc, type) {
   const ids = [];
+  const unwrapId = (val) => {
+    if (!val) return null;
+    if (typeof val === 'string') return val;
+    if (val._bsontype === 'ObjectId' || val.constructor?.name === 'ObjectId') return val;
+    if (typeof val === 'object') {
+      if (val._id && val._id !== val) return unwrapId(val._id);
+      if (val.id && val.id !== val) return unwrapId(val.id);
+    }
+    return val;
+  };
   
   if (type === 'incoming') {
     // assignedTo est un array de { id, name }
     if (Array.isArray(doc.assignedTo)) {
       doc.assignedTo.forEach((item) => {
-        const id = item?.id || item?._id || item;
+        const id = unwrapId(item?.departmentId || item?.id || item?._id || item);
         if (id && mongoose.Types.ObjectId.isValid(id)) {
           ids.push(id);
         }
@@ -38,16 +48,22 @@ function extractDepartmentIds(doc, type) {
     }
     // Fallback : un seul champ departmentId
     if (ids.length === 0 && doc.departmentId) {
-      ids.push(doc.departmentId);
+      const fallbackId = unwrapId(doc.departmentId);
+      if (fallbackId && mongoose.Types.ObjectId.isValid(fallbackId)) {
+        ids.push(fallbackId);
+      }
     }
   } else if (type === 'outgoing') {
     // source.id est un ObjectId unique
-    const srcId = doc.source?.id || doc.source?._id || doc.source;
+    const srcId = unwrapId(doc.source?.id || doc.source?._id || doc.source);
     if (srcId && mongoose.Types.ObjectId.isValid(srcId)) {
       ids.push(srcId);
     }
     if (ids.length === 0 && doc.departmentId) {
-      ids.push(doc.departmentId);
+      const fallbackId = unwrapId(doc.departmentId);
+      if (fallbackId && mongoose.Types.ObjectId.isValid(fallbackId)) {
+        ids.push(fallbackId);
+      }
     }
   }
   

@@ -1,5 +1,6 @@
 
 import React from 'react';
+import { useQuery } from '@tanstack/react-query';
 import {
   FormControl,
   FormDescription,
@@ -24,10 +25,12 @@ import {
 } from '@/components/ui/popover';
 import { ControllerRenderProps, FieldValues } from 'react-hook-form';
 import { Department } from '@/types';
-import { Check, ChevronsUpDown, X } from 'lucide-react';
+import { Check, ChevronsUpDown, Lock, X } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { useLanguage } from '@/contexts/LanguageProvider';
 import { useDirection } from '@/i18n/useDirection';
+import { getOrganizationSettings } from '@/services/organizationSettingsService';
+import { extractDeptMeta, isBureauDirecteurDepartment } from '@/utils/departmentScope';
 
 interface MultiDepartmentSelectFieldProps<TFieldValues extends FieldValues = FieldValues> {
   field: ControllerRenderProps<TFieldValues>;
@@ -47,14 +50,25 @@ const MultiDepartmentSelectField: React.FC<MultiDepartmentSelectFieldProps> = ({
   const [open, setOpen] = React.useState(false);
   const { t } = useLanguage();
   const { dir } = useDirection();
+
+  const { data: orgSettings } = useQuery({
+    queryKey: ['organization-settings'],
+    queryFn: getOrganizationSettings,
+    staleTime: 5 * 60 * 1000,
+  });
+
+  const bureauDirecteurDeptId = extractDeptMeta(orgSettings?.bureauDirecteurDepartmentId).id;
   
   // Filter only active departments
-  const activeDepartments = departments.filter(dept => dept.isActive);
+  const activeDepartments = departments.filter(dept => dept.isActive !== false);
   
   // Get selected departments
   const selectedDepartmentIds = field.value || [];
   const selectedDepartments = activeDepartments.filter(dept => 
     selectedDepartmentIds.includes(dept._id)
+  );
+  const hasDirectorSelected = selectedDepartments.some(dept =>
+    isBureauDirecteurDepartment(dept, bureauDirecteurDeptId)
   );
 
   const handleSelect = (departmentId: string) => {
@@ -94,24 +108,36 @@ const MultiDepartmentSelectField: React.FC<MultiDepartmentSelectFieldProps> = ({
       {/* Selected departments display */}
       {selectedDepartments.length > 0 && (
         <div className="flex flex-wrap gap-2 mb-2">
-          {selectedDepartments.map(dept => (
-            <Badge 
-              key={dept._id} 
-              variant="secondary" 
-              className="flex items-center gap-1 ps-1"
-            >
-              {dept.name}
-              <Button
-                type="button"
-                variant="ghost"
-                size="sm"
-                className="h-4 w-4 p-0 hover:bg-destructive hover:text-destructive-foreground"
-                onClick={() => handleRemove(dept._id)}
+          {selectedDepartments.map(dept => {
+            const isDirector = isBureauDirecteurDepartment(dept, bureauDirecteurDeptId);
+            return (
+              <Badge 
+                key={dept._id} 
+                variant="secondary" 
+                className={cn(
+                  "flex items-center gap-1.5 ps-2",
+                  isDirector && "bg-amber-100/90 text-amber-950 border border-amber-300 dark:bg-amber-950/60 dark:text-amber-200 dark:border-amber-800"
+                )}
               >
-                <X className="h-3 w-3" />
-              </Button>
-            </Badge>
-          ))}
+                {isDirector && <Lock className="h-3 w-3 shrink-0 text-amber-700 dark:text-amber-300" />}
+                <span>{dept.name}</span>
+                {isDirector && (
+                  <span className="text-[10px] font-bold opacity-80">
+                    ({t('documents.multiSelect.confidentialBadge')})
+                  </span>
+                )}
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="sm"
+                  className="h-4 w-4 p-0 hover:bg-destructive hover:text-destructive-foreground"
+                  onClick={() => handleRemove(dept._id)}
+                >
+                  <X className="h-3 w-3" />
+                </Button>
+              </Badge>
+            );
+          })}
         </div>
       )}
 
@@ -162,6 +188,7 @@ const MultiDepartmentSelectField: React.FC<MultiDepartmentSelectFieldProps> = ({
                 
                 {activeDepartments.map(dept => {
                   const isSelected = selectedDepartmentIds.includes(dept._id);
+                  const isDirector = isBureauDirecteurDepartment(dept, bureauDirecteurDeptId);
                   return (
                     <CommandItem
                       key={dept._id}
@@ -170,7 +197,15 @@ const MultiDepartmentSelectField: React.FC<MultiDepartmentSelectFieldProps> = ({
                       className="flex items-center justify-between cursor-pointer"
                     >
                       <div className="flex flex-col">
-                        <span className="font-medium">{dept.name}</span>
+                        <div className="flex items-center gap-1.5">
+                          <span className="font-medium">{dept.name}</span>
+                          {isDirector && (
+                            <span className="inline-flex items-center gap-1 rounded px-1.5 py-0.5 text-[11px] font-semibold bg-amber-100 text-amber-900 border border-amber-300/80 dark:bg-amber-950/70 dark:text-amber-200 dark:border-amber-800">
+                              <Lock className="h-3 w-3" />
+                              {t('documents.multiSelect.confidentialBadge')}
+                            </span>
+                          )}
+                        </div>
                         {dept.description && (
                           <span className="text-xs text-muted-foreground">
                             {dept.description}
@@ -191,6 +226,13 @@ const MultiDepartmentSelectField: React.FC<MultiDepartmentSelectFieldProps> = ({
           </Command>
         </PopoverContent>
       </Popover>
+
+      {hasDirectorSelected && (
+        <div className="mt-2 flex items-start gap-2 rounded-lg border border-amber-300/80 bg-amber-50/90 dark:bg-amber-950/40 dark:border-amber-800/80 px-3 py-2 text-xs text-amber-900 dark:text-amber-200">
+          <Lock className="h-3.5 w-3.5 mt-0.5 shrink-0" />
+          <span>{t('documents.multiSelect.directorConfidentialNotice')}</span>
+        </div>
+      )}
       
       {description && <FormDescription>{description}</FormDescription>}
       <FormMessage />

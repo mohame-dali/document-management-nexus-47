@@ -31,7 +31,8 @@ import {
   FolderTree,
   Maximize2,
   Minimize2,
-  Loader2
+  Loader2,
+  Lock
 } from 'lucide-react';
 
 import { Button } from '@/components/ui/button';
@@ -45,7 +46,7 @@ import { getDocumentTimeline, AuditLog } from '@/services/auditService';
 import { getOrganizationSettings } from '@/services/organizationSettingsService';
 import { formatLongDate, formatDateTime } from '@/utils/formatDate';
 import { getActivityUrgency } from '@/utils/activityUtils';
-import { extractDeptMeta, isBureauOrdreUserAccount } from '@/utils/departmentScope';
+import { extractDeptMeta, isBureauDirecteurDepartment, isBureauOrdreUserAccount } from '@/utils/departmentScope';
 import { IncomingDocument, OutgoingDocument } from '@/types';
 
 import DocumentFolderDialog from '@/components/documents/DocumentFolderDialog';
@@ -110,6 +111,7 @@ const ViewIncomingDocument: React.FC = () => {
   const isAdminDepartment = currentUser?.role === 'AdminDepartment';
 
   const bureauOrdreDeptId = extractDeptMeta(orgSettings?.bureauOrdreDepartmentId).id;
+  const bureauDirecteurDeptId = extractDeptMeta(orgSettings?.bureauDirecteurDepartmentId).id;
   const isBureauOrdreUser = isBureauOrdreUserAccount(currentUser, bureauOrdreDeptId);
 
   const canEdit = isAdminTuningDesk || isAdmin;
@@ -1066,15 +1068,31 @@ const ViewIncomingDocument: React.FC = () => {
               </span>
               {document.assignedTo && document.assignedTo.length > 0 ? (
                 <div className="flex flex-wrap gap-2">
-                  {document.assignedTo.map((dept, index) => (
-                    <span 
-                      key={index} 
-                      className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs sm:text-sm font-semibold bg-slate-100/90 dark:bg-slate-800 text-slate-700 dark:text-slate-200 border border-slate-200/80 dark:border-slate-700"
-                    >
-                      <Users className="h-3.5 w-3.5 text-slate-600 dark:text-slate-300" />
-                      {dept.name}
-                    </span>
-                  ))}
+                  {document.assignedTo.map((dept, index) => {
+                    const isDirectorDept = isBureauDirecteurDepartment(dept.id || dept, bureauDirecteurDeptId);
+                    return (
+                      <span 
+                        key={index} 
+                        className={
+                          isDirectorDept
+                            ? 'inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs sm:text-sm font-semibold bg-amber-100/90 dark:bg-amber-950/60 text-amber-950 dark:text-amber-200 border border-amber-300/90 dark:border-amber-800'
+                            : 'inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs sm:text-sm font-semibold bg-slate-100/90 dark:bg-slate-800 text-slate-700 dark:text-slate-200 border border-slate-200/80 dark:border-slate-700'
+                        }
+                      >
+                        {isDirectorDept ? (
+                          <Lock className="h-3.5 w-3.5 text-amber-700 dark:text-amber-300" />
+                        ) : (
+                          <Users className="h-3.5 w-3.5 text-slate-600 dark:text-slate-300" />
+                        )}
+                        <span>{dept.name}</span>
+                        {isDirectorDept && (
+                          <span className="text-[11px] font-bold opacity-80">
+                            ({t('documents.multiSelect.confidentialBadge')})
+                          </span>
+                        )}
+                      </span>
+                    );
+                  })}
                 </div>
               ) : (
                 <p className="text-sm text-slate-600 dark:text-slate-300">{t('documents.viewIncoming.sender.noDepartments')}</p>

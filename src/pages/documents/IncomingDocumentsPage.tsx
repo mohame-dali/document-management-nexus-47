@@ -77,6 +77,7 @@ import { useYearPersistence } from '@/hooks/useYearPersistence';
 import { formatLongDate } from '@/utils/formatDate';
 import { getActivityUrgency, getDocumentPriority } from '@/utils/activityUtils';
 import { extractDeptMeta, isBureauOrdreUserAccount } from '@/utils/departmentScope';
+import { getDistributableDepartments } from '@/utils/departmentDistributionFilter';
 import DocumentFolderDialog from '@/components/documents/DocumentFolderDialog';
 import FolderStatusPill from '@/components/documents/FolderStatusPill';
 import BulkClassificationBar from '@/components/documents/BulkClassificationBar';
@@ -879,8 +880,8 @@ const IncomingDocumentsPage: React.FC = () => {
         {/* Department Filter row (if AdminTuningDesk) + Sort and Reset Bar */}
         <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4 pt-3 border-t border-slate-200/80 dark:border-slate-800">
           <div className="flex items-center gap-3 flex-wrap">
-            {/* Department Filter - AdminTuningDesk */}
-            {currentUser?.role === 'AdminTuningDesk' && departments && (
+            {/* Department Filter - Bureau d'Ordre */}
+            {(isAdminTuningDesk || isBureauOrdreUser) && departments && (
               <div className="flex items-center gap-2">
                 <span className="text-sm font-semibold text-slate-700 dark:text-slate-300 whitespace-nowrap">{t('incoming.filters.departmentLabel')}</span>
                 <Select 
@@ -895,25 +896,7 @@ const IncomingDocumentsPage: React.FC = () => {
                   </SelectTrigger>
                   <SelectContent>
                     <SelectItem value="all" className="text-sm">{t('incoming.filters.allDepartments')}</SelectItem>
-                    {departments
-                      .filter((dept) => {
-                        const rawName = dept.name || '';
-                        const normalized = rawName
-                          .toLowerCase()
-                          .normalize('NFD')
-                          .replace(/[\u0300-\u036f]/g, '')
-                          .replace(/[’']/g, "'")
-                          .trim();
-                        return !(
-                          /\bbo\b/.test(normalized) ||
-                          normalized.includes("bureau d'ordre") ||
-                          normalized.includes('bureau ordre') ||
-                          normalized.includes('bureau directeur') ||
-                          normalized.includes('direction') ||
-                          rawName.includes('مكتب الضبط') ||
-                          rawName.includes('مكتب المدير')
-                        );
-                      })
+                    {getDistributableDepartments(departments, orgSettings, { includeDirector: true })
                       .map((dept) => (
                         <SelectItem key={dept._id} value={dept._id} className="text-sm">
                           {dept.name}

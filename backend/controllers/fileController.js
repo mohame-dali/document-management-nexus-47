@@ -4,8 +4,13 @@ const mongoose = require('mongoose');
 const IncomingDocument = require('../models/IncomingDocument');
 const OutgoingDocument = require('../models/OutgoingDocument');
 const { resolveCourrierRoot } = require('../utils/documentHelper');
+const {
+  canUserAccessIncomingDocument,
+  resolveIncomingAccessContext,
+  isDirectorRole,
+} = require('../utils/incomingVisibilityHelper');
 
-const GLOBAL_FILE_ROLES = ['Admin', 'Director', 'AdminTuningDesk'];
+const GLOBAL_FILE_ROLES = ['Admin', 'Director', 'Directeur', 'AdminTuningDesk'];
 
 function extractId(val) {
   if (!val) return null;
@@ -67,7 +72,15 @@ async function getDocumentDepartmentIds(doc, type) {
 
 async function canUserAccessDocument(user, doc, type) {
   if (!user || !doc) return false;
-  if (GLOBAL_FILE_ROLES.includes(user.role)) return true;
+
+  if (type === 'incoming') {
+    const access = await canUserAccessIncomingDocument(user, doc, { useAllUserDepts: true });
+    return access.allowed;
+  }
+
+  if (GLOBAL_FILE_ROLES.includes(user.role) || isDirectorRole(user.role)) return true;
+  const accessCtx = await resolveIncomingAccessContext(user);
+  if (accessCtx.isDirectorDeptUser) return true;
   if (!['AdminDepartment', 'User'].includes(user.role)) return false;
 
   const userDepts = getUserDepartmentIds(user);
@@ -216,7 +229,8 @@ exports.serveCourrierStatic = async (req, res, next) => {
     }
 
     // Contrôle RBAC par rôle et département sur /courrier/*
-    if (!GLOBAL_FILE_ROLES.includes(req.user.role)) {
+    const accessCtx = await resolveIncomingAccessContext(req.user);
+    if (!GLOBAL_FILE_ROLES.includes(req.user.role) && !accessCtx.isDirectorDeptUser) {
       if (!['AdminDepartment', 'User'].includes(req.user.role)) {
         return res.status(403).json({ success: false, message: 'Accès refusé' });
       }

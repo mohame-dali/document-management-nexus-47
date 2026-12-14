@@ -39,7 +39,7 @@ const DocumentAssignment: React.FC<DocumentAssignmentProps> = ({
   });
 
   const distributableDepartments = React.useMemo(() => {
-    return getDistributableDepartments(departments, orgSettings);
+    return getDistributableDepartments(departments, orgSettings, { includeDirector: true });
   }, [departments, orgSettings]);
 
   const { data: users } = useQuery({

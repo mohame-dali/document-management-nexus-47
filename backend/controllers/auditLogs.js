@@ -1,5 +1,12 @@
-
+const mongoose = require('mongoose');
 const AuditLog = require('../models/AuditLog');
+const IncomingDocument = require('../models/IncomingDocument');
+const OutgoingDocument = require('../models/OutgoingDocument');
+const {
+  canUserAccessIncomingDocument,
+  resolveIncomingAccessContext,
+  extractId,
+} = require('../utils/incomingVisibilityHelper');
 const { findRecentDocumentView } = require('../utils/auditLogger');
 const asyncHandler = require('express-async-handler');
 const PDFDocument = require('pdfkit');
@@ -267,6 +274,50 @@ const getDocumentTimeline = asyncHandler(async (req, res) => {
   const { id } = req.params;
 
   try {
+    const accessCtx = await resolveIncomingAccessContext(req.user);
+    if (!accessCtx.hasPrivilegedIncomingAccess && ['AdminDepartment', 'User'].includes(req.user?.role)) {
+      const canQueryIncoming =
+        mongoose.connection.readyState === 1 ||
+        IncomingDocument.findById !== mongoose.Model.findById;
+      const canQueryOutgoing =
+        mongoose.connection.readyState === 1 ||
+        OutgoingDocument.findById !== mongoose.Model.findById;
+
+      if (canQueryIncoming && (mongoose.Types.ObjectId.isValid(id) || IncomingDocument.findById !== mongoose.Model.findById)) {
+        const incomingDoc = await IncomingDocument.findById(id).lean();
+        if (incomingDoc) {
+          const access = await canUserAccessIncomingDocument(req.user, incomingDoc, { useAllUserDepts: true });
+          if (!access.allowed) {
+            return res.status(403).json({
+              success: false,
+              message: 'غير مصرح لك بالوصول إلى سجل هذا المستند'
+            });
+          }
+        } else if (canQueryOutgoing && (mongoose.Types.ObjectId.isValid(id) || OutgoingDocument.findById !== mongoose.Model.findById)) {
+          const outgoingDoc = await OutgoingDocument.findById(id).lean();
+          if (outgoingDoc) {
+            const sourceId = extractId(outgoingDoc.source?.id) || extractId(outgoingDoc.departmentId);
+            const hasOutgoingAccess = Boolean(sourceId && accessCtx.userDeptIds.includes(sourceId));
+            let hasRefAccess = false;
+            const refId = extractId(outgoingDoc.reference);
+            if (!hasOutgoingAccess && refId && mongoose.Types.ObjectId.isValid(refId)) {
+              const refIncoming = await IncomingDocument.findById(refId).lean();
+              if (refIncoming) {
+                const refCheck = await canUserAccessIncomingDocument(req.user, refIncoming, { useAllUserDepts: true });
+                hasRefAccess = refCheck.allowed;
+              }
+            }
+            if (!hasOutgoingAccess && !hasRefAccess) {
+              return res.status(403).json({
+                success: false,
+                message: 'غير مصرح لك بالوصول إلى سجل هذا المستند'
+              });
+            }
+          }
+        }
+      }
+    }
+
     const timeline = await AuditLog.find({
       entityType: 'document',
       entityId: id

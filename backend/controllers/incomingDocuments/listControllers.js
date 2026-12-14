@@ -3,6 +3,7 @@ const IncomingDocument = require('../../models/IncomingDocument');
 const OutgoingDocument = require('../../models/OutgoingDocument');
 const ErrorResponse = require('../../utils/errorResponse');
 const { sanitizeSearchQuery } = require('../../utils/regexUtils');
+const { resolveIncomingAccessContext, extractId } = require('../../utils/incomingVisibilityHelper');
 
 function buildIncomingSort(queryParams) {
   const dirParam = (queryParams.sortDirection || queryParams.sort || '').toString().toLowerCase();
@@ -31,19 +32,17 @@ exports.getIncomingDocuments = async (req, res, next) => {
   try {
     const query = { isDeleted: false };
     const andConditions = [];
+    const accessCtx = await resolveIncomingAccessContext(req.user);
 
-    // Filter by department for AdminDepartment and User roles (not for Director, Admin, or AdminTuningDesk)
-    if (req.user.role === 'AdminDepartment' || req.user.role === 'User') {
-      if (!req.user.activeDepartment) {
+    // Filter by department for standard AdminDepartment and User roles
+    // (Admin, Director, AdminTuningDesk, BO, and Bureau Directeur have full incoming visibility)
+    if (!accessCtx.hasPrivilegedIncomingAccess) {
+      if (!accessCtx.activeDeptId) {
         return next(new ErrorResponse('No active department selected', 403));
       }
 
-      query['assignedTo.id'] = req.user.activeDepartment._id || req.user.activeDepartment;
-    }
-
-    // For Director, AdminTuningDesk, and Admin allow filtering by department if specified
-    if (
-      (req.user.role === 'Director' || req.user.role === 'AdminTuningDesk' || req.user.role === 'Admin') &&
+      query['assignedTo.id'] = accessCtx.activeDeptId;
+    } else if (
       req.query.department &&
       req.query.department !== 'all'
     ) {
@@ -166,17 +165,23 @@ exports.getIncomingDocuments = async (req, res, next) => {
 // @access  Private
 exports.getPendingCount = async (req, res) => {
   try {
-    const IncomingDocument = require('../../models/IncomingDocument');
     const query = {
       isDeleted: { $ne: true },
       answer: null,
     };
-    // Restriction par département si nécessaire
-    if (req.userRestrictedToDepartment) {
-      query['assignedTo.departmentId'] = req.userRestrictedToDepartment;
-    } else if (req.user && (req.user.role === 'AdminDepartment' || req.user.role === 'User') && req.user.activeDepartment) {
-      query['assignedTo.id'] = req.user.activeDepartment._id || req.user.activeDepartment;
+    const accessCtx = await resolveIncomingAccessContext(req.user);
+
+    // Restriction stricte par département pour les utilisateurs non privilégiés
+    if (!accessCtx.hasPrivilegedIncomingAccess) {
+      const deptId = extractId(req.userRestrictedToDepartment) || accessCtx.activeDeptId;
+      if (!deptId) {
+        return res.json({ success: true, data: { count: 0 } });
+      }
+      query['assignedTo.id'] = deptId;
+    } else if (req.userRestrictedToDepartment) {
+      query['assignedTo.id'] = extractId(req.userRestrictedToDepartment);
     }
+
     const count = await IncomingDocument.countDocuments(query);
     res.json({ success: true, data: { count } });
   } catch (error) {

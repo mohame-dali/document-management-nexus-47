@@ -3,6 +3,7 @@ const Folder = require('../../models/Folder');
 const IncomingDocument = require('../../models/IncomingDocument');
 const OutgoingDocument = require('../../models/OutgoingDocument');
 const ErrorResponse = require('../../utils/errorResponse');
+const { resolveIncomingAccessContext } = require('../../utils/incomingVisibilityHelper');
 
 function documentBelongsToDepartment(doc, type, activeDeptId) {
   if (!doc || !activeDeptId) return false;
@@ -38,8 +39,9 @@ exports.getFolderDocuments = async (req, res, next) => {
     }
     
     // Check if user has access to this folder
-    if (req.user.role !== 'Director' && req.user.role !== 'Admin' && req.user.role !== 'AdminTuningDesk') {
-      const activeDeptId = req.user.activeDepartment?._id ? req.user.activeDepartment._id.toString() : req.user.activeDepartment?.toString();
+    const accessCtx = await resolveIncomingAccessContext(req.user);
+    if (!accessCtx.hasPrivilegedIncomingAccess) {
+      const activeDeptId = accessCtx.activeDeptId;
       const folderDeptId = folder.department?._id ? folder.department._id.toString() : folder.department?.toString();
       
       if (!activeDeptId || folderDeptId !== activeDeptId) {
@@ -50,10 +52,16 @@ exports.getFolderDocuments = async (req, res, next) => {
     }
     
     // Get incoming documents
-    const incomingDocuments = await IncomingDocument.find({
+    const incomingQuery = {
       folder: req.params.id,
       isDeleted: false
-    }).populate('responsibleUser', 'username')
+    };
+    if (!accessCtx.hasPrivilegedIncomingAccess && accessCtx.activeDeptId) {
+      incomingQuery['assignedTo.id'] = accessCtx.activeDeptId;
+    }
+
+    const incomingDocuments = await IncomingDocument.find(incomingQuery)
+      .populate('responsibleUser', 'username')
       .populate('answer')
       .populate('createdBy', 'username')
       .sort({ arrivalDate: -1, createdAt: -1 })

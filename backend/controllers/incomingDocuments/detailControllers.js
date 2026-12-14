@@ -1,8 +1,8 @@
 const IncomingDocument = require('../../models/IncomingDocument');
-const OrganizationSettings = require('../../models/OrganizationSettings');
 const SemanticIndex = require('../../models/SemanticIndex');
 const ErrorResponse = require('../../utils/errorResponse');
 const { buildIndexingInfo, reindexDocumentRecord } = require('../../utils/documentIndexingHelper');
+const { canUserAccessIncomingDocument } = require('../../utils/incomingVisibilityHelper');
 const mongoose = require('mongoose');
 
 async function findPopulatedIncomingById(id) {
@@ -59,70 +59,22 @@ exports.getIncomingDocument = async (req, res, next) => {
       );
     }
     
-    // Director, Admin and AdminTuningDesk have access to all documents
-    if (req.user.role === 'Director' || req.user.role === 'Admin' || req.user.role === 'AdminTuningDesk') {
-      const payload = await attachIncomingIndexingInfo(document);
-      return res.status(200).json({
-        success: true,
-        data: payload
-      });
+    const access = await canUserAccessIncomingDocument(req.user, document);
+    if (!access.allowed) {
+      const msg =
+        access.reason === 'no_active_department'
+          ? 'No active department selected'
+          : access.reason === 'unassigned'
+            ? 'Not authorized to access unassigned document'
+            : 'Not authorized to access this document';
+      return next(new ErrorResponse(msg, 403));
     }
-    
-    // For AdminDepartment and User roles, check department access
-    if (req.user.role === 'AdminDepartment' || req.user.role === 'User') {
-      if (!req.user.activeDepartment) {
-        return next(new ErrorResponse('No active department selected', 403));
-      }
 
-      const userActiveDeptId = (req.user.activeDepartment._id || req.user.activeDepartment).toString();
-
-      // Unassigned document: access restricted to Bureau d'Ordre (and Admin/Director/AdminTuningDesk handled above)
-      if (!document.assignedTo || document.assignedTo.length === 0) {
-        const settings = await OrganizationSettings.findOne().select('bureauOrdreDepartmentId').lean();
-        const bureauOrdreId = settings?.bureauOrdreDepartmentId
-          ? settings.bureauOrdreDepartmentId.toString()
-          : null;
-
-        if (bureauOrdreId && userActiveDeptId === bureauOrdreId) {
-          const payload = await attachIncomingIndexingInfo(document);
-          return res.status(200).json({
-            success: true,
-            data: payload
-          });
-        }
-
-        return next(
-          new ErrorResponse('Not authorized to access unassigned document', 403)
-        );
-      }
-
-      // Check if the document is assigned to user's active department
-      const isAssigned = document.assignedTo.some(
-        dept => {
-          const deptId = dept.id ? 
-            (typeof dept.id === 'string' ? dept.id : dept.id._id?.toString() || dept.id.toString()) :
-            (typeof dept === 'string' ? dept : dept._id?.toString() || dept.toString());
-          
-          return deptId === userActiveDeptId;
-        }
-      );
-      
-      if (!isAssigned) {
-        return next(
-          new ErrorResponse(`Not authorized to access this document`, 403)
-        );
-      }
-
-      const payload = await attachIncomingIndexingInfo(document);
-      return res.status(200).json({
-        success: true,
-        data: payload
-      });
-    }
-    
-    return next(
-      new ErrorResponse(`Not authorized to access this document`, 403)
-    );
+    const payload = await attachIncomingIndexingInfo(document);
+    return res.status(200).json({
+      success: true,
+      data: payload
+    });
   } catch (err) {
     console.error('Error in getIncomingDocument:', err);
     next(err);

@@ -3,6 +3,8 @@ const IncomingDocument = require('../../../models/IncomingDocument');
 const OutgoingDocument = require('../../../models/OutgoingDocument');
 const ErrorResponse = require('../../../utils/errorResponse');
 
+const { extractId } = require('../../../utils/incomingVisibilityHelper');
+
 // @desc    Add answer (outgoing document) to incoming document
 // @route   POST /api/incoming-documents/:id/answer
 // @access  Private/AdminDepartment
@@ -19,24 +21,22 @@ exports.addAnswer = async (req, res, next) => {
     // Check if incoming document exists
     let incomingDocument = await IncomingDocument.findById(req.params.id);
     
-    if (!incomingDocument) {
+    if (!incomingDocument || incomingDocument.isDeleted) {
       return next(
         new ErrorResponse(`Incoming document not found with id of ${req.params.id}`, 404)
       );
     }
     
     // Check if incoming document is assigned to the active department
-    if (!req.user.activeDepartment) {
+    const activeDeptId = extractId(req.user.activeDepartment);
+    if (!activeDeptId) {
       return next(new ErrorResponse('No active department selected', 403));
     }
     
     const isAssigned = incomingDocument.assignedTo.some(
       dept => {
-        const deptId = dept.id ? 
-          (typeof dept.id === 'string' ? dept.id : dept.id._id?.toString() || dept.id.toString()) :
-          (typeof dept === 'string' ? dept : dept._id?.toString() || dept.toString());
-        
-        return deptId === req.user.activeDepartment._id.toString();
+        const deptId = extractId(dept?.departmentId || dept?.id || dept);
+        return deptId === activeDeptId;
       }
     );
     

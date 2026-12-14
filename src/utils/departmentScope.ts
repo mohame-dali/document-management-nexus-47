@@ -70,13 +70,13 @@ export function isBureauDirecteurDepartment(dept: unknown, bdDeptId?: string | n
   if (bdDeptId && meta.id && meta.id === String(bdDeptId).trim()) {
     return true;
   }
-  if (['dg', 'bd', 'dir'].includes(meta.code)) {
+  if (['dg', 'bd', 'dir', 'director', 'bureau_director', 'bureau-director'].includes(meta.code)) {
     return true;
   }
   return (
     /^(dg|bd|dir)$/i.test(meta.name) ||
-    /bureau\s*(du\s*)?directeur/i.test(meta.name) ||
-    /^direction(\s+g[ée]n[ée]rale)?$/i.test(meta.name) ||
+    /bureau\s*(du\s*)?direct(eur|or)/i.test(meta.name) ||
+    /^direct(ion(\s+g[ée]n[ée]rale)?|or|eur)$/i.test(meta.name) ||
     /مكتب\s*المدير/i.test(meta.name) ||
     /المديرية/i.test(meta.name)
   );
@@ -87,11 +87,11 @@ export function isBureauOrdreDepartment(dept: unknown, boDeptId?: string | null)
   if (boDeptId && meta.id && meta.id === String(boDeptId).trim()) {
     return true;
   }
-  if (['bo'].includes(meta.code)) {
+  if (['bo', 'bo1'].includes(meta.code)) {
     return true;
   }
   return (
-    /\bbo\b/i.test(meta.name) ||
+    /\bbo1?\b/i.test(meta.name) ||
     /bureau\s*d['’]?\s*ordre/i.test(meta.name) ||
     /bureau\s*ordre/i.test(meta.name) ||
     /مكتب\s*الضبط/i.test(meta.name) ||

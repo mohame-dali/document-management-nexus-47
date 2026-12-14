@@ -101,8 +101,14 @@ const CreateIncomingDocument = () => {
   });
 
   const distributableDepartments = React.useMemo(() => {
-    return getDistributableDepartments(departments, orgSettings);
+    return getDistributableDepartments(departments, orgSettings, { includeDirector: true });
   }, [departments, orgSettings]);
+
+  const initialDepartmentId = React.useMemo(() => {
+    const activeId = currentUser?.activeDepartment?._id;
+    if (!activeId) return undefined;
+    return distributableDepartments.some((dept) => dept._id === activeId) ? activeId : undefined;
+  }, [currentUser?.activeDepartment?._id, distributableDepartments]);
 
   // Query for scanner status (optional server scanner; non-Admin users may rely on local Windows USB agent)
   const { data: scannerStatus, isLoading: loadingScannerStatus } = useQuery({
@@ -200,7 +206,7 @@ const CreateIncomingDocument = () => {
         <IncomingDocumentForm
           t={translations}
           departments={distributableDepartments}
-          currentDepartmentId={currentUser?.activeDepartment?._id}
+          currentDepartmentId={initialDepartmentId}
           scanData={scanData}
           scannerStatus={scannerStatus}
           loadingScannerStatus={loadingScannerStatus}

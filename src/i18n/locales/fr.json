@@ -1618,6 +1618,8 @@
   "documents.multiSelect.empty": "Aucun département trouvé.",
   "documents.multiSelect.selectAll": "Tout sélectionner",
   "documents.multiSelect.clearAll": "Tout désélectionner",
+  "documents.multiSelect.confidentialBadge": "Confidentiel",
+  "documents.multiSelect.directorConfidentialNotice": "Document confidentiel : accessible uniquement au bureau du directeur, au bureau d'ordre et aux services explicitement sélectionnés.",
   "documents.options.selectPlaceholder": "Sélectionner une option...",
   "documents.options.loading": "Chargement des options...",
   "documents.options.addCustom": "+ Ajouter une valeur personnalisée",

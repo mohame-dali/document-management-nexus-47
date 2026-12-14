@@ -1,5 +1,6 @@
 const SemanticIndex = require('../../models/SemanticIndex');
 const { getEmbeddingWithMeta, cosineSimilarity, chat } = require('../../services/ollamaService');
+const { resolveIncomingAccessContext } = require('../../utils/incomingVisibilityHelper');
 
 // ═══════════════════════════════════════════════════════════════
 // RBAC — Rôles et portées d'accès
@@ -8,6 +9,7 @@ const { getEmbeddingWithMeta, cosineSimilarity, chat } = require('../../services
 const GLOBAL_ACCESS_ROLES = [
   'Admin',
   'Director',
+  'Directeur',
   'AdminTuningDesk',
 ];
 
@@ -33,11 +35,11 @@ function resolveUserDepartment(user) {
 }
 
 /**
- * Construit le filtre de sécurité selon le rôle
+ * Construit le filtre de sécurité selon le rôle et l'appartenance aux bureaux (BO / Bureau Directeur)
  * @param {Object} user - req.user
- * @returns {Object} - Filtre MongoDB
+ * @returns {Promise<Object>} - Filtre MongoDB
  */
-function buildSecurityFilter(user) {
+async function buildSecurityFilter(user) {
   if (!user) {
     console.warn('[RAG Security] ⚠️ No user → DENIED');
     return { _id: null };
@@ -49,9 +51,28 @@ function buildSecurityFilter(user) {
     return {};
   }
 
+  const accessCtx = await resolveIncomingAccessContext(user);
+  if (accessCtx.isAdmin || accessCtx.isDirectorRole || accessCtx.isDirectorDeptUser) {
+    console.log(`[RAG Security] 🌍 ${user.role} (Bureau Directeur) → accès GLOBAL`);
+    return {};
+  }
+
   // 🏢 Rôles département : filtre strict
   const userDept = resolveUserDepartment(user);
-  
+
+  if (accessCtx.isBureauOrdreDeptUser) {
+    console.log(`[RAG Security] 📥 ${user.role} (Bureau d'Ordre) → accès entrants + dept ${userDept || 'none'}`);
+    return userDept
+      ? {
+          $or: [
+            { documentType: 'incoming' },
+            { 'metadata.departmentIds': userDept },
+            { 'metadata.departmentId': userDept },
+          ],
+        }
+      : { documentType: 'incoming' };
+  }
+
   if (!userDept) {
     console.warn(`[RAG Security] ⚠️ ${user.role} sans département → DENIED`);
     return { _id: null };
@@ -90,7 +111,7 @@ exports.chatSearch = async (req, res) => {
     const searchQuery = query.trim();
     console.log(`[AI Chat] Requête : "${searchQuery}"`);
 
-    // ─── 1. CONVERTIR LA REQUÊTE EN VECTEUR (AVEC MÉTADONNÉES MODÈLE/DIMENSION) ───
+    // ─── 1. CONVERTIR LA REQUTE EN VECTEUR (AVEC MÉTADONNÉES MODÈLE/DIMENSION) ───
     let queryEmbedding;
     let embeddingDimension = null;
     let embeddingModel = null;
@@ -112,7 +133,7 @@ exports.chatSearch = async (req, res) => {
     }
 
     // ─── 2. RÉCUPÉRER TOUS LES VECTEURS INDEXÉS COMPATIBLES ───
-    const securityFilter = buildSecurityFilter(req.user);
+    const securityFilter = await buildSecurityFilter(req.user);
 
     const filter = {
       ...securityFilter,

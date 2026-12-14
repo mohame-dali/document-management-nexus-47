@@ -1,15 +1,21 @@
 const IncomingDocument = require('../../../models/IncomingDocument');
 const ErrorResponse = require('../../../utils/errorResponse');
+const { canUserAccessIncomingDocument } = require('../../../utils/incomingVisibilityHelper');
 
 // @desc    Toggle or set flag on incoming document for follow-up
 // @route   PUT /api/incoming-documents/:id/flag
-// @access  Private (all authenticated users)
+// @access  Private (authorized users)
 exports.toggleFlag = async (req, res, next) => {
   try {
     const document = await IncomingDocument.findById(req.params.id);
 
-    if (!document) {
+    if (!document || document.isDeleted) {
       return next(new ErrorResponse(`Document not found with id of ${req.params.id}`, 404));
+    }
+
+    const access = await canUserAccessIncomingDocument(req.user, document);
+    if (!access.allowed) {
+      return next(new ErrorResponse('Not authorized to update this document', 403));
     }
 
     const newFlagState = typeof req.body.isFlagged === 'boolean'

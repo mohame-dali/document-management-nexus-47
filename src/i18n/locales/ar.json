@@ -1618,6 +1618,8 @@
   "documents.multiSelect.empty": "لا توجد مصالح.",
   "documents.multiSelect.selectAll": "تحديد الكل",
   "documents.multiSelect.clearAll": "إلغاء التحديد",
+  "documents.multiSelect.confidentialBadge": "سري",
+  "documents.multiSelect.directorConfidentialNotice": "وثيقة سرية: تقتصر صلاحية الاطلاع عليها على مكتب المدير ومكتب الضبط والمصالح المحددة صراحة فقط.",
   "documents.options.selectPlaceholder": "اختر قيمة...",
   "documents.options.loading": "جاري تحميل الخيارات...",
   "documents.options.addCustom": "+ إضافة قيمة مخصصة",

@@ -34,11 +34,11 @@ function isBureauDirecteurDept(dept, orgSettings) {
   }
   const code = typeof dept.code === 'string' ? dept.code.trim().toLowerCase() : '';
   const name = typeof dept.name === 'string' ? dept.name.trim().toLowerCase() : '';
-  if (['dg', 'bd', 'dir'].includes(code)) return true;
+  if (['dg', 'bd', 'dir', 'director', 'bureau_director', 'bureau-director'].includes(code)) return true;
   return (
     /^(dg|bd|dir)$/i.test(name) ||
-    /bureau\s*(du\s*)?directeur/i.test(name) ||
-    /^direction(\s+g[ée]n[ée]rale)?$/i.test(name) ||
+    /bureau\s*(du\s*)?direct(eur|or)/i.test(name) ||
+    /^direct(ion(\s+g[ée]n[ée]rale)?|or|eur)$/i.test(name) ||
     /مكتب\s*المدير/i.test(name) ||
     /المديرية/i.test(name)
   );

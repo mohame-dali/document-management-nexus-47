@@ -1,28 +1,32 @@
 import { Department } from '@/types';
+import { isBureauDirecteurDepartment, isBureauOrdreDepartment } from '@/utils/departmentScope';
+
+export interface DistributableDepartmentOptions {
+  includeDirector?: boolean;
+}
 
 /**
  * Filter departments available for document distribution.
  * Excludes :
  *   - BO department (the distributor / bureauOrdreDepartmentId)
- *   - Direction department (has global read access / bureauDirecteurDepartmentId)
+ *   - Direction department (unless options.includeDirector === true for incoming mail)
  *
  * Keeps :
  *   - RH, LABO, QT, PMI, and all other operational departments
  */
 export function getDistributableDepartments(
   allDepartments: Department[] | null | undefined,
-  settings: {
+  settings?: {
     bureauOrdreDepartmentId?: string | { _id?: string } | { toString(): string } | null;
     bureauDirecteurDepartmentId?: string | { _id?: string } | { toString(): string } | null;
-  } | null | undefined
+  } | null,
+  options: DistributableDepartmentOptions = {}
 ): Department[] {
   if (!allDepartments || !Array.isArray(allDepartments)) {
     return [];
   }
 
-  if (!settings) {
-    return allDepartments;
-  }
+  const includeDirector = Boolean(options.includeDirector);
 
   const extractId = (val: unknown): string => {
     if (!val) return '';
@@ -35,13 +39,12 @@ export function getDistributableDepartments(
     return String(val);
   };
 
-  const boId = extractId(settings.bureauOrdreDepartmentId);
-  const dirId = extractId(settings.bureauDirecteurDepartmentId);
+  const boId = extractId(settings?.bureauOrdreDepartmentId);
+  const dirId = extractId(settings?.bureauDirecteurDepartmentId);
 
   return allDepartments.filter((dept) => {
-    const id = dept._id?.toString();
-    if (boId && id === boId) return false;   // Exclude BO
-    if (dirId && id === dirId) return false; // Exclude Direction
+    if (isBureauOrdreDepartment(dept, boId || null)) return false;
+    if (!includeDirector && isBureauDirecteurDepartment(dept, dirId || null)) return false;
     return true;
   });
 }
