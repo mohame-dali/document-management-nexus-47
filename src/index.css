@@ -5,7 +5,7 @@
 @layer base {
   :root {
     /* Direction A "Registre Officiel" + Direction C high-contrast tokens */
-    --background: 210 40% 98%;      /* #f8fafc */
+    --background: 213 27% 94%;      /* #ecf0f5 — distinct cool canvas behind white cards */
     --foreground: 222.2 84% 4.9%;   /* #020817 */
 
     --card: 0 0% 100%;              /* #ffffff */
@@ -24,7 +24,7 @@
     --secondary-foreground: 222 47% 11%;
 
     --muted: 210 40% 96%;           /* #f1f5f9 */
-    --muted-foreground: 215 28% 24%; /* crisp high-contrast muted text */
+    --muted-foreground: 215 32% 20%; /* #233044 crisp high-contrast muted text */
 
     --accent: 214 100% 97%;         /* #ebf4ff */
     --accent-foreground: 214 52% 25%;/* #1e3a5f */
@@ -32,8 +32,8 @@
     --destructive: 0 74% 42%;       /* #b91c1c (>= 6.4:1 on #ffffff) */
     --destructive-foreground: 0 0% 100%;
 
-    --border: 214.3 25% 75%;        /* crisp visible card/divider boundary */
-    --input: 215 16% 58%;           /* #8594a6 crisp 1.5px input boundary (>= 3:1) */
+    --border: 214 24% 76%;          /* #b4c1d1 crisp visible card/divider boundary */
+    --input: 214 24% 72%;           /* #a7b6c8 crisp 1.5px input boundary (>= 3:1) */
     --ring: 214 49% 34%;            /* #2c5282 */
 
     --radius: 0.25rem;              /* 4px sharp institutional radius */
@@ -705,102 +705,339 @@ html[lang="ar"] [class*="tracking-"] {
   }
 }
 
-/* Light-mode (:root:not(.dark)) global table pure-black text & high-contrast typography */
-:where(:root:not(.dark)) table :is(th, td):where(
-  :not([class*="text-emerald-"]):not([class*="text-green-"]):not([class*="text-amber-"]):not([class*="text-red-"]):not([class*="text-blue-"]):not([class*="text-sky-"]):not([class*="text-indigo-"]):not([class*="text-purple-"]):not([class*="text-white"])
-) {
-  color: #000000;
+/* Light-mode (:root:not(.dark)) canvas separation between page background and #ffffff cards */
+:root:not(.dark) main {
+  background-color: hsl(var(--background));
 }
 
-:where(:root:not(.dark)) table :is(th, td):is(
-  .text-slate-400,
-  .text-slate-500,
-  .text-slate-600,
-  .text-slate-700,
-  .text-slate-800,
-  .text-slate-900,
-  .text-slate-950,
-  .text-gray-400,
-  .text-gray-500,
-  .text-gray-600,
-  .text-gray-700,
-  .text-gray-800,
-  .text-gray-900,
-  .text-zinc-400,
-  .text-zinc-500,
-  .text-zinc-600,
-  .text-neutral-400,
-  .text-neutral-500,
-  .text-neutral-600,
-  .text-muted-foreground,
-  [class*="text-[#1a202c]"],
-  [class*="text-[#2d3748]"],
-  [class*="text-[#0f172a]"]
-),
-:where(:root:not(.dark)) table :is(th, td) :is(
-  .text-slate-400,
-  .text-slate-500,
-  .text-slate-600,
-  .text-slate-700,
-  .text-slate-800,
-  .text-slate-900,
-  .text-slate-950,
-  .text-gray-400,
-  .text-gray-500,
-  .text-gray-600,
-  .text-gray-700,
-  .text-gray-800,
-  .text-gray-900,
-  .text-zinc-400,
-  .text-zinc-500,
-  .text-zinc-600,
-  .text-neutral-400,
-  .text-neutral-500,
-  .text-neutral-600,
-  .text-muted-foreground,
-  [class*="text-[#1a202c]"],
-  [class*="text-[#2d3748]"],
-  [class*="text-[#0f172a]"]
-) {
-  color: #000000;
+:root:not(.dark) main > div > .min-h-screen[class*="bg-slate-50"] {
+  background-color: hsl(var(--background));
 }
 
-/* Darken pale gray text utilities across light-mode UI while preserving dark surfaces */
-:where(:root:not(.dark)) :is(.text-slate-400, .text-gray-400, .text-zinc-400, .text-neutral-400) {
-  color: #334155;
-}
-
-:where(:root:not(.dark)) :is(.text-slate-500, .text-gray-500, .text-zinc-500, .text-neutral-500) {
-  color: #1e293b;
-}
-
-:where(:root:not(.dark)) :is(.text-slate-500, .text-gray-500, .text-zinc-500, .text-neutral-500):where(:not(.font-semibold):not(.font-bold):not(.font-extrabold)) {
-  font-weight: 500;
-}
-
-:where(:root:not(.dark)) :is(.text-slate-600, .text-gray-600, .text-zinc-600, .text-neutral-600) {
+/* Light-mode (:root:not(.dark)) dark-slate table hierarchy (preserving links, buttons & semantic colors) */
+:where(:root:not(.dark) :is(main, [role="dialog"], [role="alertdialog"])) table :is(th, td):where(:not(
+  [class^="text-emerald-"], [class*=" text-emerald-"],
+  [class^="text-green-"], [class*=" text-green-"],
+  [class^="text-amber-"], [class*=" text-amber-"],
+  [class^="text-red-"], [class*=" text-red-"],
+  [class^="text-rose-"], [class*=" text-rose-"],
+  [class^="text-blue-"], [class*=" text-blue-"],
+  [class^="text-sky-"], [class*=" text-sky-"],
+  [class^="text-indigo-"], [class*=" text-indigo-"],
+  [class^="text-purple-"], [class*=" text-purple-"],
+  [class^="text-yellow-"], [class*=" text-yellow-"],
+  [class^="text-orange-"], [class*=" text-orange-"],
+  [class^="text-teal-"], [class*=" text-teal-"],
+  [class^="text-cyan-"], [class*=" text-cyan-"],
+  [class^="text-pink-"], [class*=" text-pink-"],
+  [class^="text-white"], [class*=" text-white"],
+  [class^="text-black"], [class*=" text-black"],
+  [class^="text-primary"], [class*=" text-primary"],
+  [class^="text-destructive"], [class*=" text-destructive"],
+  [class^="text-success"], [class*=" text-success"],
+  [class^="text-warning"], [class*=" text-warning"],
+  [class^="text-danger"], [class*=" text-danger"]
+)) {
   color: #0f172a;
 }
 
-:where(:root:not(.dark)) .text-muted-foreground {
+:where(:root:not(.dark) :is(main, [role="dialog"], [role="alertdialog"])) table thead th :is(
+  [class~="text-slate-400"], [class^="text-slate-400/"], [class*=" text-slate-400/"],
+  [class~="text-slate-500"], [class^="text-slate-500/"], [class*=" text-slate-500/"],
+  [class~="text-slate-600"], [class^="text-slate-600/"], [class*=" text-slate-600/"],
+  [class~="text-gray-400"], [class^="text-gray-400/"], [class*=" text-gray-400/"],
+  [class~="text-gray-500"], [class^="text-gray-500/"], [class*=" text-gray-500/"],
+  [class~="text-gray-600"], [class^="text-gray-600/"], [class*=" text-gray-600/"],
+  [class~="text-muted-foreground"], [class^="text-muted-foreground/"], [class*=" text-muted-foreground/"]
+):where(:not(
+  a, :disabled, [aria-disabled="true"],
+  [class^="text-emerald-"], [class*=" text-emerald-"],
+  [class^="text-green-"], [class*=" text-green-"],
+  [class^="text-amber-"], [class*=" text-amber-"],
+  [class^="text-red-"], [class*=" text-red-"],
+  [class^="text-rose-"], [class*=" text-rose-"],
+  [class^="text-blue-"], [class*=" text-blue-"],
+  [class^="text-sky-"], [class*=" text-sky-"],
+  [class^="text-indigo-"], [class*=" text-indigo-"],
+  [class^="text-purple-"], [class*=" text-purple-"],
+  [class^="text-yellow-"], [class*=" text-yellow-"],
+  [class^="text-orange-"], [class*=" text-orange-"],
+  [class^="text-teal-"], [class*=" text-teal-"],
+  [class^="text-cyan-"], [class*=" text-cyan-"],
+  [class^="text-pink-"], [class*=" text-pink-"],
+  [class^="text-white"], [class*=" text-white"],
+  [class^="text-primary"], [class*=" text-primary"],
+  [class^="text-destructive"], [class*=" text-destructive"],
+  [class^="text-success"], [class*=" text-success"],
+  [class^="text-warning"], [class*=" text-warning"],
+  [class^="text-danger"], [class*=" text-danger"]
+)) {
+  color: #0f172a;
+}
+
+:where(:root:not(.dark) :is(main, [role="dialog"], [role="alertdialog"])) table td :is(
+  [class~="text-slate-300"], [class^="text-slate-300/"], [class*=" text-slate-300/"],
+  [class~="text-slate-400"], [class^="text-slate-400/"], [class*=" text-slate-400/"],
+  [class~="text-slate-500"], [class^="text-slate-500/"], [class*=" text-slate-500/"],
+  [class~="text-gray-300"], [class^="text-gray-300/"], [class*=" text-gray-300/"],
+  [class~="text-gray-400"], [class^="text-gray-400/"], [class*=" text-gray-400/"],
+  [class~="text-gray-500"], [class^="text-gray-500/"], [class*=" text-gray-500/"],
+  [class~="text-zinc-300"], [class^="text-zinc-300/"], [class*=" text-zinc-300/"],
+  [class~="text-zinc-400"], [class^="text-zinc-400/"], [class*=" text-zinc-400/"],
+  [class~="text-zinc-500"], [class^="text-zinc-500/"], [class*=" text-zinc-500/"],
+  [class~="text-neutral-300"], [class^="text-neutral-300/"], [class*=" text-neutral-300/"],
+  [class~="text-neutral-400"], [class^="text-neutral-400/"], [class*=" text-neutral-400/"],
+  [class~="text-neutral-500"], [class^="text-neutral-500/"], [class*=" text-neutral-500/"],
+  [class~="text-muted-foreground"], [class^="text-muted-foreground/"], [class*=" text-muted-foreground/"]
+):where(:not(
+  button, [role="button"], a, :disabled, [aria-disabled="true"], [data-disabled],
+  [class^="text-emerald-"], [class*=" text-emerald-"],
+  [class^="text-green-"], [class*=" text-green-"],
+  [class^="text-amber-"], [class*=" text-amber-"],
+  [class^="text-red-"], [class*=" text-red-"],
+  [class^="text-rose-"], [class*=" text-rose-"],
+  [class^="text-blue-"], [class*=" text-blue-"],
+  [class^="text-sky-"], [class*=" text-sky-"],
+  [class^="text-indigo-"], [class*=" text-indigo-"],
+  [class^="text-purple-"], [class*=" text-purple-"],
+  [class^="text-yellow-"], [class*=" text-yellow-"],
+  [class^="text-orange-"], [class*=" text-orange-"],
+  [class^="text-teal-"], [class*=" text-teal-"],
+  [class^="text-cyan-"], [class*=" text-cyan-"],
+  [class^="text-pink-"], [class*=" text-pink-"],
+  [class^="text-white"], [class*=" text-white"],
+  [class^="text-primary"], [class*=" text-primary"],
+  [class^="text-destructive"], [class*=" text-destructive"],
+  [class^="text-success"], [class*=" text-success"],
+  [class^="text-warning"], [class*=" text-warning"],
+  [class^="text-danger"], [class*=" text-danger"]
+)) {
+  color: #334155;
+}
+
+:where(:root:not(.dark) :is(main, [role="dialog"], [role="alertdialog"])) table td :is(
+  [class~="text-slate-600"], [class^="text-slate-600/"], [class*=" text-slate-600/"],
+  [class~="text-gray-600"], [class^="text-gray-600/"], [class*=" text-gray-600/"],
+  [class~="text-zinc-600"], [class^="text-zinc-600/"], [class*=" text-zinc-600/"],
+  [class~="text-neutral-600"], [class^="text-neutral-600/"], [class*=" text-neutral-600/"]
+):where(:not(
+  button, [role="button"], a, :disabled, [aria-disabled="true"], [data-disabled],
+  [class^="text-emerald-"], [class*=" text-emerald-"],
+  [class^="text-green-"], [class*=" text-green-"],
+  [class^="text-amber-"], [class*=" text-amber-"],
+  [class^="text-red-"], [class*=" text-red-"],
+  [class^="text-rose-"], [class*=" text-rose-"],
+  [class^="text-blue-"], [class*=" text-blue-"],
+  [class^="text-sky-"], [class*=" text-sky-"],
+  [class^="text-indigo-"], [class*=" text-indigo-"],
+  [class^="text-purple-"], [class*=" text-purple-"],
+  [class^="text-yellow-"], [class*=" text-yellow-"],
+  [class^="text-orange-"], [class*=" text-orange-"],
+  [class^="text-teal-"], [class*=" text-teal-"],
+  [class^="text-cyan-"], [class*=" text-cyan-"],
+  [class^="text-pink-"], [class*=" text-pink-"],
+  [class^="text-white"], [class*=" text-white"],
+  [class^="text-primary"], [class*=" text-primary"],
+  [class^="text-destructive"], [class*=" text-destructive"],
+  [class^="text-success"], [class*=" text-success"],
+  [class^="text-warning"], [class*=" text-warning"],
+  [class^="text-danger"], [class*=" text-danger"]
+)) {
   color: #1e293b;
 }
 
-:where(:root:not(.dark)) [data-surface="dark"] :is(.text-slate-400, .text-gray-400, .text-zinc-400, .text-neutral-400) {
+/* Scoped light-mode gray text ramp (catches plain and /opacity utilities without touching dark surfaces, buttons, links, disabled, or semantic colors) */
+:where(:root:not(.dark) :is(main, header, [role="dialog"], [role="alertdialog"], [role="menu"], [role="listbox"], [data-radix-popper-content-wrapper], .rdp)) :is(
+  [class~="text-slate-300"], [class^="text-slate-300/"], [class*=" text-slate-300/"],
+  [class~="text-gray-300"], [class^="text-gray-300/"], [class*=" text-gray-300/"],
+  [class~="text-zinc-300"], [class^="text-zinc-300/"], [class*=" text-zinc-300/"],
+  [class~="text-neutral-300"], [class^="text-neutral-300/"], [class*=" text-neutral-300/"]
+):where(:not(
+  aside, [data-surface="dark"], button, [role="button"], a, :disabled, [aria-disabled="true"], [data-disabled], .day-outside,
+  [class^="text-emerald-"], [class*=" text-emerald-"],
+  [class^="text-green-"], [class*=" text-green-"],
+  [class^="text-amber-"], [class*=" text-amber-"],
+  [class^="text-red-"], [class*=" text-red-"],
+  [class^="text-rose-"], [class*=" text-rose-"],
+  [class^="text-blue-"], [class*=" text-blue-"],
+  [class^="text-sky-"], [class*=" text-sky-"],
+  [class^="text-indigo-"], [class*=" text-indigo-"],
+  [class^="text-purple-"], [class*=" text-purple-"],
+  [class^="text-yellow-"], [class*=" text-yellow-"],
+  [class^="text-orange-"], [class*=" text-orange-"],
+  [class^="text-teal-"], [class*=" text-teal-"],
+  [class^="text-cyan-"], [class*=" text-cyan-"],
+  [class^="text-pink-"], [class*=" text-pink-"],
+  [class^="text-white"], [class*=" text-white"],
+  [class^="text-primary"], [class*=" text-primary"],
+  [class^="text-destructive"], [class*=" text-destructive"],
+  [class^="text-success"], [class*=" text-success"],
+  [class^="text-warning"], [class*=" text-warning"],
+  [class^="text-danger"], [class*=" text-danger"]
+)) {
+  color: #475569;
+}
+
+:where(:root:not(.dark) :is(main, header, [role="dialog"], [role="alertdialog"], [role="menu"], [role="listbox"], [data-radix-popper-content-wrapper], .rdp)) :is(
+  [class~="text-slate-400"], [class^="text-slate-400/"], [class*=" text-slate-400/"],
+  [class~="text-gray-400"], [class^="text-gray-400/"], [class*=" text-gray-400/"],
+  [class~="text-zinc-400"], [class^="text-zinc-400/"], [class*=" text-zinc-400/"],
+  [class~="text-neutral-400"], [class^="text-neutral-400/"], [class*=" text-neutral-400/"]
+):where(:not(
+  aside, [data-surface="dark"], button, [role="button"], a, :disabled, [aria-disabled="true"], [data-disabled], .day-outside,
+  [class^="text-emerald-"], [class*=" text-emerald-"],
+  [class^="text-green-"], [class*=" text-green-"],
+  [class^="text-amber-"], [class*=" text-amber-"],
+  [class^="text-red-"], [class*=" text-red-"],
+  [class^="text-rose-"], [class*=" text-rose-"],
+  [class^="text-blue-"], [class*=" text-blue-"],
+  [class^="text-sky-"], [class*=" text-sky-"],
+  [class^="text-indigo-"], [class*=" text-indigo-"],
+  [class^="text-purple-"], [class*=" text-purple-"],
+  [class^="text-yellow-"], [class*=" text-yellow-"],
+  [class^="text-orange-"], [class*=" text-orange-"],
+  [class^="text-teal-"], [class*=" text-teal-"],
+  [class^="text-cyan-"], [class*=" text-cyan-"],
+  [class^="text-pink-"], [class*=" text-pink-"],
+  [class^="text-white"], [class*=" text-white"],
+  [class^="text-primary"], [class*=" text-primary"],
+  [class^="text-destructive"], [class*=" text-destructive"],
+  [class^="text-success"], [class*=" text-success"],
+  [class^="text-warning"], [class*=" text-warning"],
+  [class^="text-danger"], [class*=" text-danger"]
+)) {
+  color: #334155;
+}
+
+:where(:root:not(.dark) :is(main, header, [role="dialog"], [role="alertdialog"], [role="menu"], [role="listbox"], [data-radix-popper-content-wrapper], .rdp)) :is(
+  [class~="text-slate-500"], [class^="text-slate-500/"], [class*=" text-slate-500/"],
+  [class~="text-gray-500"], [class^="text-gray-500/"], [class*=" text-gray-500/"],
+  [class~="text-zinc-500"], [class^="text-zinc-500/"], [class*=" text-zinc-500/"],
+  [class~="text-neutral-500"], [class^="text-neutral-500/"], [class*=" text-neutral-500/"],
+  [class~="text-muted-foreground"], [class^="text-muted-foreground/"], [class*=" text-muted-foreground/"]
+):where(:not(
+  aside, [data-surface="dark"], button, [role="button"], a, :disabled, [aria-disabled="true"], [data-disabled], .day-outside,
+  [class^="text-emerald-"], [class*=" text-emerald-"],
+  [class^="text-green-"], [class*=" text-green-"],
+  [class^="text-amber-"], [class*=" text-amber-"],
+  [class^="text-red-"], [class*=" text-red-"],
+  [class^="text-rose-"], [class*=" text-rose-"],
+  [class^="text-blue-"], [class*=" text-blue-"],
+  [class^="text-sky-"], [class*=" text-sky-"],
+  [class^="text-indigo-"], [class*=" text-indigo-"],
+  [class^="text-purple-"], [class*=" text-purple-"],
+  [class^="text-yellow-"], [class*=" text-yellow-"],
+  [class^="text-orange-"], [class*=" text-orange-"],
+  [class^="text-teal-"], [class*=" text-teal-"],
+  [class^="text-cyan-"], [class*=" text-cyan-"],
+  [class^="text-pink-"], [class*=" text-pink-"],
+  [class^="text-white"], [class*=" text-white"],
+  [class^="text-primary"], [class*=" text-primary"],
+  [class^="text-destructive"], [class*=" text-destructive"],
+  [class^="text-success"], [class*=" text-success"],
+  [class^="text-warning"], [class*=" text-warning"],
+  [class^="text-danger"], [class*=" text-danger"]
+)) {
+  color: #1e293b;
+}
+
+:where(:root:not(.dark) :is(main, header, [role="dialog"], [role="alertdialog"], [role="menu"], [role="listbox"], [data-radix-popper-content-wrapper], .rdp)) :is(
+  [class~="text-slate-500"], [class^="text-slate-500/"], [class*=" text-slate-500/"],
+  [class~="text-gray-500"], [class^="text-gray-500/"], [class*=" text-gray-500/"],
+  [class~="text-zinc-500"], [class^="text-zinc-500/"], [class*=" text-zinc-500/"],
+  [class~="text-neutral-500"], [class^="text-neutral-500/"], [class*=" text-neutral-500/"]
+):where(:not(
+  aside, [data-surface="dark"], button, [role="button"], a, :disabled, [aria-disabled="true"], [data-disabled], .day-outside,
+  .font-semibold, .font-bold, .font-extrabold
+)) {
+  font-weight: 500;
+}
+
+:where(:root:not(.dark) :is(main, header, [role="dialog"], [role="alertdialog"], [role="menu"], [role="listbox"], [data-radix-popper-content-wrapper], .rdp)) :is(
+  [class~="text-slate-600"], [class^="text-slate-600/"], [class*=" text-slate-600/"],
+  [class~="text-gray-600"], [class^="text-gray-600/"], [class*=" text-gray-600/"],
+  [class~="text-zinc-600"], [class^="text-zinc-600/"], [class*=" text-zinc-600/"],
+  [class~="text-neutral-600"], [class^="text-neutral-600/"], [class*=" text-neutral-600/"]
+):where(:not(
+  aside, [data-surface="dark"], button, [role="button"], a, :disabled, [aria-disabled="true"], [data-disabled], .day-outside,
+  [class^="text-emerald-"], [class*=" text-emerald-"],
+  [class^="text-green-"], [class*=" text-green-"],
+  [class^="text-amber-"], [class*=" text-amber-"],
+  [class^="text-red-"], [class*=" text-red-"],
+  [class^="text-rose-"], [class*=" text-rose-"],
+  [class^="text-blue-"], [class*=" text-blue-"],
+  [class^="text-sky-"], [class*=" text-sky-"],
+  [class^="text-indigo-"], [class*=" text-indigo-"],
+  [class^="text-purple-"], [class*=" text-purple-"],
+  [class^="text-yellow-"], [class*=" text-yellow-"],
+  [class^="text-orange-"], [class*=" text-orange-"],
+  [class^="text-teal-"], [class*=" text-teal-"],
+  [class^="text-cyan-"], [class*=" text-cyan-"],
+  [class^="text-pink-"], [class*=" text-pink-"],
+  [class^="text-white"], [class*=" text-white"],
+  [class^="text-primary"], [class*=" text-primary"],
+  [class^="text-destructive"], [class*=" text-destructive"],
+  [class^="text-success"], [class*=" text-success"],
+  [class^="text-warning"], [class*=" text-warning"],
+  [class^="text-danger"], [class*=" text-danger"]
+)) {
+  color: #0f172a;
+}
+
+/* Preserve intentionally dark UI islands inside light mode (sidebar, dark toolbars, floating chat header, dark scanner preview) */
+:root:not(.dark) :is(aside, [data-surface="dark"], [data-floating-ai-chat] [data-surface="dark"], [class*="bg-zinc-9"]) :is(
+  [class~="text-slate-300"], [class~="text-gray-300"], [class~="text-zinc-300"], [class~="text-neutral-300"],
+  [class~="text-slate-400"], [class~="text-gray-400"], [class~="text-zinc-400"], [class~="text-neutral-400"]
+) {
   color: #cbd5e1;
 }
 
-:where(:root:not(.dark)) [data-surface="dark"] :is(.text-slate-500, .text-slate-600, .text-gray-500, .text-gray-600, .text-zinc-500, .text-zinc-600, .text-neutral-500, .text-neutral-600, .text-muted-foreground) {
+:root:not(.dark) :is(aside, [data-surface="dark"], [data-floating-ai-chat] [data-surface="dark"], [class*="bg-zinc-9"]) :is(
+  [class~="text-slate-500"], [class~="text-slate-600"],
+  [class~="text-gray-500"], [class~="text-gray-600"],
+  [class~="text-zinc-500"], [class~="text-zinc-600"],
+  [class~="text-neutral-500"], [class~="text-neutral-600"],
+  [class~="text-muted-foreground"]
+) {
   color: #e2e8f0;
 }
 
-/* Strengthen washed-out light-mode card/table/divider borders without heavy appearance */
-:where(:root:not(.dark)) :is(.border-slate-100, .border-slate-200, .border-slate-200\/80, .border-slate-200\/90, .border-gray-100, .border-gray-200, [class*="border-[#e2e8f0]"]) {
+/* Strengthen faint light-mode card, calendar, table, and divider borders (supporting /opacity modifiers) */
+:where(:root:not(.dark) :is(main, header, [role="dialog"], [role="alertdialog"], [role="menu"], [role="listbox"], [data-radix-popper-content-wrapper], .rdp)) :is(
+  [class~="border-slate-100"], [class^="border-slate-100/"], [class*=" border-slate-100/"],
+  [class~="border-slate-200"], [class^="border-slate-200/"], [class*=" border-slate-200/"],
+  [class~="border-gray-100"], [class^="border-gray-100/"], [class*=" border-gray-100/"],
+  [class~="border-gray-200"], [class^="border-gray-200/"], [class*=" border-gray-200/"],
+  [class*="border-[#e2e8f0]"]
+):where(:not(aside, [data-surface="dark"], [class*="bg-zinc-9"])) {
   border-color: #cbd5e1;
 }
 
-:where(:root:not(.dark)) :is(.divide-slate-100, .divide-slate-200, .divide-slate-200\/90, .divide-gray-100, .divide-gray-200) > :not([hidden]) ~ :not([hidden]) {
+:where(:root:not(.dark) :is(main, header, [role="dialog"], [role="alertdialog"], [role="menu"], [role="listbox"], [data-radix-popper-content-wrapper], .rdp)) :is(
+  [class~="divide-slate-100"], [class^="divide-slate-100/"], [class*=" divide-slate-100/"],
+  [class~="divide-slate-200"], [class^="divide-slate-200/"], [class*=" divide-slate-200/"],
+  [class~="divide-gray-100"], [class^="divide-gray-100/"], [class*=" divide-gray-100/"],
+  [class~="divide-gray-200"], [class^="divide-gray-200/"], [class*=" divide-gray-200/"]
+) > :not([hidden]) ~ :not([hidden]) {
   border-color: #cbd5e1;
+}
+
+/* Crisp 1px calendar grid lines inside MyCalendarMonthView without affecting other bg-slate-200 elements */
+:where(:root:not(.dark)) main [class*="bg-slate-200/"]:has(> [class~="grid"][class~="gap-px"]) {
+  background-color: #cbd5e1;
+}
+
+/* Distinct visible progress-bar tracks in light mode (without blanket-recoloring .bg-slate-100 / .bg-gray-100) */
+:where(:root:not(.dark) :is(main, [role="dialog"], [role="alertdialog"])) :is(
+  [role="progressbar"]:not([class*="bg-zinc-"]):not([class*="bg-slate-8"]):not([class*="bg-slate-9"]),
+  .rounded-full.overflow-hidden:is(.h-1\.5, .h-2, .h-2\.5, .h-3):is(
+    [class~="bg-slate-100"], [class^="bg-slate-100/"], [class*=" bg-slate-100/"],
+    [class~="bg-slate-200"], [class^="bg-slate-200/"], [class*=" bg-slate-200/"],
+    [class~="bg-gray-100"], [class^="bg-gray-100/"], [class*=" bg-gray-100/"],
+    [class~="bg-gray-200"], [class^="bg-gray-200/"], [class*=" bg-gray-200/"]
+  )
+) {
+  background-color: #dbe3ed;
 }
 
 /* Readable light-mode input, textarea, and select placeholders */
@@ -813,6 +1050,6 @@ html[lang="ar"] [class*="tracking-"] {
   color: #475569;
 }
 
-:root:not(.dark) [data-surface="dark"] :is(input, textarea)::placeholder {
+:root:not(.dark) :is([data-surface="dark"], [class*="bg-zinc-9"]) :is(input, textarea)::placeholder {
   color: #94a3b8;
 }
