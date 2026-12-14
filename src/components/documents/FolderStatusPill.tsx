@@ -112,7 +112,7 @@ const FolderStatusPill: React.FC<FolderStatusPillProps> = ({
     <span
       className={cn(
         'inline-flex items-center gap-1 rounded-full font-medium',
-        'bg-slate-100/90 dark:bg-slate-800 text-slate-600 dark:text-slate-400',
+        'bg-slate-100/90 dark:bg-slate-800 text-slate-700 dark:text-slate-300',
         'border border-slate-200/80 dark:border-slate-700 whitespace-nowrap shrink-0',
         sizeClasses,
         className

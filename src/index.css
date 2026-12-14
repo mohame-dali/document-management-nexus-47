@@ -6,13 +6,13 @@
   :root {
     /* Direction A "Registre Officiel" + Direction C high-contrast tokens */
     --background: 210 40% 98%;      /* #f8fafc */
-    --foreground: 222 47% 11%;      /* #0f172a (>= 17:1 on #ffffff) */
+    --foreground: 222.2 84% 4.9%;   /* #020817 */
 
     --card: 0 0% 100%;              /* #ffffff */
-    --card-foreground: 222 47% 11%; /* #0f172a */
+    --card-foreground: 222.2 84% 4.9%;
 
     --popover: 0 0% 100%;
-    --popover-foreground: 222 47% 11%;
+    --popover-foreground: 222.2 84% 4.9%;
 
     --primary: 214 49% 34%;         /* #2c5282 (>= 7.9:1 on #ffffff) */
     --primary-foreground: 0 0% 100%;
@@ -24,7 +24,7 @@
     --secondary-foreground: 222 47% 11%;
 
     --muted: 210 40% 96%;           /* #f1f5f9 */
-    --muted-foreground: 215 25% 27%; /* #334155 (>= 10:1 on #ffffff) */
+    --muted-foreground: 215 28% 24%; /* crisp high-contrast muted text */
 
     --accent: 214 100% 97%;         /* #ebf4ff */
     --accent-foreground: 214 52% 25%;/* #1e3a5f */
@@ -98,7 +98,9 @@
   }
 
   body {
-    @apply bg-background text-slate-900 dark:text-slate-100 font-sans antialiased;
+    @apply bg-background text-slate-900 dark:text-slate-100 font-sans;
+    -webkit-font-smoothing: auto;
+    text-rendering: optimizeLegibility;
     font-size: 0.9375rem; /* 15px Direction C legible base */
     line-height: 1.65;
     font-feature-settings: "rlig" 1, "calt" 1;

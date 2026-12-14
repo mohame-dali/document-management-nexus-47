@@ -477,7 +477,7 @@ const OutgoingDocumentsPage: React.FC = () => {
                 <h1 className="text-2xl sm:text-3xl font-bold text-[#1a202c] dark:text-slate-100 leading-tight">
                   {t('outgoing.page.headerTitle')}
                 </h1>
-                <p className="text-base text-slate-700 dark:text-slate-300 mt-1.5 leading-relaxed">
+                <p className="text-base font-medium text-slate-800 dark:text-slate-200 mt-1.5 leading-relaxed">
                   {t('outgoing.page.headerSubtitle')}
                 </p>
               </div>
@@ -614,7 +614,7 @@ const OutgoingDocumentsPage: React.FC = () => {
             
             {/* Search Input */}
             <div className="lg:col-span-4 relative">
-              <label className="block text-sm font-semibold text-[#2d3748] dark:text-slate-200 mb-1.5">
+              <label className="block text-sm font-semibold text-slate-900 dark:text-slate-100 mb-1.5">
                 {t('outgoing.filters.searchLabel')}
               </label>
               <div className="relative">
@@ -627,7 +627,7 @@ const OutgoingDocumentsPage: React.FC = () => {
                     setSearchQuery(e.target.value);
                     setCurrentPage(1);
                   }}
-                  className="h-11 ps-10 text-base border-slate-300 dark:border-slate-700 focus:border-[#2c5282] focus:ring-1 focus:ring-[#2c5282] rounded-lg bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100"
+                  className="h-11 ps-10 text-base border-slate-300 dark:border-slate-700 focus:border-[#2c5282] focus:ring-1 focus:ring-[#2c5282] rounded-lg bg-white dark:bg-slate-900 text-slate-950 dark:text-slate-100 placeholder:text-slate-600 dark:placeholder:text-slate-400"
                 />
                 {searchQuery && (
                   <button
@@ -643,7 +643,7 @@ const OutgoingDocumentsPage: React.FC = () => {
 
             {/* Year Selector */}
             <div className="lg:col-span-2">
-              <label className="block text-sm font-semibold text-[#2d3748] dark:text-slate-200 mb-1.5">
+              <label className="block text-sm font-semibold text-slate-900 dark:text-slate-100 mb-1.5">
                 {t('outgoing.filters.yearLabel')}
               </label>
               <div className="relative">
@@ -657,7 +657,7 @@ const OutgoingDocumentsPage: React.FC = () => {
                     setCurrentPage(1);
                   }}
                   placeholder="2026"
-                  className="h-11 ps-10 text-base font-bold tabular-nums text-[#1a202c] dark:text-slate-100 border-slate-300 dark:border-slate-700 focus:border-[#2c5282] focus:ring-1 focus:ring-[#2c5282] rounded-lg bg-white dark:bg-slate-900"
+                  className="h-11 ps-10 text-base font-bold tabular-nums text-slate-950 dark:text-slate-100 placeholder:text-slate-600 dark:placeholder:text-slate-400 border-slate-300 dark:border-slate-700 focus:border-[#2c5282] focus:ring-1 focus:ring-[#2c5282] rounded-lg bg-white dark:bg-slate-900"
                 />
               </div>
             </div>
@@ -665,7 +665,7 @@ const OutgoingDocumentsPage: React.FC = () => {
             {/* Department Filter (if AdminTuningDesk or for general source filter) */}
             {currentUser?.role === 'AdminTuningDesk' && (
               <div className="lg:col-span-3">
-                <label className="block text-sm font-semibold text-[#2d3748] dark:text-slate-200 mb-1.5">
+                <label className="block text-sm font-semibold text-slate-900 dark:text-slate-100 mb-1.5">
                   {t('outgoing.filters.departmentLabel')}
                 </label>
                 <Select
@@ -711,7 +711,7 @@ const OutgoingDocumentsPage: React.FC = () => {
 
             {/* Document Type Filter */}
             <div className={currentUser?.role === 'AdminTuningDesk' ? "lg:col-span-3" : "lg:col-span-3"}>
-              <label className="block text-sm font-semibold text-[#2d3748] dark:text-slate-200 mb-1.5">
+              <label className="block text-sm font-semibold text-slate-900 dark:text-slate-100 mb-1.5">
                 {t('outgoing.filters.typeLabel')}
               </label>
               <Select
@@ -742,7 +742,7 @@ const OutgoingDocumentsPage: React.FC = () => {
 
             {/* Classification/Folder Filter */}
             <div className={currentUser?.role === 'AdminTuningDesk' ? "lg:col-span-4" : "lg:col-span-3"}>
-              <label className="block text-sm font-semibold text-[#2d3748] dark:text-slate-200 mb-1.5">
+              <label className="block text-sm font-semibold text-slate-900 dark:text-slate-100 mb-1.5">
                 {t('outgoing.filters.folderFilterLabel')}
               </label>
               <Select
@@ -765,7 +765,7 @@ const OutgoingDocumentsPage: React.FC = () => {
 
             {/* Sort Order */}
             <div className={currentUser?.role === 'AdminTuningDesk' ? "lg:col-span-4" : "lg:col-span-3"}>
-              <label className="block text-sm font-semibold text-[#2d3748] dark:text-slate-200 mb-1.5">
+              <label className="block text-sm font-semibold text-slate-900 dark:text-slate-100 mb-1.5">
                 {t('outgoing.filters.sortLabel')}
               </label>
               <Select
@@ -939,7 +939,7 @@ const OutgoingDocumentsPage: React.FC = () => {
             <div className="overflow-x-auto custom-scrollbar border border-slate-200/80 dark:border-slate-800 rounded-lg">
               <table className="w-full text-start border-collapse text-sm">
                 <thead>
-                  <tr className="bg-slate-100/80 dark:bg-slate-800/80 border-b-2 border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200">
+                  <tr className="bg-slate-200/80 dark:bg-slate-800 border-b-2 border-slate-300 dark:border-slate-600 text-slate-950 dark:text-white font-bold">
                     {canOrganizeDocuments && (
                       <th className="py-3.5 ps-4 pe-1 w-10 text-center">
                         <Checkbox
@@ -1055,13 +1055,13 @@ const OutgoingDocumentsPage: React.FC = () => {
                                       : 'bg-[#2c5282] dark:bg-blue-400'
                                 }`}
                               />
-                              <span className="font-mono text-sm font-bold text-[#1a202c] dark:text-slate-100 tabular-nums tracking-tight whitespace-nowrap">
+                              <span className="font-mono text-sm font-bold text-slate-950 dark:text-white tabular-nums tracking-tight whitespace-nowrap">
                                 <bdi dir="ltr">#{highlightMatch(String(doc.serialNumber), searchQuery)} / {doc.year}</bdi>
                               </span>
                               <CopyReferenceButton value={serialLabel} />
                             </div>
                             {refLabel && (
-                              <div className="flex items-center gap-1 ps-3.5 text-xs text-slate-700 dark:text-slate-300 font-mono tabular-nums">
+                              <div className="flex items-center gap-1 ps-3.5 text-xs font-medium text-slate-700 dark:text-slate-300 font-mono tabular-nums">
                                 <span><bdi dir="ltr">{refLabel}</bdi></span>
                                 <CopyReferenceButton
                                   value={refLabel}
@@ -1073,9 +1073,9 @@ const OutgoingDocumentsPage: React.FC = () => {
                         </td>
 
                         {/* Issue Date */}
-                        <td className="py-3.5 px-4 whitespace-nowrap text-[13px] text-slate-600 dark:text-slate-400 tabular-nums">
-                          <div className="flex items-center gap-1.5 font-medium">
-                            <Clock className="h-3.5 w-3.5 text-slate-400 dark:text-slate-500 flex-shrink-0" />
+                        <td className="py-3.5 px-4 whitespace-nowrap text-[13px] text-slate-900 dark:text-slate-100 font-semibold tabular-nums">
+                          <div className="flex items-center gap-1.5">
+                            <Clock className="h-3.5 w-3.5 text-slate-700 dark:text-slate-300 flex-shrink-0" />
                             <bdi dir={isFr ? 'ltr' : 'rtl'}>{formatLongDate(doc.issueDate, isFr ? 'fr' : 'ar')}</bdi>
                           </div>
                         </td>
@@ -1087,7 +1087,7 @@ const OutgoingDocumentsPage: React.FC = () => {
                               <button
                                 type="button"
                                 onClick={() => handleView(doc._id)}
-                                className="text-start font-bold text-base text-[#1a202c] dark:text-slate-100 hover:text-[#2c5282] dark:hover:text-blue-300 cursor-pointer leading-relaxed transition-colors duration-200 rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2c5282]"
+                                className="text-start font-bold text-base text-slate-950 dark:text-white hover:text-[#2c5282] dark:hover:text-blue-300 cursor-pointer leading-relaxed transition-colors duration-200 rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2c5282]"
                                 title={doc.subject}
                               >
                                 {highlightMatch(doc.subject, searchQuery)}
@@ -1124,7 +1124,7 @@ const OutgoingDocumentsPage: React.FC = () => {
 
                         {/* Source */}
                         <td className="py-3.5 px-4">
-                          <div className="flex items-center gap-1.5 text-sm font-normal text-[#2d3748] dark:text-slate-200">
+                          <div className="flex items-center gap-1.5 text-sm font-semibold text-slate-900 dark:text-slate-100">
                             <Building2 className="h-4 w-4 text-slate-700 dark:text-slate-300 flex-shrink-0" />
                             <span className="line-clamp-1" title={doc.source?.name || t('outgoing.source.unspecified')}>
                               {highlightMatch(doc.source?.name || t('outgoing.source.unspecified'), searchQuery)}
@@ -1151,7 +1151,7 @@ const OutgoingDocumentsPage: React.FC = () => {
                               )}
                             </div>
                           ) : (
-                            <span className="text-xs text-slate-700 dark:text-slate-300">{t('outgoing.source.unspecified')}</span>
+                            <span className="text-xs font-medium text-slate-700 dark:text-slate-300">{t('outgoing.source.unspecified')}</span>
                           )}
                         </td>
 
@@ -1317,7 +1317,7 @@ const OutgoingDocumentsPage: React.FC = () => {
                         <button
                           type="button"
                           onClick={() => handleView(doc._id)}
-                          className="text-start font-bold text-[#1a202c] dark:text-slate-100 hover:text-[#2c5282] dark:hover:text-blue-300 cursor-pointer line-clamp-2 w-full rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2c5282]"
+                          className="text-start font-bold text-slate-950 dark:text-white hover:text-[#2c5282] dark:hover:text-blue-300 cursor-pointer line-clamp-2 w-full rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2c5282]"
                           title={doc.subject}
                         >
                           {highlightMatch(doc.subject, searchQuery)}
