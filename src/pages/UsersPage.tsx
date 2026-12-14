@@ -622,7 +622,7 @@ const UsersPage: React.FC = () => {
       </div>
 
       {/* 3. Table Section */}
-      <div className="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-lg shadow-sm overflow-hidden">
+      <div className="rounded-xl border border-slate-300 dark:border-slate-800 bg-white dark:bg-slate-900 overflow-hidden shadow-xs">
         <div className="overflow-x-auto custom-scrollbar">
           <Table className="w-full">
             <TableHeader className="bg-slate-100/90 dark:bg-slate-800/70 border-b-2 border-slate-300/80 dark:border-slate-700">
@@ -1003,7 +1003,7 @@ const UsersPage: React.FC = () => {
 
         {/* 4. Pagination Section */}
         {filteredUsers.length > 0 && (
-          <div className="flex flex-col sm:flex-row items-center justify-between gap-4 p-4 border-t border-slate-200/80 dark:border-slate-800 bg-slate-50/90 dark:bg-slate-800/50">
+          <div className="flex flex-col sm:flex-row items-center justify-between gap-4 border-t border-slate-200 dark:border-slate-800 bg-slate-50/60 dark:bg-slate-900/60 px-4 py-3">
             <div className="text-base text-slate-900 dark:text-slate-300 font-medium tabular-nums">
               {t('users.paginationInfo', {
                 from: ((currentPage - 1) * itemsPerPage) + 1,

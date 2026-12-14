@@ -599,7 +599,7 @@ export const AttendanceDeclarationsPage: React.FC = () => {
       </div>
 
       {/* Tableau des déclarations */}
-      <div className="bg-white dark:bg-slate-900 rounded-lg border border-slate-200/80 dark:border-slate-800 shadow-sm overflow-hidden">
+      <div className="rounded-xl border border-slate-300 dark:border-slate-800 bg-white dark:bg-slate-900 overflow-hidden shadow-xs">
         {loading ? (
           <TableSkeleton rows={6} columns={6} />
         ) : filteredDeclarations.length === 0 ? (

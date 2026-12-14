@@ -392,7 +392,7 @@ const TrashPage: React.FC = () => {
         </div>
 
         {/* Main Table / Content Area */}
-        <div className="bg-white dark:bg-slate-900 rounded-xl border border-slate-200/80 dark:border-slate-800 shadow-xs overflow-hidden">
+        <div className="bg-white dark:bg-slate-900 rounded-xl border border-slate-300 dark:border-slate-800 shadow-xs overflow-hidden">
           {isLoading ? (
             <TableSkeleton columns={5} rows={6} />
           ) : isError ? (

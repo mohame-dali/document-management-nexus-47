@@ -486,7 +486,7 @@ const DepartmentsPage: React.FC = () => {
       </div>
 
       {/* 3. Table Section */}
-      <div className="bg-white border border-[#e2e8f0] rounded shadow-sm overflow-hidden">
+      <div className="rounded-xl border border-slate-300 dark:border-slate-800 bg-white dark:bg-slate-900 overflow-hidden shadow-xs">
         <div className="overflow-x-auto">
           <Table className="w-full">
             <TableHeader className="bg-slate-100/90 dark:bg-slate-800/70 border-b-2 border-slate-300/80 dark:border-slate-700">
@@ -749,7 +749,7 @@ const DepartmentsPage: React.FC = () => {
 
         {/* 4. Pagination Section */}
         {filteredDepartments.length > 0 && (
-          <div className="flex flex-col sm:flex-row items-center justify-between gap-4 p-4 border-t border-[#e2e8f0] bg-[#f8fafc]">
+          <div className="flex flex-col sm:flex-row items-center justify-between gap-4 border-t border-slate-200 dark:border-slate-800 bg-slate-50/60 dark:bg-slate-900/60 px-4 py-3">
             <div className="text-base text-slate-900 dark:text-slate-200 font-medium">
               {t('departments.paginationInfo', {
                 from: ((currentPage - 1) * itemsPerPage) + 1,
@@ -885,7 +885,7 @@ const DepartmentsPage: React.FC = () => {
                 <p className="text-sm text-slate-800 dark:text-slate-300 mt-1">يمكنك إسناد المستخدمين لهذه المصلحة عبر شاشة إدارة المستخدمين.</p>
               </div>
             ) : (
-              <div className="border border-[#e2e8f0] rounded overflow-hidden">
+              <div className="rounded-xl border border-slate-300 dark:border-slate-800 bg-white dark:bg-slate-900 overflow-hidden shadow-xs">
                 <Table className="w-full">
                   <TableHeader className="bg-slate-100/90 dark:bg-slate-800/70 border-b-2 border-slate-300/80 dark:border-slate-700">
                     <TableRow className="hover:bg-transparent">

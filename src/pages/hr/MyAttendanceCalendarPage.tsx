@@ -983,8 +983,9 @@ export const MyAttendanceCalendarPage: React.FC = () => {
             }
           />
         ) : (
-          <div className="overflow-x-auto max-h-[55vh] rounded-lg border border-slate-200/80 dark:border-slate-800">
-            <table className="w-full text-start text-xs">
+          <div className="rounded-xl border border-slate-300 dark:border-slate-800 bg-white dark:bg-slate-900 overflow-hidden shadow-xs">
+            <div className="overflow-x-auto max-h-[55vh]">
+              <table className="w-full text-start text-xs border-collapse">
               <thead className="sticky top-0 z-10 bg-slate-50/90 dark:bg-slate-800/60 border-b border-slate-200/80 dark:border-slate-800 text-slate-600 dark:text-slate-300 font-bold">
                 <tr>
                   <th className="py-2.5 px-3 whitespace-nowrap">
@@ -1116,6 +1117,7 @@ export const MyAttendanceCalendarPage: React.FC = () => {
                 })}
               </tbody>
             </table>
+            </div>
           </div>
         )}
       </div>

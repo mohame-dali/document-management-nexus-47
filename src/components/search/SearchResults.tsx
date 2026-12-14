@@ -187,8 +187,9 @@ const SearchResults: React.FC<SearchResultsProps> = ({
       {/* Main Results Display */}
       {viewMode === 'table' ? (
         /* TABULAR VIEW - Professional AdminLTE Data Table */
-        <div className="overflow-x-auto border border-slate-200/80 dark:border-slate-800 rounded-lg">
-          <table className="w-full text-start border-collapse text-base">
+        <div className="rounded-xl border border-slate-300 dark:border-slate-800 bg-white dark:bg-slate-900 overflow-hidden shadow-xs">
+          <div className="overflow-x-auto">
+            <table className="w-full text-start border-collapse text-base">
             <thead>
               <tr className="bg-slate-50/90 dark:bg-slate-800/60 border-b border-slate-200/80 dark:border-slate-800 text-[#1a202c] dark:text-slate-200">
                 <th className="py-3.5 px-4 font-semibold text-sm">{isFr ? 'Type' : 'النوع'}</th>
@@ -320,6 +321,7 @@ const SearchResults: React.FC<SearchResultsProps> = ({
               })}
             </tbody>
           </table>
+          </div>
         </div>
       ) : (
         /* CARD / GRID VIEW */

@@ -157,7 +157,7 @@ const AuditTable: React.FC<AuditTableProps> = ({ auditLogs, isLoading }) => {
 
   return (
     <div
-      className="rounded-lg border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-sm overflow-hidden print:border-slate-300 print:shadow-none"
+      className="rounded-xl border border-slate-300 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-xs overflow-hidden print:border-slate-300 print:shadow-none"
       dir={dir}
     >
       <div className="max-h-[640px] overflow-auto print:max-h-none print:overflow-visible">

@@ -194,7 +194,7 @@ export const PersonnelListPage: React.FC = () => {
   return (
     <div className="space-y-3.5 text-start" dir={dir}>
       {/* Unified Operational Panel: Compact KPI + Actions + Filters + Table + Pagination */}
-      <div className="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-lg overflow-hidden shadow-xs">
+      <div className="bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-800 rounded-xl overflow-hidden shadow-xs">
         {/* Compact Single-Row KPI Strip + Primary Actions */}
         <div className="px-4 py-2.5 border-b border-slate-200/80 dark:border-slate-800 flex flex-wrap items-center justify-between gap-3">
           <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-slate-700 dark:text-slate-300 tabular-nums">
@@ -592,7 +592,7 @@ export const PersonnelListPage: React.FC = () => {
         </div>
 
         {/* 4. Pagination */}
-        <div className="bg-slate-50/90 dark:bg-slate-800/50 border-t border-slate-200/80 dark:border-slate-800 px-4 py-3.5 flex flex-col sm:flex-row items-center justify-between gap-4">
+        <div className="border-t border-slate-200 dark:border-slate-800 bg-slate-50/60 dark:bg-slate-900/60 px-4 py-3 flex flex-col sm:flex-row items-center justify-between gap-4">
           <div className="flex items-center gap-3 text-sm text-slate-600 dark:text-slate-300 tabular-nums">
             <span>
               {t('personnel.pagination.totalResultsPrefix')} <strong className="text-[#1a202c] dark:text-slate-100 tabular-nums">{pagination.total}</strong> {t('personnel.pagination.employeeCount')}

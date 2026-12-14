@@ -76,8 +76,9 @@ export const LeaveReasonsList: React.FC<LeaveReasonsListProps> = ({
   }
 
   return (
-    <div className="overflow-x-auto max-h-[650px] bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-lg shadow-xs">
-      <Table dir={dir} className="w-full text-start border-collapse">
+    <div className="rounded-xl border border-slate-300 dark:border-slate-800 bg-white dark:bg-slate-900 overflow-hidden shadow-xs">
+      <div className="overflow-x-auto max-h-[650px]">
+        <Table dir={dir} className="w-full text-start border-collapse">
         <TableHeader className="sticky top-0 z-20 bg-slate-50 dark:bg-slate-800/95 border-b border-slate-200 dark:border-slate-700 backdrop-blur-sm">
           <TableRow className="hover:bg-transparent border-slate-200 dark:border-slate-700">
             <TableHead className="w-16 text-slate-800 dark:text-slate-200 font-bold text-xs py-3 px-4 text-start whitespace-nowrap">
@@ -236,7 +237,8 @@ export const LeaveReasonsList: React.FC<LeaveReasonsListProps> = ({
             );
           })}
         </TableBody>
-      </Table>
+        </Table>
+      </div>
     </div>
   );
 };

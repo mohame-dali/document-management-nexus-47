@@ -229,8 +229,9 @@ export const AllPersonnelDayView: React.FC<AllPersonnelDayViewProps> = ({
           />
         </div>
       ) : (
-        <div className="overflow-x-auto max-h-[650px] border border-slate-200 dark:border-slate-800 rounded-lg">
-          <table className="w-full text-start text-xs divide-y divide-slate-200 dark:divide-slate-800">
+        <div className="rounded-xl border border-slate-300 dark:border-slate-800 bg-white dark:bg-slate-900 overflow-hidden shadow-xs">
+          <div className="overflow-x-auto max-h-[650px]">
+            <table className="w-full text-start text-xs border-collapse divide-y divide-slate-200 dark:divide-slate-800">
             <thead className="sticky top-0 z-20 bg-slate-50 dark:bg-slate-800/95 text-slate-600 dark:text-slate-300 font-bold backdrop-blur-sm">
               <tr>
                 <th className="sticky start-0 z-30 bg-slate-50 dark:bg-slate-800 py-3 px-3 min-w-[200px] whitespace-nowrap">
@@ -350,6 +351,7 @@ export const AllPersonnelDayView: React.FC<AllPersonnelDayViewProps> = ({
               })}
             </tbody>
           </table>
+          </div>
         </div>
       )}
 

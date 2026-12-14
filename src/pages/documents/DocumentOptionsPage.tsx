@@ -299,7 +299,7 @@ const DocumentOptionsPage: React.FC = () => {
       )}
 
       {/* Single Unified Surface: Category Strip + Toolbar + Filters + Table */}
-      <div className="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-lg overflow-hidden">
+      <div className="bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-800 rounded-xl overflow-hidden shadow-xs">
         {/* Category Filter Tabs */}
         <div className="px-4 py-2.5 bg-slate-50/70 dark:bg-slate-900/80 border-b border-slate-200/80 dark:border-slate-800 flex items-center gap-1.5 overflow-x-auto no-scrollbar">
           {categoryTabs.map((cat) => {

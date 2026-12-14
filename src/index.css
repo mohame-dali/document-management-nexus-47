@@ -846,6 +846,68 @@ html[lang="ar"] [class*="tracking-"] {
   color: #1e293b;
 }
 
+/* Light-mode (:root:not(.dark)) uniform crisp data-table grid (excluding DayPicker calendars, print sheets, dark surfaces, and hover previews) */
+:root:not(.dark) :where(:is(main, [role="dialog"], [role="alertdialog"])) table:where(:not(.rdp *):not(.rdp-table):not(.printable-attendance-table):not(.daily-attendance-print-table):not([data-surface="dark"] *):not([class*="bg-zinc-9"] *):not(.pointer-events-none *)) {
+  border-collapse: collapse;
+}
+
+:root:not(.dark) :where(:is(main, [role="dialog"], [role="alertdialog"])) table:where(:not(.rdp *):not(.rdp-table):not(.printable-attendance-table):not(.daily-attendance-print-table):not([data-surface="dark"] *):not([class*="bg-zinc-9"] *):not(.pointer-events-none *)) thead tr {
+  background-color: #e6ebf2;
+  border-bottom: 1.5px solid #cbd5e1;
+  color: #0f172a;
+  font-weight: 700;
+}
+
+:root:not(.dark) :where(:is(main, [role="dialog"], [role="alertdialog"])) table:where(:not(.rdp *):not(.rdp-table):not(.printable-attendance-table):not(.daily-attendance-print-table):not([data-surface="dark"] *):not([class*="bg-zinc-9"] *):not(.pointer-events-none *)) thead th:where(:not([class*="bg-[#2c5282]"]):not([class*="bg-blue-"])) {
+  background-color: #e6ebf2;
+  border-bottom: 1.5px solid #cbd5e1;
+  color: #0f172a;
+  font-weight: 700;
+}
+
+:root:not(.dark) :where(:is(main, [role="dialog"], [role="alertdialog"])) table:where(:not(.rdp *):not(.rdp-table):not(.printable-attendance-table):not(.daily-attendance-print-table):not([data-surface="dark"] *):not([class*="bg-zinc-9"] *):not(.pointer-events-none *)) :is(th, td) {
+  border-inline-end: 1px solid #dde4ee;
+  vertical-align: middle;
+}
+
+:root:not(.dark) :where(:is(main, [role="dialog"], [role="alertdialog"])) table:where(:not(.rdp *):not(.rdp-table):not(.printable-attendance-table):not(.daily-attendance-print-table):not([data-surface="dark"] *):not([class*="bg-zinc-9"] *):not(.pointer-events-none *)) :is(th, td):last-child {
+  border-inline-end: none;
+}
+
+:root:not(.dark) :where(:is(main, [role="dialog"], [role="alertdialog"])) table:where(:not(.rdp *):not(.rdp-table):not(.printable-attendance-table):not(.daily-attendance-print-table):not([data-surface="dark"] *):not([class*="bg-zinc-9"] *):not(.pointer-events-none *)) th:where(:not(.p-0):not(:has(> button)):not(:has([role="checkbox"]))),
+:root:not(.dark) :where(:is(main, [role="dialog"], [role="alertdialog"])) table:where(:not(.rdp *):not(.rdp-table):not(.printable-attendance-table):not(.daily-attendance-print-table):not([data-surface="dark"] *):not([class*="bg-zinc-9"] *):not(.pointer-events-none *)) td:where(:not(.p-0):not(:has([role="checkbox"]))) {
+  padding: 0.85rem 1rem;
+}
+
+:root:not(.dark) :where(:is(main, [role="dialog"], [role="alertdialog"])) table:where(:not(.rdp *):not(.rdp-table):not(.printable-attendance-table):not(.daily-attendance-print-table):not([data-surface="dark"] *):not([class*="bg-zinc-9"] *):not(.pointer-events-none *)) tbody tr {
+  border-bottom: 1px solid #d8e0ea;
+  transition: background-color 150ms ease;
+}
+
+:root:not(.dark) :where(:is(main, [role="dialog"], [role="alertdialog"])) table:where(:not(.rdp *):not(.rdp-table):not(.printable-attendance-table):not(.daily-attendance-print-table):not([data-surface="dark"] *):not([class*="bg-zinc-9"] *):not(.pointer-events-none *)) tbody > :not([hidden]) ~ :not([hidden]) {
+  border-top-color: #d8e0ea;
+}
+
+:root:not(.dark) :where(:is(main, [role="dialog"], [role="alertdialog"])) table:where(:not(.rdp *):not(.rdp-table):not(.printable-attendance-table):not(.daily-attendance-print-table):not([data-surface="dark"] *):not([class*="bg-zinc-9"] *):not(.pointer-events-none *)) tbody tr:last-child {
+  border-bottom: none;
+}
+
+:root:not(.dark) :where(:is(main, [role="dialog"], [role="alertdialog"])) table:where(:not(.rdp *):not(.rdp-table):not(.printable-attendance-table):not(.daily-attendance-print-table):not([data-surface="dark"] *):not([class*="bg-zinc-9"] *):not(.pointer-events-none *)) tbody tr:nth-child(even):where(:not([data-state="selected"]):not([class*="!bg-"]):not([class*="bg-red-"]):not([class*="bg-amber-"])) {
+  background-color: rgba(248, 250, 252, 0.7);
+}
+
+:root:not(.dark) :where(:is(main, [role="dialog"], [role="alertdialog"])) table:where(:not(.rdp *):not(.rdp-table):not(.printable-attendance-table):not(.daily-attendance-print-table):not([data-surface="dark"] *):not([class*="bg-zinc-9"] *):not(.pointer-events-none *)) tbody tr:nth-child(even):where(:not([data-state="selected"]):not([class*="!bg-"]):not([class*="bg-red-"]):not([class*="bg-amber-"])) td.sticky {
+  background-color: #fafbfd;
+}
+
+:root:not(.dark) :where(:is(main, [role="dialog"], [role="alertdialog"])) table:where(:not(.rdp *):not(.rdp-table):not(.printable-attendance-table):not(.daily-attendance-print-table):not([data-surface="dark"] *):not([class*="bg-zinc-9"] *):not(.pointer-events-none *)) tbody tr:hover:where(:not([data-state="selected"]):not([class*="!bg-"])) {
+  background-color: rgba(239, 246, 255, 0.55);
+}
+
+:root:not(.dark) :where(:is(main, [role="dialog"], [role="alertdialog"])) table:where(:not(.rdp *):not(.rdp-table):not(.printable-attendance-table):not(.daily-attendance-print-table):not([data-surface="dark"] *):not([class*="bg-zinc-9"] *):not(.pointer-events-none *)) tbody tr:hover:where(:not([data-state="selected"]):not([class*="!bg-"])) td.sticky {
+  background-color: #f3f8ff;
+}
+
 /* Scoped light-mode gray text ramp (catches plain and /opacity utilities without touching dark surfaces, buttons, links, disabled, or semantic colors) */
 :where(:root:not(.dark) :is(main, header, [role="dialog"], [role="alertdialog"], [role="menu"], [role="listbox"], [data-radix-popper-content-wrapper], .rdp)) :is(
   [class~="text-slate-300"], [class^="text-slate-300/"], [class*=" text-slate-300/"],

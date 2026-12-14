@@ -1041,8 +1041,9 @@ const IncomingDocumentsPage: React.FC = () => {
           />
         ) : viewMode === 'table' ? (
           /* TABULAR VIEW (AdminLTE style, 8h/day professional ergonomics) */
-          <div className="overflow-x-auto custom-scrollbar border border-slate-300 dark:border-slate-800 rounded-lg">
-            <table className="w-full text-start border-collapse text-sm">
+          <div className="rounded-xl border border-slate-300 dark:border-slate-800 bg-white dark:bg-slate-900 overflow-hidden shadow-xs">
+            <div className="overflow-x-auto custom-scrollbar">
+              <table className="w-full text-start border-collapse text-sm">
               <thead>
                 <tr className="bg-slate-200/80 dark:bg-slate-800 border-b-2 border-slate-300 dark:border-slate-600 text-black dark:text-white font-bold">
                   {canOrganizeDocuments && (
@@ -1424,6 +1425,7 @@ const IncomingDocumentsPage: React.FC = () => {
                 })}
               </tbody>
             </table>
+            </div>
           </div>
         ) : (
           /* CARD GRID VIEW */
@@ -1675,7 +1677,7 @@ const IncomingDocumentsPage: React.FC = () => {
 
         {/* 4. Pagination Section (En-tête → filtres/tri → tableau → pagination) */}
         {totalFiltered > 0 && (
-          <div className="pt-4 border-t border-slate-200/80 dark:border-slate-800 flex flex-col sm:flex-row items-center justify-between gap-4">
+          <div className="rounded-xl border border-slate-200 dark:border-slate-800 border-t border-t-slate-200 bg-slate-50/60 dark:bg-slate-900/60 px-4 py-3 flex flex-col sm:flex-row items-center justify-between gap-4">
             <div className="text-base text-slate-700 dark:text-slate-300 tabular-nums">
               {t('incoming.pagination.info', {
                 from: totalCount === 0 ? 0 : startIndex + 1,
