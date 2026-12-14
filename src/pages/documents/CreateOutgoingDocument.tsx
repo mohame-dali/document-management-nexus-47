@@ -86,10 +86,16 @@ const CreateOutgoingDocument = () => {
     return getDistributableDepartments(departments, orgSettings);
   }, [departments, orgSettings]);
 
-  // Query for scanner status
+  // Query for scanner status (optional server scanner; non-Admin users may rely on local Windows USB agent)
   const { data: scannerStatus, isLoading: loadingScannerStatus } = useQuery({
     queryKey: ['scannerStatus'],
-    queryFn: getScannerStatus
+    queryFn: async () => {
+      try {
+        return await getScannerStatus();
+      } catch {
+        return null;
+      }
+    }
   });
 
   // Start scan mutation

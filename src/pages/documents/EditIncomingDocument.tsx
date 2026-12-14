@@ -23,7 +23,13 @@ const EditIncomingDocument = () => {
   const { dir } = useDirection();
   const { t } = useLanguage();
 
-  const { data: document, isLoading } = useQuery({
+  const {
+    data: document,
+    isLoading,
+    isError,
+    error,
+    refetch,
+  } = useQuery({
     queryKey: ['incomingDocument', id],
     queryFn: () => getIncomingDocument(id!),
     enabled: !!id,
@@ -85,23 +91,40 @@ const EditIncomingDocument = () => {
     );
   }
 
-  if (!document) {
+  if (isError || !document || !document._id) {
+    const errMsg =
+      error instanceof Error && error.message
+        ? error.message
+        : t('documents.editIncoming.notFoundDesc');
+
     return (
       <div className="min-h-screen bg-slate-50/70 dark:bg-slate-950 p-6" dir={dir}>
         <div className="max-w-xl mx-auto pt-8">
           <EmptyState
             icon={<FileText className="h-6 w-6 text-[#2c5282] dark:text-sky-400" />}
             title={t('documents.editIncoming.notFoundTitle')}
-            description={t('documents.editIncoming.notFoundDesc')}
+            description={isError ? errMsg : t('documents.editIncoming.notFoundDesc')}
             className="rounded-xl shadow-xs py-12"
             action={
-              <Button
-                type="button"
-                onClick={() => navigate('/dashboard/incoming-documents')}
-                className="h-11 px-5 bg-[#2c5282] hover:bg-[#234269] text-white rounded-lg"
-              >
-                {t('documents.editIncoming.backToList')}
-              </Button>
+              <div className="flex flex-wrap items-center justify-center gap-2">
+                {isError && (
+                  <Button
+                    type="button"
+                    variant="outline"
+                    onClick={() => refetch()}
+                    className="h-11 px-5 rounded-lg"
+                  >
+                    {t('common.retry') !== 'common.retry' ? t('common.retry') : 'Réessayer / إعادة المحاولة'}
+                  </Button>
+                )}
+                <Button
+                  type="button"
+                  onClick={() => navigate('/dashboard/incoming-documents')}
+                  className="h-11 px-5 bg-[#2c5282] hover:bg-[#234269] text-white rounded-lg"
+                >
+                  {t('documents.editIncoming.backToList')}
+                </Button>
+              </div>
             }
           />
         </div>
@@ -120,7 +143,7 @@ const EditIncomingDocument = () => {
             { label: t('documents.viewIncoming.breadcrumb.mailHub'), to: '/dashboard/mail/incoming' },
             { label: t('documents.viewIncoming.breadcrumb.incomingDocuments'), to: '/dashboard/mail/incoming' },
             {
-              label: `#${document.serialNumber} / ${document.year}`,
+              label: `#${document.serialNumber ?? ''} / ${document.year ?? ''}`,
               to: `/dashboard/mail/incoming/${document._id}`,
               tabular: true,
               ltr: true,

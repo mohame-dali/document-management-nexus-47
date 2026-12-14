@@ -14,7 +14,6 @@ import { LeaveReason } from '@/services/leaveReasonService';
 import { 
   Edit2, 
   Trash2, 
-  Lock, 
   CheckCircle2, 
   XCircle, 
   FileText, 
@@ -215,44 +214,19 @@ export const LeaveReasonsList: React.FC<LeaveReasonsListProps> = ({
                     <TooltipProvider>
                       <Tooltip>
                         <TooltipTrigger asChild>
-                          <span>
-                            <Button
-                              type="button"
-                              variant="ghost"
-                              size="sm"
-                              disabled={reason.isSystem}
-                              onClick={() => onDelete(reason)}
-                              aria-label={
-                                reason.isSystem
-                                  ? isRTL
-                                    ? 'نوع نظامي محمي لا يمكن حذفه'
-                                    : 'Type système protégé'
-                                  : isRTL
-                                  ? 'حذف نوع الغياب'
-                                  : 'Supprimer'
-                              }
-                              className={`h-9 w-9 p-0 rounded-lg ${
-                                reason.isSystem
-                                  ? 'text-slate-300 dark:text-slate-600 cursor-not-allowed'
-                                  : 'text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-950/50'
-                              }`}
-                            >
-                              {reason.isSystem ? (
-                                <Lock className="h-4 w-4" />
-                              ) : (
-                                <Trash2 className="h-4 w-4" />
-                              )}
-                            </Button>
-                          </span>
+                          <Button
+                            type="button"
+                            variant="ghost"
+                            size="sm"
+                            onClick={() => onDelete(reason)}
+                            aria-label={isRTL ? 'حذف نوع الغياب' : 'Supprimer'}
+                            className="h-9 w-9 p-0 rounded-lg text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-950/50"
+                          >
+                            <Trash2 className="h-4 w-4" />
+                          </Button>
                         </TooltipTrigger>
                         <TooltipContent>
-                          {reason.isSystem
-                            ? isRTL
-                              ? 'الأنواع النظامية محمية من الحذف'
-                              : 'Protégé (type système)'
-                            : isRTL
-                            ? 'حذف النوع'
-                            : 'Supprimer'}
+                          {isRTL ? 'حذف النوع' : 'Supprimer'}
                         </TooltipContent>
                       </Tooltip>
                     </TooltipProvider>

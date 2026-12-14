@@ -24,12 +24,12 @@ interface DocumentAttachmentSectionProps {
   liveThumbnails?: LiveThumbnail[];
   scannerStatus?: Record<string, unknown> | null;
   loadingScannerStatus?: boolean;
-  handleStartScan: () => void;
+  handleStartScan: (localDeviceId?: string) => void;
   onRemoveScan?: () => void;
   scanStage?: ScanStage | null;
   scanPage?: number;
   onCancelScan?: () => void;
-  onRescan?: () => void;
+  onRescan?: (localDeviceId?: string) => void;
   onUseScan?: () => void;
   isScanAttached?: boolean;
 }
@@ -100,6 +100,7 @@ const DocumentAttachmentSection: React.FC<DocumentAttachmentSectionProps> = ({
           onRescan={onRescan}
           onUseScan={onUseScan}
           isScanAttached={isScanAttached}
+          onSwitchToUpload={() => setActiveTab('upload')}
         />
       </TabsContent>
     </Tabs>

@@ -1,5 +1,6 @@
 const LeaveReason = require('../models/LeaveReason');
 const Attendance = require('../models/Attendance');
+const AttendanceDeclaration = require('../models/AttendanceDeclaration');
 
 // @desc    Obtenir la liste des motifs d'absence
 // @route   GET /api/hr/leave-reasons
@@ -209,20 +210,23 @@ exports.deleteLeaveReason = async (req, res, next) => {
       });
     }
 
-    // 1. Protection motif système
-    if (reason.isSystem) {
-      return res.status(403).json({
-        success: false,
-        message: 'Les motifs système ne peuvent pas être supprimés.'
-      });
-    }
+    // Vérification d'utilisation dans les enregistrements Attendance et AttendanceDeclaration
+    const [attendanceUsageCount, declarationUsageCount] = await Promise.all([
+      Attendance.countDocuments({
+        $or: [{ leaveReasonId: reason._id }, { motif: reason.code }]
+      }),
+      AttendanceDeclaration.countDocuments({
+        $or: [{ leaveReasonId: reason._id }, { motif: reason.code }]
+      })
+    ]);
+    const usageCount = attendanceUsageCount + declarationUsageCount;
 
-    // 2. Vérification d'utilisation dans les enregistrements Attendance
-    const usageCount = await Attendance.countDocuments({ motif: reason.code });
     if (usageCount > 0) {
-      return res.status(400).json({
+      return res.status(409).json({
         success: false,
-        message: `Ce motif est utilisé dans ${usageCount} enregistrement(s).`
+        code: 'LEAVE_REASON_IN_USE',
+        usageCount,
+        message: `لا يمكن حذف هذا النوع لأنه مرتبط بـ ${usageCount} سجل حضور/تصريح. يمكنك تعطيله بدلاً من الحذف. / Ce motif est utilisé dans ${usageCount} enregistrement(s) et ne peut pas être supprimé.`
       });
     }
 

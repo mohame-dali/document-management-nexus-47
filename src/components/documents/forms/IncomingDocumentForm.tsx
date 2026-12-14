@@ -246,8 +246,8 @@ const IncomingDocumentForm: React.FC<IncomingDocumentFormProps> = ({
     }
   };
 
-  const handleScanStart = () => {
-    handleStartScan(scanTemporaryDocumentMutation);
+  const handleScanStart = (localDeviceId?: string) => {
+    handleStartScan(scanTemporaryDocumentMutation, localDeviceId);
   };
 
   const handleOcrComplete = (extractedText: string, file: File) => {

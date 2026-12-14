@@ -141,10 +141,6 @@ export const LeaveReasonsManagementPage: React.FC = () => {
   };
 
   const handleConfirmDelete = (reason: LeaveReason) => {
-    if (reason.isSystem) {
-      toast.error(isRTL ? 'الأنواع النظامية الأساسية محمية ولا يمكن حذفها' : 'Les types système ne peuvent pas être supprimés');
-      return;
-    }
     setReasonToDelete(reason);
     setDeleteDialogOpen(true);
   };

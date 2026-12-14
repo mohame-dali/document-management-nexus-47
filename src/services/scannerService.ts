@@ -119,6 +119,48 @@ export interface LiveThumbnail {
   url: string;
 }
 
+export const LOCAL_SCANNER_AGENT_URL = String(
+  import.meta.env.VITE_LOCAL_SCANNER_AGENT_URL || 'http://127.0.0.1:9191'
+)
+  .trim()
+  .replace(/\/+$/, '');
+
+export interface LocalScannerDevice {
+  id: string;
+  name: string;
+  manufacturer?: string;
+  type?: string;
+  isDefault?: boolean;
+}
+
+export interface LocalScannerAgentStatus {
+  available: boolean;
+  url: string;
+  devices: LocalScannerDevice[];
+  selectedDevice?: LocalScannerDevice;
+  error?: string;
+}
+
+export interface LocalScanOptions {
+  deviceId?: string;
+  format?: string;
+  resolution?: number | string;
+  colorMode?: string;
+  documentSource?: string;
+  duplex?: boolean;
+  paperSize?: string;
+  baseUrl?: string;
+  signal?: AbortSignal;
+}
+
+export interface LocalScanFileResult {
+  file: File;
+  fileName: string;
+  format: 'pdf' | 'jpg' | 'png';
+  pageCount: number;
+  ocrText?: string;
+}
+
 const DEFAULT_FALLBACK_MESSAGES: Record<'fr' | 'ar', Record<string, string>> = {
   fr: {
     SCANNER_NOT_FOUND: 'Aucun scanner physique détecté ou module désactivé sur le serveur.',
@@ -669,3 +711,305 @@ export const getScanMetadata = async (scanId: string): Promise<ScanResult> => {
   const response = await api.get(`/scan/metadata/${encodeURIComponent(scanId)}`);
   return response.data?.data || response.data;
 };
+
+function resolveMimeAndExtension(
+  rawFormat?: string,
+  rawMimeType?: string,
+  rawFileName?: string
+): { ext: 'pdf' | 'jpg' | 'png'; mimeType: string } {
+  const formatHint = normalizeFormat(rawFormat);
+  const mimeLower = String(rawMimeType || '').toLowerCase();
+  const nameLower = String(rawFileName || '').toLowerCase();
+
+  if (mimeLower.includes('png') || nameLower.endsWith('.png') || (!rawMimeType && formatHint === 'png')) {
+    return { ext: 'png', mimeType: 'image/png' };
+  }
+  if (
+    mimeLower.includes('jpeg') ||
+    mimeLower.includes('jpg') ||
+    nameLower.endsWith('.jpg') ||
+    nameLower.endsWith('.jpeg') ||
+    (!rawMimeType && formatHint === 'jpg')
+  ) {
+    return { ext: 'jpg', mimeType: 'image/jpeg' };
+  }
+  return { ext: 'pdf', mimeType: 'application/pdf' };
+}
+
+function decodeBase64ToBlob(base64Input: string, mimeType: string): Blob {
+  const stripped = base64Input.replace(/^data:[^;]+;base64,/i, '').replace(/\s+/g, '');
+  const binary = atob(stripped);
+  const len = binary.length;
+  const bytes = new Uint8Array(len);
+  for (let i = 0; i < len; i++) {
+    bytes[i] = binary.charCodeAt(i);
+  }
+  return new Blob([bytes], { type: mimeType });
+}
+
+function normalizeLocalScannerDevice(raw: unknown, index: number): LocalScannerDevice | null {
+  if (!raw) return null;
+  if (typeof raw === 'string') {
+    const trimmed = raw.trim();
+    return trimmed ? { id: trimmed, name: trimmed, isDefault: index === 0 } : null;
+  }
+  if (typeof raw !== 'object') return null;
+  const obj = raw as Record<string, unknown>;
+  const idCandidate = obj.id ?? obj.deviceId ?? obj.DeviceID ?? obj.path ?? obj.name ?? obj.label;
+  const id = typeof idCandidate === 'string' && idCandidate.trim() ? idCandidate.trim() : `local-device-${index}`;
+  const nameCandidate = obj.name ?? obj.label ?? obj.deviceName ?? obj.Name ?? id;
+  const name = typeof nameCandidate === 'string' && nameCandidate.trim() ? nameCandidate.trim() : id;
+  return {
+    id,
+    name,
+    manufacturer: typeof obj.manufacturer === 'string' ? obj.manufacturer : undefined,
+    type: typeof obj.type === 'string' ? obj.type : undefined,
+    isDefault: Boolean(obj.isDefault ?? obj.default ?? index === 0),
+  };
+}
+
+/**
+ * Probe local Windows USB scanner agent (default http://127.0.0.1:9191/devices).
+ * Never throws; always returns a structured availability status.
+ */
+export const checkLocalScannerAgent = async (
+  baseUrl = LOCAL_SCANNER_AGENT_URL
+): Promise<LocalScannerAgentStatus> => {
+  const normalizedUrl = String(baseUrl || LOCAL_SCANNER_AGENT_URL).trim().replace(/\/+$/, '');
+  if (!/^https?:\/\/.+/i.test(normalizedUrl)) {
+    return {
+      available: false,
+      url: normalizedUrl,
+      devices: [],
+      error: 'INVALID_LOCAL_AGENT_URL',
+    };
+  }
+
+  const controller = new AbortController();
+  const timeoutId = setTimeout(() => controller.abort(), 2500);
+
+  try {
+    const response = await fetch(`${normalizedUrl}/devices`, {
+      method: 'GET',
+      headers: { Accept: 'application/json' },
+      cache: 'no-store',
+      signal: controller.signal,
+    });
+
+    if (!response.ok) {
+      return {
+        available: false,
+        url: normalizedUrl,
+        devices: [],
+        error: `HTTP_${response.status}`,
+      };
+    }
+
+    let payload: unknown = null;
+    try {
+      payload = await response.json();
+    } catch {
+      payload = [];
+    }
+
+    const rawList: unknown[] = Array.isArray(payload)
+      ? payload
+      : payload && typeof payload === 'object'
+        ? Array.isArray((payload as { devices?: unknown[] }).devices)
+          ? (payload as { devices: unknown[] }).devices
+          : Array.isArray((payload as { data?: { devices?: unknown[] } | unknown[] }).data)
+            ? ((payload as { data: unknown[] }).data)
+            : Array.isArray((payload as { data?: { devices?: unknown[] } }).data?.devices)
+              ? ((payload as { data: { devices: unknown[] } }).data.devices)
+              : []
+        : [];
+
+    const devices = rawList
+      .map((item, idx) => normalizeLocalScannerDevice(item, idx))
+      .filter((item): item is LocalScannerDevice => Boolean(item));
+
+    const selectedDevice = devices.find((d) => d.isDefault) || devices[0];
+
+    return {
+      available: true,
+      url: normalizedUrl,
+      devices,
+      selectedDevice,
+    };
+  } catch (err: unknown) {
+    const errObj = err as { name?: string; message?: string };
+    return {
+      available: false,
+      url: normalizedUrl,
+      devices: [],
+      error: errObj?.name === 'AbortError' ? 'TIMEOUT' : errObj?.message || 'UNREACHABLE',
+    };
+  } finally {
+    clearTimeout(timeoutId);
+  }
+};
+
+/**
+ * Trigger a document scan via the local Windows USB scanner agent (POST /scan)
+ * and convert the returned binary or base64 payload into a browser File object.
+ */
+export const scanFromLocalAgent = async (
+  options: LocalScanOptions = {}
+): Promise<LocalScanFileResult> => {
+  const normalizedUrl = String(options.baseUrl || LOCAL_SCANNER_AGENT_URL)
+    .trim()
+    .replace(/\/+$/, '');
+  if (!/^https?:\/\/.+/i.test(normalizedUrl)) {
+    throw new Error('URL du service scanner local invalide');
+  }
+
+  const requestedFormat = normalizeFormat(options.format);
+  const controller = new AbortController();
+  const timeoutId = setTimeout(() => controller.abort(), 120000);
+
+  const onExternalAbort = () => controller.abort();
+  if (options.signal) {
+    if (options.signal.aborted) {
+      controller.abort();
+    } else {
+      options.signal.addEventListener('abort', onExternalAbort, { once: true });
+    }
+  }
+
+  try {
+    const response = await fetch(`${normalizedUrl}/scan`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Accept: 'application/pdf, image/*, application/json',
+      },
+      body: JSON.stringify({
+        deviceId: options.deviceId,
+        format: requestedFormat,
+        resolution: Number(options.resolution || 300),
+        colorMode: options.colorMode || 'Color',
+        documentSource: options.documentSource || 'Flatbed',
+        duplex: Boolean(options.duplex),
+        paperSize: options.paperSize || 'A4',
+      }),
+      signal: controller.signal,
+    });
+
+    if (!response.ok) {
+      let errMsg = `HTTP ${response.status}`;
+      try {
+        const text = await response.text();
+        if (text) {
+          try {
+            const parsedErr = JSON.parse(text) as { message?: string; error?: string };
+            errMsg = parsedErr.message || parsedErr.error || errMsg;
+          } catch {
+            if (text.length < 300 && !text.trim().startsWith('<')) {
+              errMsg = text.trim();
+            }
+          }
+        }
+      } catch {
+        // Ignore parse failure
+      }
+      throw new Error(errMsg);
+    }
+
+    const contentType = (response.headers.get('content-type') || '').toLowerCase();
+    let blob: Blob;
+    let fileNameFromAgent = '';
+    let pageCount = 1;
+    let ocrText: string | undefined;
+
+    if (contentType.includes('application/json')) {
+      const json = (await response.json()) as Record<string, unknown>;
+      if (json.success === false) {
+        throw new Error(
+          String(json.message || json.error || 'Échec de la numérisation locale')
+        );
+      }
+      const inner =
+        json.data && typeof json.data === 'object' && !Array.isArray(json.data)
+          ? (json.data as Record<string, unknown>)
+          : json;
+
+      fileNameFromAgent = String(inner.fileName || inner.filename || '');
+      pageCount = Number(inner.pageCount || inner.pages || 1) || 1;
+      if (typeof inner.ocrText === 'string' && inner.ocrText.trim()) {
+        ocrText = inner.ocrText;
+      }
+
+      const rawMime = typeof inner.mimeType === 'string' ? inner.mimeType : typeof inner.contentType === 'string' ? inner.contentType : '';
+      const resolvedMeta = resolveMimeAndExtension(
+        typeof inner.format === 'string' ? inner.format : requestedFormat,
+        rawMime,
+        fileNameFromAgent
+      );
+
+      const base64Candidate =
+        inner.fileBase64 || inner.base64 || inner.content || inner.file || (typeof inner.data === 'string' ? inner.data : '');
+
+      if (typeof base64Candidate === 'string' && base64Candidate.trim()) {
+        blob = decodeBase64ToBlob(base64Candidate, resolvedMeta.mimeType);
+      } else if (typeof inner.fileUrl === 'string' || typeof inner.downloadUrl === 'string') {
+        const relOrAbs = String(inner.fileUrl || inner.downloadUrl);
+        const downloadTarget = new URL(relOrAbs, `${normalizedUrl}/`).toString();
+        const fileRes = await fetch(downloadTarget, { signal: controller.signal });
+        if (!fileRes.ok) {
+          throw new Error(`HTTP ${fileRes.status}`);
+        }
+        blob = await fileRes.blob();
+      } else {
+        throw new Error('Réponse du scanner local sans fichier exploitable');
+      }
+    } else {
+      const cd = response.headers.get('content-disposition') || '';
+      const fnMatch = /filename\*?=(?:UTF-8'')?"?([^";\n]+)"?/i.exec(cd);
+      if (fnMatch?.[1]) {
+        try {
+          fileNameFromAgent = decodeURIComponent(fnMatch[1].trim());
+        } catch {
+          fileNameFromAgent = fnMatch[1].trim();
+        }
+      }
+      blob = await response.blob();
+    }
+
+    if (!(blob instanceof Blob) || blob.size === 0) {
+      throw new Error('Le fichier renvoyé par le scanner local est vide');
+    }
+    if (blob.type && blob.type.toLowerCase().includes('text/html')) {
+      throw new Error('Réponse HTML inattendue du service de numérisation local');
+    }
+
+    const { ext, mimeType } = resolveMimeAndExtension(
+      requestedFormat,
+      blob.type || contentType,
+      fileNameFromAgent
+    );
+    const normalizedBlob = blob.type === mimeType ? blob : new Blob([blob], { type: mimeType });
+    const safeName =
+      fileNameFromAgent && /\.[a-z0-9]{2,5}$/i.test(fileNameFromAgent)
+        ? fileNameFromAgent
+        : `scan_${new Date().toISOString().replace(/[:.]/g, '-')}.${ext}`;
+
+    const file = new File([normalizedBlob], safeName, {
+      type: mimeType,
+      lastModified: Date.now(),
+    });
+
+    return {
+      file,
+      fileName: safeName,
+      format: ext,
+      pageCount,
+      ocrText,
+    };
+  } finally {
+    clearTimeout(timeoutId);
+    if (options.signal) {
+      options.signal.removeEventListener('abort', onExternalAbort);
+    }
+  }
+};
+

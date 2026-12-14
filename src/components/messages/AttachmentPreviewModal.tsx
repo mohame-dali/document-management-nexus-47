@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import {
   Dialog,
   DialogContent,
@@ -6,9 +6,10 @@ import {
   DialogTitle,
 } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
-import { Download, ExternalLink, FileText, Loader2, AlertCircle } from 'lucide-react';
+import { Download, ExternalLink, FileText, Loader2, AlertCircle, RefreshCw } from 'lucide-react';
 import { useLanguage } from '@/contexts/LanguageProvider';
 import { useDirection } from '@/i18n/useDirection';
+import api from '@/services/apiService';
 
 interface AttachmentPreviewModalProps {
   isOpen: boolean;
@@ -16,6 +17,35 @@ interface AttachmentPreviewModalProps {
   filename?: string;
   fileUrl?: string; // URL vers l'API ou chemin relatif Multer
   localBlob?: Blob | File | null; // Pour preview avant envoi (Fichier local direct)
+}
+
+const IMAGE_EXTENSIONS = new Set(['jpg', 'jpeg', 'png', 'gif', 'webp', 'bmp', 'svg']);
+
+function extractExtension(filename?: string, fileUrl?: string): string {
+  const cleanName = (filename || '').split('?')[0].split('#')[0].trim();
+  if (cleanName.includes('.')) {
+    return cleanName.split('.').pop()?.toLowerCase() || '';
+  }
+  const cleanUrl = (fileUrl || '').split('?')[0].split('#')[0].trim();
+  if (cleanUrl.includes('.')) {
+    return cleanUrl.split('.').pop()?.toLowerCase() || '';
+  }
+  return '';
+}
+
+function buildAttachmentRequestConfig(fileUrl: string): { url: string; baseURL?: string } {
+  const trimmed = fileUrl.trim();
+  if (trimmed.startsWith('http://') || trimmed.startsWith('https://')) {
+    return { url: trimmed, baseURL: '' };
+  }
+  if (trimmed.startsWith('/api/')) {
+    return { url: trimmed.slice(4) }; // strips '/api' so axios api instance uses configured baseURL cleanly
+  }
+  if (trimmed.startsWith('api/')) {
+    return { url: `/${trimmed.slice(4)}` };
+  }
+  const diskName = trimmed.split(/[/\\]/).pop() || trimmed;
+  return { url: `/messages/attachments/${encodeURIComponent(diskName)}` };
 }
 
 export const AttachmentPreviewModal: React.FC<AttachmentPreviewModalProps> = ({
@@ -30,15 +60,22 @@ export const AttachmentPreviewModal: React.FC<AttachmentPreviewModalProps> = ({
   const isFr = language === 'fr';
   const [blobUrl, setBlobUrl] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState<boolean>(false);
+  const [isDownloading, setIsDownloading] = useState<boolean>(false);
   const [error, setError] = useState<string | null>(null);
+  const [retryTick, setRetryTick] = useState<number>(0);
 
-  const extension = filename.split('.').pop()?.toLowerCase() || '';
+  const tRef = useRef(t);
+  tRef.current = t;
+
+  const extension = extractExtension(filename, fileUrl);
   const isPdf = extension === 'pdf';
-  const isImage = ['jpg', 'jpeg', 'png', 'gif', 'webp', 'bmp', 'svg'].includes(extension);
+  const isImage = IMAGE_EXTENSIONS.has(extension);
+  const canPreviewInline = isPdf || isImage;
 
   useEffect(() => {
     let active = true;
     let createdUrl: string | null = null;
+    const controller = new AbortController();
 
     if (!isOpen) {
       setBlobUrl((prev) => {
@@ -61,7 +98,19 @@ export const AttachmentPreviewModal: React.FC<AttachmentPreviewModalProps> = ({
       };
     }
 
-    // 2. Si on a une fileUrl distante
+    // 2. Pour les fichiers non prévisualisables en ligne (.docx, .xlsx, etc.),
+    // ne pas bloquer l'affichage avec un spinner : proposer directement le téléchargement
+    if (!canPreviewInline) {
+      setBlobUrl((prev) => {
+        if (prev) URL.revokeObjectURL(prev);
+        return null;
+      });
+      setIsLoading(false);
+      setError(null);
+      return;
+    }
+
+    // 3. Si on a une fileUrl distante pour PDF ou Image
     if (!fileUrl) {
       setIsLoading(false);
       return;
@@ -72,85 +121,123 @@ export const AttachmentPreviewModal: React.FC<AttachmentPreviewModalProps> = ({
 
     const fetchFile = async () => {
       try {
-        const token = localStorage.getItem('token');
-        const apiRoot = (import.meta.env.VITE_API_URL || '').replace(/\/api\/?$/, '').replace(/\/+$/, '');
-
-        // Construire l'URL complète si relative
-        let targetUrl = fileUrl;
-        if (!targetUrl.startsWith('http://') && !targetUrl.startsWith('https://')) {
-          if (targetUrl.startsWith('/api/')) {
-            targetUrl = `${apiRoot}${targetUrl}`;
-          } else if (targetUrl.startsWith('api/')) {
-            targetUrl = `${apiRoot}/${targetUrl}`;
-          } else {
-            // C'est un nom de fichier brut ou un chemin relatif Multer
-            const diskName = targetUrl.split(/[/\\]/).pop() || targetUrl;
-            targetUrl = `${apiRoot}/api/messages/attachments/${encodeURIComponent(diskName)}`;
-          }
-        }
-
-        const headers: Record<string, string> = {};
-        if (token) {
-          headers['Authorization'] = `Bearer ${token}`;
-        }
-
-        const response = await fetch(targetUrl, {
-          method: 'GET',
-          headers,
-          credentials: 'include',
+        const reqCfg = buildAttachmentRequestConfig(fileUrl);
+        const response = await api.get(reqCfg.url, {
+          ...(reqCfg.baseURL !== undefined ? { baseURL: reqCfg.baseURL } : {}),
+          responseType: 'blob',
+          signal: controller.signal,
+          timeout: 25000,
         });
 
-        if (!response.ok) {
-          throw new Error(t('messages.attachmentLoadError'));
-        }
-
-        const blob = await response.blob();
         if (!active) return;
 
+        const headerContentType = String(response.headers?.['content-type'] || '').toLowerCase();
+        const rawBlob =
+          response.data instanceof Blob
+            ? response.data
+            : new Blob([response.data], {
+                type: headerContentType || 'application/octet-stream',
+              });
+
+        const effectiveType = (rawBlob.type || headerContentType).toLowerCase();
+        if (
+          effectiveType.includes('text/html') ||
+          effectiveType.includes('application/json') ||
+          rawBlob.size === 0
+        ) {
+          throw new Error(tRef.current('messages.attachmentLoadError'));
+        }
+
         // Forcer le type correct si le header serveur est générique
-        let finalBlob = blob;
-        if (isPdf && blob.type !== 'application/pdf') {
-          finalBlob = new Blob([blob], { type: 'application/pdf' });
-        } else if (isImage && !blob.type.startsWith('image/')) {
-          finalBlob = new Blob([blob], { type: `image/${extension === 'jpg' ? 'jpeg' : extension}` });
+        let finalBlob = rawBlob;
+        if (isPdf && !effectiveType.includes('pdf')) {
+          finalBlob = new Blob([rawBlob], { type: 'application/pdf' });
+        } else if (isImage && !effectiveType.startsWith('image/')) {
+          const imgSubtype = extension === 'jpg' ? 'jpeg' : extension === 'svg' ? 'svg+xml' : extension;
+          finalBlob = new Blob([rawBlob], { type: `image/${imgSubtype}` });
         }
 
         createdUrl = URL.createObjectURL(finalBlob);
-        setBlobUrl(createdUrl);
+        setBlobUrl((prev) => {
+          if (prev) URL.revokeObjectURL(prev);
+          return createdUrl;
+        });
       } catch (err: unknown) {
         if (!active) return;
+        const errObj = err as { name?: string; code?: string; message?: string };
+        if (errObj?.name === 'AbortError' || errObj?.code === 'ERR_CANCELED') {
+          return;
+        }
         console.error('Erreur chargement aperçu pièce jointe:', err);
-        setError(err instanceof Error && err.message ? err.message : t('messages.attachmentLoadError'));
+        setError(
+          err instanceof Error && err.message
+            ? err.message
+            : tRef.current('messages.attachmentLoadError')
+        );
       } finally {
         if (active) setIsLoading(false);
       }
     };
 
-    fetchFile();
+    void fetchFile();
 
     return () => {
       active = false;
+      controller.abort();
       if (createdUrl) {
         URL.revokeObjectURL(createdUrl);
       }
     };
-  }, [isOpen, fileUrl, localBlob, isPdf, isImage, extension, t]);
+  }, [isOpen, fileUrl, localBlob, isPdf, isImage, canPreviewInline, extension, retryTick]);
 
-  const handleDownload = () => {
-    if (!blobUrl) return;
+  const triggerBlobDownload = (url: string) => {
     const a = document.createElement('a');
-    a.href = blobUrl;
+    a.href = url;
     a.download = filename || 'document';
     document.body.appendChild(a);
     a.click();
     document.body.removeChild(a);
   };
 
-  const handleOpenExternal = () => {
+  const handleDownload = async () => {
     if (blobUrl) {
-      window.open(blobUrl, '_blank');
+      triggerBlobDownload(blobUrl);
+      return;
+    }
+    if (!fileUrl) return;
+
+    try {
+      setIsDownloading(true);
+      setError(null);
+      const reqCfg = buildAttachmentRequestConfig(fileUrl);
+      const response = await api.get(reqCfg.url, {
+        ...(reqCfg.baseURL !== undefined ? { baseURL: reqCfg.baseURL } : {}),
+        responseType: 'blob',
+        timeout: 30000,
+      });
+      const contentType = String(response.headers?.['content-type'] || '');
+      const blob =
+        response.data instanceof Blob
+          ? response.data
+          : new Blob([response.data], { type: contentType || 'application/octet-stream' });
+      const tempUrl = URL.createObjectURL(blob);
+      triggerBlobDownload(tempUrl);
+      setTimeout(() => URL.revokeObjectURL(tempUrl), 10000);
+    } catch (err) {
+      console.error('Erreur téléchargement pièce jointe:', err);
+      setError(tRef.current('messages.attachmentLoadError'));
+    } finally {
+      setIsDownloading(false);
     }
   };
+
+  const handleOpenExternal = () => {
+    if (blobUrl) {
+      window.open(blobUrl, '_blank', 'noopener,noreferrer');
+    }
+  };
+
+  const canOfferDownload = Boolean(blobUrl || fileUrl || localBlob);
 
   return (
     <Dialog open={isOpen} onOpenChange={(open) => !open && onClose()}>
@@ -176,31 +263,36 @@ export const AttachmentPreviewModal: React.FC<AttachmentPreviewModalProps> = ({
 
           <div className="flex items-center gap-2 shrink-0 pe-8">
             {blobUrl && (
-              <>
-                <Button
-                  type="button"
-                  variant="outline"
-                  size="sm"
-                  onClick={handleOpenExternal}
-                  aria-label={t('common.view')}
-                  className="h-9 px-3 text-xs gap-1.5 border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800"
-                  title={t('common.view')}
-                >
-                  <ExternalLink className="h-3.5 w-3.5" />
-                  <span className="hidden sm:inline">{t('common.view')}</span>
-                </Button>
-                <Button
-                  type="button"
-                  size="sm"
-                  onClick={handleDownload}
-                  aria-label={t('common.download')}
-                  className="h-9 px-3 text-xs gap-1.5 bg-[#2c5282] hover:bg-[#234269] dark:bg-sky-700 dark:hover:bg-sky-600 text-white"
-                  title={t('common.download')}
-                >
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={handleOpenExternal}
+                aria-label={t('common.view')}
+                className="h-9 px-3 text-xs gap-1.5 border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800"
+                title={t('common.view')}
+              >
+                <ExternalLink className="h-3.5 w-3.5" />
+                <span className="hidden sm:inline">{t('common.view')}</span>
+              </Button>
+            )}
+            {canOfferDownload && (
+              <Button
+                type="button"
+                size="sm"
+                disabled={isDownloading}
+                onClick={handleDownload}
+                aria-label={t('common.download')}
+                className="h-9 px-3 text-xs gap-1.5 bg-[#2c5282] hover:bg-[#234269] dark:bg-sky-700 dark:hover:bg-sky-600 text-white"
+                title={t('common.download')}
+              >
+                {isDownloading ? (
+                  <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                ) : (
                   <Download className="h-3.5 w-3.5" />
-                  <span className="hidden sm:inline">{t('common.download')}</span>
-                </Button>
-              </>
+                )}
+                <span className="hidden sm:inline">{t('common.download')}</span>
+              </Button>
             )}
           </div>
         </DialogHeader>
@@ -223,10 +315,34 @@ export const AttachmentPreviewModal: React.FC<AttachmentPreviewModalProps> = ({
                 {t('messages.attachmentLoadError')}
               </p>
               <p className="text-xs text-slate-700 dark:text-slate-300 max-w-sm">{error}</p>
+              <div className="flex flex-wrap items-center justify-center gap-2 mt-2">
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  onClick={() => setRetryTick((c) => c + 1)}
+                  className="h-9 px-3 text-xs gap-1.5"
+                >
+                  <RefreshCw className="h-3.5 w-3.5" />
+                  <span>{isFr ? 'Réessayer' : 'إعادة المحاولة'}</span>
+                </Button>
+                {canOfferDownload && (
+                  <Button
+                    type="button"
+                    size="sm"
+                    disabled={isDownloading}
+                    onClick={handleDownload}
+                    className="h-9 px-3 text-xs gap-1.5 bg-[#2c5282] hover:bg-[#234269] text-white"
+                  >
+                    <Download className="h-3.5 w-3.5" />
+                    <span>{t('common.download')}</span>
+                  </Button>
+                )}
+              </div>
             </div>
           )}
 
-          {!isLoading && !error && blobUrl && (
+          {!isLoading && !error && canPreviewInline && blobUrl && (
             <>
               {isPdf && (
                 <iframe
@@ -245,32 +361,37 @@ export const AttachmentPreviewModal: React.FC<AttachmentPreviewModalProps> = ({
                   />
                 </div>
               )}
-
-              {!isPdf && !isImage && (
-                <div className="flex flex-col items-center justify-center gap-3 py-12 text-center px-4">
-                  <FileText className="h-12 w-12 text-slate-700 dark:text-slate-300" />
-                  <p className="text-sm font-medium text-slate-700 dark:text-slate-200">
-                    {isFr
-                      ? 'Aperçu non disponible pour ce type de fichier'
-                      : 'المعاينة غير متوفرة لهذا النوع من الملفات'}
-                  </p>
-                  <p className="text-xs text-slate-700 dark:text-slate-300">
-                    {isFr
-                      ? "Vous pouvez télécharger le fichier pour l'ouvrir avec l'application appropriée."
-                      : 'يمكنك تنزيل الملف لفتحه بالتطبيق المناسب.'}
-                  </p>
-                  <Button
-                    type="button"
-                    size="sm"
-                    onClick={handleDownload}
-                    className="mt-2 h-10 px-4 text-xs gap-2 bg-[#2c5282] hover:bg-[#234269] dark:bg-sky-700 dark:hover:bg-sky-600 text-white"
-                  >
-                    <Download className="h-4 w-4" />
-                    <span>{t('common.download')} ({filename})</span>
-                  </Button>
-                </div>
-              )}
             </>
+          )}
+
+          {!isLoading && !error && !canPreviewInline && (blobUrl || fileUrl || localBlob) && (
+            <div className="flex flex-col items-center justify-center gap-3 py-12 text-center px-4">
+              <FileText className="h-12 w-12 text-slate-700 dark:text-slate-300" />
+              <p className="text-sm font-medium text-slate-700 dark:text-slate-200">
+                {isFr
+                  ? 'Aperçu non disponible pour ce type de fichier'
+                  : 'المعاينة غير متوفرة لهذا النوع من الملفات'}
+              </p>
+              <p className="text-xs text-slate-700 dark:text-slate-300">
+                {isFr
+                  ? "Vous pouvez télécharger le fichier pour l'ouvrir avec l'application appropriée."
+                  : 'يمكنك تنزيل الملف لفتحه بالتطبيق المناسب.'}
+              </p>
+              <Button
+                type="button"
+                size="sm"
+                disabled={isDownloading}
+                onClick={handleDownload}
+                className="mt-2 h-10 px-4 text-xs gap-2 bg-[#2c5282] hover:bg-[#234269] dark:bg-sky-700 dark:hover:bg-sky-600 text-white"
+              >
+                {isDownloading ? (
+                  <Loader2 className="h-4 w-4 animate-spin" />
+                ) : (
+                  <Download className="h-4 w-4" />
+                )}
+                <span>{t('common.download')} ({filename})</span>
+              </Button>
+            </div>
           )}
         </div>
       </DialogContent>

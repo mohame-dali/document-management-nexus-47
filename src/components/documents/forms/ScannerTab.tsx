@@ -14,6 +14,7 @@ import {
   CheckCircle2,
   Images,
   RefreshCw,
+  Upload,
 } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { useQueryClient } from '@tanstack/react-query';
@@ -31,8 +32,11 @@ import { useDirection } from '@/i18n/useDirection';
 import {
   ScanStage,
   LiveThumbnail,
+  LocalScannerAgentStatus,
+  LOCAL_SCANNER_AGENT_URL,
   getScanStageLabel,
   getScannerStatus,
+  checkLocalScannerAgent,
 } from '@/services/scannerService';
 import { FormScanSettings } from '@/utils/scannerPreferences';
 import ScannerWorkstationSettings from '@/components/scanner/ScannerWorkstationSettings';
@@ -59,14 +63,15 @@ interface ScannerTabProps {
   liveThumbnails?: LiveThumbnail[];
   scannerStatus?: ScannerStatus | null;
   loadingScannerStatus?: boolean;
-  handleStartScan: () => void;
+  handleStartScan: (localDeviceId?: string) => void;
   onRemoveScan?: () => void;
   scanStage?: ScanStage | null;
   scanPage?: number;
   onCancelScan?: () => void;
-  onRescan?: () => void;
+  onRescan?: (localDeviceId?: string) => void;
   onUseScan?: () => void;
   isScanAttached?: boolean;
+  onSwitchToUpload?: () => void;
 }
 
 const PIPELINE_STAGES: ScanStage[] = ['detecting', 'preparing', 'scanning', 'processing'];
@@ -90,6 +95,7 @@ const ScannerTab: React.FC<ScannerTabProps> = ({
   onRescan,
   onUseScan,
   isScanAttached = false,
+  onSwitchToUpload,
 }) => {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
@@ -99,6 +105,9 @@ const ScannerTab: React.FC<ScannerTabProps> = ({
   const lang: 'fr' | 'ar' = language === 'ar' ? 'ar' : 'fr';
 
   const [refreshedStatus, setRefreshedStatus] = useState<ScannerStatus | null>(null);
+  const [localAgentStatus, setLocalAgentStatus] = useState<LocalScannerAgentStatus | null>(null);
+  const [selectedLocalDeviceId, setSelectedLocalDeviceId] = useState<string>('');
+  const [loadingLocalAgent, setLoadingLocalAgent] = useState(true);
   const [isCheckingScanner, setIsCheckingScanner] = useState(false);
   const [noScannerAlertVisible, setNoScannerAlertVisible] = useState(false);
   const [isWorkstationSettingsOpen, setIsWorkstationSettingsOpen] = useState(false);
@@ -109,21 +118,73 @@ const ScannerTab: React.FC<ScannerTabProps> = ({
     return lang === 'ar' ? arDefault : frDefault;
   };
 
+  const probeLocalAgent = async (): Promise<LocalScannerAgentStatus> => {
+    setLoadingLocalAgent(true);
+    try {
+      const local = await checkLocalScannerAgent();
+      setLocalAgentStatus(local);
+      if (local.available && local.devices.length > 0) {
+        setSelectedLocalDeviceId((prev) => {
+          if (prev && local.devices.some((d) => d.id === prev)) return prev;
+          return local.selectedDevice?.id || local.devices[0]?.id || '';
+        });
+      }
+      return local;
+    } finally {
+      setLoadingLocalAgent(false);
+    }
+  };
+
+  useEffect(() => {
+    probeLocalAgent();
+  }, []);
+
   const effectiveStatus = refreshedStatus ?? scannerStatus;
   const rawDeviceId = effectiveStatus?.data?.deviceId ?? effectiveStatus?.deviceId;
-  const isScannerConfigured = Boolean(rawDeviceId && rawDeviceId !== 'Not selected');
-  const isEffectiveLoading = loadingScannerStatus || isCheckingScanner;
+  const isServerScannerConfigured = Boolean(rawDeviceId && rawDeviceId !== 'Not selected');
+  const localDevices = localAgentStatus?.devices || [];
+  const isLocalAgentReachable = Boolean(localAgentStatus?.available);
+  const isLocalAgentReady = isLocalAgentReachable && localDevices.length > 0;
+  const isScannerConfigured = isLocalAgentReady || isServerScannerConfigured;
+  const activeLocalDevice =
+    localDevices.find((d) => d.id === selectedLocalDeviceId) || localDevices[0];
+  const activeDeviceLabel = isLocalAgentReady
+    ? activeLocalDevice?.name || (lang === 'ar' ? 'ماسح محلي (USB)' : 'Scanner local (USB)')
+    : isServerScannerConfigured
+      ? String(rawDeviceId)
+      : isLocalAgentReachable
+        ? lang === 'ar'
+          ? 'الوكيل المحلي متصل — لا يوجد ماسح USB'
+          : 'Agent local connecté — aucun scanner USB'
+        : t.scannerNotConfigured || tr('scanner.notConfigured', 'Scanner non configuré', 'الماسح الضوئي غير مهيأ');
+  const isEffectiveLoading =
+    (!isLocalAgentReady && !isServerScannerConfigured && (loadingScannerStatus || loadingLocalAgent)) ||
+    isCheckingScanner;
 
   const refreshScannerState = async (): Promise<boolean> => {
     setIsCheckingScanner(true);
     try {
-      const latest = await getScannerStatus();
-      setRefreshedStatus(latest as ScannerStatus);
-      queryClient.setQueryData(['scannerStatus'], latest);
-      await queryClient.invalidateQueries({ queryKey: ['scannerStatus'] });
+      const [localResult, serverResult] = await Promise.allSettled([
+        probeLocalAgent(),
+        getScannerStatus(),
+      ]);
 
-      const latestDeviceId = latest?.data?.deviceId ?? latest?.deviceId;
-      const ready = Boolean(latestDeviceId && latestDeviceId !== 'Not selected');
+      const localReady =
+        localResult.status === 'fulfilled' &&
+        localResult.value.available &&
+        localResult.value.devices.length > 0;
+
+      let serverReady = false;
+      if (serverResult.status === 'fulfilled') {
+        const latest = serverResult.value;
+        setRefreshedStatus(latest as ScannerStatus);
+        queryClient.setQueryData(['scannerStatus'], latest);
+        await queryClient.invalidateQueries({ queryKey: ['scannerStatus'] });
+        const latestDeviceId = latest?.data?.deviceId ?? latest?.deviceId;
+        serverReady = Boolean(latestDeviceId && latestDeviceId !== 'Not selected');
+      }
+
+      const ready = localReady || serverReady;
       setNoScannerAlertVisible(!ready);
       return ready;
     } catch {
@@ -135,15 +196,27 @@ const ScannerTab: React.FC<ScannerTabProps> = ({
   };
 
   const handleConfigureScannerClick = async () => {
-    if (isScannerConfigured) {
+    if (isServerScannerConfigured) {
       setNoScannerAlertVisible(false);
       navigate('/dashboard/scan');
       return;
     }
 
     const ready = await refreshScannerState();
-    if (ready) {
+    if (ready && !isLocalAgentReady) {
       navigate('/dashboard/scan');
+    }
+  };
+
+  const triggerScan = () => {
+    handleStartScan(isLocalAgentReady ? activeLocalDevice?.id : undefined);
+  };
+
+  const triggerRescan = () => {
+    if (onRescan) {
+      onRescan(isLocalAgentReady ? activeLocalDevice?.id : undefined);
+    } else {
+      triggerScan();
     }
   };
 
@@ -218,26 +291,45 @@ const ScannerTab: React.FC<ScannerTabProps> = ({
                     : 'bg-amber-400'
               }`}
             />
-            <span className="text-zinc-300 truncate max-w-[220px]" title={String(rawDeviceId || '')}>
+            <span className="text-zinc-300 truncate max-w-[240px]" title={activeDeviceLabel}>
               {isEffectiveLoading
                 ? tr('scanner.checking', 'Vérification du scanner...', 'جاري التحقق من حالة الماسح الضوئي...')
-                : isScannerConfigured
-                  ? String(rawDeviceId)
-                  : t.scannerNotConfigured || tr('scanner.notConfigured', 'Scanner non configuré', 'الماسح الضوئي غير مهيأ')}
+                : activeDeviceLabel}
             </span>
           </div>
 
-          <Button
-            type="button"
-            variant="ghost"
-            size="sm"
-            onClick={handleConfigureScannerClick}
-            disabled={scanning || isCheckingScanner}
-            className="text-zinc-300 hover:text-white hover:bg-zinc-800 h-8 px-2.5 text-xs"
-          >
-            <Settings className="h-3.5 w-3.5 me-1.5" />
-            {t.configureScanner || (lang === 'ar' ? 'إعداد الماسح الضوئي' : 'Configurer')}
-          </Button>
+          {isLocalAgentReady && localDevices.length > 1 && (
+            <Select
+              value={activeLocalDevice?.id || ''}
+              onValueChange={setSelectedLocalDeviceId}
+              disabled={scanning}
+            >
+              <SelectTrigger className="w-[180px] h-8 bg-zinc-950 border-zinc-700 text-zinc-100 text-xs">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent className="bg-zinc-900 border-zinc-700 text-zinc-100">
+                {localDevices.map((dev) => (
+                  <SelectItem key={dev.id} value={dev.id}>
+                    {dev.name}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          )}
+
+          {(currentUser?.role === 'Admin' || currentUser?.role === 'AdminTuningDesk') && (
+            <Button
+              type="button"
+              variant="ghost"
+              size="sm"
+              onClick={handleConfigureScannerClick}
+              disabled={scanning || isCheckingScanner}
+              className="text-zinc-300 hover:text-white hover:bg-zinc-800 h-8 px-2.5 text-xs"
+            >
+              <Settings className="h-3.5 w-3.5 me-1.5" />
+              {t.configureScanner || (lang === 'ar' ? 'إعداد الماسح الضوئي' : 'Configurer')}
+            </Button>
+          )}
         </div>
 
         {/* Format, Resolution & Quick Per-Scan Overrides + Settings Gear */}
@@ -385,45 +477,72 @@ const ScannerTab: React.FC<ScannerTabProps> = ({
                 </span>
               </div>
             ) : !isScannerConfigured ? (
-              <div className="max-w-md w-full rounded-xl border border-amber-500/30 bg-amber-950/20 p-6 text-center space-y-4">
+              <div className="max-w-lg w-full rounded-xl border border-amber-500/30 bg-amber-950/20 p-6 text-center space-y-4">
                 <div className="mx-auto h-12 w-12 rounded-full bg-amber-500/15 border border-amber-500/30 flex items-center justify-center">
                   <AlertTriangle className="h-6 w-6 text-amber-400" />
                 </div>
-                <div className="space-y-1.5">
+                <div className="space-y-2">
                   <p className="text-base font-semibold text-amber-200">
-                    {t.scannerNotConfigured ||
-                      tr('scanner.notConfigured', 'Scanner non configuré', 'الماسح الضوئي غير مهيأ')}
+                    {isLocalAgentReachable
+                      ? lang === 'ar'
+                        ? 'الوكيل المحلي متصل، لكن لا يوجد ماسح USB مكتشف'
+                        : 'Agent local connecté, aucun scanner USB détecté'
+                      : t.scannerNotConfigured ||
+                        tr('scanner.notConfigured', 'Scanner non configuré ou hors ligne', 'الماسح الضوئي غير متصل أو غير مهيأ')}
                   </p>
-                  <p className="text-sm text-amber-300/80">
-                    {tr(
-                      'scanner.notConfiguredHint',
-                      'Veuillez connecter votre scanner et le sélectionner dans la page de configuration.',
-                      'يرجى توصيل الماسح الضوئي وتحديده في صفحة الإعداد أولاً.'
+                  <p className="text-sm text-amber-200/85 leading-relaxed">
+                    {isLocalAgentReachable ? (
+                      lang === 'ar'
+                        ? 'تأكد من تشغيل الماسح الضوئي وتوصيل كابل USB بهذا الحاسوب ثم اضغط تحديث الحالة.'
+                        : 'Vérifiez que votre scanner USB est allumé et bien branché à ce PC Windows, puis cliquez sur Actualiser.'
+                    ) : lang === 'ar' ? (
+                      <>
+                        للمسح من الماسح الضوئي المتصل بحاسوبك (Windows USB)، شغّل وكيل الماسح المحلي على{' '}
+                        <bdi dir="ltr" className="font-mono text-amber-100">{LOCAL_SCANNER_AGENT_URL}</bdi> ثم اضغط تحديث الحالة، أو ارفع ملف PDF يدوياً.
+                      </>
+                    ) : (
+                      <>
+                        Pour numériser depuis un scanner USB sur votre PC Windows, démarrez l’agent local sur{' '}
+                        <bdi dir="ltr" className="font-mono text-amber-100">{LOCAL_SCANNER_AGENT_URL}</bdi> puis actualisez, ou importez un fichier PDF manuellement.
+                      </>
                     )}
                   </p>
                 </div>
-                <div className="flex flex-wrap items-center justify-center gap-2">
-                  <Button
-                    type="button"
-                    variant="outline"
-                    onClick={handleConfigureScannerClick}
-                    disabled={isCheckingScanner}
-                    className="border-amber-500/40 bg-zinc-950 text-amber-200 hover:bg-amber-950/60 hover:text-white"
-                  >
-                    <Settings className="h-4 w-4 me-2" />
-                    {t.configureScanner ||
-                      tr('scanner.configure', 'Configurer le scanner', 'إعداد الماسح الضوئي')}
-                  </Button>
+                <div className="flex flex-wrap items-center justify-center gap-2 pt-1">
                   <Button
                     type="button"
                     variant="outline"
                     onClick={refreshScannerState}
                     disabled={isCheckingScanner}
-                    className="border-zinc-700 bg-zinc-950 text-zinc-200 hover:bg-zinc-800 hover:text-white"
+                    className="border-amber-500/40 bg-zinc-950 text-amber-200 hover:bg-amber-950/60 hover:text-white"
                   >
                     <RefreshCw className={`h-4 w-4 me-2 ${isCheckingScanner ? 'animate-spin' : ''}`} />
                     {tr('scanner.refreshStatus', "Actualiser l'état", 'تحديث الحالة')}
                   </Button>
+                  {onSwitchToUpload && (
+                    <Button
+                      type="button"
+                      variant="outline"
+                      onClick={onSwitchToUpload}
+                      className="border-zinc-700 bg-zinc-950 text-zinc-100 hover:bg-zinc-800 hover:text-white"
+                    >
+                      <Upload className="h-4 w-4 me-2" />
+                      {lang === 'ar' ? 'رفع ملف PDF / صورة' : 'Importer un fichier'}
+                    </Button>
+                  )}
+                  {(currentUser?.role === 'Admin' || currentUser?.role === 'AdminTuningDesk') && (
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      onClick={handleConfigureScannerClick}
+                      disabled={isCheckingScanner}
+                      className="text-zinc-300 hover:bg-zinc-800 hover:text-white"
+                    >
+                      <Settings className="h-4 w-4 me-2" />
+                      {t.configureScanner ||
+                        tr('scanner.configure', 'Configurer (serveur)', 'إعداد ماسح الخادم')}
+                    </Button>
+                  )}
                 </div>
               </div>
             ) : (
@@ -485,7 +604,7 @@ const ScannerTab: React.FC<ScannerTabProps> = ({
 
                 <Button
                   type="button"
-                  onClick={handleStartScan}
+                  onClick={triggerScan}
                   size="lg"
                   className="w-full bg-emerald-600 hover:bg-emerald-500 text-white font-medium"
                 >
@@ -634,23 +753,36 @@ const ScannerTab: React.FC<ScannerTabProps> = ({
               <div className="flex flex-wrap items-center justify-center gap-2 pt-1">
                 <Button
                   type="button"
-                  onClick={onRescan || handleStartScan}
+                  onClick={triggerRescan}
                   className="bg-red-600 hover:bg-red-500 text-white"
                 >
                   <RotateCcw className="h-4 w-4 me-1.5" />
                   {tr('scanner.actions.retry', 'Réessayer', 'إعادة المحاولة')}
                 </Button>
-                <Button
-                  type="button"
-                  variant="outline"
-                  onClick={handleConfigureScannerClick}
-                  disabled={isCheckingScanner}
-                  className="border-zinc-700 bg-zinc-950 text-zinc-200 hover:bg-zinc-800 hover:text-white"
-                >
-                  <Settings className="h-4 w-4 me-1.5" />
-                  {t.configureScanner ||
-                    (lang === 'ar' ? 'إعداد الماسح الضوئي' : 'Configurer le scanner')}
-                </Button>
+                {onSwitchToUpload && (
+                  <Button
+                    type="button"
+                    variant="outline"
+                    onClick={onSwitchToUpload}
+                    className="border-zinc-700 bg-zinc-950 text-zinc-200 hover:bg-zinc-800 hover:text-white"
+                  >
+                    <Upload className="h-4 w-4 me-1.5" />
+                    {lang === 'ar' ? 'رفع ملف يدوياً' : 'Importer un fichier'}
+                  </Button>
+                )}
+                {(currentUser?.role === 'Admin' || currentUser?.role === 'AdminTuningDesk') && (
+                  <Button
+                    type="button"
+                    variant="outline"
+                    onClick={handleConfigureScannerClick}
+                    disabled={isCheckingScanner}
+                    className="border-zinc-700 bg-zinc-950 text-zinc-200 hover:bg-zinc-800 hover:text-white"
+                  >
+                    <Settings className="h-4 w-4 me-1.5" />
+                    {t.configureScanner ||
+                      (lang === 'ar' ? 'إعداد الماسح الضوئي' : 'Configurer le scanner')}
+                  </Button>
+                )}
               </div>
             </div>
           </div>
@@ -662,7 +794,7 @@ const ScannerTab: React.FC<ScannerTabProps> = ({
             t={t}
             scanResult={scanResult}
             onRemove={onRemoveScan}
-            onRescan={onRescan || handleStartScan}
+            onRescan={triggerRescan}
             onUseScan={onUseScan}
             isScanAttached={isScanAttached}
             embedded

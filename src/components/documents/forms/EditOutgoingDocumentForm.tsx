@@ -28,7 +28,10 @@ import {
   getScanStageLabel,
   getScannerErrorCode,
   getScannerErrorMessage,
+  checkLocalScannerAgent,
+  scanFromLocalAgent,
 } from '@/services/scannerService';
+import { FormScanSettings } from '@/utils/scannerPreferences';
 
 interface EditOutgoingDocumentFormProps {
   document: OutgoingDocument;
@@ -82,9 +85,11 @@ const EditOutgoingDocumentForm: React.FC<EditOutgoingDocumentFormProps> = ({
   const [scanError, setScanError] = useState<string | null>(null);
   const [liveThumbnails, setLiveThumbnails] = useState<LiveThumbnail[]>([]);
   const [isScanAttached, setIsScanAttached] = useState(false);
-  const [scanSettings, setScanSettings] = useState({
+  const [scanSettings, setScanSettings] = useState<FormScanSettings>({
     resolution: '600',
-    format: 'pdf'
+    format: 'pdf',
+    colorMode: 'Color',
+    documentSource: 'Flatbed',
   });
 
   const isMountedRef = useRef(true);
@@ -131,11 +136,11 @@ const EditOutgoingDocumentForm: React.FC<EditOutgoingDocumentFormProps> = ({
       stopPolling();
       clearLiveThumbnails();
       scanAbortRef.current?.abort();
-      if (activeScanIdRef.current) {
+      if (activeScanIdRef.current && !activeScanIdRef.current.startsWith('local-agent-')) {
         cancelScanJob(activeScanIdRef.current).catch(() => {});
         activeScanIdRef.current = null;
       }
-      if (!hasSubmittedRef.current && localScanIdRef.current) {
+      if (!hasSubmittedRef.current && localScanIdRef.current && !localScanIdRef.current.startsWith('local-agent-')) {
         deleteScan(localScanIdRef.current).catch(() => {});
         localScanIdRef.current = null;
       }
@@ -160,7 +165,12 @@ const EditOutgoingDocumentForm: React.FC<EditOutgoingDocumentFormProps> = ({
     setSelectedFiles(files);
     if (files.length > 0) {
       setIsScanAttached(false);
-    } else if (scanResult) {
+      if (scanResult?.localFile) {
+        setScanResult(null);
+        setScanStage(null);
+        setScanProgress(0);
+      }
+    } else if (scanResult && !scanResult.localFile) {
       setIsScanAttached(true);
     }
   };
@@ -179,7 +189,7 @@ const EditOutgoingDocumentForm: React.FC<EditOutgoingDocumentFormProps> = ({
     clearLiveThumbnails();
     scanAbortRef.current?.abort();
     scanAbortRef.current = null;
-    if (scanId) {
+    if (scanId && !scanId.startsWith('local-agent-')) {
       cancelScanJob(scanId).catch(() => {});
     }
     activeScanIdRef.current = null;
@@ -191,10 +201,15 @@ const EditOutgoingDocumentForm: React.FC<EditOutgoingDocumentFormProps> = ({
     toast.info(getScannerErrorMessage({ response: { data: { code: 'SCAN_CANCELLED' } } }, translate, lang));
   };
 
-  const handleStartScan = () => {
-    if (!scanTemporaryDocumentMutation || scanning) return;
+  const handleStartScan = async (localDeviceId?: string) => {
+    if (scanning) return;
 
-    if (scanResult?.scanId && typeof scanResult.scanId === 'string') {
+    if (
+      !scanResult?.localFile &&
+      scanResult?.scanId &&
+      typeof scanResult.scanId === 'string' &&
+      !scanResult.scanId.startsWith('local-agent-')
+    ) {
       deleteScan(scanResult.scanId).catch(() => {});
       localScanIdRef.current = null;
     }
@@ -203,11 +218,9 @@ const EditOutgoingDocumentForm: React.FC<EditOutgoingDocumentFormProps> = ({
     clearLiveThumbnails();
     const scanId = createScanId();
     const controller = new AbortController();
-    const thumbController = new AbortController();
 
     activeScanIdRef.current = scanId;
     scanAbortRef.current = controller;
-    thumbAbortRef.current = thumbController;
     scanStartTimeRef.current = Date.now();
     maxPagesSeenRef.current = 1;
     cancelledByUserRef.current = false;
@@ -217,6 +230,93 @@ const EditOutgoingDocumentForm: React.FC<EditOutgoingDocumentFormProps> = ({
     setScanStage('detecting');
     setScanPage(0);
     setScanProgress(getScanStageProgress('detecting', 0));
+
+    const localAgent = await checkLocalScannerAgent();
+    if (!isMountedRef.current || cancelledByUserRef.current || controller.signal.aborted) {
+      return;
+    }
+
+    const useLocalAgent =
+      localAgent.available && (localAgent.devices.length > 0 || Boolean(localDeviceId));
+
+    if (useLocalAgent) {
+      const localScanId = `local-agent-${scanId}`;
+      activeScanIdRef.current = localScanId;
+      try {
+        setScanStage('scanning');
+        setScanPage(1);
+        setScanProgress(getScanStageProgress('scanning', 1));
+
+        const localResult = await scanFromLocalAgent({
+          deviceId: localDeviceId || localAgent.selectedDevice?.id,
+          format: scanSettings.format,
+          resolution: scanSettings.resolution,
+          colorMode: scanSettings.colorMode,
+          documentSource: scanSettings.documentSource,
+          duplex: scanSettings.duplex === 'true',
+          paperSize: scanSettings.paperSize,
+          signal: controller.signal,
+        });
+
+        scanAbortRef.current = null;
+        activeScanIdRef.current = null;
+        if (!isMountedRef.current) return;
+
+        localScanIdRef.current = localScanId;
+        const normalized: OutgoingScanResultData = {
+          scanId: localScanId,
+          fileName: localResult.fileName,
+          format: localResult.format,
+          pageCount: localResult.pageCount,
+          ocrText: localResult.ocrText,
+          localFile: localResult.file,
+        };
+
+        setScanning(false);
+        setScanError(null);
+        setScanStage('done');
+        setScanPage(localResult.pageCount || 1);
+        setScanProgress(100);
+        setScanResult(normalized);
+        setIsScanAttached(true);
+        setSelectedFiles([localResult.file]);
+        toast.success(getScanStageLabel('done', 0, translate, lang));
+      } catch (error: unknown) {
+        scanAbortRef.current = null;
+        activeScanIdRef.current = null;
+        if (!isMountedRef.current) return;
+
+        const wasManualCancel = cancelledByUserRef.current;
+        cancelledByUserRef.current = false;
+        setScanning(false);
+        setScanProgress(0);
+        if (wasManualCancel || getScannerErrorCode(error) === 'SCAN_CANCELLED') {
+          setScanStage(null);
+          setScanError(null);
+          return;
+        }
+        const errMsg = getScannerErrorMessage(error, translate, lang);
+        setScanStage('error');
+        setScanError(errMsg);
+        toast.error(errMsg);
+      }
+      return;
+    }
+
+    if (!scanTemporaryDocumentMutation) {
+      scanAbortRef.current = null;
+      activeScanIdRef.current = null;
+      setScanning(false);
+      setScanProgress(0);
+      const errMsg = getScannerErrorMessage({ response: { status: 503 } }, translate, lang);
+      setScanStage('error');
+      setScanError(errMsg);
+      toast.error(errMsg);
+      return;
+    }
+
+    const thumbController = new AbortController();
+    thumbAbortRef.current = thumbController;
 
     pollTimerRef.current = setInterval(async () => {
       if (!isMountedRef.current || activeScanIdRef.current !== scanId) {
@@ -360,8 +460,16 @@ const EditOutgoingDocumentForm: React.FC<EditOutgoingDocumentFormProps> = ({
   };
 
   const handleRemoveScan = () => {
-    if (scanResult?.scanId && typeof scanResult.scanId === 'string') {
+    if (
+      !scanResult?.localFile &&
+      scanResult?.scanId &&
+      typeof scanResult.scanId === 'string' &&
+      !scanResult.scanId.startsWith('local-agent-')
+    ) {
       deleteScan(scanResult.scanId).catch(() => {});
+    }
+    if (scanResult?.localFile) {
+      setSelectedFiles([]);
     }
     localScanIdRef.current = null;
     clearLiveThumbnails();
@@ -375,7 +483,11 @@ const EditOutgoingDocumentForm: React.FC<EditOutgoingDocumentFormProps> = ({
 
   const handleUseScan = () => {
     if (!scanResult) return;
-    setSelectedFiles([]);
+    if (scanResult.localFile instanceof File) {
+      setSelectedFiles([scanResult.localFile]);
+    } else {
+      setSelectedFiles([]);
+    }
     setIsScanAttached(true);
   };
 

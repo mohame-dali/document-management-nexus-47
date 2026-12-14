@@ -34,6 +34,7 @@ export interface ScanPreviewData {
   ocrText?: string;
   // ASYNC OCR FIX: Track background OCR status without blocking preview or actions
   ocrStatus?: OcrStatus;
+  localFile?: File | Blob | null;
   [key: string]: unknown;
 }
 
@@ -90,6 +91,7 @@ const ScannedDocumentPreview: React.FC<ScannedDocumentPreviewProps> = ({
 
   const scanId = typeof scanResult?.scanId === 'string' ? scanResult.scanId : undefined;
   const filePath = typeof scanResult?.filePath === 'string' ? scanResult.filePath : undefined;
+  const localFile = scanResult?.localFile instanceof Blob ? scanResult.localFile : null;
 
   useEffect(() => {
     const revokeCurrentUrl = () => {
@@ -108,6 +110,20 @@ const ScannedDocumentPreview: React.FC<ScannedDocumentPreviewProps> = ({
     if (!scanResult) {
       setIsLoadingBlob(false);
       return;
+    }
+
+    if (localFile) {
+      const createdLocalUrl = URL.createObjectURL(localFile);
+      objectUrlRef.current = createdLocalUrl;
+      setBlobUrl(createdLocalUrl);
+      setMimeType(localFile.type || '');
+      setIsLoadingBlob(false);
+      return () => {
+        URL.revokeObjectURL(createdLocalUrl);
+        if (objectUrlRef.current === createdLocalUrl) {
+          objectUrlRef.current = null;
+        }
+      };
     }
 
     const canFetchProtectedFile = Boolean(scanId || filePath);
@@ -186,7 +202,7 @@ const ScannedDocumentPreview: React.FC<ScannedDocumentPreviewProps> = ({
       }
       revokeCurrentUrl();
     };
-  }, [scanResult, scanId, filePath, retryCounter]);
+  }, [scanResult, scanId, filePath, localFile, retryCounter]);
 
   if (!scanResult) return null;
 

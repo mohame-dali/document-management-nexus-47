@@ -26,6 +26,8 @@ import {
   getScanStageLabel,
   getScannerErrorCode,
   getScannerErrorMessage,
+  checkLocalScannerAgent,
+  scanFromLocalAgent,
 } from '@/services/scannerService';
 import {
   FormScanSettings,
@@ -72,6 +74,7 @@ export interface OutgoingScanResultData {
   year?: number | string;
   ocrText?: string;
   ocrStatus?: OcrStatus;
+  localFile?: File | null;
   data?: unknown;
   [key: string]: unknown;
 }
@@ -192,10 +195,10 @@ export const useOutgoingDocumentForm = (
         cancelScanJob(activeScanIdRef.current).catch(() => {});
         activeScanIdRef.current = null;
       }
-      if (localScanIdRef.current) {
+      if (localScanIdRef.current && !localScanIdRef.current.startsWith('local-agent-')) {
         deleteScan(localScanIdRef.current).catch(() => {});
-        localScanIdRef.current = null;
       }
+      localScanIdRef.current = null;
     };
   }, [stopPolling, clearLiveThumbnails]);
 
@@ -501,7 +504,12 @@ export const useOutgoingDocumentForm = (
     setSelectedFiles(files);
     if (files.length > 0) {
       setIsScanAttached(false);
-    } else if (scanResult) {
+      if (scanResult?.localFile) {
+        setScanResult(null);
+        setScanStage(null);
+        setScanProgress(0);
+      }
+    } else if (scanResult && !scanResult.localFile) {
       setIsScanAttached(true);
     }
   };
@@ -515,8 +523,16 @@ export const useOutgoingDocumentForm = (
 
   const handleRemoveScan = () => {
     const previousScanId = scanResult?.scanId;
-    if (typeof previousScanId === 'string' && previousScanId.trim()) {
+    if (
+      !scanResult?.localFile &&
+      typeof previousScanId === 'string' &&
+      previousScanId.trim() &&
+      !previousScanId.startsWith('local-agent-')
+    ) {
       deleteScan(previousScanId).catch(() => {});
+    }
+    if (scanResult?.localFile) {
+      setSelectedFiles([]);
     }
     localScanIdRef.current = null;
     clearLiveThumbnails();
@@ -530,7 +546,11 @@ export const useOutgoingDocumentForm = (
 
   const handleUseScan = () => {
     if (!scanResult) return;
-    setSelectedFiles([]);
+    if (scanResult.localFile instanceof File) {
+      setSelectedFiles([scanResult.localFile]);
+    } else {
+      setSelectedFiles([]);
+    }
     setIsScanAttached(true);
     const attachedLabel = translate('scanner.actions.scanAttached');
     toast.success(
@@ -551,7 +571,7 @@ export const useOutgoingDocumentForm = (
       scanAbortRef.current.abort();
       scanAbortRef.current = null;
     }
-    if (scanId) {
+    if (scanId && !scanId.startsWith('local-agent-')) {
       cancelScanJob(scanId).catch(() => {});
     }
     activeScanIdRef.current = null;
@@ -565,10 +585,18 @@ export const useOutgoingDocumentForm = (
     );
   };
 
-  const handleStartScan = (scanTemporaryDocumentMutation: OutgoingScanMutationRunner) => {
+  const handleStartScan = async (
+    scanTemporaryDocumentMutation: OutgoingScanMutationRunner,
+    localDeviceId?: string
+  ) => {
     if (scanning) return;
 
-    if (scanResult?.scanId && typeof scanResult.scanId === 'string') {
+    if (
+      !scanResult?.localFile &&
+      scanResult?.scanId &&
+      typeof scanResult.scanId === 'string' &&
+      !scanResult.scanId.startsWith('local-agent-')
+    ) {
       deleteScan(scanResult.scanId).catch(() => {});
       localScanIdRef.current = null;
     }
@@ -577,11 +605,9 @@ export const useOutgoingDocumentForm = (
     clearLiveThumbnails();
     const scanId = createScanId();
     const controller = new AbortController();
-    const thumbController = new AbortController();
 
     activeScanIdRef.current = scanId;
     scanAbortRef.current = controller;
-    thumbAbortRef.current = thumbController;
     scanStartTimeRef.current = Date.now();
     maxPagesSeenRef.current = 1;
     cancelledByUserRef.current = false;
@@ -592,6 +618,91 @@ export const useOutgoingDocumentForm = (
     setScanStage('detecting');
     setScanPage(0);
     setScanProgress(getScanStageProgress('detecting', 0));
+
+    // Check Windows local USB scanner agent first
+    const localAgent = await checkLocalScannerAgent();
+    if (!isMountedRef.current || cancelledByUserRef.current || controller.signal.aborted) {
+      return;
+    }
+
+    const useLocalAgent =
+      localAgent.available && (localAgent.devices.length > 0 || Boolean(localDeviceId));
+
+    if (useLocalAgent) {
+      const localScanId = `local-agent-${scanId}`;
+      activeScanIdRef.current = localScanId;
+      try {
+        setScanStage('scanning');
+        setScanPage(1);
+        setScanProgress(getScanStageProgress('scanning', 1));
+
+        const localResult = await scanFromLocalAgent({
+          deviceId: localDeviceId || localAgent.selectedDevice?.id,
+          format: scanSettings.format,
+          resolution: scanSettings.resolution,
+          colorMode: scanSettings.colorMode,
+          documentSource: scanSettings.documentSource,
+          duplex: scanSettings.duplex === 'true',
+          paperSize: scanSettings.paperSize,
+          signal: controller.signal,
+        });
+
+        scanAbortRef.current = null;
+        activeScanIdRef.current = null;
+        if (!isMountedRef.current) return;
+
+        localScanIdRef.current = localScanId;
+        const normalizedScan: OutgoingScanResultData = {
+          scanId: localScanId,
+          fileName: localResult.fileName,
+          format: localResult.format,
+          pageCount: localResult.pageCount,
+          ocrText: localResult.ocrText,
+          localFile: localResult.file,
+        };
+
+        setScanning(false);
+        setScanError(null);
+        setScanStage('done');
+        setScanPage(localResult.pageCount || 1);
+        setScanProgress(100);
+        setScanResult(normalizedScan);
+        setSelectedFiles([localResult.file]);
+        setIsScanAttached(true);
+        toast.success(t.scanComplete || getScanStageLabel('done', 0, translate, lang));
+
+        if (scanSettings.autoOcr !== 'false' && localResult.ocrText) {
+          applyOcrAutoFill(normalizedScan);
+        }
+      } catch (error: unknown) {
+        scanAbortRef.current = null;
+        activeScanIdRef.current = null;
+        if (!isMountedRef.current) return;
+
+        const wasManualCancel = cancelledByUserRef.current;
+        cancelledByUserRef.current = false;
+        setScanning(false);
+        setScanProgress(0);
+
+        if (wasManualCancel || getScannerErrorCode(error) === 'SCAN_CANCELLED') {
+          setScanStage(null);
+          setScanError(null);
+          if (!wasManualCancel) {
+            toast.info(getScannerErrorMessage(error, translate, lang));
+          }
+          return;
+        }
+
+        const errMsg = getScannerErrorMessage(error, translate, lang);
+        setScanStage('error');
+        setScanError(errMsg);
+        toast.error(errMsg);
+      }
+      return;
+    }
+
+    const thumbController = new AbortController();
+    thumbAbortRef.current = thumbController;
 
     pollTimerRef.current = setInterval(async () => {
       if (!isMountedRef.current || activeScanIdRef.current !== scanId) {

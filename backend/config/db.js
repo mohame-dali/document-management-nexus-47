@@ -36,6 +36,7 @@ const connectDB = async () => {
     }
 
     const isLocalOrStandalone = !dbUri.includes('+srv') && !dbUri.includes('replicaSet');
+    const hasExplicitRetryWrites = /[?&]retryWrites=/i.test(dbUri);
 
     if (!isProduction && isLocalOrStandalone) {
       try {
@@ -57,6 +58,7 @@ const connectDB = async () => {
     console.log('[Database] Connexion à MongoDB en cours...');
     const conn = await mongoose.connect(dbUri, {
       ...(isLocalOrStandalone ? { directConnection: true } : {}),
+      ...(isLocalOrStandalone && !hasExplicitRetryWrites ? { retryWrites: false } : {}),
       serverSelectionTimeoutMS: isProduction ? 5000 : 2000,
       socketTimeoutMS: 5000,
     });
