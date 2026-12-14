@@ -403,7 +403,7 @@ const UsersPage: React.FC = () => {
             </div>
             <div>
               <h1 className="text-2xl sm:text-3xl font-bold text-[#1a202c] dark:text-slate-100">{t('users.page.title')}</h1>
-              <p className="text-base text-slate-600 dark:text-slate-300 mt-0.5">
+              <p className="text-base text-slate-900 dark:text-slate-300 mt-0.5">
                 {t('users.page.subtitle')}
               </p>
             </div>
@@ -455,7 +455,7 @@ const UsersPage: React.FC = () => {
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4">
         <div className="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-lg p-5 sm:p-6 shadow-sm flex items-center justify-between">
           <div>
-            <span className="text-xs sm:text-sm font-semibold text-slate-700 dark:text-slate-300 block">{t('users.metrics.total')}</span>
+            <span className="text-xs sm:text-sm font-semibold text-slate-900 dark:text-slate-300 block">{t('users.metrics.total')}</span>
             <span className="text-xl sm:text-2xl font-bold text-[#1a202c] dark:text-slate-100 mt-1 block tabular-nums">{metrics.total}</span>
           </div>
           <div className="w-10 h-10 rounded-lg bg-[#2c5282]/10 dark:bg-blue-950/60 text-[#2c5282] dark:text-blue-300 flex items-center justify-center shrink-0">
@@ -465,7 +465,7 @@ const UsersPage: React.FC = () => {
 
         <div className="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-lg p-5 sm:p-6 shadow-sm flex items-center justify-between">
           <div>
-            <span className="text-xs sm:text-sm font-semibold text-slate-700 dark:text-slate-300 block">{t('users.metrics.active')}</span>
+            <span className="text-xs sm:text-sm font-semibold text-slate-900 dark:text-slate-300 block">{t('users.metrics.active')}</span>
             <span className="text-xl sm:text-2xl font-bold text-emerald-700 dark:text-emerald-400 mt-1 block tabular-nums">{metrics.active}</span>
           </div>
           <div className="w-10 h-10 rounded-lg bg-emerald-50/90 dark:bg-emerald-950/50 text-emerald-600 dark:text-emerald-300 flex items-center justify-center shrink-0 border border-emerald-200/80 dark:border-emerald-800/70">
@@ -475,7 +475,7 @@ const UsersPage: React.FC = () => {
 
         <div className="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-lg p-5 sm:p-6 shadow-sm flex items-center justify-between">
           <div>
-            <span className="text-xs sm:text-sm font-semibold text-slate-700 dark:text-slate-300 block">{t('users.metrics.inactive')}</span>
+            <span className="text-xs sm:text-sm font-semibold text-slate-900 dark:text-slate-300 block">{t('users.metrics.inactive')}</span>
             <span className="text-xl sm:text-2xl font-bold text-red-600 dark:text-red-400 mt-1 block tabular-nums">{metrics.inactive}</span>
           </div>
           <div className="w-10 h-10 rounded-lg bg-red-50/90 dark:bg-red-950/50 text-red-600 dark:text-red-300 flex items-center justify-center shrink-0 border border-red-200/80 dark:border-red-800/70">
@@ -485,7 +485,7 @@ const UsersPage: React.FC = () => {
 
         <div className="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-lg p-5 sm:p-6 shadow-sm flex items-center justify-between">
           <div>
-            <span className="text-xs sm:text-sm font-semibold text-slate-700 dark:text-slate-300 block">{t('users.metrics.admins')}</span>
+            <span className="text-xs sm:text-sm font-semibold text-slate-900 dark:text-slate-300 block">{t('users.metrics.admins')}</span>
             <span className="text-xl sm:text-2xl font-bold text-[#1a202c] dark:text-slate-100 mt-1 block tabular-nums">{metrics.admins}</span>
           </div>
           {/* Gold indicator with dark text/icon */}
@@ -528,7 +528,7 @@ const UsersPage: React.FC = () => {
                 variant="ghost"
                 size="sm"
                 onClick={resetFilters}
-                className="h-11 px-3 text-sm font-medium text-gray-600 hover:text-red-600 hover:bg-red-50 rounded flex items-center gap-1.5"
+                className="h-11 px-3 text-sm font-medium text-slate-900 dark:text-slate-200 hover:text-red-600 hover:bg-red-50 rounded flex items-center gap-1.5"
               >
                 <X className="h-4 w-4" />
                 <span>{t('users.filters.reset')}</span>
@@ -625,85 +625,85 @@ const UsersPage: React.FC = () => {
       <div className="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-lg shadow-sm overflow-hidden">
         <div className="overflow-x-auto custom-scrollbar">
           <Table className="w-full">
-            <TableHeader className="bg-slate-50/90 dark:bg-slate-800/70 border-b border-slate-200/80 dark:border-slate-800">
+            <TableHeader className="bg-slate-100/90 dark:bg-slate-800/70 border-b-2 border-slate-300/80 dark:border-slate-700">
               <TableRow className="hover:bg-transparent">
-                <TableHead className="text-start py-3 px-4 text-sm font-bold text-slate-800 dark:text-slate-200 w-16">{t('users.table.photo')}</TableHead>
+                <TableHead className="text-start py-3 px-4 text-sm font-bold text-black dark:text-white w-16">{t('users.table.photo')}</TableHead>
                 <TableHead
                   aria-sort={sortField === 'username' ? (sortDirection === 'asc' ? 'ascending' : 'descending') : 'none'}
-                  className="p-0 text-start text-sm font-bold text-slate-800 dark:text-slate-200 min-w-[160px]"
+                  className="p-0 text-start text-sm font-bold text-black dark:text-white min-w-[160px]"
                 >
                   <button
                     type="button"
                     onClick={() => handleSort('username')}
-                    className="w-full min-h-[44px] py-3 px-4 flex items-center gap-1.5 font-bold text-sm text-start hover:bg-slate-100/80 dark:hover:bg-slate-700/60 select-none transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2c5282] focus-visible:ring-inset"
+                    className="w-full min-h-[44px] py-3 px-4 flex items-center gap-1.5 font-bold text-sm text-start text-black dark:text-white hover:bg-slate-200/70 dark:hover:bg-slate-700/60 select-none transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2c5282] focus-visible:ring-inset"
                   >
                     <span>{t('users.table.username')}</span>
                     {sortField === 'username' && sortDirection === 'asc' && <ChevronUp className="w-4 h-4 text-[#2c5282] dark:text-blue-300" />}
                     {sortField === 'username' && sortDirection === 'desc' && <ChevronDown className="w-4 h-4 text-[#2c5282] dark:text-blue-300" />}
-                    {sortField !== 'username' && <ChevronsUpDown className="w-4 h-4 text-slate-300 dark:text-slate-600" />}
+                    {sortField !== 'username' && <ChevronsUpDown className="w-4 h-4 text-slate-700 dark:text-slate-400" />}
                   </button>
                 </TableHead>
                 <TableHead
                   aria-sort={sortField === 'role' ? (sortDirection === 'asc' ? 'ascending' : 'descending') : 'none'}
-                  className="p-0 text-start text-sm font-bold text-slate-800 dark:text-slate-200 min-w-[130px]"
+                  className="p-0 text-start text-sm font-bold text-black dark:text-white min-w-[130px]"
                 >
                   <button
                     type="button"
                     onClick={() => handleSort('role')}
-                    className="w-full min-h-[44px] py-3 px-4 flex items-center gap-1.5 font-bold text-sm text-start hover:bg-slate-100/80 dark:hover:bg-slate-700/60 select-none transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2c5282] focus-visible:ring-inset"
+                    className="w-full min-h-[44px] py-3 px-4 flex items-center gap-1.5 font-bold text-sm text-start text-black dark:text-white hover:bg-slate-200/70 dark:hover:bg-slate-700/60 select-none transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2c5282] focus-visible:ring-inset"
                   >
                     <span>{t('users.table.role')}</span>
                     {sortField === 'role' && sortDirection === 'asc' && <ChevronUp className="w-4 h-4 text-[#2c5282] dark:text-blue-300" />}
                     {sortField === 'role' && sortDirection === 'desc' && <ChevronDown className="w-4 h-4 text-[#2c5282] dark:text-blue-300" />}
-                    {sortField !== 'role' && <ChevronsUpDown className="w-4 h-4 text-slate-300 dark:text-slate-600" />}
+                    {sortField !== 'role' && <ChevronsUpDown className="w-4 h-4 text-slate-700 dark:text-slate-400" />}
                   </button>
                 </TableHead>
                 <TableHead
                   aria-sort={sortField === 'departments' ? (sortDirection === 'asc' ? 'ascending' : 'descending') : 'none'}
-                  className="p-0 text-start text-sm font-bold text-slate-800 dark:text-slate-200 min-w-[180px]"
+                  className="p-0 text-start text-sm font-bold text-black dark:text-white min-w-[180px]"
                 >
                   <button
                     type="button"
                     onClick={() => handleSort('departments')}
-                    className="w-full min-h-[44px] py-3 px-4 flex items-center gap-1.5 font-bold text-sm text-start hover:bg-slate-100/80 dark:hover:bg-slate-700/60 select-none transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2c5282] focus-visible:ring-inset"
+                    className="w-full min-h-[44px] py-3 px-4 flex items-center gap-1.5 font-bold text-sm text-start text-black dark:text-white hover:bg-slate-200/70 dark:hover:bg-slate-700/60 select-none transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2c5282] focus-visible:ring-inset"
                   >
                     <span>{t('users.table.departments')}</span>
                     {sortField === 'departments' && sortDirection === 'asc' && <ChevronUp className="w-4 h-4 text-[#2c5282] dark:text-blue-300" />}
                     {sortField === 'departments' && sortDirection === 'desc' && <ChevronDown className="w-4 h-4 text-[#2c5282] dark:text-blue-300" />}
-                    {sortField !== 'departments' && <ChevronsUpDown className="w-4 h-4 text-slate-300 dark:text-slate-600" />}
+                    {sortField !== 'departments' && <ChevronsUpDown className="w-4 h-4 text-slate-700 dark:text-slate-400" />}
                   </button>
                 </TableHead>
                 <TableHead
                   aria-sort={sortField === 'createdAt' ? (sortDirection === 'asc' ? 'ascending' : 'descending') : 'none'}
-                  className="p-0 text-start text-sm font-bold text-slate-800 dark:text-slate-200 min-w-[140px]"
+                  className="p-0 text-start text-sm font-bold text-black dark:text-white min-w-[140px]"
                 >
                   <button
                     type="button"
                     onClick={() => handleSort('createdAt')}
-                    className="w-full min-h-[44px] py-3 px-4 flex items-center gap-1.5 font-bold text-sm text-start hover:bg-slate-100/80 dark:hover:bg-slate-700/60 select-none transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2c5282] focus-visible:ring-inset"
+                    className="w-full min-h-[44px] py-3 px-4 flex items-center gap-1.5 font-bold text-sm text-start text-black dark:text-white hover:bg-slate-200/70 dark:hover:bg-slate-700/60 select-none transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2c5282] focus-visible:ring-inset"
                   >
                     <span>{t('users.table.createdAt')}</span>
                     {sortField === 'createdAt' && sortDirection === 'asc' && <ChevronUp className="w-4 h-4 text-[#2c5282] dark:text-blue-300" />}
                     {sortField === 'createdAt' && sortDirection === 'desc' && <ChevronDown className="w-4 h-4 text-[#2c5282] dark:text-blue-300" />}
-                    {sortField !== 'createdAt' && <ChevronsUpDown className="w-4 h-4 text-slate-300 dark:text-slate-600" />}
+                    {sortField !== 'createdAt' && <ChevronsUpDown className="w-4 h-4 text-slate-700 dark:text-slate-400" />}
                   </button>
                 </TableHead>
                 <TableHead
                   aria-sort={sortField === 'isActive' ? (sortDirection === 'asc' ? 'ascending' : 'descending') : 'none'}
-                  className="p-0 text-start text-sm font-bold text-slate-800 dark:text-slate-200 min-w-[120px]"
+                  className="p-0 text-start text-sm font-bold text-black dark:text-white min-w-[120px]"
                 >
                   <button
                     type="button"
                     onClick={() => handleSort('isActive')}
-                    className="w-full min-h-[44px] py-3 px-4 flex items-center gap-1.5 font-bold text-sm text-start hover:bg-slate-100/80 dark:hover:bg-slate-700/60 select-none transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2c5282] focus-visible:ring-inset"
+                    className="w-full min-h-[44px] py-3 px-4 flex items-center gap-1.5 font-bold text-sm text-start text-black dark:text-white hover:bg-slate-200/70 dark:hover:bg-slate-700/60 select-none transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2c5282] focus-visible:ring-inset"
                   >
                     <span>{t('users.table.status')}</span>
                     {sortField === 'isActive' && sortDirection === 'asc' && <ChevronUp className="w-4 h-4 text-[#2c5282] dark:text-blue-300" />}
                     {sortField === 'isActive' && sortDirection === 'desc' && <ChevronDown className="w-4 h-4 text-[#2c5282] dark:text-blue-300" />}
-                    {sortField !== 'isActive' && <ChevronsUpDown className="w-4 h-4 text-slate-300 dark:text-slate-600" />}
+                    {sortField !== 'isActive' && <ChevronsUpDown className="w-4 h-4 text-slate-700 dark:text-slate-400" />}
                   </button>
                 </TableHead>
-                <TableHead className="text-center py-3 px-4 text-sm font-bold text-slate-800 dark:text-slate-200 min-w-[140px]">{t('users.table.actions')}</TableHead>
+                <TableHead className="text-center py-3 px-4 text-sm font-bold text-black dark:text-white min-w-[140px]">{t('users.table.actions')}</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -736,7 +736,7 @@ const UsersPage: React.FC = () => {
                     className={
                       user.isDeleted
                         ? 'bg-red-50/80 dark:bg-red-950/30 hover:bg-red-100/70 dark:hover:bg-red-950/50 transition-colors border-b border-red-200/80 dark:border-red-900/60 opacity-85'
-                        : 'hover:bg-slate-50/90 dark:hover:bg-slate-800/50 transition-colors border-b border-slate-200/70 dark:border-slate-800'
+                        : 'hover:bg-blue-50/70 dark:hover:bg-slate-800/50 transition-colors border-b border-slate-300/80 dark:border-slate-800'
                     }
                   >
                     {/* Photo */}
@@ -757,7 +757,7 @@ const UsersPage: React.FC = () => {
                     </TableCell>
 
                     {/* Username */}
-                    <TableCell className="text-right py-3 px-4 align-middle text-sm font-bold text-[#1a202c] dark:text-slate-100">
+                    <TableCell className="text-right py-3 px-4 align-middle text-sm font-bold text-black dark:text-white">
                       {user.username}
                     </TableCell>
 
@@ -794,19 +794,19 @@ const UsersPage: React.FC = () => {
                           {user.departments.map(dept => (
                             <span 
                               key={dept._id} 
-                              className="inline-block px-2.5 py-0.5 text-xs font-medium bg-slate-100/90 dark:bg-slate-800 text-slate-700 dark:text-slate-200 rounded-full border border-slate-200/80 dark:border-slate-700"
+                              className="inline-block px-2.5 py-0.5 text-xs font-medium bg-slate-100/90 dark:bg-slate-800 text-black dark:text-slate-200 rounded-full border border-slate-200/80 dark:border-slate-700"
                             >
                               {dept.name}
                             </span>
                           ))}
                         </div>
                       ) : (
-                        <span className="text-slate-700 dark:text-slate-300 text-xs italic">{t('users.noDepartment')}</span>
+                        <span className="text-black dark:text-slate-300 text-xs italic">{t('users.noDepartment')}</span>
                       )}
                     </TableCell>
 
                     {/* Created Date */}
-                    <TableCell className="text-right py-3 px-4 align-middle text-sm text-slate-700 dark:text-slate-300 tabular-nums">
+                    <TableCell className="text-right py-3 px-4 align-middle text-sm text-black dark:text-white tabular-nums">
                       <bdi dir="rtl" className="tabular-nums">{formatLongDate(user.createdAt, 'ar')}</bdi>
                     </TableCell>
 
@@ -917,7 +917,7 @@ const UsersPage: React.FC = () => {
                                       variant="outline" 
                                       size="icon"
                                       aria-label={t('users.menu.editOptions')}
-                                      className="h-11 w-11 min-w-[44px] min-h-[44px] border-[#cbd5e1] hover:bg-gray-100 text-gray-700 rounded"
+                                      className="h-11 w-11 min-w-[44px] min-h-[44px] border-[#cbd5e1] hover:bg-gray-100 text-slate-900 dark:text-slate-200 rounded"
                                       title={t('users.menu.editOptions')}
                                     >
                                       <Edit className="h-4 w-4" />
@@ -948,7 +948,7 @@ const UsersPage: React.FC = () => {
                                   size="icon"
                                   onClick={() => navigate(`/dashboard/admin/users/edit/${user._id}`)}
                                   aria-label={t('users.menu.edit')}
-                                  className="h-11 w-11 min-w-[44px] min-h-[44px] border-[#cbd5e1] hover:bg-gray-100 text-gray-700 rounded"
+                                  className="h-11 w-11 min-w-[44px] min-h-[44px] border-[#cbd5e1] hover:bg-gray-100 text-slate-900 dark:text-slate-200 rounded"
                                   title={t('users.menu.edit')}
                                 >
                                   <Edit className="h-4 w-4" />
@@ -1004,7 +1004,7 @@ const UsersPage: React.FC = () => {
         {/* 4. Pagination Section */}
         {filteredUsers.length > 0 && (
           <div className="flex flex-col sm:flex-row items-center justify-between gap-4 p-4 border-t border-slate-200/80 dark:border-slate-800 bg-slate-50/90 dark:bg-slate-800/50">
-            <div className="text-base text-slate-600 dark:text-slate-300 font-medium tabular-nums">
+            <div className="text-base text-slate-900 dark:text-slate-300 font-medium tabular-nums">
               {t('users.paginationInfo', {
                 from: ((currentPage - 1) * itemsPerPage) + 1,
                 to: Math.min(currentPage * itemsPerPage, filteredUsers.length),
@@ -1046,7 +1046,7 @@ const UsersPage: React.FC = () => {
                         className={`h-11 min-w-[44px] px-2 text-base font-bold tabular-nums rounded-lg transition-colors ${
                           currentPage === item
                             ? 'bg-[#2c5282] text-white'
-                            : 'bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 border border-slate-300 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800'
+                            : 'bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-200 border border-slate-300 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800'
                         }`}
                       >
                         {item}

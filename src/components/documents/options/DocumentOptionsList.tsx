@@ -257,12 +257,12 @@ export const DocumentOptionsList: React.FC<DocumentOptionsListProps> = ({
         </div>
 
         <div className="flex items-center gap-2.5 flex-wrap">
-          <span className="text-xs font-medium text-slate-700 dark:text-slate-300 tabular-nums">
-            المعروض: <strong className="text-slate-800 dark:text-slate-200"><bdi dir="ltr">{totalFiltered}</bdi></strong>
+          <span className="text-xs font-semibold text-slate-900 dark:text-slate-100 tabular-nums">
+            المعروض: <strong className="text-slate-950 dark:text-white"><bdi dir="ltr">{totalFiltered}</bdi></strong>
           </span>
 
           {/* View Toggle */}
-          <div className="inline-flex items-center border border-slate-200/90 dark:border-slate-700 rounded-md overflow-hidden bg-white dark:bg-slate-900">
+          <div className="inline-flex items-center border border-slate-300 dark:border-slate-700 rounded-md overflow-hidden bg-white dark:bg-slate-900">
             <button
               type="button"
               onClick={() => setViewMode('table')}
@@ -270,7 +270,7 @@ export const DocumentOptionsList: React.FC<DocumentOptionsListProps> = ({
               className={`h-9 px-3 text-xs font-semibold flex items-center gap-1.5 transition-colors ${
                 viewMode === 'table'
                   ? 'bg-[#2c5282] text-white'
-                  : 'text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800'
+                  : 'text-slate-900 dark:text-slate-100 hover:bg-slate-50 dark:hover:bg-slate-800'
               }`}
               title="عرض كجدول بيانات"
             >
@@ -281,10 +281,10 @@ export const DocumentOptionsList: React.FC<DocumentOptionsListProps> = ({
               type="button"
               onClick={() => setViewMode('grid')}
               aria-label="عرض كبطاقات"
-              className={`h-9 px-3 text-xs font-semibold flex items-center gap-1.5 border-s border-slate-200/90 dark:border-slate-700 transition-colors ${
+              className={`h-9 px-3 text-xs font-semibold flex items-center gap-1.5 border-s border-slate-300 dark:border-slate-700 transition-colors ${
                 viewMode === 'grid'
                   ? 'bg-[#2c5282] text-white'
-                  : 'text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800'
+                  : 'text-slate-900 dark:text-slate-100 hover:bg-slate-50 dark:hover:bg-slate-800'
               }`}
               title="عرض كبطاقات"
             >
@@ -300,7 +300,7 @@ export const DocumentOptionsList: React.FC<DocumentOptionsListProps> = ({
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-3">
           {/* Search Input */}
           <div className="relative lg:col-span-2">
-            <Search className="absolute start-3 top-1/2 -translate-y-1/2 text-slate-700 dark:text-slate-300 h-4 w-4 pointer-events-none" />
+            <Search className="absolute start-3 top-1/2 -translate-y-1/2 text-slate-800 dark:text-slate-300 h-4 w-4 pointer-events-none" />
             <Input
               placeholder="ابحث بقيمة الخيار..."
               value={searchTerm}
@@ -308,7 +308,7 @@ export const DocumentOptionsList: React.FC<DocumentOptionsListProps> = ({
                 setSearchTerm(e.target.value);
                 setCurrentPage(1);
               }}
-              className="h-10 ps-9 text-sm text-start border-slate-300 dark:border-slate-700 rounded-md bg-white dark:bg-slate-900 focus:border-[#2c5282] focus:ring-1 focus:ring-[#2c5282]"
+              className="h-10 ps-9 text-sm text-start border-slate-300 dark:border-slate-700 rounded-md bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 placeholder:text-slate-600 dark:placeholder:text-slate-400 focus:border-[#2c5282] focus:ring-1 focus:ring-[#2c5282]"
             />
           </div>
 
@@ -374,12 +374,12 @@ export const DocumentOptionsList: React.FC<DocumentOptionsListProps> = ({
         {/* Sort and Reset Row */}
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-2">
-            <span className="text-xs font-medium text-slate-700 dark:text-slate-300 flex items-center gap-1.5 whitespace-nowrap">
+            <span className="text-xs font-semibold text-slate-900 dark:text-slate-100 flex items-center gap-1.5 whitespace-nowrap">
               <ArrowUpDown className="h-3.5 w-3.5 text-[#2c5282] dark:text-blue-400" />
               الترتيب:
             </span>
             <Select value={sortBy} onValueChange={(val) => setSortBy(val)}>
-              <SelectTrigger className="h-9 min-w-[165px] text-xs text-start border-slate-300 dark:border-slate-700 rounded-md bg-white dark:bg-slate-900">
+              <SelectTrigger className="h-9 min-w-[165px] text-xs text-start border-slate-300 dark:border-slate-700 rounded-md bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent dir={dir}>
@@ -397,7 +397,7 @@ export const DocumentOptionsList: React.FC<DocumentOptionsListProps> = ({
               variant="outline"
               size="sm"
               onClick={handleResetFilters}
-              className="h-9 px-3 text-xs font-semibold border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-md flex items-center gap-1.5"
+              className="h-9 px-3 text-xs font-semibold border-slate-300 dark:border-slate-700 text-slate-900 dark:text-slate-100 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-md flex items-center gap-1.5"
             >
               <RotateCcw className="h-3.5 w-3.5" />
               <span>إعادة ضبط الفلاتر</span>
@@ -437,31 +437,31 @@ export const DocumentOptionsList: React.FC<DocumentOptionsListProps> = ({
         <div className="overflow-x-auto">
           <table className="w-full text-start border-collapse text-sm">
             <thead>
-              <tr className="bg-slate-50/90 dark:bg-slate-800/70 border-b border-slate-200/80 dark:border-slate-800 text-slate-700 dark:text-slate-200">
-                <th className="py-3 px-4 font-semibold text-xs text-start">قيمة الخيار</th>
-                <th className="py-3 px-4 font-semibold text-xs text-start">الفئة الإدارية</th>
-                <th className="py-3 px-4 font-semibold text-xs text-start">نوع المراسلة</th>
-                <th className="py-3 px-4 font-semibold text-xs text-start">الحالة</th>
-                <th className="py-3 px-4 font-semibold text-xs text-start">الإنشاء</th>
+              <tr className="bg-slate-200/80 dark:bg-slate-800/70 border-b-2 border-slate-300/80 dark:border-slate-800 text-black dark:text-white font-bold">
+                <th className="py-3 px-4 font-bold text-xs text-start text-black dark:text-white">قيمة الخيار</th>
+                <th className="py-3 px-4 font-bold text-xs text-start text-black dark:text-white">الفئة الإدارية</th>
+                <th className="py-3 px-4 font-bold text-xs text-start text-black dark:text-white">نوع المراسلة</th>
+                <th className="py-3 px-4 font-bold text-xs text-start text-black dark:text-white">الحالة</th>
+                <th className="py-3 px-4 font-bold text-xs text-start text-black dark:text-white">الإنشاء</th>
                 {!readOnly && (
-                  <th className="py-3 px-4 font-semibold text-xs text-center">الإجراءات</th>
+                  <th className="py-3 px-4 font-bold text-xs text-center text-black dark:text-white">الإجراءات</th>
                 )}
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-200/70 dark:divide-slate-800">
+            <tbody className="divide-y divide-slate-300/80 dark:divide-slate-800">
               {paginatedOptions.map((option) => (
                 <tr
                   key={option._id}
-                  className="hover:bg-slate-50/80 dark:hover:bg-slate-800/40 transition-colors"
+                  className="border-b border-slate-300/80 dark:border-slate-800 hover:bg-blue-50/70 dark:hover:bg-slate-800/40 transition-colors"
                 >
                   {/* Option Value */}
-                  <td className="py-3.5 px-4 font-semibold text-slate-900 dark:text-slate-100 text-sm">
+                  <td className="py-3.5 px-4 font-bold text-black dark:text-white text-sm">
                     {highlightMatch(option.value, searchTerm)}
                   </td>
 
                   {/* Category */}
-                  <td className="py-3.5 px-4 whitespace-nowrap text-xs text-slate-700 dark:text-slate-300">
-                    <span className="inline-flex items-center gap-1.5 font-medium">
+                  <td className="py-3.5 px-4 whitespace-nowrap text-xs text-black dark:text-white">
+                    <span className="inline-flex items-center gap-1.5 font-semibold">
                       <span className="text-[#2c5282] dark:text-blue-400">
                         {getCategoryIcon(option.category)}
                       </span>
@@ -477,7 +477,7 @@ export const DocumentOptionsList: React.FC<DocumentOptionsListProps> = ({
                           ? 'bg-blue-50 text-[#2c5282] border-blue-200/80 dark:bg-blue-950/50 dark:text-blue-300 dark:border-blue-800/60'
                           : option.documentType === 'outgoing'
                           ? 'bg-emerald-50 text-emerald-800 border-emerald-200/80 dark:bg-emerald-950/50 dark:text-emerald-300 dark:border-emerald-800/60'
-                          : 'bg-slate-100 text-slate-700 border-slate-200/80 dark:bg-slate-800 dark:text-slate-300 dark:border-slate-700'
+                          : 'bg-slate-100 text-black border-slate-300/80 dark:bg-slate-800 dark:text-slate-300 dark:border-slate-700'
                       }`}
                     >
                       {getDocumentTypeLabel(option.documentType)}
@@ -492,22 +492,22 @@ export const DocumentOptionsList: React.FC<DocumentOptionsListProps> = ({
                         نشط
                       </span>
                     ) : (
-                      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-200/80 dark:border-slate-700">
-                        <XCircle className="h-3 w-3 text-slate-700 dark:text-slate-300" />
+                      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-black dark:text-slate-300 border border-slate-300/80 dark:border-slate-700">
+                        <XCircle className="h-3 w-3 text-black dark:text-slate-300" />
                         معطّل
                       </span>
                     )}
                   </td>
 
                   {/* Created Date & Creator */}
-                  <td className="py-3.5 px-4 whitespace-nowrap text-xs text-slate-700 dark:text-slate-300">
+                  <td className="py-3.5 px-4 whitespace-nowrap text-xs text-black dark:text-white">
                     <div className="flex flex-col gap-0.5">
-                      <span className="flex items-center gap-1 tabular-nums">
-                        <Clock className="h-3 w-3 text-slate-700 dark:text-slate-300" />
+                      <span className="flex items-center gap-1 tabular-nums font-medium">
+                        <Clock className="h-3 w-3 text-black dark:text-white" />
                         <bdi dir="rtl">{formatLongDate(option.createdAt, 'ar')}</bdi>
                       </span>
                       {option.createdBy?.username && (
-                        <span className="flex items-center gap-1 text-[13px] text-slate-700 dark:text-slate-300">
+                        <span className="flex items-center gap-1 text-[13px] text-black dark:text-white">
                           <User className="h-3 w-3" />
                           {option.createdBy.username}
                         </span>
@@ -528,7 +528,7 @@ export const DocumentOptionsList: React.FC<DocumentOptionsListProps> = ({
                           title={option.isActive ? 'تعطيل الخيار' : 'تفعيل الخيار'}
                           className={`h-9 px-2.5 text-xs font-semibold rounded-md transition-colors ${
                             option.isActive
-                              ? 'border-slate-300 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800'
+                              ? 'border-slate-300 dark:border-slate-700 text-black dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800'
                               : 'border-emerald-300 dark:border-emerald-800 text-emerald-700 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-950/40 hover:bg-emerald-100 dark:hover:bg-emerald-900/50'
                           }`}
                         >
@@ -686,25 +686,25 @@ export const DocumentOptionsList: React.FC<DocumentOptionsListProps> = ({
 
       {/* Pagination Bar */}
       {totalFiltered > 0 && (
-        <div className="px-4 sm:px-5 py-3 border-t border-slate-200/80 dark:border-slate-800 bg-slate-50/60 dark:bg-slate-900/60 flex flex-col sm:flex-row items-center justify-between gap-3">
-          <div className="text-xs sm:text-sm text-slate-700 dark:text-slate-300 tabular-nums">
+        <div className="px-4 sm:px-5 py-3 border-t border-slate-300/80 dark:border-slate-800 bg-slate-50/60 dark:bg-slate-900/60 flex flex-col sm:flex-row items-center justify-between gap-3">
+          <div className="text-xs sm:text-sm text-slate-900 dark:text-slate-100 tabular-nums">
             عرض{' '}
-            <span className="font-semibold text-slate-900 dark:text-slate-100">
+            <span className="font-semibold text-slate-950 dark:text-white">
               <bdi dir="ltr">{startIndex + 1}</bdi>
             </span>{' '}
             إلى{' '}
-            <span className="font-semibold text-slate-900 dark:text-slate-100">
+            <span className="font-semibold text-slate-950 dark:text-white">
               <bdi dir="ltr">{endIndex}</bdi>
             </span>{' '}
             من أصل{' '}
-            <span className="font-semibold text-slate-900 dark:text-slate-100">
+            <span className="font-semibold text-slate-950 dark:text-white">
               <bdi dir="ltr">{totalFiltered}</bdi>
             </span>{' '}
             خيار
           </div>
 
           <div className="flex items-center gap-3">
-            <div className="flex items-center gap-2 text-xs text-slate-700 dark:text-slate-300">
+            <div className="flex items-center gap-2 text-xs font-medium text-slate-900 dark:text-slate-100">
               <span>في كل صفحة:</span>
               <Select
                 value={pageSize.toString()}

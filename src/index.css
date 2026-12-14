@@ -705,3 +705,81 @@ html[lang="ar"] [class*="tracking-"] {
   }
 }
 
+/* Light-mode (:root:not(.dark)) global table pure-black text & high-contrast typography */
+:where(:root:not(.dark)) table :is(th, td):where(
+  :not([class*="text-emerald-"]):not([class*="text-green-"]):not([class*="text-amber-"]):not([class*="text-red-"]):not([class*="text-blue-"]):not([class*="text-sky-"]):not([class*="text-indigo-"]):not([class*="text-purple-"]):not([class*="text-white"])
+) {
+  color: #000000;
+}
+
+:where(:root:not(.dark)) table :is(th, td):is(
+  .text-slate-400,
+  .text-slate-500,
+  .text-slate-600,
+  .text-slate-700,
+  .text-slate-800,
+  .text-slate-900,
+  .text-slate-950,
+  .text-gray-400,
+  .text-gray-500,
+  .text-gray-600,
+  .text-gray-700,
+  .text-gray-800,
+  .text-gray-900,
+  .text-muted-foreground,
+  [class*="text-[#1a202c]"],
+  [class*="text-[#2d3748]"],
+  [class*="text-[#0f172a]"]
+),
+:where(:root:not(.dark)) table :is(th, td) :is(
+  .text-slate-400,
+  .text-slate-500,
+  .text-slate-600,
+  .text-slate-700,
+  .text-slate-800,
+  .text-slate-900,
+  .text-slate-950,
+  .text-gray-400,
+  .text-gray-500,
+  .text-gray-600,
+  .text-gray-700,
+  .text-gray-800,
+  .text-gray-900,
+  .text-muted-foreground,
+  [class*="text-[#1a202c]"],
+  [class*="text-[#2d3748]"],
+  [class*="text-[#0f172a]"]
+) {
+  color: #000000;
+}
+
+/* Darken pale gray text utilities across light-mode UI while preserving dark surfaces */
+:where(:root:not(.dark)) :is(.text-slate-400, .text-slate-500, .text-gray-400, .text-gray-500) {
+  color: #1e293b;
+}
+
+:where(:root:not(.dark)) :is(.text-slate-600, .text-gray-600) {
+  color: #0f172a;
+}
+
+:where(:root:not(.dark)) [data-surface="dark"] :is(.text-slate-400, .text-gray-400) {
+  color: #cbd5e1;
+}
+
+:where(:root:not(.dark)) [data-surface="dark"] :is(.text-slate-500, .text-slate-600, .text-gray-500, .text-gray-600) {
+  color: #e2e8f0;
+}
+
+/* Readable light-mode input, textarea, and select placeholders */
+:root:not(.dark) :is(input, textarea)::placeholder {
+  color: #475569;
+  opacity: 1;
+}
+
+:root:not(.dark) [data-placeholder] {
+  color: #475569;
+}
+
+:root:not(.dark) [data-surface="dark"] :is(input, textarea)::placeholder {
+  color: #94a3b8;
+}

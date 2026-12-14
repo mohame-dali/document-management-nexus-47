@@ -342,8 +342,8 @@ const DepartmentsPage: React.FC = () => {
               <Building className="h-6 w-6" />
             </div>
             <div>
-              <h1 className="text-2xl sm:text-3xl font-bold text-[#1a202c]">إدارة المصالح</h1>
-              <p className="text-base text-gray-600 mt-0.5">
+              <h1 className="text-2xl sm:text-3xl font-bold text-[#1a202c] dark:text-slate-100">إدارة المصالح</h1>
+              <p className="text-base text-slate-900 dark:text-slate-300 mt-0.5">
                 تنظيم الهيكل الإداري، وتحديد اختصاصات المصالح وتوزيع المسؤوليات
               </p>
             </div>
@@ -396,7 +396,7 @@ const DepartmentsPage: React.FC = () => {
         {/* Total Departments */}
         <div className="bg-white border border-[#e2e8f0] rounded p-4 shadow-sm flex items-center justify-between">
           <div>
-            <span className="text-xs sm:text-sm font-semibold text-slate-700 dark:text-slate-300 block">إجمالي المصالح المسجلة</span>
+            <span className="text-xs sm:text-sm font-semibold text-slate-900 dark:text-slate-300 block">إجمالي المصالح المسجلة</span>
             <span className="text-xl sm:text-2xl font-bold text-[#1a202c] mt-1 block">{metrics.total}</span>
           </div>
           <div className="w-10 h-10 rounded bg-[#2c5282]/10 text-[#2c5282] flex items-center justify-center shrink-0">
@@ -407,7 +407,7 @@ const DepartmentsPage: React.FC = () => {
         {/* Active Departments */}
         <div className="bg-white border border-[#e2e8f0] rounded p-4 shadow-sm flex items-center justify-between">
           <div>
-            <span className="text-xs sm:text-sm font-semibold text-slate-700 dark:text-slate-300 block">المصالح النشطة</span>
+            <span className="text-xs sm:text-sm font-semibold text-slate-900 dark:text-slate-300 block">المصالح النشطة</span>
             <span className="text-xl sm:text-2xl font-bold text-emerald-700 mt-1 block">{metrics.active}</span>
           </div>
           <div className="w-10 h-10 rounded bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0 border border-emerald-200">
@@ -418,7 +418,7 @@ const DepartmentsPage: React.FC = () => {
         {/* Inactive Departments / Structure */}
         <div className="bg-white border border-[#e2e8f0] rounded p-4 shadow-sm flex items-center justify-between">
           <div>
-            <span className="text-xs sm:text-sm font-semibold text-slate-700 dark:text-slate-300 block">المصالح المعطلة</span>
+            <span className="text-xs sm:text-sm font-semibold text-slate-900 dark:text-slate-300 block">المصالح المعطلة</span>
             <span className="text-xl sm:text-2xl font-bold text-[#1a202c] mt-1 block">{metrics.inactive}</span>
           </div>
           {/* Institutional Amber / Gold indicator with dark text/icon */}
@@ -440,7 +440,7 @@ const DepartmentsPage: React.FC = () => {
               variant="ghost"
               size="sm"
               onClick={resetFilters}
-              className="h-11 px-3 text-sm font-medium text-gray-600 hover:text-red-600 hover:bg-red-50 rounded flex items-center gap-1.5"
+              className="h-11 px-3 text-sm font-medium text-slate-900 dark:text-slate-200 hover:text-red-600 hover:bg-red-50 rounded flex items-center gap-1.5"
             >
               <X className="h-4 w-4" />
               <span>إعادة ضبط التصفية</span>
@@ -489,13 +489,13 @@ const DepartmentsPage: React.FC = () => {
       <div className="bg-white border border-[#e2e8f0] rounded shadow-sm overflow-hidden">
         <div className="overflow-x-auto">
           <Table className="w-full">
-            <TableHeader className="bg-[#f8fafc] border-b border-[#e2e8f0]">
+            <TableHeader className="bg-slate-100/90 dark:bg-slate-800/70 border-b-2 border-slate-300/80 dark:border-slate-700">
               <TableRow className="hover:bg-transparent">
-                <TableHead className="text-right py-3 px-4 text-sm font-bold text-[#2d3748] min-w-[200px]">اسم المصلحة</TableHead>
-                <TableHead className="text-right py-3 px-4 text-sm font-bold text-[#2d3748] min-w-[280px]">الوصف والاختصاصات</TableHead>
-                <TableHead className="text-right py-3 px-4 text-sm font-bold text-[#2d3748] min-w-[130px]">الحالة</TableHead>
-                <TableHead className="text-right py-3 px-4 text-sm font-bold text-[#2d3748] min-w-[140px]">تاريخ الإنشاء</TableHead>
-                <TableHead className="text-center py-3 px-4 text-sm font-bold text-[#2d3748] min-w-[160px]">الإجراءات</TableHead>
+                <TableHead className="text-right py-3 px-4 text-sm font-bold text-black dark:text-white min-w-[200px]">اسم المصلحة</TableHead>
+                <TableHead className="text-right py-3 px-4 text-sm font-bold text-black dark:text-white min-w-[280px]">الوصف والاختصاصات</TableHead>
+                <TableHead className="text-right py-3 px-4 text-sm font-bold text-black dark:text-white min-w-[130px]">الحالة</TableHead>
+                <TableHead className="text-right py-3 px-4 text-sm font-bold text-black dark:text-white min-w-[140px]">تاريخ الإنشاء</TableHead>
+                <TableHead className="text-center py-3 px-4 text-sm font-bold text-black dark:text-white min-w-[160px]">الإجراءات</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -533,16 +533,16 @@ const DepartmentsPage: React.FC = () => {
                   return (
                     <TableRow 
                       key={department._id} 
-                      className="hover:bg-[#f7fafc] transition-colors border-b border-[#e2e8f0]"
+                      className="hover:bg-blue-50/70 dark:hover:bg-slate-800/50 transition-colors border-b border-slate-300/80 dark:border-slate-800"
                     >
                       {/* Name */}
-                      <TableCell className="text-right py-3 px-4 align-middle text-sm">
+                      <TableCell className="text-right py-3 px-4 align-middle text-sm text-black dark:text-white">
                         <div className="flex items-center gap-2.5">
                           <div className="w-8 h-8 rounded bg-[#2c5282]/10 text-[#2c5282] flex items-center justify-center shrink-0">
                             <Building className="h-4 w-4" />
                           </div>
                           <div className="flex flex-wrap items-center gap-2">
-                            <span className="font-bold text-sm text-[#1a202c]">
+                            <span className="font-bold text-sm text-black dark:text-white">
                               {department.name}
                             </span>
                             {/* Badge doré pour Bureau Directeur ou Bureau d'Ordre ou Département RH */}
@@ -575,11 +575,11 @@ const DepartmentsPage: React.FC = () => {
                       </TableCell>
 
                       {/* Description */}
-                      <TableCell className="text-right py-3 px-4 align-middle text-sm text-slate-700 dark:text-slate-300">
+                      <TableCell className="text-right py-3 px-4 align-middle text-sm text-black dark:text-white">
                         {department.description ? (
                           <span className="line-clamp-2 max-w-md">{department.description}</span>
                         ) : (
-                          <span className="text-slate-700 dark:text-slate-300 italic text-xs">لا يوجد وصف مسجل</span>
+                          <span className="text-black dark:text-slate-300 italic text-xs">لا يوجد وصف مسجل</span>
                         )}
                       </TableCell>
 
@@ -596,7 +596,7 @@ const DepartmentsPage: React.FC = () => {
                       </TableCell>
 
                       {/* Created At */}
-                      <TableCell className="text-right py-3 px-4 align-middle text-sm text-slate-700 dark:text-slate-300 tabular-nums">
+                      <TableCell className="text-right py-3 px-4 align-middle text-sm text-black dark:text-white tabular-nums">
                         {department.createdAt ? (
                           <bdi dir="rtl" className="tabular-nums">{formatLongDate(department.createdAt, 'ar')}</bdi>
                         ) : 'غير مسجل'}
@@ -611,7 +611,7 @@ const DepartmentsPage: React.FC = () => {
                             size="icon"
                             onClick={() => setSelectedDepartmentForView(department)}
                             aria-label={t('departments.actions.viewAria')}
-                            className="h-11 w-11 min-w-[44px] min-h-[44px] border-[#cbd5e1] hover:bg-blue-50 hover:text-[#2c5282] text-gray-700 rounded transition-colors"
+                            className="h-11 w-11 min-w-[44px] min-h-[44px] border-[#cbd5e1] hover:bg-blue-50 hover:text-[#2c5282] text-slate-900 dark:text-slate-200 rounded transition-colors"
                             title={t('departments.actions.viewAria')}
                           >
                             <Eye className="h-4 w-4" />
@@ -625,7 +625,7 @@ const DepartmentsPage: React.FC = () => {
                                 size="icon"
                                 onClick={() => navigate(`/dashboard/departments/edit/${department._id}`)}
                                 aria-label={t('departments.actions.editAria')}
-                                className="h-11 w-11 min-w-[44px] min-h-[44px] border-[#cbd5e1] hover:bg-gray-100 text-gray-700 rounded transition-colors"
+                                className="h-11 w-11 min-w-[44px] min-h-[44px] border-[#cbd5e1] hover:bg-gray-100 text-slate-900 dark:text-slate-200 rounded transition-colors"
                                 title={t('departments.actions.editAria')}
                               >
                                 <Edit className="h-4 w-4" />
@@ -674,7 +674,7 @@ const DepartmentsPage: React.FC = () => {
                                     className={`h-11 w-11 min-w-[44px] min-h-[44px] rounded transition-colors ${
                                       isMarked 
                                         ? 'bg-[#FFCB56]/20 border-[#e2be40] text-[#1a202c] hover:bg-[#FFCB56]/30' 
-                                        : 'border-[#cbd5e1] hover:bg-gray-100 text-gray-700'
+                                        : 'border-[#cbd5e1] hover:bg-gray-100 text-slate-900 dark:text-slate-200'
                                     }`}
                                     title={t('departments.actions.assignUnitAria')}
                                   >
@@ -750,7 +750,7 @@ const DepartmentsPage: React.FC = () => {
         {/* 4. Pagination Section */}
         {filteredDepartments.length > 0 && (
           <div className="flex flex-col sm:flex-row items-center justify-between gap-4 p-4 border-t border-[#e2e8f0] bg-[#f8fafc]">
-            <div className="text-base text-gray-600 font-medium">
+            <div className="text-base text-slate-900 dark:text-slate-200 font-medium">
               {t('departments.paginationInfo', {
                 from: ((currentPage - 1) * itemsPerPage) + 1,
                 to: Math.min(currentPage * itemsPerPage, filteredDepartments.length),
@@ -778,7 +778,7 @@ const DepartmentsPage: React.FC = () => {
                       <span
                         key={`ellipsis-${idx}`}
                         aria-hidden="true"
-                        className="h-11 min-w-[32px] inline-flex items-center justify-center text-slate-700 dark:text-slate-300 font-bold select-none"
+                        className="h-11 min-w-[32px] inline-flex items-center justify-center text-slate-900 dark:text-slate-300 font-bold select-none"
                       >
                         …
                       </span>
@@ -792,7 +792,7 @@ const DepartmentsPage: React.FC = () => {
                         className={`h-11 min-w-[44px] px-2 text-base font-bold rounded transition-colors ${
                           currentPage === item
                             ? 'bg-[#2c5282] text-white'
-                            : 'bg-white text-gray-700 border border-[#cbd5e1] hover:bg-gray-100'
+                            : 'bg-white text-slate-900 border border-[#cbd5e1] hover:bg-gray-100'
                         }`}
                       >
                         {item}
@@ -835,7 +835,7 @@ const DepartmentsPage: React.FC = () => {
               </div>
               <span>تفاصيل المصلحة ومنسوبوها: {selectedDepartmentForView?.name}</span>
             </DialogTitle>
-            <DialogDescription className="text-base text-gray-600 text-right mt-1.5">
+            <DialogDescription className="text-base text-slate-800 dark:text-slate-300 text-right mt-1.5">
               {selectedDepartmentForView?.description || 'لا يوجد وصف تفصيلي مسجل لهذه المصلحة'}
             </DialogDescription>
           </DialogHeader>
@@ -843,7 +843,7 @@ const DepartmentsPage: React.FC = () => {
           {/* Department Meta Specs */}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2">
             <div className="p-3.5 bg-[#f8fafc] border border-[#e2e8f0] rounded text-base space-y-1">
-              <span className="text-xs font-semibold text-slate-700 dark:text-slate-300 block">الحالة التشغيلية</span>
+              <span className="text-xs font-semibold text-slate-900 dark:text-slate-300 block">الحالة التشغيلية</span>
               <span className={`inline-flex items-center gap-1.5 px-3 py-0.5 rounded-full text-xs font-semibold ${
                 selectedDepartmentForView?.isActive !== false
                   ? 'bg-emerald-50 text-emerald-800 border border-emerald-200' 
@@ -855,7 +855,7 @@ const DepartmentsPage: React.FC = () => {
             </div>
 
             <div className="p-3.5 bg-[#f8fafc] border border-[#e2e8f0] rounded text-base space-y-1">
-              <span className="text-xs font-semibold text-slate-700 dark:text-slate-300 block">تاريخ الإنشاء</span>
+              <span className="text-xs font-semibold text-slate-900 dark:text-slate-300 block">تاريخ الإنشاء</span>
               <p className="font-medium text-[#1a202c] tabular-nums">
                 {selectedDepartmentForView?.createdAt ? (
                   <bdi dir="rtl" className="tabular-nums">{formatLongDate(selectedDepartmentForView.createdAt, 'ar')}</bdi>
@@ -874,30 +874,30 @@ const DepartmentsPage: React.FC = () => {
             </div>
 
             {isLoadingDeptUsers ? (
-              <div className="p-6 text-center text-slate-700 dark:text-slate-300 bg-[#f8fafc] border border-[#e2e8f0] rounded">
+              <div className="p-6 text-center text-slate-900 dark:text-slate-300 bg-[#f8fafc] border border-[#e2e8f0] rounded">
                 <div className="animate-spin rounded-full h-8 w-8 border-t-2 border-b-2 border-[#2c5282] mx-auto mb-2"></div>
                 <span className="text-sm">جاري تحميل قائمة المستخدمين...</span>
               </div>
             ) : departmentUsers.length === 0 ? (
-              <div className="p-6 text-center text-slate-700 dark:text-slate-300 bg-[#f8fafc] border border-[#e2e8f0] rounded">
-                <Users className="h-8 w-8 text-slate-700 dark:text-slate-300 mx-auto mb-2" />
+              <div className="p-6 text-center text-slate-900 dark:text-slate-300 bg-[#f8fafc] border border-[#e2e8f0] rounded">
+                <Users className="h-8 w-8 text-slate-900 dark:text-slate-300 mx-auto mb-2" />
                 <p className="text-base font-medium">لا يوجد مستخدمون منتسبون لهذه المصلحة حالياً.</p>
-                <p className="text-sm text-slate-700 dark:text-slate-300 mt-1">يمكنك إسناد المستخدمين لهذه المصلحة عبر شاشة إدارة المستخدمين.</p>
+                <p className="text-sm text-slate-800 dark:text-slate-300 mt-1">يمكنك إسناد المستخدمين لهذه المصلحة عبر شاشة إدارة المستخدمين.</p>
               </div>
             ) : (
               <div className="border border-[#e2e8f0] rounded overflow-hidden">
                 <Table className="w-full">
-                  <TableHeader className="bg-[#f8fafc]">
-                    <TableRow>
-                      <TableHead className="text-right py-3 px-3 text-sm font-bold text-slate-800 w-12">الصورة</TableHead>
-                      <TableHead className="text-right py-3 px-3 text-sm font-bold text-slate-800">اسم المستخدم</TableHead>
-                      <TableHead className="text-right py-3 px-3 text-sm font-bold text-slate-800">الدور</TableHead>
-                      <TableHead className="text-right py-3 px-3 text-sm font-bold text-slate-800">الحالة</TableHead>
+                  <TableHeader className="bg-slate-100/90 dark:bg-slate-800/70 border-b-2 border-slate-300/80 dark:border-slate-700">
+                    <TableRow className="hover:bg-transparent">
+                      <TableHead className="text-right py-3 px-3 text-sm font-bold text-black dark:text-white w-12">الصورة</TableHead>
+                      <TableHead className="text-right py-3 px-3 text-sm font-bold text-black dark:text-white">اسم المستخدم</TableHead>
+                      <TableHead className="text-right py-3 px-3 text-sm font-bold text-black dark:text-white">الدور</TableHead>
+                      <TableHead className="text-right py-3 px-3 text-sm font-bold text-black dark:text-white">الحالة</TableHead>
                     </TableRow>
                   </TableHeader>
                   <TableBody>
                     {departmentUsers.map((user) => (
-                      <TableRow key={user._id} className="hover:bg-slate-50 border-b border-[#e2e8f0]">
+                      <TableRow key={user._id} className="hover:bg-blue-50/70 dark:hover:bg-slate-800/50 border-b border-slate-300/80 dark:border-slate-800">
                         <TableCell className="py-2.5 px-3">
                           <Avatar className="h-9 w-9 rounded-full border border-[#cbd5e1] overflow-hidden bg-gray-50">
                             {user.photo ? (
@@ -909,7 +909,7 @@ const DepartmentsPage: React.FC = () => {
                             )}
                           </Avatar>
                         </TableCell>
-                        <TableCell className="py-2.5 px-3 font-bold text-sm text-[#1a202c]">
+                        <TableCell className="py-2.5 px-3 font-bold text-sm text-black dark:text-white">
                           {user.username}
                         </TableCell>
                         <TableCell className="py-2.5 px-3">

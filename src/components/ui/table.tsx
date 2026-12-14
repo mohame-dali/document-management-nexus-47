@@ -23,7 +23,7 @@ const TableHeader = React.forwardRef<
   <thead
     ref={ref}
     className={cn(
-      "[&_tr]:border-b [&_tr]:border-slate-200/80 dark:[&_tr]:border-slate-800 bg-slate-50/90 dark:bg-slate-800/60",
+      "[&_tr]:border-b [&_tr]:border-slate-300/80 dark:[&_tr]:border-slate-800 bg-slate-100/90 dark:bg-slate-800/60",
       className
     )}
     {...props}
@@ -50,7 +50,7 @@ const TableFooter = React.forwardRef<
   <tfoot
     ref={ref}
     className={cn(
-      "border-t border-slate-200/80 dark:border-slate-800 bg-slate-50/90 dark:bg-slate-900 font-semibold text-slate-900 dark:text-slate-100 [&>tr]:last:border-b-0",
+      "border-t border-slate-300/80 dark:border-slate-800 bg-slate-50/90 dark:bg-slate-900 font-semibold text-black dark:text-white [&>tr]:last:border-b-0",
       className
     )}
     {...props}
@@ -65,7 +65,7 @@ const TableRow = React.forwardRef<
   <tr
     ref={ref}
     className={cn(
-      "border-b border-slate-200/70 dark:border-slate-800/80 transition-colors duration-150 hover:bg-slate-50/90 dark:hover:bg-slate-800/50 data-[state=selected]:bg-blue-50/70 dark:data-[state=selected]:bg-blue-950/40",
+      "border-b border-slate-300/80 dark:border-slate-800/80 transition-colors duration-150 hover:bg-blue-50/70 dark:hover:bg-slate-800/50 data-[state=selected]:bg-blue-50/80 dark:data-[state=selected]:bg-blue-950/40",
       className
     )}
     {...props}
@@ -80,7 +80,7 @@ const TableHead = React.forwardRef<
   <th
     ref={ref}
     className={cn(
-      "h-11 px-4 py-3 text-start align-middle font-semibold text-xs sm:text-sm text-slate-800 dark:text-slate-200 bg-slate-50/90 dark:bg-slate-800/70 tabular-nums [&:has([role=checkbox])]:pe-0",
+      "h-11 px-4 py-3 text-start align-middle font-bold text-xs sm:text-sm text-black dark:text-white bg-slate-100/90 dark:bg-slate-800/70 tabular-nums [&:has([role=checkbox])]:pe-0",
       className
     )}
     {...props}
@@ -95,7 +95,7 @@ const TableCell = React.forwardRef<
   <td
     ref={ref}
     className={cn(
-      "px-4 py-3 align-middle text-[15px] text-slate-900 dark:text-slate-100 tabular-nums [&:has([role=checkbox])]:pe-0",
+      "px-4 py-3 align-middle text-[15px] text-black dark:text-white tabular-nums [&:has([role=checkbox])]:pe-0",
       className
     )}
     {...props}
@@ -109,7 +109,7 @@ const TableCaption = React.forwardRef<
 >(({ className, ...props }, ref) => (
   <caption
     ref={ref}
-    className={cn("mt-4 text-sm text-slate-700 dark:text-slate-300", className)}
+    className={cn("mt-4 text-sm text-slate-900 dark:text-slate-100", className)}
     {...props}
   />
 ))

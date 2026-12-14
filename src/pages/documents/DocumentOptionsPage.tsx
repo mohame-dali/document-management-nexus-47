@@ -138,7 +138,7 @@ const DocumentOptionsPage: React.FC = () => {
           <h2 className="text-xl font-bold text-slate-900 dark:text-slate-100">
             {isFr ? 'Accès restreint' : 'الوصول مقيّد بالصلاحيات'}
           </h2>
-          <p className="text-sm text-slate-700 dark:text-slate-300 leading-relaxed">
+          <p className="text-sm text-slate-900 dark:text-slate-100 leading-relaxed">
             {isFr
               ? "La gestion des options de documents est réservée au Bureau d'Ordre (AdminTuningDesk) et à l'administrateur."
               : 'إدارة خيارات وحقول الوثائق تتطلب صلاحية مكتب الضبط (AdminTuningDesk) أو مدير النظام.'}
@@ -268,7 +268,7 @@ const DocumentOptionsPage: React.FC = () => {
             <h1 className="text-xl font-bold text-slate-900 dark:text-slate-100 leading-tight truncate">
               {isFr ? 'Options des documents' : 'خيارات الوثائق'}
             </h1>
-            <p className="text-sm text-slate-700 dark:text-slate-300 mt-0.5 truncate">
+            <p className="text-sm font-medium text-slate-900 dark:text-slate-100 mt-0.5 truncate">
               {isFr
                 ? 'Gestion des listes déroulantes des activités, sources et types de courrier'
                 : 'إدارة القوائم المنسدلة للأنشطة والمصادر وأنواع المراسلات'}
@@ -312,12 +312,12 @@ const DocumentOptionsPage: React.FC = () => {
                 className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-semibold whitespace-nowrap shrink-0 transition-colors ${
                   isSelected
                     ? 'bg-white dark:bg-slate-800 text-[#2c5282] dark:text-blue-300 border border-slate-200/90 dark:border-slate-700 shadow-2xs'
-                    : 'text-slate-700 dark:text-slate-300 border border-transparent hover:text-slate-900 dark:hover:text-slate-200 hover:bg-white/60 dark:hover:bg-slate-800/50'
+                    : 'text-slate-900 dark:text-slate-100 border border-transparent hover:text-[#2c5282] dark:hover:text-slate-200 hover:bg-white/60 dark:hover:bg-slate-800/50'
                 }`}
               >
                 {cat.icon}
                 <span>{cat.label}</span>
-                <span className="text-[13px] opacity-75 tabular-nums">
+                <span className="text-[13px] opacity-90 tabular-nums">
                   (<bdi dir="ltr">{cat.count}</bdi>)
                 </span>
               </button>

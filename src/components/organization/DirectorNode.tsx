@@ -43,7 +43,7 @@ const DirectorNode: React.FC<DirectorNodeProps> = ({ data }) => {
           <Crown className="h-3.5 w-3.5" />
           <span>{isFr ? 'Direction générale' : 'مدير الإدارة'}</span>
         </div>
-        <span className="text-xs text-slate-600 dark:text-slate-300 font-medium">
+        <span className="text-xs text-slate-900 dark:text-slate-300 font-medium">
           {isFr ? 'Niveau 1' : 'المستوى الأول'}
         </span>
       </div>
@@ -69,7 +69,7 @@ const DirectorNode: React.FC<DirectorNodeProps> = ({ data }) => {
               @{data.username}
             </span>
           )}
-          <p className="text-xs text-slate-600 dark:text-slate-300 flex items-center gap-1 mt-0.5 truncate">
+          <p className="text-xs text-slate-900 dark:text-slate-300 flex items-center gap-1 mt-0.5 truncate">
             <Briefcase className="w-3 h-3 text-[#2c5282] dark:text-blue-400 shrink-0" />
             <span className="truncate">
               {data.poste || (isFr ? 'Directeur' : 'مدير الإدارة')}

@@ -85,16 +85,16 @@ const DepartmentNode: React.FC<DepartmentNodeProps> = ({ data }) => {
 
       {/* Header */}
       <div className="space-y-1 mb-2">
-        <span className="text-xs font-medium text-slate-600 dark:text-slate-300 block">
+        <span className="text-xs font-medium text-slate-900 dark:text-slate-300 block">
           {getUnitLabel(data.unitType)}
         </span>
         <h4 className="font-bold text-sm text-slate-900 dark:text-slate-100 leading-snug break-words">
           {data.name}
         </h4>
         {manager && (
-          <p className="text-xs text-slate-600 dark:text-slate-300 truncate">
+          <p className="text-xs text-slate-900 dark:text-slate-300 truncate">
             {isFr ? 'Resp.' : 'الرئيس'}:{' '}
-            <span className="font-semibold text-slate-800 dark:text-slate-200">
+            <span className="font-semibold text-slate-950 dark:text-slate-100">
               {manager.prenom} {manager.nom}
             </span>
           </p>
@@ -166,14 +166,14 @@ const DepartmentNode: React.FC<DepartmentNodeProps> = ({ data }) => {
                       </span>
                     )}
                   </div>
-                  <p className="text-xs text-slate-600 dark:text-slate-300 truncate">
+                  <p className="text-xs text-slate-900 dark:text-slate-300 truncate">
                     {p.poste || (isFr ? 'Sans poste' : 'بدون خطة')}
                   </p>
                 </div>
               </div>
             ))
           ) : (
-            <p className="text-xs text-slate-600 dark:text-slate-300 text-center py-2">
+            <p className="text-xs text-slate-900 dark:text-slate-300 text-center py-2">
               {isFr ? 'Aucun agent affecté' : 'لا يوجد موظفون مسجلون'}
             </p>
           )}
@@ -211,7 +211,7 @@ const DepartmentNode: React.FC<DepartmentNodeProps> = ({ data }) => {
                 ({data.personnel?.length || data.totalPersonnel})
               </span>
             </DialogTitle>
-            <DialogDescription className="text-xs text-slate-600 dark:text-slate-300">
+            <DialogDescription className="text-xs text-slate-900 dark:text-slate-300">
               {isFr
                 ? `Liste complète des membres rattachés (${data.personnel?.length || data.totalPersonnel})`
                 : `القائمة الكاملة للموظفين المسجلين بهذه المصلحة (${data.personnel?.length || data.totalPersonnel})`}
@@ -219,14 +219,14 @@ const DepartmentNode: React.FC<DepartmentNodeProps> = ({ data }) => {
           </DialogHeader>
 
           <div className="relative mt-1">
-            <Search className="w-4 h-4 text-slate-500 dark:text-slate-400 absolute start-3 top-3" />
+            <Search className="w-4 h-4 text-slate-800 dark:text-slate-400 absolute start-3 top-3" />
             <Input
               value={modalSearch}
               onChange={(e) => setModalSearch(e.target.value)}
               placeholder={
                 isFr ? 'Rechercher par nom ou poste...' : 'ابحث بالاسم أو الخطة...'
               }
-              className="h-10 ps-9 border-slate-300 dark:border-slate-700 text-sm"
+              className="h-10 ps-9 border-slate-300 dark:border-slate-700 text-sm text-slate-900 dark:text-slate-100 placeholder:text-slate-600 dark:placeholder:text-slate-400"
             />
           </div>
 
