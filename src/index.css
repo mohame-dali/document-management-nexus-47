@@ -703,3 +703,9 @@ html[lang="ar"] [class*="tracking-"] {
   }
 }
 
+
+/* Global subtle vertical column dividers for all data tables */
+table th:not(:last-child),
+table td:not(:last-child) {
+  border-inline-end: 1px solid hsl(var(--border));
+}
