@@ -170,17 +170,17 @@ const InstallationGuidePage: React.FC = () => {
   const progressPercent = Math.round((completedCount / totalSteps) * 100);
 
   return (
-    <div className="p-6 max-w-5xl mx-auto space-y-6 text-start" dir="rtl">
+    <div className="p-6 max-w-5xl mx-auto space-y-6 text-right" dir="rtl">
       {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-border">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-[#e2e8f0]">
         <div>
           <div className="flex items-center gap-2">
-            <div className="p-2 bg-primary/10 text-primary rounded-lg">
+            <div className="p-2 bg-[#2c5282]/10 text-[#2c5282] rounded-lg">
               <BookOpen className="w-6 h-6" />
             </div>
-            <h1 className="text-2xl font-bold text-foreground">دليل الإعداد والتثبيت</h1>
+            <h1 className="text-2xl font-bold text-[#1a202c]">دليل الإعداد والتثبيت</h1>
           </div>
-          <p className="text-sm text-slate-700 mt-1 ms-10">
+          <p className="text-sm text-slate-700 dark:text-slate-300 mt-1 mr-10">
             دليل إرشادي تفصيلي خطوة بخطوة لتهيئة وتشغيل النظام بعد معالج الإعداد الأولي
           </p>
         </div>
@@ -191,10 +191,10 @@ const InstallationGuidePage: React.FC = () => {
               variant="outline"
               size="sm"
               onClick={handleReset}
-              className="text-slate-700 hover:text-primary text-xs h-9 border-border"
+              className="text-slate-700 dark:text-slate-300 hover:text-[#2c5282] text-xs h-9 border-[#cbd5e1]"
               title="إعادة تعيين التقدم"
             >
-              <RotateCcw className="w-3.5 h-3.5 me-1.5" />
+              <RotateCcw className="w-3.5 h-3.5 ml-1.5" />
               إعادة تعيين
             </Button>
           )}
@@ -202,37 +202,37 @@ const InstallationGuidePage: React.FC = () => {
             variant="outline"
             size="sm"
             onClick={() => navigate(-1)}
-            className="text-slate-700 hover:bg-slate-50 text-xs h-9 border-border"
+            className="text-slate-700 dark:text-slate-300 hover:bg-[#f7fafc] text-xs h-9 border-[#cbd5e1]"
           >
-            <ArrowLeft className="w-3.5 h-3.5 me-1.5" />
+            <ArrowLeft className="w-3.5 h-3.5 ml-1.5" />
             الرجوع
           </Button>
         </div>
       </div>
 
       {/* Progress Bar Card */}
-      <Card className="border-border shadow-sm bg-white">
+      <Card className="border-[#cbd5e1] shadow-sm bg-white">
         <CardContent className="p-5 space-y-3">
           <div className="flex items-center justify-between text-sm">
-            <span className="font-bold text-foreground flex items-center gap-2">
+            <span className="font-bold text-[#1a202c] flex items-center gap-2">
               <span>نسبة الإنجاز :</span>
-              <span className="text-primary">{completedCount} من {totalSteps} خطوات مكتملة</span>
+              <span className="text-[#2c5282]">{completedCount} من {totalSteps} خطوات مكتملة</span>
             </span>
             <Badge 
               variant="secondary"
               className={`font-mono text-xs px-2.5 py-0.5 ${
                 progressPercent === 100 
                   ? 'bg-emerald-100 text-emerald-900 border border-emerald-300' 
-                  : 'bg-secondary text-primary'
+                  : 'bg-[#edf2f7] text-[#2c5282]'
               }`}
             >
               {progressPercent}%
             </Badge>
           </div>
 
-          <div className="w-full bg-secondary rounded-full h-3 overflow-hidden">
+          <div className="w-full bg-[#edf2f7] rounded-full h-3 overflow-hidden">
             <div 
-              className="bg-primary h-full rounded-full transition-all duration-300"
+              className="bg-[#2c5282] h-full rounded-full transition-all duration-300"
               style={{ width: `${progressPercent}%` }}
             />
           </div>
@@ -257,8 +257,8 @@ const InstallationGuidePage: React.FC = () => {
               key={step.id}
               className={`transition-all duration-200 border ${
                 isCompleted
-                  ? 'bg-slate-50 border-border'
-                  : 'bg-white border-border shadow-sm hover:border-primary/40'
+                  ? 'bg-[#f7fafc] border-[#cbd5e1]'
+                  : 'bg-white border-[#e2e8f0] shadow-sm hover:border-[#2c5282]/40'
               }`}
             >
               <CardHeader className="p-5 pb-3">
@@ -267,20 +267,20 @@ const InstallationGuidePage: React.FC = () => {
                     <button
                       type="button"
                       onClick={() => toggleStep(step.id)}
-                      className="mt-0.5 sm:mt-0 transition-transform active:scale-95 text-primary hover:text-primary-dark"
+                      className="mt-0.5 sm:mt-0 transition-transform active:scale-95 text-[#2c5282] hover:text-[#1a365d]"
                       title={isCompleted ? 'إلغاء التحديد' : 'تحديد كـ مكتمل'}
                     >
                       {isCompleted ? (
                         <CheckCircle2 className="w-6 h-6 text-emerald-600 fill-emerald-100" />
                       ) : (
-                        <Circle className="w-6 h-6 text-slate-700 hover:text-primary" />
+                        <Circle className="w-6 h-6 text-slate-700 dark:text-slate-300 hover:text-[#2c5282]" />
                       )}
                     </button>
                     <div>
-                      <CardTitle className="text-base font-bold text-foreground">
+                      <CardTitle className="text-base font-bold text-[#1a202c]">
                         {step.title}
                       </CardTitle>
-                      <CardDescription className="text-xs text-slate-700 mt-1 leading-relaxed">
+                      <CardDescription className="text-xs text-slate-700 dark:text-slate-300 mt-1 leading-relaxed">
                         {step.description}
                       </CardDescription>
                     </div>
@@ -289,7 +289,7 @@ const InstallationGuidePage: React.FC = () => {
                   <div className="flex items-center gap-2 shrink-0 self-end sm:self-auto">
                     {isStep1 && isSetupDone && (
                       <Badge className="bg-emerald-100 text-emerald-900 border border-emerald-300 text-xs py-0.5">
-                        <CheckCircle2 className="w-3.5 h-3.5 me-1 text-emerald-700" />
+                        <CheckCircle2 className="w-3.5 h-3.5 ml-1 text-emerald-700" />
                         معالج الإعداد مكتمل
                       </Badge>
                     )}
@@ -308,7 +308,7 @@ const InstallationGuidePage: React.FC = () => {
               </CardHeader>
 
               <CardContent className="p-5 pt-0">
-                <div className="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-border">
+                <div className="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-[#edf2f7]">
                   {/* Action Buttons */}
                   <div className="flex flex-wrap items-center gap-2">
                     {step.actions.map((act, idx) => {
@@ -321,13 +321,13 @@ const InstallationGuidePage: React.FC = () => {
                           onClick={() => navigate(act.path)}
                           className={
                             act.variant === 'outline'
-                              ? 'border-border text-primary hover:bg-slate-50 h-8 text-xs'
-                              : 'bg-primary hover:bg-primary-dark text-white h-8 text-xs'
+                              ? 'border-[#cbd5e1] text-[#2c5282] hover:bg-[#f7fafc] h-8 text-xs'
+                              : 'bg-[#2c5282] hover:bg-[#2a4365] text-white h-8 text-xs'
                           }
                         >
-                          {IconComp && <IconComp className="w-3.5 h-3.5 me-1.5" />}
+                          {IconComp && <IconComp className="w-3.5 h-3.5 ml-1.5" />}
                           {act.label}
-                          <ExternalLink className="w-3 h-3 ms-1.5 opacity-70" />
+                          <ExternalLink className="w-3 h-3 mr-1.5 opacity-70" />
                         </Button>
                       );
                     })}
@@ -338,7 +338,7 @@ const InstallationGuidePage: React.FC = () => {
                     variant="ghost"
                     size="sm"
                     onClick={() => toggleStep(step.id)}
-                    className="text-xs text-slate-700 hover:text-primary hover:bg-secondary h-8"
+                    className="text-xs text-slate-700 dark:text-slate-300 hover:text-[#2c5282] hover:bg-[#edf2f7] h-8"
                   >
                     {isCompleted ? 'إلغاء التحديد كـ مكتمل' : 'وضع علامة مكتمل'}
                   </Button>

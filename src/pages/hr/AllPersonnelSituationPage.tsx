@@ -497,15 +497,15 @@ export const AllPersonnelSituationPage: React.FC = () => {
   return (
     <div className="space-y-3.5 pb-6 text-start" dir={dir}>
       {/* 1. Compact View Switcher + Secondary Settings / Export / Refresh */}
-      <div className="bg-white border border-slate-300 rounded-lg px-3 py-2 flex flex-wrap items-center justify-between gap-2 shadow-xs print:hidden">
+      <div className="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-lg px-3 py-2 flex flex-wrap items-center justify-between gap-2 shadow-xs print:hidden">
         <div className="flex flex-wrap items-center gap-1">
           <button
             type="button"
             onClick={() => setViewMode('day')}
             className={`h-9 px-4 text-xs font-bold rounded-lg transition-colors inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 ${
               viewMode === 'day'
-                ? 'bg-primary text-white shadow-xs'
-                : 'text-slate-600 hover:bg-slate-100'
+                ? 'bg-[#2c5282] dark:bg-sky-700 text-white shadow-xs'
+                : 'text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800'
             }`}
           >
             <Calendar className="h-3.5 w-3.5" />
@@ -517,8 +517,8 @@ export const AllPersonnelSituationPage: React.FC = () => {
             onClick={() => setViewMode('week')}
             className={`h-9 px-4 text-xs font-bold rounded-lg transition-colors inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 ${
               viewMode === 'week'
-                ? 'bg-primary text-white shadow-xs'
-                : 'text-slate-600 hover:bg-slate-100'
+                ? 'bg-[#2c5282] dark:bg-sky-700 text-white shadow-xs'
+                : 'text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800'
             }`}
           >
             <CalendarDays className="h-3.5 w-3.5" />
@@ -530,8 +530,8 @@ export const AllPersonnelSituationPage: React.FC = () => {
             onClick={() => setViewMode('month')}
             className={`h-9 px-4 text-xs font-bold rounded-lg transition-colors inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 ${
               viewMode === 'month'
-                ? 'bg-primary text-white shadow-xs'
-                : 'text-slate-600 hover:bg-slate-100'
+                ? 'bg-[#2c5282] dark:bg-sky-700 text-white shadow-xs'
+                : 'text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800'
             }`}
           >
             <CalendarRange className="h-3.5 w-3.5" />
@@ -543,8 +543,8 @@ export const AllPersonnelSituationPage: React.FC = () => {
             onClick={() => setViewMode('year')}
             className={`h-9 px-4 text-xs font-bold rounded-lg transition-colors inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 ${
               viewMode === 'year'
-                ? 'bg-primary text-white shadow-xs'
-                : 'text-slate-600 hover:bg-slate-100'
+                ? 'bg-[#2c5282] dark:bg-sky-700 text-white shadow-xs'
+                : 'text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800'
             }`}
           >
             <CalendarCheck className="h-3.5 w-3.5" />
@@ -558,11 +558,11 @@ export const AllPersonnelSituationPage: React.FC = () => {
               asChild
               variant="outline"
               size="sm"
-              className="h-9 px-3 border-slate-300 text-slate-700 hover:bg-slate-50 inline-flex items-center gap-1.5 text-xs font-medium rounded-lg whitespace-nowrap shrink-0"
+              className="h-9 px-3 border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 inline-flex items-center gap-1.5 text-xs font-medium rounded-lg whitespace-nowrap shrink-0"
             >
               <Link to="/dashboard/hr/leave-reasons">
-                <SlidersHorizontal className="h-3.5 w-3.5 text-purple-600" />
-                <span>{isRTL ? 'أنواع الغياب' :"Types d'absence"}</span>
+                <SlidersHorizontal className="h-3.5 w-3.5 text-purple-600 dark:text-purple-400" />
+                <span>{isRTL ? 'أنواع الغياب' : "Types d'absence"}</span>
               </Link>
             </Button>
           )}
@@ -572,7 +572,7 @@ export const AllPersonnelSituationPage: React.FC = () => {
             size="sm"
             onClick={handleExport}
             disabled={isExporting}
-            className="h-9 px-3 border-slate-300 text-primary hover:bg-slate-50 inline-flex items-center gap-1.5 text-xs font-medium rounded-lg whitespace-nowrap shrink-0"
+            className="h-9 px-3 border-slate-300 dark:border-slate-700 text-[#2c5282] dark:text-sky-300 hover:bg-slate-50 dark:hover:bg-slate-800 inline-flex items-center gap-1.5 text-xs font-medium rounded-lg whitespace-nowrap shrink-0"
           >
             {isExporting ? (
               <Loader2 className="h-3.5 w-3.5 animate-spin" />
@@ -594,7 +594,7 @@ export const AllPersonnelSituationPage: React.FC = () => {
             variant="outline"
             size="sm"
             onClick={handleRefresh}
-            className="h-9 px-3 border-slate-300 text-slate-700 hover:bg-slate-50 inline-flex items-center gap-1.5 text-xs font-medium rounded-lg whitespace-nowrap shrink-0"
+            className="h-9 px-3 border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 inline-flex items-center gap-1.5 text-xs font-medium rounded-lg whitespace-nowrap shrink-0"
             title={isRTL ? 'تحديث البيانات' : 'Actualiser'}
           >
             <RefreshCw className="h-3.5 w-3.5" />
@@ -685,19 +685,19 @@ export const AllPersonnelSituationPage: React.FC = () => {
               onSearchChange={setSearchQuery}
             />
             {monthTotalPages > 1 && (
-              <div className="bg-white border border-slate-300 rounded-lg px-4 py-3 flex flex-col sm:flex-row items-center justify-between gap-3 shadow-xs">
-                <div className="text-xs text-slate-700 tabular-nums">
+              <div className="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-lg px-4 py-3 flex flex-col sm:flex-row items-center justify-between gap-3 shadow-xs">
+                <div className="text-xs text-slate-700 dark:text-slate-300 tabular-nums">
                   {isRTL ? (
                     <>
-                      المجموع: <strong className="text-slate-900">{monthTotal}</strong> موظف — صفحة{' '}
-                      <strong className="text-slate-900">{reportPage}</strong> من{' '}
-                      <strong className="text-slate-900">{monthTotalPages}</strong>
+                      المجموع: <strong className="text-slate-900 dark:text-slate-100">{monthTotal}</strong> موظف — صفحة{' '}
+                      <strong className="text-slate-900 dark:text-slate-100">{reportPage}</strong> من{' '}
+                      <strong className="text-slate-900 dark:text-slate-100">{monthTotalPages}</strong>
                     </>
                   ) : (
                     <>
-                      Total : <strong className="text-slate-900">{monthTotal}</strong> — Page{' '}
-                      <strong className="text-slate-900">{reportPage}</strong> /{' '}
-                      <strong className="text-slate-900">{monthTotalPages}</strong>
+                      Total : <strong className="text-slate-900 dark:text-slate-100">{monthTotal}</strong> — Page{' '}
+                      <strong className="text-slate-900 dark:text-slate-100">{reportPage}</strong> /{' '}
+                      <strong className="text-slate-900 dark:text-slate-100">{monthTotalPages}</strong>
                     </>
                   )}
                 </div>
@@ -708,7 +708,7 @@ export const AllPersonnelSituationPage: React.FC = () => {
                     size="sm"
                     onClick={() => setReportPage((p) => Math.max(1, p - 1))}
                     disabled={reportPage <= 1 || isLoadingMonth}
-                    className="h-9 px-3 border-slate-200 rounded-lg gap-1"
+                    className="h-9 px-3 border-slate-200 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800 rounded-lg gap-1"
                   >
                     <PrevIcon className="w-4 h-4" />
                     <span>{isRTL ? 'السابق' : 'Précédent'}</span>
@@ -719,7 +719,7 @@ export const AllPersonnelSituationPage: React.FC = () => {
                     size="sm"
                     onClick={() => setReportPage((p) => Math.min(monthTotalPages, p + 1))}
                     disabled={reportPage >= monthTotalPages || isLoadingMonth}
-                    className="h-9 px-3 border-slate-200 rounded-lg gap-1"
+                    className="h-9 px-3 border-slate-200 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800 rounded-lg gap-1"
                   >
                     <span>{isRTL ? 'التالي' : 'Suivant'}</span>
                     <NextIcon className="w-4 h-4" />
@@ -757,19 +757,19 @@ export const AllPersonnelSituationPage: React.FC = () => {
               onSearchChange={setSearchQuery}
             />
             {yearTotalPages > 1 && (
-              <div className="bg-white border border-slate-300 rounded-lg px-4 py-3 flex flex-col sm:flex-row items-center justify-between gap-3 shadow-xs">
-                <div className="text-xs text-slate-700 tabular-nums">
+              <div className="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-lg px-4 py-3 flex flex-col sm:flex-row items-center justify-between gap-3 shadow-xs">
+                <div className="text-xs text-slate-700 dark:text-slate-300 tabular-nums">
                   {isRTL ? (
                     <>
-                      المجموع: <strong className="text-slate-900">{yearTotal}</strong> موظف — صفحة{' '}
-                      <strong className="text-slate-900">{reportPage}</strong> من{' '}
-                      <strong className="text-slate-900">{yearTotalPages}</strong>
+                      المجموع: <strong className="text-slate-900 dark:text-slate-100">{yearTotal}</strong> موظف — صفحة{' '}
+                      <strong className="text-slate-900 dark:text-slate-100">{reportPage}</strong> من{' '}
+                      <strong className="text-slate-900 dark:text-slate-100">{yearTotalPages}</strong>
                     </>
                   ) : (
                     <>
-                      Total : <strong className="text-slate-900">{yearTotal}</strong> — Page{' '}
-                      <strong className="text-slate-900">{reportPage}</strong> /{' '}
-                      <strong className="text-slate-900">{yearTotalPages}</strong>
+                      Total : <strong className="text-slate-900 dark:text-slate-100">{yearTotal}</strong> — Page{' '}
+                      <strong className="text-slate-900 dark:text-slate-100">{reportPage}</strong> /{' '}
+                      <strong className="text-slate-900 dark:text-slate-100">{yearTotalPages}</strong>
                     </>
                   )}
                 </div>
@@ -780,7 +780,7 @@ export const AllPersonnelSituationPage: React.FC = () => {
                     size="sm"
                     onClick={() => setReportPage((p) => Math.max(1, p - 1))}
                     disabled={reportPage <= 1 || isLoadingYear}
-                    className="h-9 px-3 border-slate-200 rounded-lg gap-1"
+                    className="h-9 px-3 border-slate-200 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800 rounded-lg gap-1"
                   >
                     <PrevIcon className="w-4 h-4" />
                     <span>{isRTL ? 'السابق' : 'Précédent'}</span>
@@ -791,7 +791,7 @@ export const AllPersonnelSituationPage: React.FC = () => {
                     size="sm"
                     onClick={() => setReportPage((p) => Math.min(yearTotalPages, p + 1))}
                     disabled={reportPage >= yearTotalPages || isLoadingYear}
-                    className="h-9 px-3 border-slate-200 rounded-lg gap-1"
+                    className="h-9 px-3 border-slate-200 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800 rounded-lg gap-1"
                   >
                     <span>{isRTL ? 'التالي' : 'Suivant'}</span>
                     <NextIcon className="w-4 h-4" />

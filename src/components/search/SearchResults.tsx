@@ -77,10 +77,10 @@ const SearchResults: React.FC<SearchResultsProps> = ({
   if (isLoading) {
     return (
       <div
-        className="bg-white border border-slate-300 rounded-xl shadow-xs overflow-hidden"
+        className="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-xl shadow-xs overflow-hidden"
         dir={dir}
       >
-        <div className="p-5 sm:p-6 border-b border-slate-300 flex items-center justify-between gap-4">
+        <div className="p-5 sm:p-6 border-b border-slate-200/80 dark:border-slate-800 flex items-center justify-between gap-4">
           <div className="flex items-center gap-3">
             <Skeleton className="w-10 h-10 rounded-lg shrink-0" />
             <div className="space-y-2">
@@ -100,7 +100,7 @@ const SearchResults: React.FC<SearchResultsProps> = ({
     return (
       <EmptyState
         dir={dir}
-        icon={<Search className="h-6 w-6 text-primary" />}
+        icon={<Search className="h-6 w-6 text-[#2c5282] dark:text-sky-400" />}
         title={isFr ? 'Prêt pour la recherche avancée' : 'جاهز للبحث المتقدم'}
         description={
           isFr
@@ -117,7 +117,7 @@ const SearchResults: React.FC<SearchResultsProps> = ({
     return (
       <EmptyState
         dir={dir}
-        icon={<Search className="h-6 w-6 text-amber-600" />}
+        icon={<Search className="h-6 w-6 text-amber-600 dark:text-amber-300" />}
         title={isFr ? 'Aucun résultat trouvé' : 'لم يتم العثور على أي نتائج'}
         description={
           isFr
@@ -130,37 +130,37 @@ const SearchResults: React.FC<SearchResultsProps> = ({
   }
 
   return (
-    <div className="bg-white border border-slate-300 rounded-xl shadow-xs p-6 sm:p-8 space-y-6" dir={dir}>
+    <div className="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-xl shadow-xs p-6 sm:p-8 space-y-6" dir={dir}>
       {/* Header & Controls */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pb-4 border-b border-slate-300">
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pb-4 border-b border-slate-200/80 dark:border-slate-800">
         <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-lg bg-primary text-white flex items-center justify-center flex-shrink-0">
+          <div className="w-10 h-10 rounded-lg bg-[#2c5282] text-white flex items-center justify-center flex-shrink-0">
             <FileCheck className="h-5 w-5" />
           </div>
           <div>
-            <h2 className="text-xl sm:text-2xl font-bold text-foreground leading-normal flex items-center gap-2">
+            <h2 className="text-xl sm:text-2xl font-bold text-[#1a202c] dark:text-slate-100 leading-normal flex items-center gap-2">
               {isFr ? 'Résultats de recherche' : 'نتائج البحث'}
             </h2>
-            <p className="text-base text-slate-700 leading-relaxed mt-0.5">
+            <p className="text-base text-slate-700 dark:text-slate-300 leading-relaxed mt-0.5">
               {isFr ? 'Documents correspondants aux critères saisis' : 'تم العثور على وثائق مطابقة وفقاً للمعايير المدخلة'}
             </p>
           </div>
         </div>
 
         <div className="flex items-center gap-3">
-          <span className="inline-flex items-center px-3.5 py-1 rounded-full text-sm font-semibold bg-gold/90 text-warning-text border border-gold tabular-nums">
+          <span className="inline-flex items-center px-3.5 py-1 rounded-full text-sm font-semibold bg-[#FFCB56]/90 dark:bg-amber-950/60 text-[#78350f] dark:text-amber-300 border border-[#FFD758] dark:border-amber-800/70 tabular-nums">
             {totalCount || combinedResultsCount} {isFr ? 'document(s)' : 'وثيقة متطابقة'}
           </span>
 
           {/* View mode toggle */}
-          <div className="inline-flex items-center border border-slate-300 rounded-lg overflow-hidden bg-white">
+          <div className="inline-flex items-center border border-slate-300 dark:border-slate-700 rounded-lg overflow-hidden bg-white dark:bg-slate-900">
             <button
               type="button"
               onClick={() => setViewMode('table')}
               className={`h-9 px-3 text-base flex items-center gap-1.5 transition-colors duration-150 ${
                 viewMode === 'table'
-                  ? 'bg-primary text-white'
-                  : 'text-slate-700 hover:bg-slate-50'
+                  ? 'bg-[#2c5282] text-white'
+                  : 'text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800'
               }`}
               title={isFr ? 'Vue tableau' : 'عرض كجدول'}
             >
@@ -170,10 +170,10 @@ const SearchResults: React.FC<SearchResultsProps> = ({
             <button
               type="button"
               onClick={() => setViewMode('grid')}
-              className={`h-9 px-3 text-base flex items-center gap-1.5 border-s border-slate-300 transition-colors duration-150 ${
+              className={`h-9 px-3 text-base flex items-center gap-1.5 border-s border-slate-300 dark:border-slate-700 transition-colors duration-150 ${
                 viewMode === 'grid'
-                  ? 'bg-primary text-white'
-                  : 'text-slate-700 hover:bg-slate-50'
+                  ? 'bg-[#2c5282] text-white'
+                  : 'text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800'
               }`}
               title={isFr ? 'Vue cartes' : 'عرض كبطاقات'}
             >
@@ -187,11 +187,10 @@ const SearchResults: React.FC<SearchResultsProps> = ({
       {/* Main Results Display */}
       {viewMode === 'table' ? (
         /* TABULAR VIEW - Professional AdminLTE Data Table */
-        <div className="rounded-xl border border-slate-300 bg-white overflow-hidden shadow-xs">
-          <div className="overflow-x-auto">
-            <table className="w-full text-start border-collapse text-base">
+        <div className="overflow-x-auto border border-slate-200/80 dark:border-slate-800 rounded-lg">
+          <table className="w-full text-start border-collapse text-base">
             <thead>
-              <tr className="bg-slate-100 border-b border-slate-300 text-foreground">
+              <tr className="bg-slate-50/90 dark:bg-slate-800/60 border-b border-slate-200/80 dark:border-slate-800 text-[#1a202c] dark:text-slate-200">
                 <th className="py-3.5 px-4 font-semibold text-sm">{isFr ? 'Type' : 'النوع'}</th>
                 <th className="py-3.5 px-4 font-semibold text-sm">{isFr ? 'N° / Année' : 'الرقم / السنة'}</th>
                 <th className="py-3.5 px-4 font-semibold text-sm">{isFr ? 'Objet' : 'الموضوع'}</th>
@@ -200,7 +199,7 @@ const SearchResults: React.FC<SearchResultsProps> = ({
                 <th className="py-3.5 px-4 font-semibold text-sm text-center">{isFr ? 'Actions' : 'الإجراءات'}</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-300 bg-white">
+            <tbody className="divide-y divide-slate-200/70 dark:divide-slate-800 bg-white dark:bg-slate-900">
               {/* Incoming Rows */}
               {incoming.map((doc, idx) => {
                 const isLast = idx === incoming.length - 1 && outgoing.length === 0;
@@ -208,29 +207,29 @@ const SearchResults: React.FC<SearchResultsProps> = ({
                   <tr 
                     key={`in-${doc._id}`}
                     ref={isLast ? lastElementRef : null}
-                    className="hover:bg-slate-100 transition-colors duration-150"
+                    className="hover:bg-slate-50/90 dark:hover:bg-slate-800/60 transition-colors duration-150"
                   >
                     <td className="py-3.5 px-4 whitespace-nowrap">
-                      <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-blue-50 text-primary border border-blue-200">
+                      <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-blue-50 dark:bg-sky-950/60 text-[#2c5282] dark:text-sky-300 border border-blue-200 dark:border-sky-800/70">
                         <FileInput className="h-3 w-3" />
                         واردة
                       </span>
                     </td>
-                    <td className="py-3.5 px-4 font-bold text-foreground whitespace-nowrap tabular-nums">
+                    <td className="py-3.5 px-4 font-bold text-[#1a202c] dark:text-slate-100 whitespace-nowrap tabular-nums">
                       #{doc.serialNumber} / {doc.year}
                     </td>
-                    <td className="py-3.5 px-4 text-slate-700 font-medium leading-relaxed max-w-xs md:max-w-md">
+                    <td className="py-3.5 px-4 text-[#2d3748] dark:text-slate-200 font-medium leading-relaxed max-w-xs md:max-w-md">
                       <div className="line-clamp-2">{doc.subject}</div>
                       {doc.typeDocument && (
-                        <span className="text-xs text-slate-700 block mt-0.5">
+                        <span className="text-xs text-slate-700 dark:text-slate-300 block mt-0.5">
                           {doc.typeDocument}
                         </span>
                       )}
                     </td>
-                    <td className="py-3.5 px-4 text-slate-700 whitespace-nowrap">
+                    <td className="py-3.5 px-4 text-slate-700 dark:text-slate-300 whitespace-nowrap">
                       {doc.source || '-'}
                     </td>
-                    <td className="py-3.5 px-4 text-slate-700 whitespace-nowrap tabular-nums">
+                    <td className="py-3.5 px-4 text-slate-700 dark:text-slate-300 whitespace-nowrap tabular-nums">
                       <bdi dir="ltr">{formatDate(doc.arrivalDate)}</bdi>
                     </td>
                     <td className="py-3.5 px-4 whitespace-nowrap text-center">
@@ -240,7 +239,7 @@ const SearchResults: React.FC<SearchResultsProps> = ({
                           variant="outline"
                           size="default"
                           onClick={() => handleOpenPreview(doc, 'incoming')}
-                          className="h-11 px-3 text-sm font-semibold border-gold bg-amber-50 text-warning-text hover:bg-gold rounded-lg transition-colors duration-150 flex items-center gap-1.5"
+                          className="h-11 px-3 text-sm font-semibold border-[#FFCB56] dark:border-amber-700/70 bg-amber-50 dark:bg-amber-950/50 text-[#78350f] dark:text-amber-300 hover:bg-[#FFCB56] dark:hover:bg-amber-900/70 rounded-lg transition-colors duration-150 flex items-center gap-1.5"
                         >
                           <Eye className="h-4 w-4" />
                           <span>معاينة</span>
@@ -249,7 +248,7 @@ const SearchResults: React.FC<SearchResultsProps> = ({
                           type="button"
                           size="default"
                           onClick={() => navigate(`/dashboard/incoming-documents/${doc._id}`)}
-                          className="h-11 px-3 text-sm font-semibold bg-primary hover:bg-primary-dark text-white rounded-lg transition-colors duration-150 flex items-center gap-1.5"
+                          className="h-11 px-3 text-sm font-semibold bg-[#2c5282] hover:bg-[#234269] text-white rounded-lg transition-colors duration-150 flex items-center gap-1.5"
                         >
                           <ExternalLink className="h-4 w-4" />
                           <span>فتح</span>
@@ -268,29 +267,29 @@ const SearchResults: React.FC<SearchResultsProps> = ({
                   <tr 
                     key={`out-${doc._id}`}
                     ref={isLast ? lastElementRef : null}
-                    className="hover:bg-slate-100 transition-colors duration-150"
+                    className="hover:bg-slate-50/90 dark:hover:bg-slate-800/60 transition-colors duration-150"
                   >
                     <td className="py-3.5 px-4 whitespace-nowrap">
-                      <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
+                      <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800/70">
                         <FileOutput className="h-3 w-3" />
                         صادرة
                       </span>
                     </td>
-                    <td className="py-3.5 px-4 font-bold text-foreground whitespace-nowrap tabular-nums">
+                    <td className="py-3.5 px-4 font-bold text-[#1a202c] dark:text-slate-100 whitespace-nowrap tabular-nums">
                       #{doc.serialNumber} / {doc.year}
                     </td>
-                    <td className="py-3.5 px-4 text-slate-700 font-medium leading-relaxed max-w-xs md:max-w-md">
+                    <td className="py-3.5 px-4 text-[#2d3748] dark:text-slate-200 font-medium leading-relaxed max-w-xs md:max-w-md">
                       <div className="line-clamp-2">{doc.subject}</div>
                       {doc.typeDocument && (
-                        <span className="text-xs text-slate-700 block mt-0.5">
+                        <span className="text-xs text-slate-700 dark:text-slate-300 block mt-0.5">
                           {doc.typeDocument}
                         </span>
                       )}
                     </td>
-                    <td className="py-3.5 px-4 text-slate-700 whitespace-nowrap">
+                    <td className="py-3.5 px-4 text-slate-700 dark:text-slate-300 whitespace-nowrap">
                       {sourceName || '-'}
                     </td>
-                    <td className="py-3.5 px-4 text-slate-700 whitespace-nowrap tabular-nums">
+                    <td className="py-3.5 px-4 text-slate-700 dark:text-slate-300 whitespace-nowrap tabular-nums">
                       <bdi dir="ltr">{formatDate(doc.issueDate)}</bdi>
                     </td>
                     <td className="py-3.5 px-4 whitespace-nowrap text-center">
@@ -300,7 +299,7 @@ const SearchResults: React.FC<SearchResultsProps> = ({
                           variant="outline"
                           size="default"
                           onClick={() => handleOpenPreview(doc, 'outgoing')}
-                          className="h-11 px-3 text-sm font-semibold border-gold bg-amber-50 text-warning-text hover:bg-gold rounded-lg transition-colors duration-150 flex items-center gap-1.5"
+                          className="h-11 px-3 text-sm font-semibold border-[#FFCB56] dark:border-amber-700/70 bg-amber-50 dark:bg-amber-950/50 text-[#78350f] dark:text-amber-300 hover:bg-[#FFCB56] dark:hover:bg-amber-900/70 rounded-lg transition-colors duration-150 flex items-center gap-1.5"
                         >
                           <Eye className="h-4 w-4" />
                           <span>معاينة</span>
@@ -309,7 +308,7 @@ const SearchResults: React.FC<SearchResultsProps> = ({
                           type="button"
                           size="default"
                           onClick={() => navigate(`/dashboard/outgoing-documents/${doc._id}`)}
-                          className="h-11 px-3 text-sm font-semibold bg-primary hover:bg-primary-dark text-white rounded-lg transition-colors duration-150 flex items-center gap-1.5"
+                          className="h-11 px-3 text-sm font-semibold bg-[#2c5282] hover:bg-[#234269] text-white rounded-lg transition-colors duration-150 flex items-center gap-1.5"
                         >
                           <ExternalLink className="h-4 w-4" />
                           <span>فتح</span>
@@ -321,7 +320,6 @@ const SearchResults: React.FC<SearchResultsProps> = ({
               })}
             </tbody>
           </table>
-          </div>
         </div>
       ) : (
         /* CARD / GRID VIEW */
@@ -333,60 +331,60 @@ const SearchResults: React.FC<SearchResultsProps> = ({
               <div
                 key={`in-${doc._id}`}
                 ref={isLast ? lastElementRef : null}
-                className="bg-white border border-slate-300 rounded-lg p-5 space-y-4 shadow-sm hover:border-slate-300 transition-colors duration-150"
+                className="bg-white dark:bg-slate-900/90 border border-slate-200/80 dark:border-slate-800 rounded-lg p-5 space-y-4 shadow-sm hover:border-slate-300 dark:hover:border-slate-700 transition-colors duration-150"
               >
                 <div className="flex items-start justify-between gap-3">
                   <div className="flex items-center gap-2 flex-wrap">
-                    <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-blue-50 text-primary border border-blue-200">
+                    <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-blue-50 dark:bg-sky-950/60 text-[#2c5282] dark:text-sky-300 border border-blue-200 dark:border-sky-800/70">
                       <FileInput className="h-3 w-3" />
                       واردة
                     </span>
-                    <span className="font-bold text-base text-foreground tabular-nums">
+                    <span className="font-bold text-base text-[#1a202c] dark:text-slate-100 tabular-nums">
                       #{doc.serialNumber} / {doc.year}
                     </span>
                     {doc.typeDocument && (
-                      <span className="text-xs px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-700 border border-slate-200">
+                      <span className="text-xs px-2.5 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700">
                         {doc.typeDocument}
                       </span>
                     )}
                   </div>
                 </div>
 
-                <h3 className="text-lg font-bold text-foreground leading-relaxed line-clamp-2">
+                <h3 className="text-lg font-bold text-[#1a202c] dark:text-slate-100 leading-relaxed line-clamp-2">
                   {doc.subject}
                 </h3>
 
-                <div className="grid grid-cols-2 gap-2 text-sm text-slate-700 pt-2 border-t border-slate-100">
+                <div className="grid grid-cols-2 gap-2 text-sm text-slate-700 dark:text-slate-300 pt-2 border-t border-slate-100 dark:border-slate-800">
                   <div className="flex items-center gap-1.5 truncate tabular-nums">
-                    <Calendar className="h-4 w-4 text-primary" />
+                    <Calendar className="h-4 w-4 text-[#2c5282] dark:text-sky-400" />
                     <bdi dir="ltr">{formatDate(doc.arrivalDate)}</bdi>
                   </div>
                   {doc.source && (
                     <div className="flex items-center gap-1.5 truncate">
-                      <Building2 className="h-4 w-4 text-primary" />
+                      <Building2 className="h-4 w-4 text-[#2c5282] dark:text-sky-400" />
                       <span className="truncate">{doc.source}</span>
                     </div>
                   )}
                 </div>
 
-                <div className="flex items-center justify-end gap-2 pt-2 border-t border-slate-100">
+                <div className="flex items-center justify-end gap-2 pt-2 border-t border-slate-100 dark:border-slate-800">
                   <Button
                     type="button"
                     variant="outline"
                     size="sm"
                     onClick={() => handleOpenPreview(doc, 'incoming')}
-                    className="h-9 px-3 text-sm font-semibold border-gold bg-amber-50 text-warning-text hover:bg-gold rounded-lg transition-colors duration-150"
+                    className="h-9 px-3 text-sm font-semibold border-[#FFCB56] dark:border-amber-700/70 bg-amber-50 dark:bg-amber-950/50 text-[#78350f] dark:text-amber-300 hover:bg-[#FFCB56] dark:hover:bg-amber-900/70 rounded-lg transition-colors duration-150"
                   >
-                    <Eye className="h-4 w-4 me-1.5" />
+                    <Eye className="h-4 w-4 ml-1.5" />
                     معاينة سريعة
                   </Button>
                   <Button
                     type="button"
                     size="sm"
                     onClick={() => navigate(`/dashboard/incoming-documents/${doc._id}`)}
-                    className="h-9 px-4 text-sm font-semibold bg-primary hover:bg-primary-dark text-white rounded-lg transition-colors duration-150"
+                    className="h-9 px-4 text-sm font-semibold bg-[#2c5282] hover:bg-[#234269] text-white rounded-lg transition-colors duration-150"
                   >
-                    <ExternalLink className="h-4 w-4 me-1.5" />
+                    <ExternalLink className="h-4 w-4 ml-1.5" />
                     عرض الوثيقة
                   </Button>
                 </div>
@@ -402,60 +400,60 @@ const SearchResults: React.FC<SearchResultsProps> = ({
               <div
                 key={`out-${doc._id}`}
                 ref={isLast ? lastElementRef : null}
-                className="bg-white border border-slate-300 rounded-lg p-5 space-y-4 shadow-sm hover:border-slate-300 transition-colors duration-150"
+                className="bg-white dark:bg-slate-900/90 border border-slate-200/80 dark:border-slate-800 rounded-lg p-5 space-y-4 shadow-sm hover:border-slate-300 dark:hover:border-slate-700 transition-colors duration-150"
               >
                 <div className="flex items-start justify-between gap-3">
                   <div className="flex items-center gap-2 flex-wrap">
-                    <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
+                    <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800/70">
                       <FileOutput className="h-3 w-3" />
                       صادرة
                     </span>
-                    <span className="font-bold text-base text-foreground tabular-nums">
+                    <span className="font-bold text-base text-[#1a202c] dark:text-slate-100 tabular-nums">
                       #{doc.serialNumber} / {doc.year}
                     </span>
                     {doc.typeDocument && (
-                      <span className="text-xs px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-700 border border-slate-200">
+                      <span className="text-xs px-2.5 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700">
                         {doc.typeDocument}
                       </span>
                     )}
                   </div>
                 </div>
 
-                <h3 className="text-lg font-bold text-foreground leading-relaxed line-clamp-2">
+                <h3 className="text-lg font-bold text-[#1a202c] dark:text-slate-100 leading-relaxed line-clamp-2">
                   {doc.subject}
                 </h3>
 
-                <div className="grid grid-cols-2 gap-2 text-sm text-slate-700 pt-2 border-t border-slate-100">
+                <div className="grid grid-cols-2 gap-2 text-sm text-slate-700 dark:text-slate-300 pt-2 border-t border-slate-100 dark:border-slate-800">
                   <div className="flex items-center gap-1.5 truncate tabular-nums">
-                    <Calendar className="h-4 w-4 text-primary" />
+                    <Calendar className="h-4 w-4 text-[#2c5282] dark:text-sky-400" />
                     <bdi dir="ltr">{formatDate(doc.issueDate)}</bdi>
                   </div>
                   {sourceName && (
                     <div className="flex items-center gap-1.5 truncate">
-                      <Building2 className="h-4 w-4 text-primary" />
+                      <Building2 className="h-4 w-4 text-[#2c5282] dark:text-sky-400" />
                       <span className="truncate">{sourceName}</span>
                     </div>
                   )}
                 </div>
 
-                <div className="flex items-center justify-end gap-2 pt-2 border-t border-slate-100">
+                <div className="flex items-center justify-end gap-2 pt-2 border-t border-slate-100 dark:border-slate-800">
                   <Button
                     type="button"
                     variant="outline"
                     size="sm"
                     onClick={() => handleOpenPreview(doc, 'outgoing')}
-                    className="h-9 px-3 text-sm font-semibold border-gold bg-amber-50 text-warning-text hover:bg-gold rounded-lg transition-colors duration-150"
+                    className="h-9 px-3 text-sm font-semibold border-[#FFCB56] dark:border-amber-700/70 bg-amber-50 dark:bg-amber-950/50 text-[#78350f] dark:text-amber-300 hover:bg-[#FFCB56] dark:hover:bg-amber-900/70 rounded-lg transition-colors duration-150"
                   >
-                    <Eye className="h-4 w-4 me-1.5" />
+                    <Eye className="h-4 w-4 ml-1.5" />
                     معاينة سريعة
                   </Button>
                   <Button
                     type="button"
                     size="sm"
                     onClick={() => navigate(`/dashboard/outgoing-documents/${doc._id}`)}
-                    className="h-9 px-4 text-sm font-semibold bg-primary hover:bg-primary-dark text-white rounded-lg transition-colors duration-150"
+                    className="h-9 px-4 text-sm font-semibold bg-[#2c5282] hover:bg-[#234269] text-white rounded-lg transition-colors duration-150"
                   >
-                    <ExternalLink className="h-4 w-4 me-1.5" />
+                    <ExternalLink className="h-4 w-4 ml-1.5" />
                     عرض الوثيقة
                   </Button>
                 </div>
@@ -466,17 +464,17 @@ const SearchResults: React.FC<SearchResultsProps> = ({
       )}
 
       {/* Pagination & Load More Section */}
-      <div className="pt-4 border-t border-slate-300 flex flex-col sm:flex-row items-center justify-between gap-4">
-        <div className="text-base text-slate-700 tabular-nums">
+      <div className="pt-4 border-t border-slate-200/80 dark:border-slate-800 flex flex-col sm:flex-row items-center justify-between gap-4">
+        <div className="text-base text-slate-700 dark:text-slate-300 tabular-nums">
           {isFr ? (
             <>
-              Affichage de <span className="font-semibold text-foreground">{combinedResultsCount}</span> sur{' '}
-              <span className="font-semibold text-foreground">{totalCount || combinedResultsCount}</span> document(s)
+              Affichage de <span className="font-semibold text-[#1a202c] dark:text-slate-100">{combinedResultsCount}</span> sur{' '}
+              <span className="font-semibold text-[#1a202c] dark:text-slate-100">{totalCount || combinedResultsCount}</span> document(s)
             </>
           ) : (
             <>
-              تم عرض <span className="font-semibold text-foreground">{combinedResultsCount}</span> من أصل{' '}
-              <span className="font-semibold text-foreground">{totalCount || combinedResultsCount}</span> وثيقة
+              تم عرض <span className="font-semibold text-[#1a202c] dark:text-slate-100">{combinedResultsCount}</span> من أصل{' '}
+              <span className="font-semibold text-[#1a202c] dark:text-slate-100">{totalCount || combinedResultsCount}</span> وثيقة
             </>
           )}
         </div>
@@ -487,7 +485,7 @@ const SearchResults: React.FC<SearchResultsProps> = ({
               type="button"
               onClick={onFetchNextPage}
               disabled={isFetchingNextPage}
-              className="h-11 px-6 text-base font-semibold bg-primary hover:bg-primary-dark text-white rounded-lg flex items-center gap-2 transition-colors duration-150"
+              className="h-11 px-6 text-base font-semibold bg-[#2c5282] hover:bg-[#234269] text-white rounded-lg flex items-center gap-2 transition-colors duration-150"
             >
               {isFetchingNextPage ? (
                 <>
@@ -501,7 +499,7 @@ const SearchResults: React.FC<SearchResultsProps> = ({
           )}
 
           {!hasNextPage && combinedResultsCount > 0 && (
-            <span className="text-sm font-medium text-slate-700 bg-slate-50 px-3.5 py-1.5 rounded-full border border-slate-200">
+            <span className="text-sm font-medium text-slate-700 dark:text-slate-300 bg-slate-50 dark:bg-slate-800/60 px-3.5 py-1.5 rounded-full border border-slate-200 dark:border-slate-700">
               {isFr ? 'Fin des résultats' : 'تم الوصول لنهاية النتائج'}
             </span>
           )}

@@ -595,9 +595,9 @@ const MessagesPage: React.FC = () => {
       className="-my-1.5 sm:-my-2 md:-my-4 h-[calc(100vh-4.5rem)] min-h-[520px] flex flex-col text-start"
     >
       {isError ? (
-        <div className="flex-1 flex items-center justify-center bg-white border border-slate-300 rounded-xl shadow-xs p-6">
+        <div className="flex-1 flex items-center justify-center bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-xl shadow-xs p-6">
           <EmptyState
-            icon={<AlertCircle className="h-6 w-6 text-rose-600" />}
+            icon={<AlertCircle className="h-6 w-6 text-rose-600 dark:text-rose-400" />}
             title={t('messages.error.title')}
             description={t('messages.error.description')}
             className="border-0 bg-transparent"
@@ -614,10 +614,10 @@ const MessagesPage: React.FC = () => {
           />
         </div>
       ) : (
-        <div className="flex-1 flex h-full min-h-0 border border-slate-300 rounded-xl overflow-hidden bg-white shadow-xs">
+        <div className="flex-1 flex h-full min-h-0 border border-slate-200/80 dark:border-slate-800 rounded-xl overflow-hidden bg-white dark:bg-slate-900 shadow-xs">
           {/* Conversation Sidebar (w-full md:w-[350px]) */}
           <aside
-            className={`w-full md:w-[350px] shrink-0 border-e border-slate-300 flex-col min-h-0 ${
+            className={`w-full md:w-[350px] shrink-0 border-e border-slate-200/80 dark:border-slate-800 flex-col min-h-0 ${
               mobileShowThread ? 'hidden md:flex' : 'flex'
             }`}
           >

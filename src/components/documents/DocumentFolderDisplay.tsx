@@ -17,7 +17,7 @@ interface DocumentFolderDisplayProps {
 const DocumentFolderDisplay: React.FC<DocumentFolderDisplayProps> = ({
   folder,
   onFolderEdit,
-  className =""
+  className = ""
 }) => {
   const { currentUser } = useAuth();
   
@@ -30,7 +30,7 @@ const DocumentFolderDisplay: React.FC<DocumentFolderDisplayProps> = ({
       <Card className={`border-dashed border-2 border-gray-300 hover:border-gray-400 transition-colors duration-200 ${className}`}>
         <CardContent className="p-6 text-center">
           <div className="p-4 bg-gray-100 rounded-full w-fit mx-auto mb-4">
-            <Archive className="h-10 w-10 text-slate-700" />
+            <Archive className="h-10 w-10 text-slate-700 dark:text-slate-300" />
           </div>
           <h3 className="font-semibold text-gray-700 mb-2">غير مصنف</h3>
           <p className="text-sm text-muted-foreground">
@@ -49,7 +49,7 @@ const DocumentFolderDisplay: React.FC<DocumentFolderDisplayProps> = ({
   const FolderIcon = getFolderIcon();
 
   return (
-    <Card className={`border border-border bg-white shadow-sm ${className}`}>
+    <Card className={`border border-[#e2e8f0] bg-white shadow-sm ${className}`}>
       <CardHeader className="pb-3">
         <CardTitle className="text-lg flex items-center justify-between">
           <div className="flex items-center gap-3">
@@ -73,8 +73,8 @@ const DocumentFolderDisplay: React.FC<DocumentFolderDisplayProps> = ({
         </CardTitle>
       </CardHeader>
       <CardContent className="pt-0 space-y-4">
-        <div className="flex items-center gap-3 p-3 bg-slate-50 border border-border rounded">
-          <div className="p-3 bg-primary rounded shadow-sm">
+        <div className="flex items-center gap-3 p-3 bg-[#f8fafc] border border-[#e2e8f0] rounded">
+          <div className="p-3 bg-[#2c5282] rounded shadow-sm">
             <FolderIcon className="h-6 w-6 text-white" />
           </div>
           <div className="flex-1">
@@ -91,7 +91,7 @@ const DocumentFolderDisplay: React.FC<DocumentFolderDisplayProps> = ({
           </div>
         </div>
         
-        <div className="bg-slate-50 rounded p-4 border border-border">
+        <div className="bg-[#f8fafc] rounded p-4 border border-[#e2e8f0]">
           <div className="text-sm font-semibold text-gray-700 mb-3 flex items-center gap-2">
             <Calendar className="h-4 w-4 text-blue-600" />
             معلومات التصنيف

@@ -87,7 +87,7 @@ const DocumentCategorization: React.FC<DocumentCategorizationProps> = ({
         <div className="flex items-center gap-2 mb-4">
           <Label>المجلد الحالي:</Label>
           {currentFolder ? (
-            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-xs font-semibold bg-gold text-warning-text border border-gold">
+            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-xs font-semibold bg-[#FFCB56] text-[#78350f] border border-[#FFD758]">
               <FolderOpen className="h-3 w-3" />
               {getCurrentFolderName()}
             </span>
@@ -103,7 +103,7 @@ const DocumentCategorization: React.FC<DocumentCategorizationProps> = ({
             <div className="space-y-2">
               <Label htmlFor="folder">اختر المجلد الجديد</Label>
               <Select value={selectedFolder} onValueChange={setSelectedFolder}>
-                <SelectTrigger id="folder" className="h-8 text-xs bg-white border-slate-300 rounded">
+                <SelectTrigger id="folder" className="h-8 text-xs bg-white border-slate-300 dark:border-slate-700 rounded">
                   <SelectValue placeholder="اختر مجلداً أو اتركه فارغاً" />
                 </SelectTrigger>
                 <SelectContent>
@@ -116,11 +116,11 @@ const DocumentCategorization: React.FC<DocumentCategorizationProps> = ({
                   {folders?.map((folder) => (
                     <SelectItem key={folder._id} value={folder._id}>
                       <div className="flex items-center gap-2">
-                        <FolderOpen className="h-4 w-4 text-primary" />
+                        <FolderOpen className="h-4 w-4 text-[#2c5282]" />
                         <span>{folder.name}</span>
                         <span className={`text-[13px] px-1.5 py-0.2 rounded font-medium ${
                           folder.status === 'En cours' 
-                            ? 'bg-gold text-warning-text' 
+                            ? 'bg-[#FFCB56] text-[#78350f]' 
                             : 'bg-gray-100 text-gray-600'
                         }`}>
                           {folder.status === 'En cours' ? 'نشط' : 'مغلق'}
@@ -134,7 +134,7 @@ const DocumentCategorization: React.FC<DocumentCategorizationProps> = ({
             <Button 
               onClick={handleCategorize} 
               disabled={categorizeMutation.isPending} 
-              className="w-full h-11 text-xs rounded bg-primary hover:bg-primary-dark text-white font-medium flex items-center justify-center gap-2 transition-colors duration-200"
+              className="w-full h-11 text-xs rounded bg-[#2c5282] hover:bg-[#234269] text-white font-medium flex items-center justify-center gap-2 transition-colors duration-200"
             >
               {categorizeMutation.isPending ? (
                 'جاري التصنيف...'
@@ -148,7 +148,7 @@ const DocumentCategorization: React.FC<DocumentCategorizationProps> = ({
           </>
         ) : (
           <div className="text-center py-4">
-            <Lock className="h-8 w-8 mx-auto text-slate-700 mb-2" />
+            <Lock className="h-8 w-8 mx-auto text-slate-700 dark:text-slate-300 mb-2" />
             <p className="text-sm text-muted-foreground">
               يمكن لآمر المصلحة فقط تغيير تصنيف المستندات
             </p>

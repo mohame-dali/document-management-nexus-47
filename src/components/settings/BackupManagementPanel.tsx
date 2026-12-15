@@ -296,13 +296,13 @@ export const BackupManagementPanel: React.FC<BackupManagementPanelProps> = ({
       const imported = await uploadBackup(file, (pct) => setUploadProgress(pct));
       toast.success(
         isRTL
-          ? `تم استيراد الأرشيف"${imported.fileName}" بنجاح. يمكنك الآن استعادته من السجل.`
+          ? `تم استيراد الأرشيف "${imported.fileName}" بنجاح. يمكنك الآن استعادته من السجل.`
           : `Archive « ${imported.fileName} » importée avec succès. Vous pouvez la restaurer depuis l'historique.`
       );
       await Promise.all([loadBackupHistory(), loadData()]);
     } catch (error) {
       toast.error(
-        isRTL ? 'فشل استيراد ملف النسخة الاحتياطية' :"Échec de l'importation de l'archive .zip",
+        isRTL ? 'فشل استيراد ملف النسخة الاحتياطية' : "Échec de l'importation de l'archive .zip",
         { description: getErrorMessage(error) }
       );
     } finally {
@@ -393,7 +393,7 @@ export const BackupManagementPanel: React.FC<BackupManagementPanelProps> = ({
   const getStatusBadge = (status: string) => {
     if (status === 'completed') {
       return (
-        <Badge className="bg-emerald-50 text-emerald-800 border border-emerald-200 gap-1 font-medium">
+        <Badge className="bg-emerald-50 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800 gap-1 font-medium">
           <CheckCircle2 className="w-3 h-3" />
           <span>{isRTL ? 'مكتمل' : 'Terminée'}</span>
         </Badge>
@@ -401,14 +401,14 @@ export const BackupManagementPanel: React.FC<BackupManagementPanelProps> = ({
     }
     if (status === 'failed') {
       return (
-        <Badge className="bg-red-50 text-red-800 border border-red-200 gap-1 font-medium">
+        <Badge className="bg-red-50 dark:bg-red-950/60 text-red-800 dark:text-red-300 border border-red-200 dark:border-red-800 gap-1 font-medium">
           <XCircle className="w-3 h-3" />
           <span>{isRTL ? 'فشل' : 'Échec'}</span>
         </Badge>
       );
     }
     return (
-      <Badge className="bg-amber-50 text-amber-800 border border-amber-200 gap-1 font-medium">
+      <Badge className="bg-amber-50 dark:bg-amber-950/60 text-amber-800 dark:text-amber-300 border border-amber-200 dark:border-amber-800 gap-1 font-medium">
         <Clock className="w-3 h-3" />
         <span>{isRTL ? 'جاري' : 'En cours'}</span>
       </Badge>
@@ -423,8 +423,8 @@ export const BackupManagementPanel: React.FC<BackupManagementPanelProps> = ({
 
   if (loading && !stats) {
     return (
-      <div className="py-16 flex flex-col items-center justify-center gap-3 text-slate-600">
-        <RefreshCw className="h-7 w-7 animate-spin text-primary" />
+      <div className="py-16 flex flex-col items-center justify-center gap-3 text-slate-600 dark:text-slate-300">
+        <RefreshCw className="h-7 w-7 animate-spin text-[#2c5282] dark:text-blue-400" />
         <p className="text-sm font-medium">
           {isRTL ? 'جاري تحميل بيانات النسخ الاحتياطي...' : 'Chargement des données de sauvegarde...'}
         </p>
@@ -435,7 +435,7 @@ export const BackupManagementPanel: React.FC<BackupManagementPanelProps> = ({
   return (
     <div dir={dir} className="space-y-6">
       {/* Header + Immediate Action */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-5 border-b border-slate-200">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-5 border-b border-slate-200 dark:border-slate-800">
         <div className="flex items-start gap-3">
           {standalone && (
             <Button
@@ -443,7 +443,7 @@ export const BackupManagementPanel: React.FC<BackupManagementPanelProps> = ({
               variant="outline"
               size="icon"
               onClick={() => navigate('/dashboard/organization/settings?tab=backup')}
-              className="h-10 w-10 rounded-lg border-slate-300 text-primary shrink-0"
+              className="h-10 w-10 rounded-lg border-slate-300 dark:border-slate-700 text-[#2c5282] dark:text-blue-300 shrink-0"
               title={t('backup.backToSettingsAria')}
               aria-label={t('backup.backToSettingsAria')}
             >
@@ -451,10 +451,10 @@ export const BackupManagementPanel: React.FC<BackupManagementPanelProps> = ({
             </Button>
           )}
           <div>
-            <h2 className="text-xl font-bold text-slate-900">
+            <h2 className="text-xl font-bold text-slate-900 dark:text-slate-100">
               {isRTL ? 'النسخ الاحتياطي وأرشفة البيانات' : 'Sauvegardes et archivage'}
             </h2>
-            <p className="text-sm text-slate-600 mt-1">
+            <p className="text-sm text-slate-600 dark:text-slate-300 mt-1">
               {isRTL
                 ? 'إنشاء نسخ احتياطية فورية، جدولة النسخ التلقائي، واستعادة الأرشيف مع ملفات PDF والمرفقات.'
                 : 'Créez des sauvegardes immédiates, planifiez les exports automatiques et restaurez vos archives.'}
@@ -476,7 +476,7 @@ export const BackupManagementPanel: React.FC<BackupManagementPanelProps> = ({
             variant="outline"
             onClick={() => zipFileInputRef.current?.click()}
             disabled={isUploading}
-            className="h-10 px-3.5 rounded-lg border-slate-300 text-primary hover:bg-blue-50 text-sm font-medium gap-2 whitespace-nowrap"
+            className="h-10 px-3.5 rounded-lg border-slate-300 dark:border-slate-700 text-[#2c5282] dark:text-blue-300 hover:bg-blue-50/70 dark:hover:bg-slate-800 text-sm font-medium gap-2 whitespace-nowrap"
           >
             {isUploading ? (
               <Loader2 className="h-4 w-4 animate-spin" />
@@ -502,7 +502,7 @@ export const BackupManagementPanel: React.FC<BackupManagementPanelProps> = ({
               loadBackupHistory();
             }}
             disabled={loading || historyLoading}
-            className="h-10 px-3.5 rounded-lg border-slate-300 text-slate-700 hover:bg-slate-50 text-sm font-medium gap-2 whitespace-nowrap"
+            className="h-10 px-3.5 rounded-lg border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 text-sm font-medium gap-2 whitespace-nowrap"
           >
             <RefreshCw className={`h-4 w-4 ${loading ? 'animate-spin' : ''}`} />
             <span>{isRTL ? 'تحديث' : 'Actualiser'}</span>
@@ -513,7 +513,7 @@ export const BackupManagementPanel: React.FC<BackupManagementPanelProps> = ({
               <Button
                 type="button"
                 disabled={isBackingUp}
-                className="h-10 px-4 text-sm font-semibold bg-primary hover:bg-primary-dark text-white rounded-lg gap-2 whitespace-nowrap"
+                className="h-10 px-4 text-sm font-semibold bg-[#2c5282] hover:bg-[#234269] text-white rounded-lg gap-2 whitespace-nowrap"
               >
                 {isBackingUp ? (
                   <Loader2 className="h-4 w-4 animate-spin" />
@@ -537,13 +537,13 @@ export const BackupManagementPanel: React.FC<BackupManagementPanelProps> = ({
             </AlertDialogTrigger>
             <AlertDialogContent
               dir={dir}
-              className="w-[95vw] sm:max-w-[540px] bg-white border border-slate-200 rounded-xl p-6 space-y-4"
+              className="w-[95vw] sm:max-w-[540px] bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-6 space-y-4"
             >
               <AlertDialogHeader className="text-start">
-                <AlertDialogTitle className="text-lg font-bold text-slate-900">
+                <AlertDialogTitle className="text-lg font-bold text-slate-900 dark:text-slate-100">
                   {isRTL ? 'تأكيد إنشاء النسخة الاحتياطية' : 'Confirmer la sauvegarde'}
                 </AlertDialogTitle>
-                <AlertDialogDescription className="text-sm text-slate-600 leading-relaxed pt-1">
+                <AlertDialogDescription className="text-sm text-slate-600 dark:text-slate-300 leading-relaxed pt-1">
                   {isYearlyBackup
                     ? isRTL
                       ? `سيتم إنشاء وتصدير نسخة احتياطية لوثائق عام ${selectedYear} مع المرفقات.`
@@ -555,14 +555,14 @@ export const BackupManagementPanel: React.FC<BackupManagementPanelProps> = ({
               </AlertDialogHeader>
 
               <div className="space-y-2 text-xs">
-                <div className="p-3 rounded-lg bg-slate-50 border border-slate-200 text-slate-800">
+                <div className="p-3 rounded-lg bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-200">
                   <strong>{isRTL ? 'مسار التصدير:' : 'Dossier cible :'}</strong>{' '}
                   <span dir="ltr" className="font-mono">
                     {exportPath || savedBackupPath || 'backups/'}
                   </span>
                 </div>
                 {isYearlyBackup && (
-                  <div className="p-3 rounded-lg bg-blue-50 border border-blue-200 text-primary">
+                  <div className="p-3 rounded-lg bg-blue-50/80 dark:bg-blue-950/40 border border-blue-200 dark:border-blue-800 text-[#2c5282] dark:text-blue-300">
                     <strong>{isRTL ? 'هيكل المجلد:' : 'Structure :'}</strong>{' '}
                     <span dir="ltr" className="font-mono">
                       courrier/{selectedYear}/[Incoming-Doc, Outgoing-Doc]
@@ -571,13 +571,13 @@ export const BackupManagementPanel: React.FC<BackupManagementPanelProps> = ({
                 )}
               </div>
 
-              <AlertDialogFooter className="flex flex-col-reverse sm:flex-row gap-2 pt-3 border-t border-slate-200">
-                <AlertDialogCancel className="h-10 px-5 rounded-lg border-slate-300 text-sm">
+              <AlertDialogFooter className="flex flex-col-reverse sm:flex-row gap-2 pt-3 border-t border-slate-200 dark:border-slate-800">
+                <AlertDialogCancel className="h-10 px-5 rounded-lg border-slate-300 dark:border-slate-700 text-sm">
                   {isRTL ? 'إلغاء' : 'Annuler'}
                 </AlertDialogCancel>
                 <AlertDialogAction
                   onClick={handleCreateBackup}
-                  className="h-10 px-6 rounded-lg bg-primary hover:bg-primary-dark text-white text-sm font-semibold"
+                  className="h-10 px-6 rounded-lg bg-[#2c5282] hover:bg-[#234269] text-white text-sm font-semibold"
                 >
                   {isRTL ? 'تأكيد البدء' : 'Démarrer'}
                 </AlertDialogAction>
@@ -589,13 +589,13 @@ export const BackupManagementPanel: React.FC<BackupManagementPanelProps> = ({
 
       {/* Live Progress & Last Backup Notice */}
       {isBackingUp && (
-        <div className="space-y-2.5 p-4 rounded-lg bg-blue-50 border border-blue-200">
+        <div className="space-y-2.5 p-4 rounded-lg bg-blue-50/80 dark:bg-blue-950/35 border border-blue-200 dark:border-blue-800">
           <div className="flex items-center justify-between text-sm">
-            <span className="flex items-center gap-2 font-semibold text-primary">
+            <span className="flex items-center gap-2 font-semibold text-[#2c5282] dark:text-blue-300">
               <RefreshCw className="h-4 w-4 animate-spin" />
               {isRTL ? 'جاري إنشاء النسخة الاحتياطية...' : 'Création de la sauvegarde en cours...'}
             </span>
-            <span className="font-bold text-primary tabular-nums">
+            <span className="font-bold text-[#2c5282] dark:text-blue-300 tabular-nums">
               {backupProgress}%
             </span>
           </div>
@@ -604,9 +604,9 @@ export const BackupManagementPanel: React.FC<BackupManagementPanelProps> = ({
       )}
 
       {lastBackupInfo && (
-        <Alert className="border-emerald-200 bg-emerald-50 rounded-lg">
-          <Info className="h-4 w-4 text-emerald-700" />
-          <AlertDescription className="text-sm text-emerald-900 font-medium ms-2">
+        <Alert className="border-emerald-200 dark:border-emerald-800 bg-emerald-50/80 dark:bg-emerald-950/35 rounded-lg">
+          <Info className="h-4 w-4 text-emerald-700 dark:text-emerald-400" />
+          <AlertDescription className="text-sm text-emerald-900 dark:text-emerald-200 font-medium ms-2">
             {lastBackupInfo}
           </AlertDescription>
         </Alert>
@@ -616,42 +616,42 @@ export const BackupManagementPanel: React.FC<BackupManagementPanelProps> = ({
       {stats && (
         <div className="space-y-3">
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-            <div className="p-4 rounded-lg border border-slate-200 bg-slate-100">
-              <div className="flex items-center gap-2 text-xs font-semibold text-slate-600">
-                <FileText className="h-4 w-4 text-primary" />
+            <div className="p-4 rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50/60 dark:bg-slate-800/35">
+              <div className="flex items-center gap-2 text-xs font-semibold text-slate-600 dark:text-slate-300">
+                <FileText className="h-4 w-4 text-[#2c5282] dark:text-blue-400" />
                 <span>{isRTL ? 'الوثائق الواردة' : 'Courriers entrants'}</span>
               </div>
-              <div className="text-2xl font-bold text-slate-900 mt-2 tabular-nums">
+              <div className="text-2xl font-bold text-slate-900 dark:text-slate-100 mt-2 tabular-nums">
                 {stats.totalIncomingDocuments}
               </div>
             </div>
 
-            <div className="p-4 rounded-lg border border-slate-200 bg-slate-100">
-              <div className="flex items-center gap-2 text-xs font-semibold text-slate-600">
-                <Archive className="h-4 w-4 text-emerald-600" />
+            <div className="p-4 rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50/60 dark:bg-slate-800/35">
+              <div className="flex items-center gap-2 text-xs font-semibold text-slate-600 dark:text-slate-300">
+                <Archive className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />
                 <span>{isRTL ? 'الوثائق الصادرة' : 'Courriers sortants'}</span>
               </div>
-              <div className="text-2xl font-bold text-slate-900 mt-2 tabular-nums">
+              <div className="text-2xl font-bold text-slate-900 dark:text-slate-100 mt-2 tabular-nums">
                 {stats.totalOutgoingDocuments}
               </div>
             </div>
 
-            <div className="p-4 rounded-lg border border-slate-200 bg-slate-100">
-              <div className="flex items-center gap-2 text-xs font-semibold text-slate-600">
-                <HardDrive className="h-4 w-4 text-slate-600" />
+            <div className="p-4 rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50/60 dark:bg-slate-800/35">
+              <div className="flex items-center gap-2 text-xs font-semibold text-slate-600 dark:text-slate-300">
+                <HardDrive className="h-4 w-4 text-slate-600 dark:text-slate-300" />
                 <span>{isRTL ? 'إجمالي حجم البيانات' : 'Volume total'}</span>
               </div>
-              <div className="text-xl font-bold text-slate-900 mt-2 tabular-nums" dir="ltr">
+              <div className="text-xl font-bold text-slate-900 dark:text-slate-100 mt-2 tabular-nums" dir="ltr">
                 {stats.totalFileSize || '—'}
               </div>
             </div>
 
-            <div className="p-4 rounded-lg border border-slate-200 bg-slate-100">
-              <div className="flex items-center gap-2 text-xs font-semibold text-slate-600">
-                <Calendar className="h-4 w-4 text-primary" />
+            <div className="p-4 rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50/60 dark:bg-slate-800/35">
+              <div className="flex items-center gap-2 text-xs font-semibold text-slate-600 dark:text-slate-300">
+                <Calendar className="h-4 w-4 text-[#2c5282] dark:text-blue-400" />
                 <span>{isRTL ? 'آخر نسخة احتياطية' : 'Dernière sauvegarde'}</span>
               </div>
-              <div className="text-sm font-bold text-slate-900 mt-2 tabular-nums">
+              <div className="text-sm font-bold text-slate-900 dark:text-slate-100 mt-2 tabular-nums">
                 {stats.lastBackupDate ? (
                   <bdi dir={dir} className="tabular-nums">
                     {formatLongDate(stats.lastBackupDate, isRTL ? 'ar' : 'fr')}
@@ -665,13 +665,13 @@ export const BackupManagementPanel: React.FC<BackupManagementPanelProps> = ({
             </div>
           </div>
 
-          <div className="flex flex-wrap items-center gap-4 px-4 py-2.5 rounded-lg border border-slate-200 bg-white text-xs text-slate-700 tabular-nums">
-            <span className="font-semibold text-slate-900 flex items-center gap-1.5">
-              <Clock className="w-3.5 h-3.5 text-primary" />
+          <div className="flex flex-wrap items-center gap-4 px-4 py-2.5 rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-xs text-slate-700 dark:text-slate-300 tabular-nums">
+            <span className="font-semibold text-slate-900 dark:text-slate-100 flex items-center gap-1.5">
+              <Clock className="w-3.5 h-3.5 text-[#2c5282] dark:text-blue-400" />
               {isRTL ? 'وثائق مضافة مؤخراً:' : 'Ajouts récents :'}
             </span>
             <span>
-              {isRTL ? 'اليوم:' :"Aujourd'hui :"} <strong>{stats.documentsCreatedToday}</strong>
+              {isRTL ? 'اليوم:' : "Aujourd'hui :"} <strong>{stats.documentsCreatedToday}</strong>
             </span>
             <span>
               {isRTL ? 'هذا الأسبوع:' : 'Cette semaine :'} <strong>{stats.documentsCreatedThisWeek}</strong>
@@ -684,16 +684,16 @@ export const BackupManagementPanel: React.FC<BackupManagementPanelProps> = ({
       )}
 
       {/* Manual Backup Scope & Export Path */}
-      <div className="p-5 rounded-lg border border-slate-200 bg-white space-y-4">
+      <div className="p-5 rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 space-y-4">
         <div className="flex items-center justify-between gap-4">
           <div>
-            <Label htmlFor="yearly-backup" className="text-sm font-bold text-slate-900 cursor-pointer">
+            <Label htmlFor="yearly-backup" className="text-sm font-bold text-slate-900 dark:text-slate-100 cursor-pointer">
               {isRTL ? 'تخصيص النسخة الاحتياطية حسب السنة المالية' : 'Limiter la sauvegarde à une année'}
             </Label>
-            <p className="text-xs text-slate-600 mt-0.5">
+            <p className="text-xs text-slate-600 dark:text-slate-300 mt-0.5">
               {isRTL
                 ? 'حصر التصدير لوثائق سنة محددة بدلاً من الأرشيف الكامل'
-                :"Exporter uniquement les courriers et PDF d'une année spécifique"}
+                : "Exporter uniquement les courriers et PDF d'une année spécifique"}
             </p>
           </div>
           <Switch
@@ -703,10 +703,10 @@ export const BackupManagementPanel: React.FC<BackupManagementPanelProps> = ({
           />
         </div>
 
-        <div className={`grid grid-cols-1 ${isYearlyBackup ? 'md:grid-cols-2' : ''} gap-4 pt-4 border-t border-slate-200`}>
+        <div className={`grid grid-cols-1 ${isYearlyBackup ? 'md:grid-cols-2' : ''} gap-4 pt-4 border-t border-slate-200 dark:border-slate-800`}>
           {isYearlyBackup && (
             <div className="space-y-1.5">
-              <Label htmlFor="backup-year" className="text-sm font-semibold text-slate-900">
+              <Label htmlFor="backup-year" className="text-sm font-semibold text-slate-900 dark:text-slate-100">
                 {isRTL ? 'السنة المستهدفة' : 'Année cible'}
               </Label>
               <Input
@@ -716,14 +716,14 @@ export const BackupManagementPanel: React.FC<BackupManagementPanelProps> = ({
                 max="2035"
                 value={selectedYear}
                 onChange={(e) => setSelectedYear(e.target.value)}
-                className="h-10 text-sm border-slate-300 rounded-lg bg-white tabular-nums"
+                className="h-10 text-sm border-slate-300 dark:border-slate-700 rounded-lg bg-white dark:bg-slate-950 tabular-nums"
               />
             </div>
           )}
 
           <div className="space-y-1.5">
-            <Label htmlFor="export-path" className="text-sm font-semibold text-slate-900">
-              {isRTL ? 'مسار مجلد التصدير على الخادم' :"Dossier d'export sur le serveur"}
+            <Label htmlFor="export-path" className="text-sm font-semibold text-slate-900 dark:text-slate-100">
+              {isRTL ? 'مسار مجلد التصدير على الخادم' : "Dossier d'export sur le serveur"}
             </Label>
             <div className="flex gap-2">
               <Input
@@ -732,14 +732,14 @@ export const BackupManagementPanel: React.FC<BackupManagementPanelProps> = ({
                 placeholder={savedBackupPath || 'backups/'}
                 value={exportPath}
                 onChange={(e) => setExportPath(e.target.value)}
-                className="h-10 text-sm font-mono border-slate-300 rounded-lg bg-white flex-1"
+                className="h-10 text-sm font-mono border-slate-300 dark:border-slate-700 rounded-lg bg-white dark:bg-slate-950 flex-1"
               />
               <Button
                 type="button"
                 variant="outline"
                 onClick={() => saveDefaultPath(exportPath)}
                 disabled={!exportPath.trim()}
-                className="h-10 px-3 border-slate-300 text-primary rounded-lg shrink-0 gap-1.5 whitespace-nowrap"
+                className="h-10 px-3 border-slate-300 dark:border-slate-700 text-[#2c5282] dark:text-blue-300 rounded-lg shrink-0 gap-1.5 whitespace-nowrap"
                 title={t('backup.actions.savePathAria')}
                 aria-label={t('backup.actions.savePathAria')}
               >
@@ -750,7 +750,7 @@ export const BackupManagementPanel: React.FC<BackupManagementPanelProps> = ({
               </Button>
             </div>
             {savedBackupPath && (
-              <p className="text-xs text-slate-600">
+              <p className="text-xs text-slate-600 dark:text-slate-300">
                 {isRTL ? 'المسار الافتراضي المسجل:' : 'Chemin mémorisé :'}{' '}
                 <code dir="ltr" className="font-mono">{savedBackupPath}</code>
               </p>
@@ -760,15 +760,15 @@ export const BackupManagementPanel: React.FC<BackupManagementPanelProps> = ({
       </div>
 
       {/* Automatic Scheduled Backup Policy */}
-      <div className="p-5 rounded-lg border border-slate-200 bg-white space-y-5">
+      <div className="p-5 rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 space-y-5">
         <div className="flex items-center justify-between gap-4">
           <div className="flex items-start gap-2.5">
-            <Settings className="w-4 h-4 text-primary mt-1 shrink-0" />
+            <Settings className="w-4 h-4 text-[#2c5282] dark:text-blue-400 mt-1 shrink-0" />
             <div>
-              <Label htmlFor="enable-backup" className="text-base font-bold text-slate-900 cursor-pointer">
+              <Label htmlFor="enable-backup" className="text-base font-bold text-slate-900 dark:text-slate-100 cursor-pointer">
                 {isRTL ? 'النسخ الاحتياطي التلقائي المجدول' : 'Planification des sauvegardes automatiques'}
               </Label>
-              <p className="text-xs text-slate-600 mt-0.5">
+              <p className="text-xs text-slate-600 dark:text-slate-300 mt-0.5">
                 {isRTL
                   ? 'إنشاء نسخ احتياطية دورية تلقائياً وفق التكرار المحدد'
                   : 'Exécuter automatiquement des sauvegardes périodiques sans intervention manuelle'}
@@ -783,10 +783,10 @@ export const BackupManagementPanel: React.FC<BackupManagementPanelProps> = ({
         </div>
 
         {policy.enabled && (
-          <div className="space-y-4 pt-4 border-t border-slate-200">
+          <div className="space-y-4 pt-4 border-t border-slate-200 dark:border-slate-800">
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
               <div className="space-y-1.5">
-                <Label htmlFor="frequency" className="text-sm font-semibold text-slate-900">
+                <Label htmlFor="frequency" className="text-sm font-semibold text-slate-900 dark:text-slate-100">
                   {isRTL ? 'التكرار' : 'Fréquence'}
                 </Label>
                 <Select
@@ -795,7 +795,7 @@ export const BackupManagementPanel: React.FC<BackupManagementPanelProps> = ({
                     setPolicy((prev) => ({ ...prev, frequency: value }))
                   }
                 >
-                  <SelectTrigger id="frequency" className="h-10 text-sm border-slate-300 rounded-lg bg-white">
+                  <SelectTrigger id="frequency" className="h-10 text-sm border-slate-300 dark:border-slate-700 rounded-lg bg-white dark:bg-slate-950">
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
@@ -807,7 +807,7 @@ export const BackupManagementPanel: React.FC<BackupManagementPanelProps> = ({
               </div>
 
               <div className="space-y-1.5">
-                <Label htmlFor="cron-time" className="text-sm font-semibold text-slate-900">
+                <Label htmlFor="cron-time" className="text-sm font-semibold text-slate-900 dark:text-slate-100">
                   {isRTL ? 'وقت التشغيل (ساعة:دقيقة)' : 'Heure CRON (HH:MM)'}
                 </Label>
                 <Input
@@ -821,12 +821,12 @@ export const BackupManagementPanel: React.FC<BackupManagementPanelProps> = ({
                     const m = Math.min(59, Math.max(0, parseInt(mStr, 10) || 0));
                     setPolicy((prev) => ({ ...prev, hour: h, minute: m }));
                   }}
-                  className="h-10 text-sm font-mono border-slate-300 rounded-lg bg-white tabular-nums"
+                  className="h-10 text-sm font-mono border-slate-300 dark:border-slate-700 rounded-lg bg-white dark:bg-slate-950 tabular-nums"
                 />
               </div>
 
               <div className="space-y-1.5">
-                <Label htmlFor="compression" className="text-sm font-semibold text-slate-900">
+                <Label htmlFor="compression" className="text-sm font-semibold text-slate-900 dark:text-slate-100">
                   {isRTL ? 'مستوى الضغط' : 'Compression'}
                 </Label>
                 <Select
@@ -835,7 +835,7 @@ export const BackupManagementPanel: React.FC<BackupManagementPanelProps> = ({
                     setPolicy((prev) => ({ ...prev, compressionLevel: value }))
                   }
                 >
-                  <SelectTrigger id="compression" className="h-10 text-sm border-slate-300 rounded-lg bg-white">
+                  <SelectTrigger id="compression" className="h-10 text-sm border-slate-300 dark:border-slate-700 rounded-lg bg-white dark:bg-slate-950">
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
@@ -847,7 +847,7 @@ export const BackupManagementPanel: React.FC<BackupManagementPanelProps> = ({
               </div>
 
               <div className="space-y-1.5">
-                <Label htmlFor="retention-count" className="text-sm font-semibold text-slate-900">
+                <Label htmlFor="retention-count" className="text-sm font-semibold text-slate-900 dark:text-slate-100">
                   {isRTL ? 'عدد النسخ المحفوظة (الاحتفاظ)' : 'Rétention (nb de sauvegardes)'}
                 </Label>
                 <Input
@@ -863,7 +863,7 @@ export const BackupManagementPanel: React.FC<BackupManagementPanelProps> = ({
                       retentionCount: Number.isNaN(parsed) ? 10 : Math.min(100, Math.max(1, parsed)),
                     }));
                   }}
-                  className="h-10 text-sm border-slate-300 rounded-lg bg-white tabular-nums"
+                  className="h-10 text-sm border-slate-300 dark:border-slate-700 rounded-lg bg-white dark:bg-slate-950 tabular-nums"
                 />
               </div>
             </div>
@@ -871,7 +871,7 @@ export const BackupManagementPanel: React.FC<BackupManagementPanelProps> = ({
             {policy.frequency === 'weekly' && (
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div className="space-y-1.5">
-                  <Label htmlFor="day-of-week" className="text-sm font-semibold text-slate-900">
+                  <Label htmlFor="day-of-week" className="text-sm font-semibold text-slate-900 dark:text-slate-100">
                     {isRTL ? 'يوم التنفيذ الأسبوعي' : 'Jour de la semaine'}
                   </Label>
                   <Select
@@ -880,7 +880,7 @@ export const BackupManagementPanel: React.FC<BackupManagementPanelProps> = ({
                       setPolicy((prev) => ({ ...prev, dayOfWeek: parseInt(value, 10) }))
                     }
                   >
-                    <SelectTrigger id="day-of-week" className="h-10 text-sm border-slate-300 rounded-lg bg-white">
+                    <SelectTrigger id="day-of-week" className="h-10 text-sm border-slate-300 dark:border-slate-700 rounded-lg bg-white dark:bg-slate-950">
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
@@ -900,7 +900,7 @@ export const BackupManagementPanel: React.FC<BackupManagementPanelProps> = ({
             {policy.frequency === 'monthly' && (
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div className="space-y-1.5">
-                  <Label htmlFor="day-of-month" className="text-sm font-semibold text-slate-900">
+                  <Label htmlFor="day-of-month" className="text-sm font-semibold text-slate-900 dark:text-slate-100">
                     {isRTL ? 'يوم التنفيذ الشهري (1-28)' : 'Jour du mois (1-28)'}
                   </Label>
                   <Input
@@ -916,18 +916,18 @@ export const BackupManagementPanel: React.FC<BackupManagementPanelProps> = ({
                         dayOfMonth: Number.isNaN(parsed) ? 1 : Math.min(28, Math.max(1, parsed)),
                       }));
                     }}
-                    className="h-10 text-sm border-slate-300 rounded-lg bg-white tabular-nums"
+                    className="h-10 text-sm border-slate-300 dark:border-slate-700 rounded-lg bg-white dark:bg-slate-950 tabular-nums"
                   />
                 </div>
               </div>
             )}
 
-            <div className="flex items-center justify-between p-3.5 rounded-lg border border-slate-200 bg-slate-100">
+            <div className="flex items-center justify-between p-3.5 rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/40">
               <div>
-                <Label htmlFor="include-attachments" className="text-sm font-semibold text-slate-900 cursor-pointer">
+                <Label htmlFor="include-attachments" className="text-sm font-semibold text-slate-900 dark:text-slate-100 cursor-pointer">
                   {isRTL ? 'تضمين المرفقات وملفات PDF' : 'Inclure les pièces jointes et PDF'}
                 </Label>
-                <p className="text-xs text-slate-600">
+                <p className="text-xs text-slate-600 dark:text-slate-300">
                   {isRTL
                     ? 'نسخ كافة الملفات المرفقة والممسوحة ضوئياً مع قاعدة البيانات'
                     : 'Inclure les documents numérisés, modèles et pièces jointes'}
@@ -944,8 +944,8 @@ export const BackupManagementPanel: React.FC<BackupManagementPanelProps> = ({
           </div>
         )}
 
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-3 border-t border-slate-200">
-          <p className="text-xs text-slate-600">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-3 border-t border-slate-200 dark:border-slate-800">
+          <p className="text-xs text-slate-600 dark:text-slate-300">
             {policy.enabled
               ? isRTL
                 ? `النسخ التلقائي مفعّل (${getFrequencyLabel(policy.frequency)} الساعة ${String(policy.hour ?? 2).padStart(2, '0')}:${String(policy.minute ?? 0).padStart(2, '0')}) — الاحتفاظ بـ ${policy.retentionCount ?? 10} نسخ.`
@@ -959,7 +959,7 @@ export const BackupManagementPanel: React.FC<BackupManagementPanelProps> = ({
             type="button"
             onClick={handleSavePolicy}
             disabled={savingPolicy}
-            className="h-10 px-5 text-sm font-semibold bg-primary hover:bg-primary-dark text-white rounded-lg gap-2 whitespace-nowrap self-end sm:self-auto"
+            className="h-10 px-5 text-sm font-semibold bg-[#2c5282] hover:bg-[#234269] text-white rounded-lg gap-2 whitespace-nowrap self-end sm:self-auto"
           >
             {savingPolicy ? <Loader2 className="h-4 w-4 animate-spin" /> : <Save className="h-4 w-4" />}
             <span>
@@ -976,14 +976,14 @@ export const BackupManagementPanel: React.FC<BackupManagementPanelProps> = ({
       </div>
 
       {/* Recent Backups Table */}
-      <div className="rounded-lg border border-slate-200 bg-white overflow-hidden">
-        <div className="p-5 border-b border-slate-200 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+      <div className="rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 overflow-hidden">
+        <div className="p-5 border-b border-slate-200 dark:border-slate-800 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
           <div>
-            <h3 className="text-base font-bold text-slate-900 flex items-center gap-2">
-              <Database className="w-4 h-4 text-primary" />
+            <h3 className="text-base font-bold text-slate-900 dark:text-slate-100 flex items-center gap-2">
+              <Database className="w-4 h-4 text-[#2c5282] dark:text-blue-400" />
               <span>{isRTL ? 'سجل النسخ الاحتياطية' : 'Historique des sauvegardes'}</span>
             </h3>
-            <p className="text-xs text-slate-600 mt-0.5 tabular-nums">
+            <p className="text-xs text-slate-600 dark:text-slate-300 mt-0.5 tabular-nums">
               {isRTL
                 ? `عرض ${filteredHistory.length} من أصل ${backupHistory.length} نسخة`
                 : `${filteredHistory.length} sur ${backupHistory.length} sauvegardes`}
@@ -992,12 +992,12 @@ export const BackupManagementPanel: React.FC<BackupManagementPanelProps> = ({
 
           <div className="flex flex-wrap items-center gap-2">
             <div className="flex items-center gap-1.5">
-              <Filter className="w-3.5 h-3.5 text-slate-500" />
+              <Filter className="w-3.5 h-3.5 text-slate-500 dark:text-slate-400" />
               <Select
                 value={typeFilter}
                 onValueChange={(val: 'all' | 'manual' | 'automatic') => setTypeFilter(val)}
               >
-                <SelectTrigger className="h-9 min-w-[110px] text-xs border-slate-300 rounded-lg bg-white">
+                <SelectTrigger className="h-9 min-w-[110px] text-xs border-slate-300 dark:border-slate-700 rounded-lg bg-white dark:bg-slate-950">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
@@ -1014,7 +1014,7 @@ export const BackupManagementPanel: React.FC<BackupManagementPanelProps> = ({
                 setStatusFilter(val)
               }
             >
-              <SelectTrigger className="h-9 min-w-[115px] text-xs border-slate-300 rounded-lg bg-white">
+              <SelectTrigger className="h-9 min-w-[115px] text-xs border-slate-300 dark:border-slate-700 rounded-lg bg-white dark:bg-slate-950">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
@@ -1030,7 +1030,7 @@ export const BackupManagementPanel: React.FC<BackupManagementPanelProps> = ({
               variant="outline"
               size="sm"
               onClick={handleReloadScheduler}
-              className="h-9 px-3 rounded-lg border-slate-300 text-xs font-semibold gap-1.5 whitespace-nowrap"
+              className="h-9 px-3 rounded-lg border-slate-300 dark:border-slate-700 text-xs font-semibold gap-1.5 whitespace-nowrap"
             >
               <RefreshCw className="w-3.5 h-3.5" />
               <span>{isRTL ? 'إعادة تحميل الجدول' : 'Recharger CRON'}</span>
@@ -1039,14 +1039,14 @@ export const BackupManagementPanel: React.FC<BackupManagementPanelProps> = ({
         </div>
 
         {historyLoading ? (
-          <div className="py-10 flex items-center justify-center gap-2 text-sm text-slate-600">
-            <Loader2 className="w-4 h-4 animate-spin text-primary" />
-            <span>{isRTL ? 'جاري تحميل السجل...' :"Chargement de l'historique..."}</span>
+          <div className="py-10 flex items-center justify-center gap-2 text-sm text-slate-600 dark:text-slate-300">
+            <Loader2 className="w-4 h-4 animate-spin text-[#2c5282] dark:text-blue-400" />
+            <span>{isRTL ? 'جاري تحميل السجل...' : "Chargement de l'historique..."}</span>
           </div>
         ) : filteredHistory.length === 0 ? (
-          <div className="py-10 text-center text-slate-600">
-            <HardDrive className="w-9 h-9 mx-auto mb-2 text-slate-400" />
-            <p className="text-sm font-semibold text-slate-800">
+          <div className="py-10 text-center text-slate-600 dark:text-slate-300">
+            <HardDrive className="w-9 h-9 mx-auto mb-2 text-slate-400 dark:text-slate-500" />
+            <p className="text-sm font-semibold text-slate-800 dark:text-slate-200">
               {isRTL ? 'لا توجد نسخ احتياطية مطابقة' : 'Aucune sauvegarde correspondante'}
             </p>
             <p className="text-xs mt-1">
@@ -1059,42 +1059,42 @@ export const BackupManagementPanel: React.FC<BackupManagementPanelProps> = ({
           <div className="overflow-x-auto">
             <Table>
               <TableHeader>
-                <TableRow className="bg-slate-50">
-                  <TableHead className="text-start font-semibold text-slate-800">
+                <TableRow className="bg-slate-50 dark:bg-slate-800/60">
+                  <TableHead className="text-start font-semibold text-slate-800 dark:text-slate-200">
                     {isRTL ? 'التاريخ والوقت' : 'Date'}
                   </TableHead>
-                  <TableHead className="text-start font-semibold text-slate-800">
+                  <TableHead className="text-start font-semibold text-slate-800 dark:text-slate-200">
                     {isRTL ? 'اسم الملف' : 'Fichier'}
                   </TableHead>
-                  <TableHead className="text-start font-semibold text-slate-800">
+                  <TableHead className="text-start font-semibold text-slate-800 dark:text-slate-200">
                     {isRTL ? 'النوع' : 'Type'}
                   </TableHead>
-                  <TableHead className="text-start font-semibold text-slate-800">
+                  <TableHead className="text-start font-semibold text-slate-800 dark:text-slate-200">
                     {isRTL ? 'الحالة' : 'Statut'}
                   </TableHead>
-                  <TableHead className="text-start font-semibold text-slate-800">
+                  <TableHead className="text-start font-semibold text-slate-800 dark:text-slate-200">
                     {isRTL ? 'الحجم' : 'Taille'}
                   </TableHead>
-                  <TableHead className="text-start font-semibold text-slate-800">
+                  <TableHead className="text-start font-semibold text-slate-800 dark:text-slate-200">
                     {isRTL ? 'الإجراءات' : 'Actions'}
                   </TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
                 {filteredHistory.map((backup) => (
-                  <TableRow key={backup._id} className="hover:bg-slate-100">
-                    <TableCell className="text-xs sm:text-sm whitespace-nowrap tabular-nums text-slate-700">
+                  <TableRow key={backup._id} className="hover:bg-slate-50/70 dark:hover:bg-slate-800/40">
+                    <TableCell className="text-xs sm:text-sm whitespace-nowrap tabular-nums text-slate-700 dark:text-slate-300">
                       <bdi dir={dir} className="tabular-nums">
                         {formatDateTime(backup.createdAt, isRTL ? 'ar' : 'fr')}
                       </bdi>
                     </TableCell>
                     <TableCell
-                      className="text-xs sm:text-sm max-w-[260px] font-mono text-slate-800"
+                      className="text-xs sm:text-sm max-w-[260px] font-mono text-slate-800 dark:text-slate-200"
                       title={backup.errorMessage || backup.fileName}
                     >
                       <div className="truncate">{backup.fileName}</div>
                       {backup.status === 'failed' && backup.errorMessage && (
-                        <div className="text-[11px] font-sans text-red-600 truncate mt-0.5">
+                        <div className="text-[11px] font-sans text-red-600 dark:text-red-400 truncate mt-0.5">
                           {backup.errorMessage}
                         </div>
                       )}
@@ -1111,7 +1111,7 @@ export const BackupManagementPanel: React.FC<BackupManagementPanelProps> = ({
                       </Badge>
                     </TableCell>
                     <TableCell>{getStatusBadge(backup.status)}</TableCell>
-                    <TableCell className="text-xs sm:text-sm font-medium tabular-nums text-slate-800" dir="ltr">
+                    <TableCell className="text-xs sm:text-sm font-medium tabular-nums text-slate-800 dark:text-slate-200" dir="ltr">
                       {formatFileSize(backup.fileSize)}
                     </TableCell>
                     <TableCell>
@@ -1121,7 +1121,7 @@ export const BackupManagementPanel: React.FC<BackupManagementPanelProps> = ({
                             type="button"
                             variant="ghost"
                             size="icon"
-                            className="h-9 w-9 text-amber-600 hover:bg-amber-50 rounded-lg"
+                            className="h-9 w-9 text-amber-600 dark:text-amber-400 hover:bg-amber-50 dark:hover:bg-amber-950/40 rounded-lg"
                             title={t('backup.actions.restoreAria')}
                             aria-label={t('backup.actions.restoreAria')}
                             onClick={() => {
@@ -1136,7 +1136,7 @@ export const BackupManagementPanel: React.FC<BackupManagementPanelProps> = ({
                           type="button"
                           variant="ghost"
                           size="icon"
-                          className="h-9 w-9 text-primary hover:bg-blue-50 rounded-lg"
+                          className="h-9 w-9 text-[#2c5282] dark:text-blue-400 hover:bg-blue-50 dark:hover:bg-blue-950/40 rounded-lg"
                           title={t('backup.actions.downloadAria')}
                           aria-label={t('backup.actions.downloadAria')}
                           onClick={() => handleDownloadClick(backup)}
@@ -1147,7 +1147,7 @@ export const BackupManagementPanel: React.FC<BackupManagementPanelProps> = ({
                           type="button"
                           variant="ghost"
                           size="icon"
-                          className="h-9 w-9 text-red-600 hover:bg-red-50 rounded-lg"
+                          className="h-9 w-9 text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-950/40 rounded-lg"
                           title={t('backup.actions.deleteAria')}
                           aria-label={t('backup.actions.deleteAria')}
                           onClick={() => setBackupToDelete(backup)}
@@ -1193,15 +1193,15 @@ export const BackupManagementPanel: React.FC<BackupManagementPanelProps> = ({
           }
         }}
       >
-        <AlertDialogContent dir={dir} className="bg-white border border-slate-200 rounded-xl">
+        <AlertDialogContent dir={dir} className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl">
           <AlertDialogHeader className="text-start">
-            <AlertDialogTitle className="text-slate-900">
+            <AlertDialogTitle className="text-slate-900 dark:text-slate-100">
               {isRTL ? 'تأكيد حذف النسخة الاحتياطية' : 'Supprimer la sauvegarde'}
             </AlertDialogTitle>
-            <AlertDialogDescription className="text-slate-600">
+            <AlertDialogDescription className="text-slate-600 dark:text-slate-300">
               {isRTL
-                ? `هل أنت متأكد من حذف النسخة"${backupToDelete?.fileName}" نهائياً؟ لا يمكن التراجع عن هذا الإجراء.`
-                : `Voulez-vous supprimer définitivement"${backupToDelete?.fileName}" ? Cette action est irréversible.`}
+                ? `هل أنت متأكد من حذف النسخة "${backupToDelete?.fileName}" نهائياً؟ لا يمكن التراجع عن هذا الإجراء.`
+                : `Voulez-vous supprimer définitivement "${backupToDelete?.fileName}" ? Cette action est irréversible.`}
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>

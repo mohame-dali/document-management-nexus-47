@@ -473,7 +473,7 @@ const CompactFolderPicker: React.FC<CompactFolderPickerProps> = ({
   return (
     <div className="flex flex-col" dir={dir}>
       {/* Search + Inline New Folder Toolbar */}
-      <div className="px-4 pt-3.5 pb-2.5 space-y-2.5 border-b border-slate-300 bg-white">
+      <div className="px-4 pt-3.5 pb-2.5 space-y-2.5 border-b border-slate-200/80 dark:border-slate-800 bg-white dark:bg-slate-900">
         <div className="flex items-center gap-2">
           <div className="relative flex-1">
             <Search className="absolute start-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400 pointer-events-none" />
@@ -488,7 +488,7 @@ const CompactFolderPicker: React.FC<CompactFolderPickerProps> = ({
               aria-label={
                 isFr ? 'Recherche rapide de dossier' : 'بحث سريع عن مجلد'
               }
-              className="h-9 ps-9 pe-8 text-sm rounded-lg border-slate-300 bg-slate-100 focus:bg-white"
+              className="h-9 ps-9 pe-8 text-sm rounded-lg border-slate-300 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-950/60 focus:bg-white dark:focus:bg-slate-900"
             />
             {searchQuery && (
               <button
@@ -498,7 +498,7 @@ const CompactFolderPicker: React.FC<CompactFolderPickerProps> = ({
                   searchInputRef.current?.focus();
                 }}
                 aria-label={isFr ? 'Effacer la recherche' : 'مسح البحث'}
-                className="absolute end-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700"
+                className="absolute end-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700 dark:hover:text-slate-200"
               >
                 <X className="h-3.5 w-3.5" />
               </button>
@@ -519,9 +519,9 @@ const CompactFolderPicker: React.FC<CompactFolderPickerProps> = ({
                   return next;
                 });
               }}
-              className="h-9 px-3 text-xs font-semibold rounded-lg border-slate-300 whitespace-nowrap shrink-0 flex items-center gap-1.5"
+              className="h-9 px-3 text-xs font-semibold rounded-lg border-slate-300 dark:border-slate-700 whitespace-nowrap shrink-0 flex items-center gap-1.5"
             >
-              <FolderPlus className="h-3.5 w-3.5 text-primary" />
+              <FolderPlus className="h-3.5 w-3.5 text-[#2c5282] dark:text-blue-300" />
               <span>{isFr ? '+ Nouveau dossier' : '+ مجلد جديد'}</span>
             </Button>
           )}
@@ -529,7 +529,7 @@ const CompactFolderPicker: React.FC<CompactFolderPickerProps> = ({
 
         {/* Inline Folder Creation Bar */}
         {isCreatingInline && canCreateInline && (
-          <div className="p-2.5 rounded-lg bg-slate-50 border border-slate-200 space-y-2">
+          <div className="p-2.5 rounded-lg bg-slate-50 dark:bg-slate-950/70 border border-slate-200 dark:border-slate-800 space-y-2">
             <div className="flex items-center gap-2">
               <Input
                 ref={inlineInputRef}
@@ -548,14 +548,14 @@ const CompactFolderPicker: React.FC<CompactFolderPickerProps> = ({
                 placeholder={
                   isFr ? 'Nom du nouveau dossier...' : 'اسم المجلد الجديد...'
                 }
-                className="h-8 text-sm rounded-md bg-white border-slate-300 flex-1"
+                className="h-8 text-sm rounded-md bg-white dark:bg-slate-900 border-slate-300 dark:border-slate-700 flex-1"
               />
               <Button
                 type="button"
                 size="sm"
                 onClick={handleInlineCreate}
                 disabled={createFolderMutation.isPending || !newFolderName.trim()}
-                className="h-8 px-3 text-xs font-semibold rounded-md bg-primary hover:bg-primary-dark text-white shrink-0"
+                className="h-8 px-3 text-xs font-semibold rounded-md bg-[#2c5282] hover:bg-[#234269] text-white shrink-0"
               >
                 {createFolderMutation.isPending ? (
                   <Loader2 className="h-3.5 w-3.5 animate-spin" />
@@ -573,22 +573,22 @@ const CompactFolderPicker: React.FC<CompactFolderPickerProps> = ({
                   setIsCreatingInline(false);
                   setNewFolderName('');
                 }}
-                className="h-8 w-8 p-0 text-slate-500 hover:text-slate-800 shrink-0"
+                className="h-8 w-8 p-0 text-slate-500 hover:text-slate-800 dark:hover:text-slate-200 shrink-0"
               >
                 <X className="h-3.5 w-3.5" />
               </Button>
             </div>
 
             {selectedFolder && (
-              <div className="flex items-center gap-2 text-xs text-slate-600">
+              <div className="flex items-center gap-2 text-xs text-slate-600 dark:text-slate-300">
                 <button
                   type="button"
                   onClick={() => setCreateUnderSelected((prev) => !prev)}
                   className={cn(
                     'inline-flex items-center gap-1.5 px-2 py-0.5 rounded border text-xs transition-colors',
                     createUnderSelected
-                      ? 'bg-blue-50 border-blue-300 text-primary font-medium'
-                      : 'bg-white border-slate-200 text-slate-600 hover:bg-slate-100'
+                      ? 'bg-blue-50 dark:bg-blue-950/60 border-blue-300 dark:border-blue-700 text-[#2c5282] dark:text-blue-300 font-medium'
+                      : 'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800'
                   )}
                 >
                   {createUnderSelected ? (
@@ -610,7 +610,7 @@ const CompactFolderPicker: React.FC<CompactFolderPickerProps> = ({
         {/* Recent / Suggested Folders Strip (Up to 3 quick-pick chips) */}
         {!readOnly && quickPickFolders.length > 0 && (
           <div className="flex items-center gap-1.5 flex-wrap pt-0.5">
-            <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-slate-500 shrink-0 me-0.5">
+            <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-slate-500 dark:text-slate-400 shrink-0 me-0.5">
               <Clock className="h-3 w-3" />
               <span>{isFr ? 'Suggérés :' : 'مقترح:'}</span>
             </span>
@@ -633,8 +633,8 @@ const CompactFolderPicker: React.FC<CompactFolderPickerProps> = ({
                   className={cn(
                     'inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-xs font-medium border transition-colors max-w-[160px]',
                     isSelectedChip
-                      ? 'bg-primary text-white border-primary'
-                      : 'bg-slate-100 text-slate-700 border-slate-300 hover:bg-blue-50 hover:border-blue-300 hover:text-primary'
+                      ? 'bg-[#2c5282] text-white border-[#2c5282] dark:bg-blue-600 dark:border-blue-600'
+                      : 'bg-slate-100/80 dark:bg-slate-800/80 text-slate-700 dark:text-slate-200 border-slate-200/80 dark:border-slate-700 hover:bg-blue-50 dark:hover:bg-blue-950/50 hover:border-blue-300 dark:hover:border-blue-700 hover:text-[#2c5282] dark:hover:text-blue-300'
                   )}
                 >
                   <FolderIcon className="h-3 w-3 shrink-0" />
@@ -651,19 +651,19 @@ const CompactFolderPicker: React.FC<CompactFolderPickerProps> = ({
         role="listbox"
         aria-label={isFr ? 'Liste des dossiers' : 'قائمة المجلدات'}
         onKeyDown={(e) => handleNavigationKeyDown(e, false)}
-        className="max-h-[290px] min-h-[180px] overflow-y-auto custom-scrollbar p-2.5 bg-slate-100 space-y-1"
+        className="max-h-[290px] min-h-[180px] overflow-y-auto custom-scrollbar p-2.5 bg-slate-50/50 dark:bg-slate-950/60 space-y-1"
       >
         {isLoading ? (
-          <div className="flex flex-col items-center justify-center py-10 text-slate-500">
-            <Loader2 className="h-5 w-5 animate-spin mb-2 text-primary" />
+          <div className="flex flex-col items-center justify-center py-10 text-slate-500 dark:text-slate-400">
+            <Loader2 className="h-5 w-5 animate-spin mb-2 text-[#2c5282] dark:text-blue-400" />
             <span className="text-xs">
               {isFr ? 'Chargement des dossiers...' : 'جاري تحميل المجلدات...'}
             </span>
           </div>
         ) : visibleRows.length === 0 ? (
           <div className="flex flex-col items-center justify-center py-10 text-center px-4">
-            <Archive className="h-7 w-7 text-slate-300 mb-2" />
-            <p className="text-sm font-medium text-slate-600">
+            <Archive className="h-7 w-7 text-slate-300 dark:text-slate-600 mb-2" />
+            <p className="text-sm font-medium text-slate-600 dark:text-slate-300">
               {normalizedQuery
                 ? isFr
                   ? 'Aucun dossier ne correspond à votre recherche'
@@ -728,7 +728,7 @@ const CompactFolderPicker: React.FC<CompactFolderPickerProps> = ({
                           ? 'Développer'
                           : 'توسيع'
                     }
-                    className="h-7 w-6 flex items-center justify-center rounded hover:bg-slate-200 text-slate-500 shrink-0"
+                    className="h-7 w-6 flex items-center justify-center rounded hover:bg-slate-200/80 dark:hover:bg-slate-800 text-slate-500 dark:text-slate-400 shrink-0"
                   >
                     {isExpanded ? (
                       <ChevronDown className="h-3.5 w-3.5" />
@@ -765,25 +765,25 @@ const CompactFolderPicker: React.FC<CompactFolderPickerProps> = ({
                   className={cn(
                     'flex-1 min-w-0 flex items-center justify-between gap-2 px-2.5 py-2 rounded-lg border text-start transition-colors',
                     isSelected
-                      ? 'bg-blue-50 border-primary/70 text-foreground'
+                      ? 'bg-blue-50 dark:bg-blue-950/60 border-[#2c5282]/70 dark:border-blue-600 text-[#1a202c] dark:text-slate-100'
                       : isActiveCursor
-                        ? 'bg-white border-slate-300 text-slate-800'
-                        : 'bg-white border-slate-300 text-slate-800 hover:bg-slate-200'
+                        ? 'bg-white dark:bg-slate-900 border-slate-300 dark:border-slate-700 text-slate-800 dark:text-slate-100'
+                        : 'bg-white/90 dark:bg-slate-900/80 border-slate-200/70 dark:border-slate-800 text-slate-800 dark:text-slate-200 hover:bg-slate-100/80 dark:hover:bg-slate-800/70'
                   )}
                 >
                   <div className="flex items-center gap-2 min-w-0 flex-1">
                     {folder.status === 'Fermé' ? (
-                      <Archive className="h-4 w-4 text-slate-500 shrink-0" />
+                      <Archive className="h-4 w-4 text-slate-500 dark:text-slate-400 shrink-0" />
                     ) : isSelected || isExpanded ? (
-                      <FolderOpen className="h-4 w-4 text-primary shrink-0" />
+                      <FolderOpen className="h-4 w-4 text-[#2c5282] dark:text-blue-400 shrink-0" />
                     ) : (
-                      <FolderIcon className="h-4 w-4 text-primary shrink-0" />
+                      <FolderIcon className="h-4 w-4 text-[#2c5282] dark:text-blue-400 shrink-0" />
                     )}
 
                     <span className="text-sm font-medium truncate">{folder.name}</span>
 
                     {deptName && (
-                      <span className="hidden sm:inline-flex items-center px-1.5 py-0.5 rounded text-[11px] bg-slate-100 text-slate-500 truncate max-w-[110px]">
+                      <span className="hidden sm:inline-flex items-center px-1.5 py-0.5 rounded text-[11px] bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400 truncate max-w-[110px]">
                         {deptName}
                       </span>
                     )}
@@ -791,17 +791,17 @@ const CompactFolderPicker: React.FC<CompactFolderPickerProps> = ({
 
                   <div className="flex items-center gap-1.5 shrink-0">
                     {isCurrentAssigned && (
-                      <span className="inline-flex items-center px-1.5 py-0.5 rounded text-[11px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-300">
+                      <span className="inline-flex items-center px-1.5 py-0.5 rounded text-[11px] font-semibold bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 border border-emerald-200/80 dark:border-emerald-800/70">
                         {isFr ? 'Actuel' : 'حالي'}
                       </span>
                     )}
                     {typeof folder.documentCount === 'number' && (
-                      <span className="text-[11px] font-semibold text-slate-500 tabular-nums px-1.5 py-0.5 rounded bg-slate-100">
+                      <span className="text-[11px] font-semibold text-slate-500 dark:text-slate-400 tabular-nums px-1.5 py-0.5 rounded bg-slate-100/80 dark:bg-slate-800">
                         <bdi dir="ltr">{folder.documentCount}</bdi>
                       </span>
                     )}
                     {isSelected && !readOnly && (
-                      <Check className="h-4 w-4 text-primary shrink-0" />
+                      <Check className="h-4 w-4 text-[#2c5282] dark:text-blue-400 shrink-0" />
                     )}
                   </div>
                 </button>
@@ -813,7 +813,7 @@ const CompactFolderPicker: React.FC<CompactFolderPickerProps> = ({
 
       {/* Read-only indicator for non-privileged roles (e.g. BO, Director, AdminTuningDesk, User) */}
       {readOnly && (
-        <div className="px-4 py-2.5 bg-slate-50 border-t border-slate-300 flex items-center justify-between gap-2 text-xs text-slate-600">
+        <div className="px-4 py-2.5 bg-slate-50 dark:bg-slate-900 border-t border-slate-200/80 dark:border-slate-800 flex items-center justify-between gap-2 text-xs text-slate-600 dark:text-slate-300">
           <div className="flex items-center gap-1.5">
             <Lock className="h-3.5 w-3.5 text-slate-500 shrink-0" />
             <span>
@@ -823,7 +823,7 @@ const CompactFolderPicker: React.FC<CompactFolderPickerProps> = ({
             </span>
           </div>
           {currentFolder && (
-            <span className="font-semibold text-emerald-700 truncate max-w-[160px]">
+            <span className="font-semibold text-emerald-700 dark:text-emerald-300 truncate max-w-[160px]">
               {currentFolder.name}
             </span>
           )}
@@ -831,7 +831,7 @@ const CompactFolderPicker: React.FC<CompactFolderPickerProps> = ({
       )}
 
       {/* Footer Actions */}
-      <div className="px-4 py-3 border-t border-slate-300 bg-white flex items-center justify-between gap-2 flex-wrap">
+      <div className="px-4 py-3 border-t border-slate-200/80 dark:border-slate-800 bg-white dark:bg-slate-900 flex items-center justify-between gap-2 flex-wrap">
         <div className="flex items-center gap-2">
           {!readOnly && !isBatch && currentFolderId && (
             <Button
@@ -840,14 +840,14 @@ const CompactFolderPicker: React.FC<CompactFolderPickerProps> = ({
               size="sm"
               onClick={() => handleClassify(null)}
               disabled={assignMutation.isPending}
-              className="h-9 px-2.5 text-xs font-medium text-red-600 hover:bg-red-50 rounded-lg whitespace-nowrap"
+              className="h-9 px-2.5 text-xs font-medium text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-950/40 rounded-lg whitespace-nowrap"
             >
               <Trash2 className="h-3.5 w-3.5 me-1" />
               <span>{isFr ? 'Retirer du dossier' : 'إزالة التصنيف'}</span>
             </Button>
           )}
           {!readOnly && (
-            <span className="hidden sm:inline text-[11px] text-slate-400">
+            <span className="hidden sm:inline text-[11px] text-slate-400 dark:text-slate-500">
               {isFr ? 'Double-clic ou Entrée pour classer' : 'انقر مرتين أو اضغط Enter للحفظ'}
             </span>
           )}
@@ -860,7 +860,7 @@ const CompactFolderPicker: React.FC<CompactFolderPickerProps> = ({
             size="sm"
             onClick={onCancel}
             disabled={assignMutation.isPending}
-            className="h-9 px-3.5 text-xs font-medium rounded-lg border-slate-300 whitespace-nowrap"
+            className="h-9 px-3.5 text-xs font-medium rounded-lg border-slate-300 dark:border-slate-700 whitespace-nowrap"
           >
             {readOnly ? (isFr ? 'Fermer' : 'إغلاق') : isFr ? 'Annuler' : 'إلغاء'}
           </Button>
@@ -871,7 +871,7 @@ const CompactFolderPicker: React.FC<CompactFolderPickerProps> = ({
               size="sm"
               onClick={() => selectedFolder && handleClassify(selectedFolder._id)}
               disabled={assignMutation.isPending || !selectedFolder}
-              className="h-9 px-4 text-xs font-semibold rounded-lg bg-primary hover:bg-primary-dark text-white whitespace-nowrap max-w-[230px]"
+              className="h-9 px-4 text-xs font-semibold rounded-lg bg-[#2c5282] hover:bg-[#234269] text-white whitespace-nowrap max-w-[230px]"
             >
               {assignMutation.isPending ? (
                 <>

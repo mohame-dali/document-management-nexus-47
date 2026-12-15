@@ -67,10 +67,9 @@ describe('HubLayouts Completeness & RBAC', () => {
       expect(screen.getByText('organizationHub.tabSettings')).toBeInTheDocument();
       expect(screen.getByText('sidebar.auditJournal')).toBeInTheDocument();
       expect(screen.getByText('sidebar.setupGuide')).toBeInTheDocument();
-      expect(screen.getByText('Import depuis Access')).toBeInTheDocument();
     });
 
-    expect(screen.getAllByRole('tab')).toHaveLength(6);
+    expect(screen.getAllByRole('tab')).toHaveLength(5);
     expect(screen.queryByText('organizationHub.tabTemplates')).not.toBeInTheDocument();
     expect(screen.queryByText('organizationHub.tabChart')).not.toBeInTheDocument();
     expect(screen.queryByText('sidebar.numberingOptions')).not.toBeInTheDocument();
@@ -135,9 +134,8 @@ describe('HubLayouts Completeness & RBAC', () => {
       expect(screen.getByText('organizationHub.tabSettings')).toBeInTheDocument();
       expect(screen.getByText('sidebar.auditJournal')).toBeInTheDocument();
       expect(screen.getByText('sidebar.setupGuide')).toBeInTheDocument();
-      expect(screen.getByText('Import depuis Access')).toBeInTheDocument();
     });
-    expect(screen.getAllByRole('tab')).toHaveLength(6);
+    expect(screen.getAllByRole('tab')).toHaveLength(5);
     expect(screen.queryByText('organizationHub.tabTemplates')).not.toBeInTheDocument();
     expect(screen.queryByText('organizationHub.tabChart')).not.toBeInTheDocument();
     expect(screen.queryByText('sidebar.numberingOptions')).not.toBeInTheDocument();

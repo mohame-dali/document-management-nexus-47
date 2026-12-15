@@ -89,7 +89,7 @@ const PDFViewer: React.FC<PDFViewerProps> = ({
 
   if (!activeFilePath && !(documentId && documentType)) {
     return (
-      <Card className="h-full border-0 shadow-none">
+      <Card className="h-full border-0 shadow-none dark:bg-slate-900">
         <CardContent className="p-4">
           <div className="flex flex-col items-center justify-center h-64 text-muted-foreground">
             <FileText className="h-12 w-12 mb-2" />
@@ -101,18 +101,18 @@ const PDFViewer: React.FC<PDFViewerProps> = ({
   }
 
   return (
-    <Card className="h-full border-0 shadow-none">
+    <Card className="h-full border-0 shadow-none dark:bg-slate-900">
       <CardContent className="p-4">
         <div className="flex justify-between items-center mb-3 gap-2 flex-wrap">
           <div className="flex items-center gap-2.5 flex-wrap">
-            <h3 className="text-sm font-medium text-slate-700 flex items-center gap-2">
-              <FileText className="h-4 w-4 text-primary" />
+            <h3 className="text-sm font-medium text-slate-700 dark:text-slate-200 flex items-center gap-2">
+              <FileText className="h-4 w-4 text-[#2c5282] dark:text-blue-300" />
               {isFr ? 'Aperçu du document' : 'معاينة الوثيقة'}
             </h3>
 
             {sortedVersions.length > 1 ? (
               <div className="flex items-center gap-1.5">
-                <History className="h-3.5 w-3.5 text-slate-500" />
+                <History className="h-3.5 w-3.5 text-slate-500 dark:text-slate-400" />
                 <Select
                   value={String(selectedVersion)}
                   onValueChange={(value) => {
@@ -122,7 +122,7 @@ const PDFViewer: React.FC<PDFViewerProps> = ({
                 >
                   <SelectTrigger
                     aria-label={isFr ? 'Version du document' : 'إصدار الوثيقة'}
-                    className="h-8 w-auto min-w-[165px] text-xs font-medium bg-white border-slate-200"
+                    className="h-8 w-auto min-w-[165px] text-xs font-medium bg-white dark:bg-slate-800 border-slate-200 dark:border-slate-700"
                   >
                     <SelectValue />
                   </SelectTrigger>
@@ -135,11 +135,11 @@ const PDFViewer: React.FC<PDFViewerProps> = ({
                           <span className="inline-flex items-center gap-1.5 tabular-nums">
                             <span className="font-semibold">v{ver.version}</span>
                             {isCurrent && (
-                              <span className="text-[11px] text-primary">
+                              <span className="text-[11px] text-[#2c5282] dark:text-blue-300">
                                 {isFr ? '(Actuelle)' : '(الحالي)'}
                               </span>
                             )}
-                            {verDate && <span className="text-slate-500">· {verDate}</span>}
+                            {verDate && <span className="text-slate-500 dark:text-slate-400">· {verDate}</span>}
                           </span>
                         </SelectItem>
                       );
@@ -148,7 +148,7 @@ const PDFViewer: React.FC<PDFViewerProps> = ({
                 </Select>
               </div>
             ) : sortedVersions.length === 1 || effectiveCurrentVersion > 1 ? (
-              <span className="text-[11px] font-semibold px-2 py-0.5 rounded bg-slate-100 text-slate-700 border border-slate-300 tabular-nums">
+              <span className="text-[11px] font-semibold px-2 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-200/80 dark:border-slate-700 tabular-nums">
                 v{selectedVersion}
               </span>
             ) : null}
@@ -160,7 +160,7 @@ const PDFViewer: React.FC<PDFViewerProps> = ({
               size="sm" 
               variant="outline" 
               onClick={handleDownload}
-              className=""
+              className="dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800"
             >
               <Download className="h-4 w-4 me-1" />
               {isFr ? 'Télécharger' : 'تحميل'}
@@ -169,7 +169,7 @@ const PDFViewer: React.FC<PDFViewerProps> = ({
               asChild
               size="sm" 
               variant="outline"
-              className=""
+              className="dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800"
             >
               <a href={documentUrl} target="_blank" rel="noopener noreferrer">
                 <ExternalLink className="h-4 w-4 me-1" />
@@ -184,14 +184,14 @@ const PDFViewer: React.FC<PDFViewerProps> = ({
             <AlertCircle className="h-4 w-4" />
             <AlertDescription>
               {isFr
-                ?"Impossible d'afficher l'aperçu PDF. Le chemin est peut-être incorrect ou le fichier est introuvable."
+                ? "Impossible d'afficher l'aperçu PDF. Le chemin est peut-être incorrect ou le fichier est introuvable."
                 : 'تعذر عرض معاينة ملف PDF. قد يكون المسار غير صحيح أو الملف غير موجود على الخادم.'}
             </AlertDescription>
           </Alert>
         ) : null}
         
         <div
-          className={`border border-slate-300 rounded overflow-hidden bg-slate-50 transition-all duration-200 ${
+          className={`border border-slate-200/80 dark:border-slate-800 rounded overflow-hidden bg-slate-50 dark:bg-slate-950 transition-all duration-200 ${
             expanded ? 'h-[78vh] min-h-[680px]' : 'h-[600px]'
           }`}
         >

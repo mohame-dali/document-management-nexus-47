@@ -31,11 +31,11 @@ export const AttendanceStatusBadge: React.FC<AttendanceStatusBadgeProps> = ({
   if (!statut || statut === 'unrecorded') {
     return (
       <span
-        className={`inline-flex items-center gap-1.5 font-semibold rounded-md border border-slate-200 bg-slate-100 text-slate-700 ${
+        className={`inline-flex items-center gap-1.5 font-semibold rounded-md border border-slate-200 dark:border-slate-700 bg-slate-100/90 dark:bg-slate-800/90 text-slate-700 dark:text-slate-300 ${
           size === 'sm' ? 'px-2 py-0.5 text-xs' : 'px-2.5 py-0.5 text-xs'
         } ${className}`}
       >
-        <span className="w-1.5 h-1.5 rounded-full bg-slate-500 shrink-0" />
+        <span className="w-1.5 h-1.5 rounded-full bg-slate-500 dark:bg-slate-400 shrink-0" />
         <span>{isRTL ? 'غير مسجل' : 'Non saisi'}</span>
       </span>
     );
@@ -45,20 +45,20 @@ export const AttendanceStatusBadge: React.FC<AttendanceStatusBadgeProps> = ({
   if (statut === 'present') {
     return (
       <span
-        className={`inline-flex items-center gap-1.5 font-semibold rounded-md border border-emerald-200 bg-emerald-50 text-emerald-900 ${
+        className={`inline-flex items-center gap-1.5 font-semibold rounded-md border border-emerald-200 dark:border-emerald-800/70 bg-emerald-50/90 dark:bg-emerald-950/50 text-emerald-900 dark:text-emerald-200 ${
           size === 'sm' ? 'px-2 py-0.5 text-xs' : 'px-2.5 py-0.5 text-xs'
         } ${className}`}
       >
         <Check
           className={
             size === 'sm'
-              ? 'h-3 w-3 text-emerald-700'
-              : 'h-3.5 w-3.5 text-emerald-700'
+              ? 'h-3 w-3 text-emerald-700 dark:text-emerald-300'
+              : 'h-3.5 w-3.5 text-emerald-700 dark:text-emerald-300'
           }
         />
         <span>{isRTL ? 'حاضر' : 'Présent'}</span>
         {showTime && heureArrivee && (
-          <span className="font-mono tabular-nums text-emerald-900 text-xs bg-white px-1.5 rounded border border-emerald-200">
+          <span className="font-mono tabular-nums text-emerald-900 dark:text-emerald-200 text-xs bg-white/90 dark:bg-emerald-900/60 px-1.5 rounded border border-emerald-200 dark:border-emerald-700/70">
             {heureArrivee}
           </span>
         )}
@@ -78,7 +78,7 @@ export const AttendanceStatusBadge: React.FC<AttendanceStatusBadgeProps> = ({
 
   return (
     <span
-      className={`inline-flex items-center gap-1.5 font-semibold rounded-md border border-slate-300 bg-slate-100 text-slate-900 transition-colors ${
+      className={`inline-flex items-center gap-1.5 font-semibold rounded-md border border-slate-200/90 dark:border-slate-700/80 bg-slate-50/95 dark:bg-slate-800/90 text-slate-900 dark:text-slate-100 transition-colors ${
         size === 'sm' ? 'px-2 py-0.5 text-xs' : 'px-2.5 py-0.5 text-xs'
       } ${className}`}
       style={{
@@ -95,7 +95,7 @@ export const AttendanceStatusBadge: React.FC<AttendanceStatusBadgeProps> = ({
 
       {isDeductible && (
         <span
-          className="text-[13px] px-1.5 rounded font-semibold border border-amber-300 bg-amber-50 text-amber-800"
+          className="text-[13px] px-1.5 rounded font-semibold border border-amber-300 dark:border-amber-700/70 bg-amber-50 dark:bg-amber-950/60 text-amber-800 dark:text-amber-300"
           title={isRTL ? 'يخصم من رصيد الإجازات السنوية' : 'Déduit du solde de congés'}
         >
           {isRTL ? 'خصم' : 'Déduit'}

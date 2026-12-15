@@ -209,7 +209,7 @@ const SetupWizardPage: React.FC = () => {
         isActive: true
       });
 
-      toast.success(`تم إنشاء المصلحة"${created.name}" بنجاح`);
+      toast.success(`تم إنشاء المصلحة "${created.name}" بنجاح`);
       setNewDeptName('');
       setNewDeptDesc('');
       setIsAddDeptOpen(false);
@@ -537,32 +537,32 @@ const SetupWizardPage: React.FC = () => {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-slate-50 flex flex-col items-center justify-center p-4">
-        <Loader2 className="w-10 h-10 text-primary animate-spin mb-4" />
+      <div className="min-h-screen bg-[#f7fafc] flex flex-col items-center justify-center p-4">
+        <Loader2 className="w-10 h-10 text-[#2c5282] animate-spin mb-4" />
         <p className="text-sm font-medium text-gray-600">جاري تحميل معالج الإعداد الأولي للنظام...</p>
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen bg-slate-50 py-10 px-4 sm:px-6 lg:px-8 text-start" dir="rtl">
+    <div className="min-h-screen bg-[#f7fafc] py-10 px-4 sm:px-6 lg:px-8 text-right" dir="rtl">
       <div className="max-w-4xl mx-auto space-y-6">
 
         {/* En-tête principal de la page */}
-        <div className="bg-white border border-border rounded-lg p-6 shadow-sm flex flex-col md:flex-row items-center justify-between gap-4">
+        <div className="bg-white border border-[#e2e8f0] rounded-lg p-6 shadow-sm flex flex-col md:flex-row items-center justify-between gap-4">
           <div className="flex items-center gap-4">
-            <div className="p-3 bg-primary-light text-primary rounded-lg">
+            <div className="p-3 bg-[#ebf8ff] text-[#2c5282] rounded-lg">
               <Building2 className="w-8 h-8" />
             </div>
             <div>
               <h1 className="text-xl font-bold text-gray-900">معالج الإعداد الأولي للنظام</h1>
-              <p className="text-sm text-slate-700 mt-1">
+              <p className="text-sm text-slate-700 dark:text-slate-300 mt-1">
                 تهيئة الهيكلية الإدارية والتعريفية وحسابات الإدارة في خطوات موجهة وبسيطة
               </p>
             </div>
           </div>
-          <div className="text-end w-full md:w-auto">
-            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-primary-light text-primary border border-blue-200">
+          <div className="text-left w-full md:w-auto">
+            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-[#ebf8ff] text-[#2c5282] border border-[#bee3f8]">
               <ShieldCheck className="w-4 h-4" />
               صلاحية مسؤول النظام
             </span>
@@ -570,16 +570,16 @@ const SetupWizardPage: React.FC = () => {
         </div>
 
         {/* Indicateur visuel d'étapes (Stepper 1/6 à 6/6) */}
-        <div className="bg-white border border-border rounded-lg p-4 shadow-sm">
+        <div className="bg-white border border-[#e2e8f0] rounded-lg p-4 shadow-sm">
           <div className="grid grid-cols-3 sm:grid-cols-6 gap-2 text-center">
             
             {/* Étape 1 */}
             <div className={`p-2 rounded-lg border transition-all ${
               currentStep === 1 
-                ? 'bg-primary-light border-primary text-primary font-bold shadow-xs' 
+                ? 'bg-[#ebf8ff] border-[#2c5282] text-[#2c5282] font-bold shadow-xs' 
                 : currentStep > 1 
                   ? 'bg-gray-50 border-emerald-200 text-emerald-700' 
-                  : 'bg-white border-gray-200 text-slate-700'
+                  : 'bg-white border-gray-200 text-slate-700 dark:text-slate-300'
             }`}>
               <div className="flex items-center justify-center gap-1 text-[13px] sm:text-xs">
                 <span>1/6</span>
@@ -590,10 +590,10 @@ const SetupWizardPage: React.FC = () => {
             {/* Étape 2 */}
             <div className={`p-2 rounded-lg border transition-all ${
               currentStep === 2 
-                ? 'bg-primary-light border-primary text-primary font-bold shadow-xs' 
+                ? 'bg-[#ebf8ff] border-[#2c5282] text-[#2c5282] font-bold shadow-xs' 
                 : currentStep > 2 
                   ? 'bg-gray-50 border-emerald-200 text-emerald-700' 
-                  : 'bg-white border-gray-200 text-slate-700'
+                  : 'bg-white border-gray-200 text-slate-700 dark:text-slate-300'
             }`}>
               <div className="flex items-center justify-center gap-1 text-[13px] sm:text-xs">
                 <span>2/6</span>
@@ -604,10 +604,10 @@ const SetupWizardPage: React.FC = () => {
             {/* Étape 3 */}
             <div className={`p-2 rounded-lg border transition-all ${
               currentStep === 3 
-                ? 'bg-primary-light border-primary text-primary font-bold shadow-xs' 
+                ? 'bg-[#ebf8ff] border-[#2c5282] text-[#2c5282] font-bold shadow-xs' 
                 : currentStep > 3 
                   ? 'bg-gray-50 border-emerald-200 text-emerald-700' 
-                  : 'bg-white border-gray-200 text-slate-700'
+                  : 'bg-white border-gray-200 text-slate-700 dark:text-slate-300'
             }`}>
               <div className="flex items-center justify-center gap-1 text-[13px] sm:text-xs">
                 <span>3/6</span>
@@ -618,10 +618,10 @@ const SetupWizardPage: React.FC = () => {
             {/* Étape 4 */}
             <div className={`p-2 rounded-lg border transition-all ${
               currentStep === 4 
-                ? 'bg-primary-light border-primary text-primary font-bold shadow-xs' 
+                ? 'bg-[#ebf8ff] border-[#2c5282] text-[#2c5282] font-bold shadow-xs' 
                 : currentStep > 4 
                   ? 'bg-gray-50 border-emerald-200 text-emerald-700' 
-                  : 'bg-white border-gray-200 text-slate-700'
+                  : 'bg-white border-gray-200 text-slate-700 dark:text-slate-300'
             }`}>
               <div className="flex items-center justify-center gap-1 text-[13px] sm:text-xs">
                 <span>4/6</span>
@@ -632,10 +632,10 @@ const SetupWizardPage: React.FC = () => {
             {/* Étape 5 */}
             <div className={`p-2 rounded-lg border transition-all ${
               currentStep === 5 
-                ? 'bg-primary-light border-primary text-primary font-bold shadow-xs' 
+                ? 'bg-[#ebf8ff] border-[#2c5282] text-[#2c5282] font-bold shadow-xs' 
                 : currentStep > 5 
                   ? 'bg-gray-50 border-emerald-200 text-emerald-700' 
-                  : 'bg-white border-gray-200 text-slate-700'
+                  : 'bg-white border-gray-200 text-slate-700 dark:text-slate-300'
             }`}>
               <div className="flex items-center justify-center gap-1 text-[13px] sm:text-xs">
                 <span>5/6</span>
@@ -646,8 +646,8 @@ const SetupWizardPage: React.FC = () => {
             {/* Étape 6 */}
             <div className={`p-2 rounded-lg border transition-all ${
               currentStep === 6 
-                ? 'bg-primary-light border-primary text-primary font-bold shadow-xs' 
-                : 'bg-white border-gray-200 text-slate-700'
+                ? 'bg-[#ebf8ff] border-[#2c5282] text-[#2c5282] font-bold shadow-xs' 
+                : 'bg-white border-gray-200 text-slate-700 dark:text-slate-300'
             }`}>
               <div className="flex items-center justify-center gap-1 text-[13px] sm:text-xs">
                 <span>6/6</span>
@@ -659,17 +659,17 @@ const SetupWizardPage: React.FC = () => {
         </div>
 
         {/* Contenu principal de l'étape active */}
-        <Card className="border-border shadow-sm">
+        <Card className="border-[#e2e8f0] shadow-sm">
           
           {/* ================= ÉTAPE 1 : Nom et Logo ================= */}
           {currentStep === 1 && (
             <>
-              <CardHeader className="border-b border-border bg-gray-50/50 pb-4">
+              <CardHeader className="border-b border-[#edf2f7] bg-gray-50/50 pb-4">
                 <CardTitle className="text-base font-bold text-gray-800 flex items-center gap-2">
-                  <Building className="w-5 h-5 text-primary" />
+                  <Building className="w-5 h-5 text-[#2c5282]" />
                   الخطوة 1 : تحديد اسم وهوية المؤسسة الإدارية
                 </CardTitle>
-                <CardDescription className="text-xs text-slate-700 mt-1">
+                <CardDescription className="text-xs text-slate-700 dark:text-slate-300 mt-1">
                   سيظهر هذا الاسم في أعلى الشريط العلوي (Header)، الهيكل التنظيمي، والتقارير الرسمية لنظام DMS.
                 </CardDescription>
               </CardHeader>
@@ -683,10 +683,10 @@ const SetupWizardPage: React.FC = () => {
                     value={nomAdministration}
                     onChange={(e) => setNomAdministration(e.target.value)}
                     placeholder="مثال: إدارة التشفير والإعلام الآلي"
-                    className="h-11 text-sm border-slate-300 focus:border-primary focus:ring-primary"
+                    className="h-11 text-sm border-slate-300 dark:border-slate-700 focus:border-[#2c5282] focus:ring-[#2c5282]"
                     autoFocus
                   />
-                  <p className="text-xs text-slate-700">
+                  <p className="text-xs text-slate-700 dark:text-slate-300">
                     حقل إجباري. يُرجى استخدام التسمية الرسمية المعتمدة للمؤسسة.
                   </p>
                 </div>
@@ -701,10 +701,10 @@ const SetupWizardPage: React.FC = () => {
                       value={logoAdministration}
                       onChange={(e) => setLogoAdministration(e.target.value)}
                       placeholder="/uploads/logo.png أو رابط صورة"
-                      className="h-11 text-sm border-slate-300"
+                      className="h-11 text-sm border-slate-300 dark:border-slate-700"
                     />
                   </div>
-                  <p className="text-xs text-slate-700">
+                  <p className="text-xs text-slate-700 dark:text-slate-300">
                     يمكن تحديث أو رفع شعار المؤسسة لاحقاً من صفحة الإعدادات العامة.
                   </p>
                 </div>
@@ -715,21 +715,21 @@ const SetupWizardPage: React.FC = () => {
           {/* ================= ÉTAPE 2 : Départements ================= */}
           {currentStep === 2 && (
             <>
-              <CardHeader className="border-b border-border bg-gray-50/50 pb-4">
+              <CardHeader className="border-b border-[#edf2f7] bg-gray-50/50 pb-4">
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                   <div>
                     <CardTitle className="text-base font-bold text-gray-800 flex items-center gap-2">
-                      <Layers className="w-5 h-5 text-primary" />
+                      <Layers className="w-5 h-5 text-[#2c5282]" />
                       الخطوة 2 : تأسيس المصالح الإدارية (3 مصالح على الأقل)
                     </CardTitle>
-                    <CardDescription className="text-xs text-slate-700 mt-1">
+                    <CardDescription className="text-xs text-slate-700 dark:text-slate-300 mt-1">
                       يجب تسجيل ما لا يقل عن 3 مصالح (الإدارة العامة، مكتب الضبط، والموارد البشرية RH).
                     </CardDescription>
                   </div>
                   <Button
                     type="button"
                     onClick={() => setIsAddDeptOpen(true)}
-                    className="bg-primary hover:bg-primary-dark text-white h-10 px-4 text-xs font-semibold gap-1.5 self-start sm:self-auto"
+                    className="bg-[#2c5282] hover:bg-[#2b6cb0] text-white h-10 px-4 text-xs font-semibold gap-1.5 self-start sm:self-auto"
                   >
                     <Plus className="w-4 h-4" />
                     إضافة مصلحة جديدة
@@ -737,9 +737,9 @@ const SetupWizardPage: React.FC = () => {
                 </div>
               </CardHeader>
               <CardContent className="pt-6 space-y-4">
-                <div className="flex items-center justify-between text-xs text-gray-600 bg-blue-50 p-3 rounded-md border border-blue-100">
+                <div className="flex items-center justify-between text-xs text-gray-600 bg-blue-50/60 p-3 rounded-md border border-blue-100">
                   <div className="flex items-center gap-2">
-                    <AlertCircle className="w-4 h-4 text-primary" />
+                    <AlertCircle className="w-4 h-4 text-[#2c5282]" />
                     <span>عدد المصالح المسجلة حالياً : <strong>{departments.length}</strong></span>
                   </div>
                   {departments.length >= 3 ? (
@@ -755,7 +755,7 @@ const SetupWizardPage: React.FC = () => {
                 </div>
 
                 <div className="border border-gray-200 rounded-lg overflow-hidden">
-                  <table className="w-full text-start text-xs">
+                  <table className="w-full text-right text-xs">
                     <thead className="bg-gray-100/75 border-b border-gray-200 text-gray-700 font-bold">
                       <tr>
                         <th className="p-3">#</th>
@@ -767,16 +767,16 @@ const SetupWizardPage: React.FC = () => {
                     <tbody className="divide-y divide-gray-100">
                       {departments.length === 0 ? (
                         <tr>
-                          <td colSpan={4} className="p-6 text-center text-slate-700">
-                            لا توجد مصالح مسجلة حتى الآن. انقر على"إضافة مصلحة جديدة" للمتابعة.
+                          <td colSpan={4} className="p-6 text-center text-slate-700 dark:text-slate-300">
+                            لا توجد مصالح مسجلة حتى الآن. انقر على "إضافة مصلحة جديدة" للمتابعة.
                           </td>
                         </tr>
                       ) : (
                         departments.map((dept, index) => (
                           <tr key={dept._id} className="hover:bg-gray-50/50">
-                            <td className="p-3 font-mono text-slate-700">{index + 1}</td>
+                            <td className="p-3 font-mono text-slate-700 dark:text-slate-300">{index + 1}</td>
                             <td className="p-3 font-semibold text-gray-900">{dept.name}</td>
-                            <td className="p-3 text-slate-700">{dept.description || '-'}</td>
+                            <td className="p-3 text-slate-700 dark:text-slate-300">{dept.description || '-'}</td>
                             <td className="p-3 text-center">
                               <span className="px-2 py-0.5 rounded-full text-[13px] font-semibold bg-emerald-100 text-emerald-800">
                                 نشط
@@ -795,12 +795,12 @@ const SetupWizardPage: React.FC = () => {
           {/* ================= ÉTAPE 3 : Affectation des fonctions régaliennes ================= */}
           {currentStep === 3 && (
             <>
-              <CardHeader className="border-b border-border bg-gray-50/50 pb-4">
+              <CardHeader className="border-b border-[#edf2f7] bg-gray-50/50 pb-4">
                 <CardTitle className="text-base font-bold text-gray-800 flex items-center gap-2">
-                  <Sliders className="w-5 h-5 text-primary" />
+                  <Sliders className="w-5 h-5 text-[#2c5282]" />
                   الخطوة 3 : تخصيص المصالح السيادية والوظيفية (OrganizationSettings)
                 </CardTitle>
-                <CardDescription className="text-xs text-slate-700 mt-1">
+                <CardDescription className="text-xs text-slate-700 dark:text-slate-300 mt-1">
                   تحديد المصالح المسؤولة عن الموارد البشرية، مكتب الضبط، وإدارة المؤسسة. يمنع اختيار نفس المصلحة لأكثر من وظيفة.
                 </CardDescription>
               </CardHeader>
@@ -812,14 +812,14 @@ const SetupWizardPage: React.FC = () => {
                     <span className="w-2 h-2 rounded-full bg-blue-600"></span>
                     مصلحة الموارد البشرية (rhDepartmentId) <span className="text-red-500">*</span>
                   </Label>
-                  <p className="text-[13px] text-slate-700">
+                  <p className="text-[13px] text-slate-700 dark:text-slate-300">
                     المصلحة المخولة بإدارة شؤون الموظفين، الحضور والانصراف، والمسار المهني.
                   </p>
                   <select
                     id="rhDeptSelect"
                     value={rhDepartmentId}
                     onChange={(e) => setRhDepartmentIdState(e.target.value)}
-                    className="w-full h-11 px-3 text-xs border border-gray-300 rounded-md focus:border-primary focus:ring-primary bg-white text-gray-900"
+                    className="w-full h-11 px-3 text-xs border border-gray-300 rounded-md focus:border-[#2c5282] focus:ring-[#2c5282] bg-white text-gray-900"
                   >
                     <option value="">-- اختر مصلحة الموارد البشرية --</option>
                     {departments.map((d) => (
@@ -834,14 +834,14 @@ const SetupWizardPage: React.FC = () => {
                     <span className="w-2 h-2 rounded-full bg-indigo-600"></span>
                     مكتب الضبط (bureauOrdreDepartmentId) <span className="text-red-500">*</span>
                   </Label>
-                  <p className="text-[13px] text-slate-700">
+                  <p className="text-[13px] text-slate-700 dark:text-slate-300">
                     المصلحة المسؤولة عن تسجيل وتوزيع البريد والمراسلات الصادرة والواردة.
                   </p>
                   <select
                     id="boDeptSelect"
                     value={bureauOrdreDepartmentId}
                     onChange={(e) => setBureauOrdreDepartmentIdState(e.target.value)}
-                    className="w-full h-11 px-3 text-xs border border-gray-300 rounded-md focus:border-primary focus:ring-primary bg-white text-gray-900"
+                    className="w-full h-11 px-3 text-xs border border-gray-300 rounded-md focus:border-[#2c5282] focus:ring-[#2c5282] bg-white text-gray-900"
                   >
                     <option value="">-- اختر مكتب الضبط --</option>
                     {departments.map((d) => (
@@ -856,14 +856,14 @@ const SetupWizardPage: React.FC = () => {
                     <span className="w-2 h-2 rounded-full bg-purple-600"></span>
                     الإدارة العامة / مكتب المدير (bureauDirecteurDepartmentId) <span className="text-red-500">*</span>
                   </Label>
-                  <p className="text-[13px] text-slate-700">
+                  <p className="text-[13px] text-slate-700 dark:text-slate-300">
                     مكتب المدير العام المشرف على كامل المراسلات والمصالح الإدارية.
                   </p>
                   <select
                     id="dirDeptSelect"
                     value={bureauDirecteurDepartmentId}
                     onChange={(e) => setBureauDirecteurDepartmentIdState(e.target.value)}
-                    className="w-full h-11 px-3 text-xs border border-gray-300 rounded-md focus:border-primary focus:ring-primary bg-white text-gray-900"
+                    className="w-full h-11 px-3 text-xs border border-gray-300 rounded-md focus:border-[#2c5282] focus:ring-[#2c5282] bg-white text-gray-900"
                   >
                     <option value="">-- اختر مصلحة الإدارة العامة --</option>
                     {departments.map((d) => (
@@ -890,24 +890,24 @@ const SetupWizardPage: React.FC = () => {
           {/* ================= ÉTAPE 4 : Compte Directeur ================= */}
           {currentStep === 4 && (
             <>
-              <CardHeader className="border-b border-border bg-gray-50/50 pb-4">
+              <CardHeader className="border-b border-[#edf2f7] bg-gray-50/50 pb-4">
                 <CardTitle className="text-base font-bold text-gray-800 flex items-center gap-2">
-                  <UserCheck className="w-5 h-5 text-primary" />
+                  <UserCheck className="w-5 h-5 text-[#2c5282]" />
                   الخطوة 4 : إنشاء حساب مدير الإدارة
                 </CardTitle>
-                <CardDescription className="text-xs text-slate-700 mt-1">
+                <CardDescription className="text-xs text-slate-700 dark:text-slate-300 mt-1">
                   Le Directeur de l'administration — accès en lecture seule
                 </CardDescription>
               </CardHeader>
               <CardContent className="pt-6 space-y-6">
 
                 {/* Info Panel */}
-                <div className="p-4 rounded-lg bg-blue-50 border border-blue-200 text-blue-900 space-y-1.5 text-xs">
+                <div className="p-4 rounded-lg bg-blue-50/70 border border-blue-200 text-blue-900 space-y-1.5 text-xs">
                   <div className="flex items-center gap-2 font-bold text-blue-800">
                     <Info className="w-4 h-4 text-blue-600 shrink-0" />
                     <span>صلاحيات وطبيعة حساب المدير العام :</span>
                   </div>
-                  <ul className="list-disc list-inside space-y-1 text-blue-800/90 ps-2">
+                  <ul className="list-disc list-inside space-y-1 text-blue-800/90 pr-2">
                     <li>Le Directeur aura un accès en lecture seule à tous les documents et au personnel. (صلاحية قراءة واطلاع شاملة على كافة الوثائق والملفات).</li>
                     <li>Le RH Manager complétera sa fiche (CIN, poste, etc.) ultérieurement. (سيقوم مسؤول الموارد البشرية باستكمال بطاقة الموظف لاحقاً).</li>
                   </ul>
@@ -923,7 +923,7 @@ const SetupWizardPage: React.FC = () => {
                 {/* Section Identité (minimale) */}
                 <div className="p-4 rounded-lg border border-gray-200 bg-white space-y-4">
                   <h3 className="text-xs font-bold text-gray-800 flex items-center gap-2 border-b border-gray-100 pb-2">
-                    <UserIcon className="w-4 h-4 text-primary" />
+                    <UserIcon className="w-4 h-4 text-[#2c5282]" />
                     الهوية الإدارية الأساسية (Personnel partiel)
                   </h3>
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -959,7 +959,7 @@ const SetupWizardPage: React.FC = () => {
                 {/* Section Compte de connexion */}
                 <div className="p-4 rounded-lg border border-gray-200 bg-white space-y-4">
                   <h3 className="text-xs font-bold text-gray-800 flex items-center gap-2 border-b border-gray-100 pb-2">
-                    <Lock className="w-4 h-4 text-primary" />
+                    <Lock className="w-4 h-4 text-[#2c5282]" />
                     بيانات تسجيل الدخول (User Account)
                   </h3>
                   
@@ -976,7 +976,7 @@ const SetupWizardPage: React.FC = () => {
                       className="h-10 text-xs"
                       dir="ltr"
                     />
-                    <p className="text-[13px] text-slate-700">
+                    <p className="text-[13px] text-slate-700 dark:text-slate-300">
                       الاسم الافتراضي المقترح: <code className="bg-gray-100 px-1 py-0.5 rounded">directeur</code>
                     </p>
                   </div>
@@ -1024,24 +1024,24 @@ const SetupWizardPage: React.FC = () => {
           {/* ================= ÉTAPE 5 : Compte RH Manager ================= */}
           {currentStep === 5 && (
             <>
-              <CardHeader className="border-b border-border bg-gray-50/50 pb-4">
+              <CardHeader className="border-b border-[#edf2f7] bg-gray-50/50 pb-4">
                 <CardTitle className="text-base font-bold text-gray-800 flex items-center gap-2">
-                  <UserPlus className="w-5 h-5 text-primary" />
+                  <UserPlus className="w-5 h-5 text-[#2c5282]" />
                   الخطوة 5 : إنشاء حساب مسؤول الموارد البشرية
                 </CardTitle>
-                <CardDescription className="text-xs text-slate-700 mt-1">
+                <CardDescription className="text-xs text-slate-700 dark:text-slate-300 mt-1">
                   Ce compte permettra de créer et compléter les fiches du personnel
                 </CardDescription>
               </CardHeader>
               <CardContent className="pt-6 space-y-6">
 
                 {/* Info Panel */}
-                <div className="p-4 rounded-lg bg-indigo-50 border border-indigo-200 text-indigo-900 space-y-1.5 text-xs">
+                <div className="p-4 rounded-lg bg-indigo-50/70 border border-indigo-200 text-indigo-900 space-y-1.5 text-xs">
                   <div className="flex items-center gap-2 font-bold text-indigo-800">
                     <Info className="w-4 h-4 text-indigo-600 shrink-0" />
                     <span>صلاحيات ومسؤوليات مسؤول الموارد البشرية :</span>
                   </div>
-                  <ul className="list-disc list-inside space-y-1 text-indigo-800/90 ps-2">
+                  <ul className="list-disc list-inside space-y-1 text-indigo-800/90 pr-2">
                     <li>Le RH Manager créera ensuite les autres fiches (BO, LABO, QT). (إنشاء بطاقات موظفي المصالح الأخرى).</li>
                     <li>Il pourra également compléter sa propre fiche et celle du Directeur (CIN, poste, etc.). (استكمال كافة البيانات الإدارية والمهنية لاحقاً).</li>
                   </ul>
@@ -1057,7 +1057,7 @@ const SetupWizardPage: React.FC = () => {
                 {/* Section Identité (minimale) */}
                 <div className="p-4 rounded-lg border border-gray-200 bg-white space-y-4">
                   <h3 className="text-xs font-bold text-gray-800 flex items-center gap-2 border-b border-gray-100 pb-2">
-                    <UserIcon className="w-4 h-4 text-primary" />
+                    <UserIcon className="w-4 h-4 text-[#2c5282]" />
                     الهوية الإدارية الأساسية (Personnel partiel)
                   </h3>
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -1093,7 +1093,7 @@ const SetupWizardPage: React.FC = () => {
                 {/* Section Compte de connexion */}
                 <div className="p-4 rounded-lg border border-gray-200 bg-white space-y-4">
                   <h3 className="text-xs font-bold text-gray-800 flex items-center gap-2 border-b border-gray-100 pb-2">
-                    <Lock className="w-4 h-4 text-primary" />
+                    <Lock className="w-4 h-4 text-[#2c5282]" />
                     بيانات تسجيل الدخول (User Account)
                   </h3>
                   
@@ -1110,7 +1110,7 @@ const SetupWizardPage: React.FC = () => {
                       className="h-10 text-xs"
                       dir="ltr"
                     />
-                    <p className="text-[13px] text-slate-700">
+                    <p className="text-[13px] text-slate-700 dark:text-slate-300">
                       الاسم الافتراضي المقترح: <code className="bg-gray-100 px-1 py-0.5 rounded">rh_manager</code>
                     </p>
                   </div>
@@ -1158,12 +1158,12 @@ const SetupWizardPage: React.FC = () => {
           {/* ================= ÉTAPE 6 : Récapitulatif et validation finale ================= */}
           {currentStep === 6 && (
             <>
-              <CardHeader className="border-b border-border bg-gray-50/50 pb-4">
+              <CardHeader className="border-b border-[#edf2f7] bg-gray-50/50 pb-4">
                 <CardTitle className="text-base font-bold text-gray-800 flex items-center gap-2">
                   <CheckCircle2 className="w-5 h-5 text-emerald-600" />
                   الخطوة 6 : مراجعة الملخص النهائي واعتماد التهيئة
                 </CardTitle>
-                <CardDescription className="text-xs text-slate-700 mt-1">
+                <CardDescription className="text-xs text-slate-700 dark:text-slate-300 mt-1">
                   الملخص الشامل للهيكلية الإدارية، الحسابات المنشأة، والخطوات التالية
                 </CardDescription>
               </CardHeader>
@@ -1173,17 +1173,17 @@ const SetupWizardPage: React.FC = () => {
                   
                   {/* Carte 1 : Nom et Logo */}
                   <div className="p-4 rounded-lg border border-gray-200 bg-gray-50/50 space-y-2">
-                    <h3 className="text-xs font-bold text-primary border-b border-gray-200 pb-2 flex items-center gap-1.5">
-                      <Building className="w-4 h-4 text-primary" />
+                    <h3 className="text-xs font-bold text-[#2c5282] border-b border-gray-200 pb-2 flex items-center gap-1.5">
+                      <Building className="w-4 h-4 text-[#2c5282]" />
                       الهوية الرسمية للمؤسسة
                     </h3>
                     <div className="space-y-1 text-xs">
-                      <p className="text-slate-700">اسم الإدارة :</p>
+                      <p className="text-slate-700 dark:text-slate-300">اسم الإدارة :</p>
                       <p className="font-bold text-gray-900 text-sm">{nomAdministration}</p>
                     </div>
                     {logoAdministration && (
                       <div className="space-y-1 text-xs pt-1">
-                        <p className="text-slate-700">رابط الشعار :</p>
+                        <p className="text-slate-700 dark:text-slate-300">رابط الشعار :</p>
                         <p className="font-mono text-gray-700 truncate">{logoAdministration}</p>
                       </div>
                     )}
@@ -1191,9 +1191,9 @@ const SetupWizardPage: React.FC = () => {
 
                   {/* Carte 2 : المصالح المسجلة */}
                   <div className="p-4 rounded-lg border border-gray-200 bg-gray-50/50 space-y-2">
-                    <h3 className="text-xs font-bold text-primary border-b border-gray-200 pb-2 flex items-center justify-between">
+                    <h3 className="text-xs font-bold text-[#2c5282] border-b border-gray-200 pb-2 flex items-center justify-between">
                       <span className="flex items-center gap-1.5">
-                        <Layers className="w-4 h-4 text-primary" />
+                        <Layers className="w-4 h-4 text-[#2c5282]" />
                         المصالح الإدارية المؤسسة
                       </span>
                       <span className="text-[13px] font-mono px-2 py-0.5 rounded-full bg-blue-100 text-blue-800">
@@ -1211,21 +1211,21 @@ const SetupWizardPage: React.FC = () => {
 
                   {/* Carte 3 : المصالح السيادية */}
                   <div className="p-4 rounded-lg border border-gray-200 bg-gray-50/50 space-y-3">
-                    <h3 className="text-xs font-bold text-primary border-b border-gray-200 pb-2 flex items-center gap-1.5">
-                      <Sliders className="w-4 h-4 text-primary" />
+                    <h3 className="text-xs font-bold text-[#2c5282] border-b border-gray-200 pb-2 flex items-center gap-1.5">
+                      <Sliders className="w-4 h-4 text-[#2c5282]" />
                       توزيع الصلاحيات الإدارية (Functions)
                     </h3>
                     <div className="space-y-2 text-xs">
                       <div>
-                        <span className="text-slate-700">الموارد البشرية (RH) : </span>
+                        <span className="text-slate-700 dark:text-slate-300">الموارد البشرية (RH) : </span>
                         <strong className="text-gray-900">{getDeptName(rhDepartmentId)}</strong>
                       </div>
                       <div>
-                        <span className="text-slate-700">مكتب الضبط (BO) : </span>
+                        <span className="text-slate-700 dark:text-slate-300">مكتب الضبط (BO) : </span>
                         <strong className="text-gray-900">{getDeptName(bureauOrdreDepartmentId)}</strong>
                       </div>
                       <div>
-                        <span className="text-slate-700">الإدارة العامة (Direction) : </span>
+                        <span className="text-slate-700 dark:text-slate-300">الإدارة العامة (Direction) : </span>
                         <strong className="text-gray-900">{getDeptName(bureauDirecteurDepartmentId)}</strong>
                       </div>
                     </div>
@@ -1233,8 +1233,8 @@ const SetupWizardPage: React.FC = () => {
 
                   {/* Carte 4 : الحسابات المنشأة */}
                   <div className="p-4 rounded-lg border border-gray-200 bg-gray-50/50 space-y-3">
-                    <h3 className="text-xs font-bold text-primary border-b border-gray-200 pb-2 flex items-center gap-1.5">
-                      <ShieldCheck className="w-4 h-4 text-primary" />
+                    <h3 className="text-xs font-bold text-[#2c5282] border-b border-gray-200 pb-2 flex items-center gap-1.5">
+                      <ShieldCheck className="w-4 h-4 text-[#2c5282]" />
                       الحسابات والبطاقات الإدارية المنشأة
                     </h3>
                     <div className="space-y-2 text-xs">
@@ -1242,7 +1242,7 @@ const SetupWizardPage: React.FC = () => {
                         <div className="font-semibold text-gray-900">
                           مدير الإدارة (Directeur) : {directorNom} {directorPrenom}
                         </div>
-                        <div className="text-[13px] text-slate-700 flex items-center justify-between mt-1">
+                        <div className="text-[13px] text-slate-700 dark:text-slate-300 flex items-center justify-between mt-1">
                           <span>اسم الدخول: <code className="font-mono text-gray-700">{directorUsername}</code></span>
                           <span className="px-1.5 py-0.5 rounded text-[13px] bg-emerald-100 text-emerald-800 font-semibold">
                             Fiche Personnel : créée (statut: actif)
@@ -1254,7 +1254,7 @@ const SetupWizardPage: React.FC = () => {
                         <div className="font-semibold text-gray-900">
                           مسؤول الموارد البشرية (RH Manager) : {rhNom} {rhPrenom}
                         </div>
-                        <div className="text-[13px] text-slate-700 flex items-center justify-between mt-1">
+                        <div className="text-[13px] text-slate-700 dark:text-slate-300 flex items-center justify-between mt-1">
                           <span>اسم الدخول: <code className="font-mono text-gray-700">{rhUsername}</code></span>
                           <span className="px-1.5 py-0.5 rounded text-[13px] bg-emerald-100 text-emerald-800 font-semibold">
                             Fiche Personnel : créée (statut: actif)
@@ -1267,31 +1267,31 @@ const SetupWizardPage: React.FC = () => {
                 </div>
 
                 {/* Info Box (Amber) - Prochaines étapes */}
-                <div className="p-4 rounded-lg border border-amber-300 bg-amber-50 text-amber-900 space-y-2.5">
+                <div className="p-4 rounded-lg border border-amber-300 bg-amber-50/90 text-amber-900 space-y-2.5">
                   <div className="flex items-center gap-2 font-bold text-xs text-amber-900">
                     <AlertCircle className="w-4 h-4 text-amber-600 shrink-0" />
                     <span>⚠️ Prochaines étapes / الخطوات الموالية المقترحة :</span>
                   </div>
-                  <ol className="list-decimal list-inside space-y-1.5 text-xs text-amber-800 ps-2 leading-relaxed">
+                  <ol className="list-decimal list-inside space-y-1.5 text-xs text-amber-800 pr-2 leading-relaxed">
                     <li>
                       <strong>Déconnectez-vous et connectez-vous avec le compte RH Manager</strong>
-                      <span className="block text-[13px] text-amber-700 ms-5">تسجيل الخروج من حساب المشرف الحالي، ثم الدخول بحساب مسؤول الموارد البشرية.</span>
+                      <span className="block text-[13px] text-amber-700 mr-5">تسجيل الخروج من حساب المشرف الحالي، ثم الدخول بحساب مسؤول الموارد البشرية.</span>
                     </li>
                     <li>
                       <strong>Complétez votre fiche Personnel (CIN, poste, etc.)</strong>
-                      <span className="block text-[13px] text-amber-700 ms-5">استكمال البيانات الشخصية والمهنية لبطاقة مسؤول الموارد البشرية.</span>
+                      <span className="block text-[13px] text-amber-700 mr-5">استكمال البيانات الشخصية والمهنية لبطاقة مسؤول الموارد البشرية.</span>
                     </li>
                     <li>
                       <strong>Complétez la fiche du Directeur</strong>
-                      <span className="block text-[13px] text-amber-700 ms-5">استكمال ملف مدير الإدارة بالمعلومات الرسمية (رقم بطاقة التعريف، المنصب، إلخ).</span>
+                      <span className="block text-[13px] text-amber-700 mr-5">استكمال ملف مدير الإدارة بالمعلومات الرسمية (رقم بطاقة التعريف، المنصب، إلخ).</span>
                     </li>
                     <li>
                       <strong>Créez les fiches du personnel des autres départements</strong>
-                      <span className="block text-[13px] text-amber-700 ms-5">إنشاء بطاقات الموظفين لباقي المصالح (مكتب الضبط BO، المخبر LABO، الجودة QT...).</span>
+                      <span className="block text-[13px] text-amber-700 mr-5">إنشاء بطاقات الموظفين لباقي المصالح (مكتب الضبط BO، المخبر LABO، الجودة QT...).</span>
                     </li>
                     <li>
                       <strong>Créez leurs comptes utilisateurs</strong>
-                      <span className="block text-[13px] text-amber-700 ms-5">إنشاء حسابات المستخدمين وربطها بالبطاقات المهنية المنشأة.</span>
+                      <span className="block text-[13px] text-amber-700 mr-5">إنشاء حسابات المستخدمين وربطها بالبطاقات المهنية المنشأة.</span>
                     </li>
                   </ol>
                 </div>
@@ -1322,7 +1322,7 @@ const SetupWizardPage: React.FC = () => {
                 type="button"
                 onClick={handleNextStep}
                 disabled={saving || !canGoNext()}
-                className="bg-primary hover:bg-primary-dark text-white h-10 px-6 text-xs font-semibold gap-1.5"
+                className="bg-[#2c5282] hover:bg-[#2b6cb0] text-white h-10 px-6 text-xs font-semibold gap-1.5"
               >
                 {saving ? (
                   <>
@@ -1364,12 +1364,12 @@ const SetupWizardPage: React.FC = () => {
 
       {/* Boîte de dialogue pour ajouter un nouveau département */}
       <Dialog open={isAddDeptOpen} onOpenChange={setIsAddDeptOpen}>
-        <DialogContent className="sm:max-w-[425px] text-start" dir="rtl">
+        <DialogContent className="sm:max-w-[425px] text-right" dir="rtl">
           <DialogHeader>
             <DialogTitle className="text-base font-bold text-gray-800">
               إضافة مصلحة إدارية جديدة
             </DialogTitle>
-            <DialogDescription className="text-xs text-slate-700">
+            <DialogDescription className="text-xs text-slate-700 dark:text-slate-300">
               أدخل اسم المصلحة ووصفها لإنشائها وإدراجها في الهيكل الإداري.
             </DialogDescription>
           </DialogHeader>
@@ -1414,11 +1414,11 @@ const SetupWizardPage: React.FC = () => {
               type="button"
               onClick={handleCreateDepartment}
               disabled={creatingDept || !newDeptName.trim()}
-              className="bg-primary hover:bg-primary-dark text-white h-9 text-xs font-semibold"
+              className="bg-[#2c5282] hover:bg-[#2b6cb0] text-white h-9 text-xs font-semibold"
             >
               {creatingDept ? (
                 <>
-                  <Loader2 className="w-3.5 h-3.5 animate-spin me-1.5" />
+                  <Loader2 className="w-3.5 h-3.5 animate-spin ml-1.5" />
                   جاري الإنشاء...
                 </>
               ) : (

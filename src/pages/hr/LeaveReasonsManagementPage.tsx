@@ -66,7 +66,7 @@ export const LeaveReasonsManagementPage: React.FC = () => {
       const data = await getLeaveReasons();
       setReasons(data);
     } catch (_err: unknown) {
-      toast.error(isRTL ? 'حدث خطأ أثناء تحميل أنواع الغياب' :"Erreur lors du chargement des types d'absence");
+      toast.error(isRTL ? 'حدث خطأ أثناء تحميل أنواع الغياب' : "Erreur lors du chargement des types d'absence");
     } finally {
       setLoading(false);
     }
@@ -130,10 +130,10 @@ export const LeaveReasonsManagementPage: React.FC = () => {
         updated.isActive
           ? isRTL
             ? 'تم تفعيل نوع الغياب بنجاح'
-            :"Type d'absence activé"
+            : "Type d'absence activé"
           : isRTL
           ? 'تم تعطيل نوع الغياب بنجاح'
-          :"Type d'absence désactivé"
+          : "Type d'absence désactivé"
       );
     } catch (_err: unknown) {
       toast.error(isRTL ? 'تعذر تغيير حالة نوع الغياب' : 'Impossible de modifier le statut');
@@ -150,7 +150,7 @@ export const LeaveReasonsManagementPage: React.FC = () => {
     try {
       setDeleting(true);
       await deleteLeaveReason(reasonToDelete._id);
-      toast.success(isRTL ? 'تم حذف نوع الغياب بنجاح' :"Type d'absence supprimé");
+      toast.success(isRTL ? 'تم حذف نوع الغياب بنجاح' : "Type d'absence supprimé");
       setReasons((prev) => prev.filter((r) => r._id !== reasonToDelete._id));
       setDeleteDialogOpen(false);
       setReasonToDelete(null);
@@ -180,31 +180,31 @@ export const LeaveReasonsManagementPage: React.FC = () => {
   return (
     <div className="space-y-3.5 text-start" dir={dir}>
       {/* Compact Single-Row KPI Strip + Back & Add Actions */}
-      <div className="bg-white border border-slate-300 rounded-lg px-4 py-2.5 flex flex-wrap items-center justify-between gap-3 shadow-xs">
-        <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-slate-700 tabular-nums">
-          <span className="inline-flex items-center gap-1.5 font-bold text-slate-800">
-            <CalendarDays className="h-4 w-4 text-primary shrink-0" />
-            <span>{isRTL ? 'إدارة أنواع الغياب' :"Types d'absence"}</span>
+      <div className="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-lg px-4 py-2.5 flex flex-wrap items-center justify-between gap-3 shadow-xs">
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-slate-700 dark:text-slate-300 tabular-nums">
+          <span className="inline-flex items-center gap-1.5 font-bold text-slate-800 dark:text-slate-100">
+            <CalendarDays className="h-4 w-4 text-[#2c5282] dark:text-sky-400 shrink-0" />
+            <span>{isRTL ? 'إدارة أنواع الغياب' : "Types d'absence"}</span>
           </span>
-          <span className="text-slate-300">|</span>
+          <span className="text-slate-300 dark:text-slate-700">|</span>
           <span>
             {isRTL ? 'الإجمالي:' : 'Total :'}{' '}
-            <strong className="font-bold text-slate-900">{stats.total}</strong>
+            <strong className="font-bold text-slate-900 dark:text-slate-100">{stats.total}</strong>
           </span>
-          <span className="text-slate-300">·</span>
+          <span className="text-slate-300 dark:text-slate-700">·</span>
           <span>
             {isRTL ? 'مفعلة:' : 'Actifs :'}{' '}
-            <strong className="font-bold text-emerald-700">{stats.active}</strong>
+            <strong className="font-bold text-emerald-700 dark:text-emerald-400">{stats.active}</strong>
           </span>
-          <span className="text-slate-300">·</span>
+          <span className="text-slate-300 dark:text-slate-700">·</span>
           <span>
             {isRTL ? 'معطلة:' : 'Inactifs :'}{' '}
-            <strong className="font-bold text-slate-600">{stats.inactive}</strong>
+            <strong className="font-bold text-slate-600 dark:text-slate-300">{stats.inactive}</strong>
           </span>
-          <span className="text-slate-300">·</span>
+          <span className="text-slate-300 dark:text-slate-700">·</span>
           <span>
             {isRTL ? 'تخصم من الرصيد:' : 'Déductibles :'}{' '}
-            <strong className="font-bold text-amber-700">{stats.deducts}</strong>
+            <strong className="font-bold text-amber-700 dark:text-amber-400">{stats.deducts}</strong>
           </span>
         </div>
 
@@ -213,7 +213,7 @@ export const LeaveReasonsManagementPage: React.FC = () => {
             asChild
             variant="outline"
             size="sm"
-            className="h-9 px-3 border-slate-300 text-slate-700 hover:bg-slate-50 rounded-lg text-xs font-medium gap-1.5 whitespace-nowrap shrink-0"
+            className="h-9 px-3 border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 rounded-lg text-xs font-medium gap-1.5 whitespace-nowrap shrink-0"
           >
             <Link to="/dashboard/hr/all-personnel-situation">
               <BackIcon className="h-3.5 w-3.5" />
@@ -224,7 +224,7 @@ export const LeaveReasonsManagementPage: React.FC = () => {
           <Button
             size="sm"
             onClick={handleOpenCreate}
-            className="h-9 px-3.5 bg-primary hover:bg-primary-dark text-white rounded-lg text-xs font-bold gap-1.5 whitespace-nowrap shrink-0"
+            className="h-9 px-3.5 bg-[#2c5282] hover:bg-[#2a4365] dark:bg-sky-700 dark:hover:bg-sky-600 text-white rounded-lg text-xs font-bold gap-1.5 whitespace-nowrap shrink-0"
           >
             <Plus className="h-4 w-4" />
             <span>{isRTL ? 'إضافة نوع غياب' : 'Nouveau type'}</span>
@@ -233,21 +233,21 @@ export const LeaveReasonsManagementPage: React.FC = () => {
       </div>
 
       {/* Filters */}
-      <div className="bg-white border border-slate-300 rounded-lg p-3.5 shadow-xs">
+      <div className="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-lg p-3.5 shadow-xs">
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
           <div className="lg:col-span-2 relative">
-            <Search className="h-4 w-4 text-slate-700 absolute start-3 top-2.5" />
+            <Search className="h-4 w-4 text-slate-700 dark:text-slate-300 absolute start-3 top-2.5" />
             <Input
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder={isRTL ? 'البحث بالرمز أو الاسم...' : 'Rechercher par code ou libellé...'}
-              className="ps-9 bg-white border-slate-300 rounded-lg text-start text-xs h-9"
+              className="ps-9 bg-white dark:bg-slate-950 border-slate-300 dark:border-slate-700 dark:text-slate-100 rounded-lg text-start text-xs h-9"
             />
           </div>
 
           <div>
             <Select value={categoryFilter} onValueChange={setCategoryFilter}>
-              <SelectTrigger className="bg-white border-slate-300 rounded-lg text-start h-9 text-xs">
+              <SelectTrigger className="bg-white dark:bg-slate-950 border-slate-300 dark:border-slate-700 dark:text-slate-100 rounded-lg text-start h-9 text-xs">
                 <SelectValue placeholder={isRTL ? 'كل التصنيفات' : 'Toutes catégories'} />
               </SelectTrigger>
               <SelectContent dir={dir}>
@@ -263,7 +263,7 @@ export const LeaveReasonsManagementPage: React.FC = () => {
 
           <div>
             <Select value={statusFilter} onValueChange={setStatusFilter}>
-              <SelectTrigger className="bg-white border-slate-300 rounded-lg text-start h-9 text-xs">
+              <SelectTrigger className="bg-white dark:bg-slate-950 border-slate-300 dark:border-slate-700 dark:text-slate-100 rounded-lg text-start h-9 text-xs">
                 <SelectValue placeholder={isRTL ? 'كل الحالات' : 'Tous les statuts'} />
               </SelectTrigger>
               <SelectContent dir={dir}>
@@ -276,7 +276,7 @@ export const LeaveReasonsManagementPage: React.FC = () => {
 
           <div className="flex gap-2">
             <Select value={impactFilter} onValueChange={setImpactFilter}>
-              <SelectTrigger className="bg-white border-slate-300 rounded-lg text-start h-9 text-xs flex-1">
+              <SelectTrigger className="bg-white dark:bg-slate-950 border-slate-300 dark:border-slate-700 dark:text-slate-100 rounded-lg text-start h-9 text-xs flex-1">
                 <SelectValue placeholder={isRTL ? 'خصم الرصيد' : 'Impact solde'} />
               </SelectTrigger>
               <SelectContent dir={dir}>
@@ -292,7 +292,7 @@ export const LeaveReasonsManagementPage: React.FC = () => {
               onClick={resetFilters}
               title={isRTL ? 'إعادة تعيين الفلاتر' : 'Réinitialiser'}
               aria-label={isRTL ? 'إعادة تعيين الفلاتر' : 'Réinitialiser'}
-              className="h-9 w-9 p-0 border-slate-200 rounded-lg text-slate-600 hover:bg-slate-50 shrink-0"
+              className="h-9 w-9 p-0 border-slate-200 dark:border-slate-700 rounded-lg text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 shrink-0"
             >
               <RotateCcw className="h-4 w-4" />
             </Button>
@@ -311,8 +311,8 @@ export const LeaveReasonsManagementPage: React.FC = () => {
 
       {/* Pagination */}
       {totalPages > 1 && (
-        <div className="flex flex-col sm:flex-row items-center justify-between gap-3 bg-white border border-slate-300 rounded-lg p-3.5 text-xs shadow-xs">
-          <span className="text-slate-700 tabular-nums">
+        <div className="flex flex-col sm:flex-row items-center justify-between gap-3 bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-lg p-3.5 text-xs shadow-xs">
+          <span className="text-slate-700 dark:text-slate-300 tabular-nums">
             {isRTL
               ? `عرض ${paginatedReasons.length} من أصل ${filteredReasons.length} نوع`
               : `${paginatedReasons.length} sur ${filteredReasons.length}`}
@@ -325,13 +325,13 @@ export const LeaveReasonsManagementPage: React.FC = () => {
               size="sm"
               onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
               disabled={currentPage === 1}
-              className="border-slate-200 rounded-lg h-9 px-3 gap-1"
+              className="border-slate-200 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800 rounded-lg h-9 px-3 gap-1"
             >
               <PrevIcon className="w-4 h-4" />
               <span>{isRTL ? 'السابق' : 'Précédent'}</span>
             </Button>
 
-            <span className="text-slate-900 font-semibold px-2 tabular-nums">
+            <span className="text-slate-900 dark:text-slate-100 font-semibold px-2 tabular-nums">
               {isRTL ? `الصفحة ${currentPage} من ${totalPages}` : `Page ${currentPage} / ${totalPages}`}
             </span>
 
@@ -341,7 +341,7 @@ export const LeaveReasonsManagementPage: React.FC = () => {
               size="sm"
               onClick={() => setCurrentPage((p) => Math.min(totalPages, p + 1))}
               disabled={currentPage === totalPages}
-              className="border-slate-200 rounded-lg h-9 px-3 gap-1"
+              className="border-slate-200 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800 rounded-lg h-9 px-3 gap-1"
             >
               <span>{isRTL ? 'التالي' : 'Suivant'}</span>
               <NextIcon className="w-4 h-4" />
@@ -360,23 +360,23 @@ export const LeaveReasonsManagementPage: React.FC = () => {
 
       {/* Delete Confirmation Alert Dialog */}
       <AlertDialog open={deleteDialogOpen} onOpenChange={setDeleteDialogOpen}>
-        <AlertDialogContent className="rounded-lg border border-slate-200 bg-white text-start" dir={dir}>
+        <AlertDialogContent className="rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-start" dir={dir}>
           <AlertDialogHeader className="text-start">
-            <AlertDialogTitle className="text-slate-900 font-bold">
-              {isRTL ? 'تأكيد حذف نوع الغياب' :"Confirmer la suppression"}
+            <AlertDialogTitle className="text-slate-900 dark:text-slate-100 font-bold">
+              {isRTL ? 'تأكيد حذف نوع الغياب' : "Confirmer la suppression"}
             </AlertDialogTitle>
-            <AlertDialogDescription className="text-sm text-slate-600 pt-2">
+            <AlertDialogDescription className="text-sm text-slate-600 dark:text-slate-300 pt-2">
               {isRTL ? (
                 <>
                   هل أنت متأكد من رغبتك في حذف نوع الغياب{' '}
-                  <strong className="text-slate-900">"{reasonToDelete?.labelAr}"</strong> ({reasonToDelete?.code})؟
+                  <strong className="text-slate-900 dark:text-slate-100">"{reasonToDelete?.labelAr}"</strong> ({reasonToDelete?.code})؟
                   <br />
                   هذا الإجراء لا يمكن التراجع عنه إذا لم يكن النوع مرتبطاً بأي سجلات.
                 </>
               ) : (
                 <>
                   Voulez-vous vraiment supprimer{' '}
-                  <strong className="text-slate-900">"{reasonToDelete?.labelFr || reasonToDelete?.labelAr}"</strong> ({reasonToDelete?.code}) ?
+                  <strong className="text-slate-900 dark:text-slate-100">"{reasonToDelete?.labelFr || reasonToDelete?.labelAr}"</strong> ({reasonToDelete?.code}) ?
                 </>
               )}
             </AlertDialogDescription>
@@ -384,7 +384,7 @@ export const LeaveReasonsManagementPage: React.FC = () => {
           <AlertDialogFooter className="gap-2 justify-end">
             <AlertDialogCancel
               disabled={deleting}
-              className="border-slate-200 rounded-lg"
+              className="border-slate-200 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800 rounded-lg"
             >
               {isRTL ? 'إلغاء' : 'Annuler'}
             </AlertDialogCancel>

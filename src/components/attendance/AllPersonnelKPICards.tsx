@@ -37,10 +37,10 @@ export const AllPersonnelKPICards: React.FC<AllPersonnelKPICardsProps> = ({
   if (isLoading) {
     return (
       <div
-        className="bg-white border border-slate-300 rounded-lg px-4 py-2.5 shadow-xs"
+        className="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-lg px-4 py-2.5 shadow-xs"
         dir={dir}
       >
-        <Skeleton className="h-6 w-full rounded bg-slate-100" />
+        <Skeleton className="h-6 w-full rounded bg-slate-100 dark:bg-slate-800" />
       </div>
     );
   }
@@ -51,15 +51,15 @@ export const AllPersonnelKPICards: React.FC<AllPersonnelKPICardsProps> = ({
       label: isRTL ? 'الإجمالي' : 'Total',
       value: counts.total,
       icon: Users,
-      textColor: 'text-slate-900',
-      activeBg: 'bg-primary text-white',
+      textColor: 'text-slate-900 dark:text-slate-100',
+      activeBg: 'bg-[#2c5282] dark:bg-sky-700 text-white',
     },
     {
       key: 'present',
       label: isRTL ? 'حاضر' : 'Présents',
       value: counts.presents,
       icon: CheckCircle2,
-      textColor: 'text-emerald-700',
+      textColor: 'text-emerald-700 dark:text-emerald-400',
       activeBg: 'bg-emerald-700 text-white',
     },
     {
@@ -67,7 +67,7 @@ export const AllPersonnelKPICards: React.FC<AllPersonnelKPICardsProps> = ({
       label: isRTL ? 'غائب' : 'Absents',
       value: counts.absents,
       icon: XCircle,
-      textColor: 'text-red-700',
+      textColor: 'text-red-700 dark:text-red-400',
       activeBg: 'bg-red-700 text-white',
     },
     {
@@ -75,7 +75,7 @@ export const AllPersonnelKPICards: React.FC<AllPersonnelKPICardsProps> = ({
       label: isRTL ? 'تكوين' : 'Formation',
       value: counts.formation,
       icon: GraduationCap,
-      textColor: 'text-indigo-700',
+      textColor: 'text-indigo-700 dark:text-indigo-400',
       activeBg: 'bg-indigo-700 text-white',
     },
     {
@@ -83,7 +83,7 @@ export const AllPersonnelKPICards: React.FC<AllPersonnelKPICardsProps> = ({
       label: isRTL ? 'خدمة / مهمة' : 'Service / Mission',
       value: counts.service,
       icon: Briefcase,
-      textColor: 'text-teal-700',
+      textColor: 'text-teal-700 dark:text-teal-400',
       activeBg: 'bg-teal-700 text-white',
     },
     {
@@ -91,14 +91,14 @@ export const AllPersonnelKPICards: React.FC<AllPersonnelKPICardsProps> = ({
       label: isRTL ? 'غير مسجل' : 'Non saisi',
       value: counts.unrecorded,
       icon: HelpCircle,
-      textColor: 'text-slate-600',
+      textColor: 'text-slate-600 dark:text-slate-300',
       activeBg: 'bg-slate-700 text-white',
     },
   ];
 
   return (
     <div
-      className="bg-white border border-slate-300 rounded-lg px-4 py-2.5 flex flex-wrap items-center gap-1.5 shadow-xs"
+      className="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-lg px-4 py-2.5 flex flex-wrap items-center gap-1.5 shadow-xs"
       dir={dir}
     >
       {items.map((item) => {
@@ -115,7 +115,7 @@ export const AllPersonnelKPICards: React.FC<AllPersonnelKPICardsProps> = ({
               className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-semibold transition-colors tabular-nums whitespace-nowrap ${
                 isActive
                   ? item.activeBg
-                  : `${item.textColor} hover:bg-slate-100`
+                  : `${item.textColor} hover:bg-slate-100 dark:hover:bg-slate-800`
               }`}
             >
               <Icon className="h-3.5 w-3.5 shrink-0" />

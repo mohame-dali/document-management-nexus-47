@@ -112,19 +112,19 @@ const DocumentFolderDialog: React.FC<DocumentFolderDialogProps> = ({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent
         dir={dir}
-        className="w-[95vw] sm:max-w-lg max-h-[88vh] overflow-hidden p-0 bg-white border border-slate-300 rounded-xl shadow-lg"
+        className="w-[95vw] sm:max-w-lg max-h-[88vh] overflow-hidden p-0 bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-xl shadow-lg"
       >
-        <DialogHeader className="px-4 py-3.5 border-b border-slate-300 bg-slate-100 text-start space-y-2">
+        <DialogHeader className="px-4 py-3.5 border-b border-slate-200/80 dark:border-slate-800 bg-slate-50/80 dark:bg-slate-900/90 text-start space-y-2">
           <div className="flex items-center justify-between gap-2 pe-6">
             <div className="flex items-center gap-2.5 min-w-0">
-              <div className="w-8 h-8 rounded-lg bg-blue-50 border border-blue-300 text-primary flex items-center justify-center shrink-0">
+              <div className="w-8 h-8 rounded-lg bg-blue-50/90 dark:bg-blue-950/50 border border-blue-200/70 dark:border-blue-800/60 text-[#2c5282] dark:text-blue-300 flex items-center justify-center shrink-0">
                 {isReadOnly ? (
                   <Lock className="h-4 w-4" />
                 ) : (
                   <FolderOpen className="h-4 w-4" />
                 )}
               </div>
-              <DialogTitle className="text-base font-bold text-slate-900 truncate">
+              <DialogTitle className="text-base font-bold text-slate-900 dark:text-slate-100 truncate">
                 {modalTitle}
               </DialogTitle>
             </div>
@@ -132,8 +132,8 @@ const DocumentFolderDialog: React.FC<DocumentFolderDialogProps> = ({
             <span
               className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold border shrink-0 ${
                 documentType === 'incoming'
-                  ? 'bg-blue-50 text-primary border-blue-300'
-                  : 'bg-emerald-50 text-emerald-700 border-emerald-300'
+                  ? 'bg-blue-50/90 dark:bg-blue-950/50 text-[#2c5282] dark:text-blue-300 border-blue-200/80 dark:border-blue-800/60'
+                  : 'bg-emerald-50/90 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-300 border-emerald-200/80 dark:border-emerald-800/60'
               }`}
             >
               {typeLabel}
@@ -142,21 +142,21 @@ const DocumentFolderDialog: React.FC<DocumentFolderDialogProps> = ({
 
           <DialogDescription asChild>
             {isBatch ? (
-              <p className="text-xs text-slate-600 leading-snug tabular-nums">
+              <p className="text-xs text-slate-600 dark:text-slate-300 leading-snug tabular-nums">
                 {isFr
                   ? `${targetDocs.length} documents sélectionnés seront déplacés vers le dossier choisi.`
                   : `سيتم نقل ${targetDocs.length} مستندات محددة إلى المجلد المختار.`}
               </p>
             ) : (
-              <div className="flex items-baseline gap-2 text-xs text-slate-700 min-w-0">
+              <div className="flex items-baseline gap-2 text-xs text-slate-700 dark:text-slate-200 min-w-0">
                 {primaryDoc?.serialNumber && (
-                  <span className="font-mono font-bold text-primary tabular-nums shrink-0">
+                  <span className="font-mono font-bold text-[#2c5282] dark:text-blue-300 tabular-nums shrink-0">
                     <bdi dir="ltr">
                       #{primaryDoc.serialNumber} / {primaryDoc.year}
                     </bdi>
                   </span>
                 )}
-                <p className="font-medium text-slate-800 line-clamp-2 leading-snug min-w-0">
+                <p className="font-medium text-slate-800 dark:text-slate-100 line-clamp-2 leading-snug min-w-0">
                   {primaryDoc?.subject}
                 </p>
               </div>

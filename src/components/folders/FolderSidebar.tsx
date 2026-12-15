@@ -70,7 +70,7 @@ const FolderSidebar: React.FC<FolderSidebarProps> = ({ className, onNavigate }) 
     return (
       <div key={folder._id}>
         <div
-          className="flex items-center gap-2 p-1.5 rounded hover:bg-sidebar-accent cursor-pointer transition-colors duration-200 text-slate-200"
+          className="flex items-center gap-2 p-1.5 rounded hover:bg-[#2d3748] cursor-pointer transition-colors duration-200 text-slate-200"
           style={{ paddingInlineStart: `${level * 14 + 6}px` }}
         >
           {hasChildren ? (
@@ -79,7 +79,7 @@ const FolderSidebar: React.FC<FolderSidebarProps> = ({ className, onNavigate }) 
                 e.stopPropagation();
                 toggleExpanded(folder._id);
               }}
-              className="p-1 hover:bg-sidebar rounded text-slate-300 hover:text-white transition-colors duration-200"
+              className="p-1 hover:bg-[#1a202c] rounded text-slate-300 hover:text-white transition-colors duration-200"
             >
               {isExpanded ? (
                 <ChevronDown className="h-3 w-3" />
@@ -107,7 +107,7 @@ const FolderSidebar: React.FC<FolderSidebarProps> = ({ className, onNavigate }) 
             variant="outline" 
             className={`text-[13px] px-1.5 py-0 rounded font-normal ${
               folder.status === 'En cours' 
-                ? 'bg-gold/20 text-gold border-gold/40' 
+                ? 'bg-[#FFCB56]/20 text-[#FFD758] border-[#FFCB56]/40' 
                 : 'bg-slate-700/50 text-slate-300 border-slate-600'
             }`}
           >
@@ -131,7 +131,7 @@ const FolderSidebar: React.FC<FolderSidebarProps> = ({ className, onNavigate }) 
   }
 
   return (
-    <Card data-surface="dark" className={cn("bg-[#242d3d] border border-slate-700/60 rounded text-slate-100 shadow-sm", className)} dir={dir}>
+    <Card className={cn("bg-[#242d3d] border border-slate-700/60 rounded text-slate-100 shadow-sm", className)} dir={dir}>
       <CardHeader className="p-3 pb-2 border-b border-slate-700/40">
         <CardTitle className="text-xs font-semibold flex items-center gap-2 text-slate-200">
           <FolderOpen className="h-3.5 w-3.5 text-[#90cdf4]" />
@@ -150,8 +150,8 @@ const FolderSidebar: React.FC<FolderSidebarProps> = ({ className, onNavigate }) 
             <p className="text-[13px] text-slate-300 mt-2">جاري التحميل...</p>
           </div>
         ) : rootFolders.length === 0 ? (
-          <div className="text-center py-3 text-slate-200">
-            <Folder className="h-6 w-6 mx-auto mb-1 text-slate-300" />
+          <div className="text-center py-3 text-slate-300">
+            <Folder className="h-6 w-6 mx-auto mb-1 opacity-60 text-slate-300" />
             <p className="text-xs">لا توجد مجلدات</p>
           </div>
         ) : (
@@ -164,7 +164,7 @@ const FolderSidebar: React.FC<FolderSidebarProps> = ({ className, onNavigate }) 
           <Button
             variant="outline"
             size="sm"
-            className="w-full h-11 text-xs flex items-center justify-center gap-1.5 bg-sidebar hover:bg-sidebar-accent text-slate-200 hover:text-white border-slate-700 rounded transition-colors duration-200"
+            className="w-full h-11 text-xs flex items-center justify-center gap-1.5 bg-[#1a202c] hover:bg-[#2d3748] text-slate-200 hover:text-white border-slate-700 rounded transition-colors duration-200"
             onClick={() => {
               navigate('/dashboard/folders');
               onNavigate?.();

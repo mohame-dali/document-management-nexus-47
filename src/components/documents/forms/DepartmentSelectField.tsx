@@ -42,7 +42,7 @@ const DepartmentSelectField: React.FC<DepartmentSelectFieldProps> = ({
       <FormLabel>{label}</FormLabel>
       <Select
         onValueChange={(value) => field.onChange([value])}
-        value={field.value?.[0] ||""}
+        value={field.value?.[0] || ""}
       >
         <FormControl>
           <SelectTrigger>

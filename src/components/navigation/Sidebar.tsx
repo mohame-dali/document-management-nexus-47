@@ -173,17 +173,17 @@ const Sidebar = () => {
     <div
       data-surface="dark"
       className={cn(
-"h-full flex flex-col bg-sidebar text-slate-100 border-e border-slate-800/90 shadow-sm transition-all duration-200 ease-in-out select-none",
-        expanded ?"w-full md:w-64" :"w-16"
+        "h-full flex flex-col bg-[#1a202c] text-slate-100 border-e border-slate-800/90 shadow-sm transition-all duration-200 ease-in-out select-none",
+        expanded ? "w-full md:w-64" : "w-16"
       )}
     >
       {/* Header - Fixed compact brand only */}
       <div className={cn(
-"flex-shrink-0 border-b border-slate-800 bg-[#161b24] transition-all duration-200",
-        expanded ?"px-4 py-4" :"p-3"
+        "flex-shrink-0 border-b border-slate-800 bg-[#161b24] transition-all duration-200",
+        expanded ? "px-4 py-4" : "p-3"
       )}>
-        <div className={cn("flex flex-row items-center gap-3", !expanded &&"justify-center")}>
-          <div className="p-2 bg-primary/25 text-[#90cdf4] border border-primary/40 rounded-lg shadow-sm shrink-0">
+        <div className={cn("flex flex-row items-center gap-3", !expanded && "justify-center")}>
+          <div className="p-2 bg-[#2c5282]/25 text-[#90cdf4] border border-[#2c5282]/40 rounded-lg shadow-sm shrink-0">
             <FileText className="h-5 w-5" />
           </div>
           {expanded && (
@@ -211,11 +211,11 @@ const Sidebar = () => {
                   <button
                     type="button"
                     className={cn(
-"w-full h-11 text-sm font-medium rounded-lg transition-all duration-200 flex flex-row items-center group text-start relative focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-gold focus-visible:ring-offset-2 focus-visible:ring-offset-sidebar",
-                      expanded ?"justify-start gap-3 px-3.5" :"justify-center px-2",
+                      "w-full h-11 text-sm font-medium rounded-lg transition-all duration-200 flex flex-row items-center group text-start relative focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-[#FFCB56] focus-visible:ring-offset-2 focus-visible:ring-offset-[#1a202c]",
+                      expanded ? "justify-start gap-3 px-3.5" : "justify-center px-2",
                       active
-                        ?"bg-primary/95 text-white shadow-sm ring-1 ring-white/15 font-semibold"
-                        :"text-slate-200 hover:text-white hover:bg-slate-800/80"
+                        ? "bg-[#2c5282]/95 text-white shadow-sm ring-1 ring-white/15 font-semibold"
+                        : "text-slate-300 hover:text-white hover:bg-slate-800/80"
                     )}
                     onClick={() => handleNavClick(item.path)}
                     title={item.label}
@@ -223,12 +223,12 @@ const Sidebar = () => {
                     {active && expanded && (
                       <span
                         aria-hidden="true"
-                        className="absolute start-1 top-2 bottom-2 w-1 rounded-full bg-gold"
+                        className="absolute start-1 top-2 bottom-2 w-1 rounded-full bg-[#FFCB56]"
                       />
                     )}
                     <item.icon className={cn(
-"h-4 w-4 flex-shrink-0 transition-colors duration-200",
-                      active ?"text-gold" :"text-slate-200 group-hover:text-white"
+                      "h-4 w-4 flex-shrink-0 transition-colors duration-200",
+                      active ? "text-[#FFCB56]" : "text-slate-300 group-hover:text-white"
                     )} />
                     {expanded ? (
                       <>
@@ -236,14 +236,14 @@ const Sidebar = () => {
                           {item.label}
                         </span>
                         {hasBadge && (
-                          <Badge className="bg-gold text-foreground border border-gold text-xs px-1.5 py-0 h-5 font-bold rounded-full tabular-nums animate-pulse-subtle">
+                          <Badge className="bg-[#FFD758] text-[#1a202c] border border-[#FFCB56] text-xs px-1.5 py-0 h-5 font-bold rounded-full tabular-nums animate-pulse-subtle">
                             <bdi dir="ltr">{(item.badge ?? 0) > 99 ? '99+' : item.badge}</bdi>
                           </Badge>
                         )}
                       </>
                     ) : (
                       hasBadge && (
-                        <span className="absolute top-1 end-1 w-2.5 h-2.5 bg-gold rounded-full border border-sidebar" />
+                        <span className="absolute top-1 end-1 w-2.5 h-2.5 bg-[#FFD758] rounded-full border border-[#1a202c]" />
                       )
                     )}
                   </button>
@@ -264,8 +264,8 @@ const Sidebar = () => {
       {/* Subtle Live Server Connection Footer */}
       <div
         className={cn(
-"flex-shrink-0 border-t border-slate-800/80 bg-[#161b24] px-3 py-2.5 flex items-center print:hidden",
-          expanded ?"justify-between gap-2" :"justify-center"
+          "flex-shrink-0 border-t border-slate-800/80 bg-[#161b24] px-3 py-2.5 flex items-center print:hidden",
+          expanded ? "justify-between gap-2" : "justify-center"
         )}
         title={
           serverStatus === 'connected'
@@ -289,10 +289,10 @@ const Sidebar = () => {
         <div className="flex items-center gap-2 min-w-0">
           <span
             className={cn(
-"h-2 w-2 rounded-full shrink-0",
+              "h-2 w-2 rounded-full shrink-0",
               serverStatus === 'connected'
-                ?"bg-emerald-400 shadow-[0_0_6px_rgba(52,211,153,0.65)]"
-                :"bg-amber-400 animate-pulse"
+                ? "bg-emerald-400 shadow-[0_0_6px_rgba(52,211,153,0.65)]"
+                : "bg-amber-400 animate-pulse"
             )}
           />
           {expanded && (
@@ -324,8 +324,8 @@ const Sidebar = () => {
           <SheetContent
             side={dir === 'rtl' ? 'right' : 'left'}
             dir={dir}
-            className="w-72 sm:max-w-72 p-0 bg-sidebar text-slate-100 border-slate-800 flex flex-col gap-0 print:hidden"
-            closeButtonClassName="text-slate-200 hover:text-white hover:bg-sidebar-accent focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-gold focus-visible:ring-offset-2 focus-visible:ring-offset-sidebar"
+            className="w-72 sm:max-w-72 p-0 bg-[#1a202c] text-slate-100 border-slate-800 flex flex-col gap-0 print:hidden"
+            closeButtonClassName="text-slate-200 hover:text-white hover:bg-[#2d3748] focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-[#FFCB56] focus-visible:ring-offset-2 focus-visible:ring-offset-[#1a202c]"
           >
             <SheetTitle className="sr-only">{t('sidebar.dmsSystem')}</SheetTitle>
             <SheetDescription className="sr-only">{t('sidebar.documentManagement')}</SheetDescription>

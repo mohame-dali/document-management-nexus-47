@@ -115,11 +115,11 @@ export const ArchiveImportPanel: React.FC = () => {
     return (
       <div
         dir={dir}
-        className="rounded-xl border border-amber-200 bg-amber-50 p-5 text-sm text-amber-900"
+        className="rounded-xl border border-amber-200 dark:border-amber-800/70 bg-amber-50/70 dark:bg-amber-950/30 p-5 text-sm text-amber-900 dark:text-amber-200"
       >
         {isRTL
           ? 'هذه الميزة مخصصة حصرياً لمدير النظام (Admin).'
-          :"Cette fonctionnalité est strictement réservée à l'administrateur système (Admin)."}
+          : "Cette fonctionnalité est strictement réservée à l'administrateur système (Admin)."}
       </div>
     );
   }
@@ -201,7 +201,7 @@ export const ArchiveImportPanel: React.FC = () => {
       toast.error(
         getApiErrorMessage(
           error,
-          isRTL ? 'فشل رفع ملفات PDF إلى الأرشيف' :"Échec de l'envoi des fichiers PDF"
+          isRTL ? 'فشل رفع ملفات PDF إلى الأرشيف' : "Échec de l'envoi des fichiers PDF"
         )
       );
     } finally {
@@ -325,7 +325,7 @@ export const ArchiveImportPanel: React.FC = () => {
       toast.error(
         getApiErrorMessage(
           error,
-          isRTL ? 'فشل استيراد ملف JSON للأرشيف' :"Échec de l'import JSON"
+          isRTL ? 'فشل استيراد ملف JSON للأرشيف' : "Échec de l'import JSON"
         )
       );
     } finally {
@@ -346,19 +346,19 @@ export const ArchiveImportPanel: React.FC = () => {
   return (
     <div dir={dir} className="space-y-7">
       {/* Header */}
-      <div className="pb-5 border-b border-slate-200 space-y-2">
+      <div className="pb-5 border-b border-slate-200 dark:border-slate-800 space-y-2">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-2.5">
-            <div className="w-10 h-10 rounded-xl bg-primary/10 border border-primary/20 text-primary flex items-center justify-center shrink-0">
+            <div className="w-10 h-10 rounded-xl bg-[#2c5282]/10 dark:bg-blue-950/60 border border-[#2c5282]/20 dark:border-blue-800 text-[#2c5282] dark:text-blue-300 flex items-center justify-center shrink-0">
               <FolderUp className="h-5 w-5" />
             </div>
             <div>
-              <h2 className="text-xl font-bold text-slate-900">
+              <h2 className="text-xl font-bold text-slate-900 dark:text-slate-100">
                 {isRTL
                   ? 'استيراد الأرشيف (JSON والملفات PDF حسب السنة)'
-                  :"Import d'archives (JSON & fichiers PDF par année)"}
+                  : "Import d'archives (JSON & fichiers PDF par année)"}
               </h2>
-              <p className="text-sm text-slate-600 mt-0.5">
+              <p className="text-sm text-slate-600 dark:text-slate-300 mt-0.5">
                 {isRTL
                   ? 'استيراد دفعات ملفات PDF السنوية إلى مجلد المراسلات واستيراد بيانات الأرشيف بصيغة JSON بأمان.'
                   : 'Importez vos lots de PDF annuels dans courrier/<année>/ et vos archives JSON dans MongoDB.'}
@@ -368,41 +368,41 @@ export const ArchiveImportPanel: React.FC = () => {
 
           <Badge
             variant="outline"
-            className="border-emerald-300 bg-emerald-50 text-emerald-800 gap-1.5 px-3 py-1"
+            className="border-emerald-300 dark:border-emerald-800 bg-emerald-50/70 dark:bg-emerald-950/40 text-emerald-800 dark:text-emerald-300 gap-1.5 px-3 py-1"
           >
             <ShieldCheck className="h-3.5 w-3.5" />
             <span>{isRTL ? 'حماية Admin + فحص %PDF-' : 'Admin uniquement · Vérification %PDF-'}</span>
           </Badge>
         </div>
 
-        <div className="flex items-start gap-2 rounded-lg border border-blue-300 bg-blue-50 p-3 text-xs text-blue-900">
-          <Info className="h-4 w-4 shrink-0 mt-0.5 text-primary" />
+        <div className="flex items-start gap-2 rounded-lg border border-blue-200/80 dark:border-blue-900/60 bg-blue-50/60 dark:bg-blue-950/30 p-3 text-xs text-blue-900 dark:text-blue-200">
+          <Info className="h-4 w-4 shrink-0 mt-0.5 text-[#2c5282] dark:text-blue-400" />
           <span>
             {isRTL
               ? 'يُنصح أولاً برفع ملفات PDF الخاصة بكل سنة (القسم أ)، ثم استيراد ملف JSON للمراسلات (القسم ب) حتى يتم ربط الملفات تلقائياً وتشغيل الاستخراج والفهرسة في الخلفية.'
-              :"Ordre recommandé : importez d'abord les fichiers PDF par année (Bloc A), puis le fichier JSON des fiches (Bloc B) pour détecter automatiquement les fichiers présents et lancer l'indexation en arrière-plan."}
+              : "Ordre recommandé : importez d'abord les fichiers PDF par année (Bloc A), puis le fichier JSON des fiches (Bloc B) pour détecter automatiquement les fichiers présents et lancer l'indexation en arrière-plan."}
           </span>
         </div>
       </div>
 
       {/* Bloc A — Import PDF par année */}
-      <section className="rounded-xl border border-slate-200 bg-slate-100 p-5 space-y-5">
+      <section className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/40 dark:bg-slate-950/40 p-5 space-y-5">
         <div className="flex items-center justify-between gap-2 flex-wrap">
           <div className="flex items-center gap-2.5">
-            <div className="w-8 h-8 rounded-lg bg-amber-50 border border-amber-200 text-amber-700 flex items-center justify-center shrink-0">
+            <div className="w-8 h-8 rounded-lg bg-amber-50 dark:bg-amber-950/50 border border-amber-200 dark:border-amber-800/70 text-amber-700 dark:text-amber-300 flex items-center justify-center shrink-0">
               <FileText className="h-4 w-4" />
             </div>
             <div>
-              <h3 className="text-base font-bold text-slate-900">
+              <h3 className="text-base font-bold text-slate-900 dark:text-slate-100">
                 {isRTL
                   ? 'أولاً: استيراد ملفات PDF حسب السنة'
                   : 'Bloc A — Import en lot de fichiers PDF par année'}
               </h3>
-              <p className="text-xs text-slate-600">
+              <p className="text-xs text-slate-600 dark:text-slate-400">
                 {isRTL
                   ? 'الحفظ المباشر في المسار: '
                   : 'Destination cible : '}
-                <code dir="ltr" className="font-mono font-semibold text-slate-800">
+                <code dir="ltr" className="font-mono font-semibold text-slate-800 dark:text-slate-200">
                   courrier/{isYearValid ? pdfYear.trim() : 'YYYY'}/{pdfDirection}/
                 </code>
               </p>
@@ -413,7 +413,7 @@ export const ArchiveImportPanel: React.FC = () => {
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           {/* Year selection */}
           <div className="space-y-2">
-            <Label htmlFor="archive-pdf-year" className="text-sm font-semibold text-slate-900">
+            <Label htmlFor="archive-pdf-year" className="text-sm font-semibold text-slate-900 dark:text-slate-100">
               {isRTL ? 'السنة (4 أرقام)' : 'Année (4 chiffres)'}
             </Label>
             <div className="flex flex-wrap items-center gap-2">
@@ -426,7 +426,7 @@ export const ArchiveImportPanel: React.FC = () => {
                 value={pdfYear}
                 onChange={(e) => setPdfYear(e.target.value.replace(/[^\d]/g, '').slice(0, 4))}
                 placeholder="2023"
-                className="w-28 h-10 text-sm font-mono bg-white border-slate-300"
+                className="w-28 h-10 text-sm font-mono bg-white dark:bg-slate-900 border-slate-300 dark:border-slate-700"
               />
               <div className="flex flex-wrap gap-1.5">
                 {PRESET_YEARS.map((yr) => (
@@ -436,8 +436,8 @@ export const ArchiveImportPanel: React.FC = () => {
                     onClick={() => setPdfYear(yr)}
                     className={`px-2.5 py-1.5 rounded-md text-xs font-semibold border transition-colors ${
                       pdfYear.trim() === yr
-                        ? 'bg-primary text-white border-primary'
-                        : 'bg-white text-slate-700 border-slate-300 hover:bg-slate-100'
+                        ? 'bg-[#2c5282] text-white border-[#2c5282]'
+                        : 'bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 border-slate-300 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800'
                     }`}
                   >
                     {yr}
@@ -446,7 +446,7 @@ export const ArchiveImportPanel: React.FC = () => {
               </div>
             </div>
             {!isYearValid && (
-              <p className="text-xs text-red-600">
+              <p className="text-xs text-red-600 dark:text-red-400">
                 {isRTL ? 'يجب أن تتكون السنة من 4 أرقام.' : 'Format requis : 4 chiffres (ex. 2023).'}
               </p>
             )}
@@ -454,7 +454,7 @@ export const ArchiveImportPanel: React.FC = () => {
 
           {/* Direction */}
           <div className="space-y-2">
-            <Label htmlFor="archive-pdf-direction" className="text-sm font-semibold text-slate-900">
+            <Label htmlFor="archive-pdf-direction" className="text-sm font-semibold text-slate-900 dark:text-slate-100">
               {isRTL ? 'نوع المراسلة (المجلد الهدف)' : 'Type de courrier (dossier cible)'}
             </Label>
             <Select
@@ -463,7 +463,7 @@ export const ArchiveImportPanel: React.FC = () => {
             >
               <SelectTrigger
                 id="archive-pdf-direction"
-                className="h-10 text-sm bg-white border-slate-300"
+                className="h-10 text-sm bg-white dark:bg-slate-900 border-slate-300 dark:border-slate-700"
               >
                 <SelectValue />
               </SelectTrigger>
@@ -480,12 +480,12 @@ export const ArchiveImportPanel: React.FC = () => {
         </div>
 
         {/* Overwrite switch */}
-        <div className="flex items-center justify-between p-3.5 rounded-lg border border-slate-200 bg-white">
+        <div className="flex items-center justify-between p-3.5 rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900">
           <div>
-            <Label htmlFor="archive-pdf-overwrite" className="text-sm font-semibold text-slate-900 cursor-pointer">
+            <Label htmlFor="archive-pdf-overwrite" className="text-sm font-semibold text-slate-900 dark:text-slate-100 cursor-pointer">
               {isRTL ? 'استبدال الملفات الموجودة مسبقاً' : 'Remplacer si existant'}
             </Label>
-            <p className="text-xs text-slate-600 mt-0.5">
+            <p className="text-xs text-slate-600 dark:text-slate-400 mt-0.5">
               {isRTL
                 ? 'عند التعطيل، يتم تجاهل الملفات التي تحمل نفس الاسم دون استبدالها.'
                 : 'Si désactivé, les PDF déjà présents sur disque sont conservés et comptés comme ignorés.'}
@@ -500,7 +500,7 @@ export const ArchiveImportPanel: React.FC = () => {
 
         {/* File Picker */}
         <div className="space-y-2.5">
-          <Label htmlFor="archive-pdf-files" className="text-sm font-semibold text-slate-900">
+          <Label htmlFor="archive-pdf-files" className="text-sm font-semibold text-slate-900 dark:text-slate-100">
             {isRTL ? 'اختيار ملفات PDF (متعددة — حتى 500 ملف)' : 'Sélection multiple de fichiers .pdf (max 500)'}
           </Label>
           <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5">
@@ -512,7 +512,7 @@ export const ArchiveImportPanel: React.FC = () => {
               multiple
               onChange={handleSelectPdfFiles}
               disabled={isUploadingPdfs}
-              className="h-10 text-sm bg-white border-slate-300 cursor-pointer file:me-3 file:py-1 file:px-3 file:rounded-md file:border-0 file:text-xs file:font-semibold file:bg-slate-100 file:text-slate-800"
+              className="h-10 text-sm bg-white dark:bg-slate-900 border-slate-300 dark:border-slate-700 cursor-pointer file:me-3 file:py-1 file:px-3 file:rounded-md file:border-0 file:text-xs file:font-semibold file:bg-slate-100 file:text-slate-800 dark:file:bg-slate-800 dark:file:text-slate-200"
             />
             {selectedPdfFiles.length > 0 && (
               <Button
@@ -529,13 +529,13 @@ export const ArchiveImportPanel: React.FC = () => {
           </div>
 
           {selectedPdfFiles.length > 0 && (
-            <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-700 bg-white border border-slate-200 rounded-lg px-3 py-2">
+            <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-700 dark:text-slate-300 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-lg px-3 py-2">
               <span className="font-semibold">
                 {isRTL
                   ? `الملفات المحددة: ${selectedPdfFiles.length} ملف PDF`
                   : `Fichiers sélectionnés : ${selectedPdfFiles.length} PDF`}
               </span>
-              <span dir="ltr" className="font-mono text-slate-600">
+              <span dir="ltr" className="font-mono text-slate-600 dark:text-slate-400">
                 {formatBytes(totalPdfBytes)}
               </span>
             </div>
@@ -544,7 +544,7 @@ export const ArchiveImportPanel: React.FC = () => {
 
         {isUploadingPdfs && (
           <div className="space-y-1.5">
-            <div className="flex items-center justify-between text-xs font-semibold text-slate-700">
+            <div className="flex items-center justify-between text-xs font-semibold text-slate-700 dark:text-slate-300">
               <span>{isRTL ? 'جاري رفع والتحقق من ملفات PDF...' : 'Envoi et validation %PDF- en cours...'}</span>
               <span dir="ltr">{pdfUploadProgress}%</span>
             </div>
@@ -557,7 +557,7 @@ export const ArchiveImportPanel: React.FC = () => {
             type="button"
             onClick={handleUploadPdfs}
             disabled={isUploadingPdfs || !isYearValid || selectedPdfFiles.length === 0}
-            className="h-10 px-5 text-sm font-semibold bg-primary hover:bg-primary-dark text-white rounded-lg gap-2"
+            className="h-10 px-5 text-sm font-semibold bg-[#2c5282] hover:bg-[#234269] text-white rounded-lg gap-2"
           >
             {isUploadingPdfs ? (
               <Loader2 className="h-4 w-4 animate-spin" />
@@ -578,54 +578,54 @@ export const ArchiveImportPanel: React.FC = () => {
 
         {/* Bloc A Summary */}
         {pdfResult && (
-          <div className="rounded-lg border border-slate-200 bg-white p-4 space-y-3">
+          <div className="rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 space-y-3">
             <div className="flex items-center justify-between gap-2 flex-wrap">
-              <span className="text-sm font-bold text-slate-900 flex items-center gap-1.5">
-                <CheckCircle2 className="h-4 w-4 text-emerald-600" />
-                <span>{isRTL ? 'ملخص رفع ملفات PDF' :"Résumé de l'import PDF"}</span>
+              <span className="text-sm font-bold text-slate-900 dark:text-slate-100 flex items-center gap-1.5">
+                <CheckCircle2 className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />
+                <span>{isRTL ? 'ملخص رفع ملفات PDF' : "Résumé de l'import PDF"}</span>
               </span>
-              <code dir="ltr" className="text-xs font-mono text-slate-600">
+              <code dir="ltr" className="text-xs font-mono text-slate-600 dark:text-slate-300">
                 {pdfResult.targetDirectory}
               </code>
             </div>
 
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
-              <div className="rounded-lg bg-emerald-50 border border-emerald-200 p-2.5 text-center">
-                <p className="text-lg font-bold text-emerald-700 tabular-nums">
+              <div className="rounded-lg bg-emerald-50/70 dark:bg-emerald-950/30 border border-emerald-200 dark:border-emerald-800/60 p-2.5 text-center">
+                <p className="text-lg font-bold text-emerald-700 dark:text-emerald-300 tabular-nums">
                   {pdfResult.savedCount}
                 </p>
-                <p className="text-xs text-emerald-800">
+                <p className="text-xs text-emerald-800 dark:text-emerald-200">
                   {isRTL ? 'ملفات محفوظة' : 'Enregistrés'}
                 </p>
               </div>
-              <div className="rounded-lg bg-amber-50 border border-amber-200 p-2.5 text-center">
-                <p className="text-lg font-bold text-amber-700 tabular-nums">
+              <div className="rounded-lg bg-amber-50/70 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800/60 p-2.5 text-center">
+                <p className="text-lg font-bold text-amber-700 dark:text-amber-300 tabular-nums">
                   {pdfResult.skippedCount}
                 </p>
-                <p className="text-xs text-amber-800">
+                <p className="text-xs text-amber-800 dark:text-amber-200">
                   {isRTL ? 'ملفات متجاهلة' : 'Ignorés'}
                 </p>
               </div>
-              <div className="rounded-lg bg-blue-50 border border-blue-200 p-2.5 text-center">
-                <p className="text-lg font-bold text-primary tabular-nums">
+              <div className="rounded-lg bg-blue-50/70 dark:bg-blue-950/30 border border-blue-200 dark:border-blue-800/60 p-2.5 text-center">
+                <p className="text-lg font-bold text-[#2c5282] dark:text-blue-300 tabular-nums">
                   {pdfResult.linkedDocumentsCount}
                 </p>
-                <p className="text-xs text-blue-900">
+                <p className="text-xs text-blue-900 dark:text-blue-200">
                   {isRTL ? 'مرتبطة بوثائق في القاعدة' : 'Liés en base'}
                 </p>
               </div>
-              <div className="rounded-lg bg-red-50 border border-red-200 p-2.5 text-center">
-                <p className="text-lg font-bold text-red-700 tabular-nums">
+              <div className="rounded-lg bg-red-50/70 dark:bg-red-950/30 border border-red-200 dark:border-red-800/60 p-2.5 text-center">
+                <p className="text-lg font-bold text-red-700 dark:text-red-300 tabular-nums">
                   {pdfResult.errors.length}
                 </p>
-                <p className="text-xs text-red-800">
+                <p className="text-xs text-red-800 dark:text-red-200">
                   {isRTL ? 'أخطاء' : 'Erreurs'}
                 </p>
               </div>
             </div>
 
             {pdfResult.errors.length > 0 && (
-              <div className="max-h-40 overflow-y-auto rounded-lg border border-red-200 bg-red-50 p-3 space-y-1 text-xs text-red-800">
+              <div className="max-h-40 overflow-y-auto rounded-lg border border-red-200 dark:border-red-900/60 bg-red-50/50 dark:bg-red-950/20 p-3 space-y-1 text-xs text-red-800 dark:text-red-300">
                 {pdfResult.errors.map((errItem, idx) => (
                   <div key={`${errItem.filename || idx}-${idx}`} className="flex items-start gap-1.5">
                     <AlertTriangle className="h-3.5 w-3.5 shrink-0 mt-0.5" />
@@ -641,18 +641,18 @@ export const ArchiveImportPanel: React.FC = () => {
       </section>
 
       {/* Bloc B — Import JSON (incomingdocuments / outgoingdocuments) */}
-      <section className="rounded-xl border border-slate-200 bg-slate-100 p-5 space-y-5">
+      <section className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/40 dark:bg-slate-950/40 p-5 space-y-5">
         <div className="flex items-center gap-2.5">
-          <div className="w-8 h-8 rounded-lg bg-blue-50 border border-blue-200 text-primary flex items-center justify-center shrink-0">
+          <div className="w-8 h-8 rounded-lg bg-blue-50 dark:bg-blue-950/50 border border-blue-200 dark:border-blue-800/70 text-[#2c5282] dark:text-blue-300 flex items-center justify-center shrink-0">
             <FileJson className="h-4 w-4" />
           </div>
           <div>
-            <h3 className="text-base font-bold text-slate-900">
+            <h3 className="text-base font-bold text-slate-900 dark:text-slate-100">
               {isRTL
                 ? 'ثانياً: استيراد بيانات الأرشيف بصيغة JSON'
                 : 'Bloc B — Import JSON (incomingdocuments / outgoingdocuments)'}
             </h3>
-            <p className="text-xs text-slate-600">
+            <p className="text-xs text-slate-600 dark:text-slate-400">
               {isRTL
                 ? 'معاينة أول 3 سجلات قبل الاستيراد والتحقق من ارتباط ملفات PDF على القرص.'
                 : 'Aperçu des 3 premiers enregistrements, déduplication optionnelle et vérification des PDF sur disque.'}
@@ -662,7 +662,7 @@ export const ArchiveImportPanel: React.FC = () => {
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <div className="space-y-2">
-            <Label htmlFor="archive-json-collection" className="text-sm font-semibold text-slate-900">
+            <Label htmlFor="archive-json-collection" className="text-sm font-semibold text-slate-900 dark:text-slate-100">
               {isRTL ? 'المجموعة المستهدفة (Collection)' : 'Collection cible'}
             </Label>
             <Select
@@ -674,7 +674,7 @@ export const ArchiveImportPanel: React.FC = () => {
             >
               <SelectTrigger
                 id="archive-json-collection"
-                className="h-10 text-sm bg-white border-slate-300"
+                className="h-10 text-sm bg-white dark:bg-slate-900 border-slate-300 dark:border-slate-700"
               >
                 <SelectValue />
               </SelectTrigger>
@@ -693,12 +693,12 @@ export const ArchiveImportPanel: React.FC = () => {
             </Select>
           </div>
 
-          <div className="flex items-center justify-between p-3.5 rounded-lg border border-slate-200 bg-white">
+          <div className="flex items-center justify-between p-3.5 rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900">
             <div>
-              <Label htmlFor="archive-json-skip-dup" className="text-sm font-semibold text-slate-900 cursor-pointer">
+              <Label htmlFor="archive-json-skip-dup" className="text-sm font-semibold text-slate-900 dark:text-slate-100 cursor-pointer">
                 {isRTL ? 'تجاهل السجلات المكررة' : 'Ignorer les doublons'}
               </Label>
-              <p className="text-xs text-slate-600 mt-0.5">
+              <p className="text-xs text-slate-600 dark:text-slate-400 mt-0.5">
                 {isRTL
                   ? 'التحقق من رقم المراسلة والرقم التسلسلي والسنة دون إيقاف الدفعة.'
                   : 'Ignore les fiches existantes (numéro de correspondance / série + année) sans bloquer le lot.'}
@@ -714,7 +714,7 @@ export const ArchiveImportPanel: React.FC = () => {
 
         {/* JSON File Input */}
         <div className="space-y-2.5">
-          <Label htmlFor="archive-json-file" className="text-sm font-semibold text-slate-900">
+          <Label htmlFor="archive-json-file" className="text-sm font-semibold text-slate-900 dark:text-slate-100">
             {isRTL ? 'اختيار ملف JSON (.json)' : 'Sélectionner un fichier .json'}
           </Label>
           <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5">
@@ -725,7 +725,7 @@ export const ArchiveImportPanel: React.FC = () => {
               accept=".json,application/json"
               onChange={handleSelectJsonFile}
               disabled={isImportingJson}
-              className="h-10 text-sm bg-white border-slate-300 cursor-pointer file:me-3 file:py-1 file:px-3 file:rounded-md file:border-0 file:text-xs file:font-semibold file:bg-slate-100 file:text-slate-800"
+              className="h-10 text-sm bg-white dark:bg-slate-900 border-slate-300 dark:border-slate-700 cursor-pointer file:me-3 file:py-1 file:px-3 file:rounded-md file:border-0 file:text-xs file:font-semibold file:bg-slate-100 file:text-slate-800 dark:file:bg-slate-800 dark:file:text-slate-200"
             />
             {(jsonFileName || parsedDocuments.length > 0) && (
               <Button
@@ -742,16 +742,16 @@ export const ArchiveImportPanel: React.FC = () => {
           </div>
 
           {jsonParseError && (
-            <div className="rounded-lg border border-red-200 bg-red-50 p-3 text-xs text-red-700 flex items-center gap-2">
+            <div className="rounded-lg border border-red-200 dark:border-red-900/60 bg-red-50/70 dark:bg-red-950/30 p-3 text-xs text-red-700 dark:text-red-300 flex items-center gap-2">
               <AlertTriangle className="h-4 w-4 shrink-0" />
               <span>{jsonParseError}</span>
             </div>
           )}
 
           {parsedDocuments.length > 0 && (
-            <div className="rounded-lg border border-slate-200 bg-white p-4 space-y-3">
+            <div className="rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 space-y-3">
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <span className="text-xs font-bold text-slate-900">
+                <span className="text-xs font-bold text-slate-900 dark:text-slate-100">
                   {isRTL
                     ? `عدد السجلات المكتشفة: ${parsedDocuments.length} سجل`
                     : `Nombre d'enregistrements détectés : ${parsedDocuments.length}`}
@@ -766,7 +766,7 @@ export const ArchiveImportPanel: React.FC = () => {
               </div>
 
               <div className="space-y-2">
-                <p className="text-xs font-semibold text-slate-600">
+                <p className="text-xs font-semibold text-slate-600 dark:text-slate-400">
                   {isRTL ? 'معاينة أول 3 سجلات:' : 'Aperçu des 3 premiers éléments :'}
                 </p>
                 <div className="space-y-2">
@@ -775,21 +775,21 @@ export const ArchiveImportPanel: React.FC = () => {
                     return (
                       <div
                         key={idx}
-                        className="rounded-md border border-slate-300 bg-slate-100 p-2.5 text-xs space-y-1"
+                        className="rounded-md border border-slate-200/80 dark:border-slate-800 bg-slate-50/80 dark:bg-slate-950/60 p-2.5 text-xs space-y-1"
                       >
-                        <div className="flex flex-wrap items-center gap-2 font-semibold text-slate-800">
+                        <div className="flex flex-wrap items-center gap-2 font-semibold text-slate-800 dark:text-slate-200">
                           <Badge variant="outline" className="font-mono text-[11px]">
                             #{summary.serial} / {summary.year}
                           </Badge>
                           {summary.corr && (
-                            <span className="text-slate-600 font-mono">
+                            <span className="text-slate-600 dark:text-slate-400 font-mono">
                               {summary.corr}
                             </span>
                           )}
                           <span className="truncate max-w-md">{summary.subject}</span>
                         </div>
                         {summary.scanned && (
-                          <p dir="ltr" className="font-mono text-[11px] text-slate-500 truncate">
+                          <p dir="ltr" className="font-mono text-[11px] text-slate-500 dark:text-slate-400 truncate">
                             PDF: {summary.scanned}
                           </p>
                         )}
@@ -811,7 +811,7 @@ export const ArchiveImportPanel: React.FC = () => {
               parsedDocuments.length === 0 ||
               parsedDocuments.length > MAX_JSON_BATCH_PREVIEW
             }
-            className="h-10 px-5 text-sm font-semibold bg-primary hover:bg-primary-dark text-white rounded-lg gap-2"
+            className="h-10 px-5 text-sm font-semibold bg-[#2c5282] hover:bg-[#234269] text-white rounded-lg gap-2"
           >
             {isImportingJson ? (
               <Loader2 className="h-4 w-4 animate-spin" />
@@ -832,54 +832,54 @@ export const ArchiveImportPanel: React.FC = () => {
 
         {/* Bloc B Summary */}
         {jsonResult && (
-          <div className="rounded-lg border border-slate-200 bg-white p-4 space-y-3">
+          <div className="rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 space-y-3">
             <div className="flex items-center justify-between gap-2 flex-wrap">
-              <span className="text-sm font-bold text-slate-900 flex items-center gap-1.5">
-                <CheckCircle2 className="h-4 w-4 text-emerald-600" />
-                <span>{isRTL ? 'ملخص استيراد JSON' :"Résumé de l'import JSON"}</span>
+              <span className="text-sm font-bold text-slate-900 dark:text-slate-100 flex items-center gap-1.5">
+                <CheckCircle2 className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />
+                <span>{isRTL ? 'ملخص استيراد JSON' : "Résumé de l'import JSON"}</span>
               </span>
-              <code dir="ltr" className="text-xs font-mono text-slate-600">
+              <code dir="ltr" className="text-xs font-mono text-slate-600 dark:text-slate-300">
                 {jsonResult.targetCollection}
               </code>
             </div>
 
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
-              <div className="rounded-lg bg-emerald-50 border border-emerald-200 p-2.5 text-center">
-                <p className="text-lg font-bold text-emerald-700 tabular-nums">
+              <div className="rounded-lg bg-emerald-50/70 dark:bg-emerald-950/30 border border-emerald-200 dark:border-emerald-800/60 p-2.5 text-center">
+                <p className="text-lg font-bold text-emerald-700 dark:text-emerald-300 tabular-nums">
                   {jsonResult.insertedCount}
                 </p>
-                <p className="text-xs text-emerald-800">
+                <p className="text-xs text-emerald-800 dark:text-emerald-200">
                   {isRTL ? 'سجلات مُدرجة' : 'Insérés'}
                 </p>
               </div>
-              <div className="rounded-lg bg-amber-50 border border-amber-200 p-2.5 text-center">
-                <p className="text-lg font-bold text-amber-700 tabular-nums">
+              <div className="rounded-lg bg-amber-50/70 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800/60 p-2.5 text-center">
+                <p className="text-lg font-bold text-amber-700 dark:text-amber-300 tabular-nums">
                   {jsonResult.skippedCount}
                 </p>
-                <p className="text-xs text-amber-800">
+                <p className="text-xs text-amber-800 dark:text-amber-200">
                   {isRTL ? 'سجلات متجاهلة' : 'Ignorés'}
                 </p>
               </div>
-              <div className="rounded-lg bg-orange-50/70 border border-orange-200 p-2.5 text-center">
-                <p className="text-lg font-bold text-orange-700 tabular-nums">
+              <div className="rounded-lg bg-orange-50/70 dark:bg-orange-950/30 border border-orange-200 dark:border-orange-800/60 p-2.5 text-center">
+                <p className="text-lg font-bold text-orange-700 dark:text-orange-300 tabular-nums">
                   {jsonResult.missingPdfCount}
                 </p>
-                <p className="text-xs text-orange-800">
+                <p className="text-xs text-orange-800 dark:text-orange-200">
                   {isRTL ? 'PDF مفقودة على القرص' : 'PDF manquants sur disque'}
                 </p>
               </div>
-              <div className="rounded-lg bg-red-50 border border-red-200 p-2.5 text-center">
-                <p className="text-lg font-bold text-red-700 tabular-nums">
+              <div className="rounded-lg bg-red-50/70 dark:bg-red-950/30 border border-red-200 dark:border-red-800/60 p-2.5 text-center">
+                <p className="text-lg font-bold text-red-700 dark:text-red-300 tabular-nums">
                   {jsonResult.errors.length}
                 </p>
-                <p className="text-xs text-red-800">
+                <p className="text-xs text-red-800 dark:text-red-200">
                   {isRTL ? 'أخطاء' : 'Erreurs'}
                 </p>
               </div>
             </div>
 
             {jsonResult.errors.length > 0 && (
-              <div className="max-h-40 overflow-y-auto rounded-lg border border-red-200 bg-red-50 p-3 space-y-1 text-xs text-red-800">
+              <div className="max-h-40 overflow-y-auto rounded-lg border border-red-200 dark:border-red-900/60 bg-red-50/50 dark:bg-red-950/20 p-3 space-y-1 text-xs text-red-800 dark:text-red-300">
                 {jsonResult.errors.map((errItem, idx) => (
                   <div key={`${errItem.index ?? idx}-${idx}`} className="flex items-start gap-1.5">
                     <AlertTriangle className="h-3.5 w-3.5 shrink-0 mt-0.5" />

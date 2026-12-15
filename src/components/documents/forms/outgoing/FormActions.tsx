@@ -31,7 +31,7 @@ const FormActions: React.FC<FormActionsProps> = ({
         type="button"
         variant="outline" 
         onClick={() => navigate(cancelRoute)}
-        className="h-10 px-5 font-medium border-slate-300 text-slate-700 hover:bg-slate-100"
+        className="h-10 px-5 font-medium border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800"
       >
         {cancelText}
       </Button>
@@ -39,7 +39,7 @@ const FormActions: React.FC<FormActionsProps> = ({
         type="button"
         onClick={form.handleSubmit(onSubmit)}
         disabled={isDisabled}
-        className="h-10 px-6 font-semibold bg-primary hover:bg-primary-dark text-white shadow-sm"
+        className="h-10 px-6 font-semibold bg-[#2c5282] hover:bg-[#234269] text-white shadow-sm"
       >
         {form.formState.isSubmitting ? (
           <>

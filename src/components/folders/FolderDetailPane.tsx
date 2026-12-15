@@ -226,16 +226,16 @@ const FolderDetailPane: React.FC<FolderDetailPaneProps> = ({
   if (viewMode === 'classify') {
     return (
       <div className="space-y-4">
-        <div className="bg-white border border-slate-300 rounded-xl p-4 sm:p-5 shadow-xs flex flex-wrap items-center justify-between gap-3">
+        <div className="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-xl p-4 sm:p-5 shadow-xs flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-lg bg-amber-50 border border-amber-300 flex items-center justify-center text-amber-700 shrink-0">
+            <div className="w-10 h-10 rounded-lg bg-amber-50 dark:bg-amber-950/50 border border-amber-200/80 dark:border-amber-800/60 flex items-center justify-center text-amber-700 dark:text-amber-300 shrink-0">
               <Tag className="h-5 w-5" />
             </div>
             <div>
-              <h2 className="text-base sm:text-lg font-bold text-slate-900">
+              <h2 className="text-base sm:text-lg font-bold text-slate-900 dark:text-slate-100">
                 {t('folders.tab.categorization')}
               </h2>
-              <p className="text-xs sm:text-sm text-slate-600">
+              <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-400">
                 {t('folders.explorer.unclassifiedQuickDesc')}
               </p>
             </div>
@@ -246,7 +246,7 @@ const FolderDetailPane: React.FC<FolderDetailPaneProps> = ({
             variant="outline"
             size="sm"
             onClick={() => onViewModeChange('folder')}
-            className="h-9 px-3.5 rounded-lg border-slate-300 text-slate-700 font-semibold gap-1.5"
+            className="h-9 px-3.5 rounded-lg border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-200 font-semibold gap-1.5"
           >
             <ArrowRight className="h-4 w-4 rtl:rotate-180" />
             <span>
@@ -273,14 +273,14 @@ const FolderDetailPane: React.FC<FolderDetailPaneProps> = ({
     return (
       <div className="space-y-5">
         {/* Unclassified Quick Access Card */}
-        <div className="bg-white border border-slate-300 rounded-xl p-5 sm:p-6 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div className="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-xl p-5 sm:p-6 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div className="flex items-start gap-3.5">
             <div
               className={cn(
                 'w-11 h-11 rounded-lg flex items-center justify-center shrink-0 border',
                 unclassifiedTotal > 0
-                  ? 'bg-amber-50 text-amber-700 border-amber-300'
-                  : 'bg-emerald-50 text-emerald-700 border-emerald-300'
+                  ? 'bg-amber-50 dark:bg-amber-950/50 text-amber-700 dark:text-amber-300 border-amber-200/80 dark:border-amber-800/70'
+                  : 'bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-300 border-emerald-200/80 dark:border-emerald-800/70'
               )}
             >
               {unclassifiedTotal > 0 ? (
@@ -291,16 +291,16 @@ const FolderDetailPane: React.FC<FolderDetailPaneProps> = ({
             </div>
             <div>
               <div className="flex items-center gap-2.5 flex-wrap">
-                <h2 className="text-base sm:text-lg font-bold text-slate-900">
+                <h2 className="text-base sm:text-lg font-bold text-slate-900 dark:text-slate-100">
                   {unclassifiedTotal > 0
                     ? t('folders.explorer.unclassifiedQuickAccess')
                     : t('folders.explorer.allClassified')}
                 </h2>
-                <span className="px-2.5 py-0.5 rounded-full text-xs font-bold tabular-nums bg-amber-100 text-amber-800 border border-amber-300">
+                <span className="px-2.5 py-0.5 rounded-full text-xs font-bold tabular-nums bg-amber-100 dark:bg-amber-950/60 text-amber-800 dark:text-amber-300 border border-amber-200/80 dark:border-amber-800/70">
                   {unclassifiedTotal}
                 </span>
               </div>
-              <p className="text-sm text-slate-600 mt-1">
+              <p className="text-sm text-slate-600 dark:text-slate-400 mt-1">
                 {t('folders.explorer.unclassifiedQuickDesc')}
                 {' · '}
                 <span className="tabular-nums font-medium">
@@ -314,7 +314,7 @@ const FolderDetailPane: React.FC<FolderDetailPaneProps> = ({
           <Button
             type="button"
             onClick={() => onViewModeChange('classify')}
-            className="h-10 px-4 rounded-lg bg-primary hover:bg-primary-dark text-white font-semibold shrink-0 gap-2"
+            className="h-10 px-4 rounded-lg bg-[#2c5282] hover:bg-[#1e3a5f] text-white font-semibold shrink-0 gap-2"
           >
             <Tag className="h-4 w-4" />
             <span>{t('folders.explorer.openQuickClassify')}</span>
@@ -322,20 +322,20 @@ const FolderDetailPane: React.FC<FolderDetailPaneProps> = ({
         </div>
 
         {/* Recently Active Folders Grid */}
-        <div className="bg-white border border-slate-300 rounded-xl p-5 sm:p-6 shadow-xs space-y-4">
+        <div className="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-xl p-5 sm:p-6 shadow-xs space-y-4">
           <div className="flex items-center justify-between gap-3">
-            <h3 className="text-base font-bold text-slate-900 flex items-center gap-2">
-              <FolderOpen className="h-4.5 w-4.5 text-primary" />
+            <h3 className="text-base font-bold text-slate-900 dark:text-slate-100 flex items-center gap-2">
+              <FolderOpen className="h-4.5 w-4.5 text-[#2c5282] dark:text-sky-400" />
               <span>{t('folders.explorer.recentFolders')}</span>
             </h3>
-            <span className="text-xs font-semibold text-slate-500 tabular-nums">
+            <span className="text-xs font-semibold text-slate-500 dark:text-slate-400 tabular-nums">
               {folders.length} {t('folders.explorer.foldersStat')}
             </span>
           </div>
 
           {recentFolders.length === 0 ? (
-            <div className="py-10 text-center space-y-2 text-slate-600">
-              <Folder className="h-10 w-10 mx-auto text-slate-300" />
+            <div className="py-10 text-center space-y-2 text-slate-600 dark:text-slate-400">
+              <Folder className="h-10 w-10 mx-auto text-slate-300 dark:text-slate-600" />
               <p className="text-sm font-medium">{t('folders.explorer.noFoldersYet')}</p>
             </div>
           ) : (
@@ -349,11 +349,11 @@ const FolderDetailPane: React.FC<FolderDetailPaneProps> = ({
                     key={folder._id}
                     type="button"
                     onClick={() => onSelectFolder(folder)}
-                    className="text-start p-4 rounded-xl border border-slate-300 bg-slate-100 hover:bg-blue-50 hover:border-primary/40 transition-colors duration-150 flex flex-col justify-between gap-3 group"
+                    className="text-start p-4 rounded-xl border border-slate-200/80 dark:border-slate-800 bg-slate-50/40 dark:bg-slate-900/60 hover:bg-blue-50/40 dark:hover:bg-slate-800/80 hover:border-[#2c5282]/40 dark:hover:border-sky-700/60 transition-colors duration-150 flex flex-col justify-between gap-3 group"
                   >
                     <div className="flex items-start justify-between gap-2.5">
                       <div className="flex items-center gap-2.5 min-w-0">
-                        <div className="w-9 h-9 rounded-lg bg-primary/10 text-primary flex items-center justify-center shrink-0">
+                        <div className="w-9 h-9 rounded-lg bg-[#2c5282]/10 dark:bg-sky-950/60 text-[#2c5282] dark:text-sky-300 flex items-center justify-center shrink-0">
                           {isClosed ? (
                             <Archive className="h-4.5 w-4.5 text-slate-500" />
                           ) : (
@@ -361,28 +361,28 @@ const FolderDetailPane: React.FC<FolderDetailPaneProps> = ({
                           )}
                         </div>
                         <div className="min-w-0">
-                          <h4 className="font-bold text-sm text-slate-900 truncate group-hover:text-primary">
+                          <h4 className="font-bold text-sm text-slate-900 dark:text-slate-100 truncate group-hover:text-[#2c5282] dark:group-hover:text-sky-300">
                             {folder.name}
                           </h4>
                           {deptName && (
-                            <span className="text-xs text-slate-500 truncate block">
+                            <span className="text-xs text-slate-500 dark:text-slate-400 truncate block">
                               {deptName}
                             </span>
                           )}
                         </div>
                       </div>
-                      <span className="px-2 py-0.5 rounded-full text-xs font-bold tabular-nums bg-white border border-slate-300 text-slate-700 shrink-0">
+                      <span className="px-2 py-0.5 rounded-full text-xs font-bold tabular-nums bg-white dark:bg-slate-800 border border-slate-200/80 dark:border-slate-700 text-slate-700 dark:text-slate-200 shrink-0">
                         {folder.documentCount ?? 0}
                       </span>
                     </div>
 
-                    <div className="flex items-center justify-between text-xs text-slate-500 pt-2 border-t border-slate-300">
+                    <div className="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400 pt-2 border-t border-slate-200/60 dark:border-slate-800/80">
                       <span
                         className={cn(
                           'font-semibold',
                           isClosed
-                            ? 'text-slate-500'
-                            : 'text-emerald-700'
+                            ? 'text-slate-500 dark:text-slate-400'
+                            : 'text-emerald-700 dark:text-emerald-400'
                         )}
                       >
                         {isClosed
@@ -413,13 +413,13 @@ const FolderDetailPane: React.FC<FolderDetailPaneProps> = ({
   return (
     <div className="space-y-4">
       {/* Folder Path + Header Card */}
-      <div className="bg-white border border-slate-300 rounded-xl p-4 sm:p-5 shadow-xs space-y-3.5">
+      <div className="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-xl p-4 sm:p-5 shadow-xs space-y-3.5">
         {/* Ancestor Path */}
-        <div className="flex items-center gap-1.5 flex-wrap text-xs text-slate-600">
+        <div className="flex items-center gap-1.5 flex-wrap text-xs text-slate-600 dark:text-slate-400">
           <button
             type="button"
             onClick={() => onSelectFolder(null)}
-            className="hover:text-primary font-medium transition-colors"
+            className="hover:text-[#2c5282] dark:hover:text-sky-300 font-medium transition-colors"
           >
             {t('folders.explorer.root')}
           </button>
@@ -429,14 +429,14 @@ const FolderDetailPane: React.FC<FolderDetailPaneProps> = ({
               <React.Fragment key={item._id}>
                 <ChevronRight className="h-3.5 w-3.5 rtl:rotate-180 text-slate-400 shrink-0" />
                 {isLast ? (
-                  <span className="font-bold text-slate-900">
+                  <span className="font-bold text-slate-900 dark:text-slate-100">
                     {item.name}
                   </span>
                 ) : (
                   <button
                     type="button"
                     onClick={() => onSelectFolder(item)}
-                    className="hover:text-primary font-medium transition-colors"
+                    className="hover:text-[#2c5282] dark:hover:text-sky-300 font-medium transition-colors"
                   >
                     {item.name}
                   </button>
@@ -448,7 +448,7 @@ const FolderDetailPane: React.FC<FolderDetailPaneProps> = ({
 
         <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
           <div className="flex items-start gap-3.5 min-w-0">
-            <div className="w-11 h-11 rounded-lg bg-primary/10 border border-primary/20 text-primary flex items-center justify-center shrink-0">
+            <div className="w-11 h-11 rounded-lg bg-[#2c5282]/10 dark:bg-sky-950/60 border border-[#2c5282]/20 dark:border-sky-800/60 text-[#2c5282] dark:text-sky-300 flex items-center justify-center shrink-0">
               {selectedFolder.status === 'Fermé' ? (
                 <Archive className="h-5 w-5" />
               ) : (
@@ -457,15 +457,15 @@ const FolderDetailPane: React.FC<FolderDetailPaneProps> = ({
             </div>
             <div className="min-w-0 space-y-1">
               <div className="flex items-center gap-2.5 flex-wrap">
-                <h2 className="text-lg sm:text-xl font-bold text-slate-900 truncate">
+                <h2 className="text-lg sm:text-xl font-bold text-slate-900 dark:text-slate-100 truncate">
                   {selectedFolder.name}
                 </h2>
                 <span
                   className={cn(
                     'px-2.5 py-0.5 rounded-full text-xs font-bold border',
                     selectedFolder.status === 'En cours'
-                      ? 'bg-emerald-50 text-emerald-700 border-emerald-300'
-                      : 'bg-slate-100 text-slate-600 border-slate-300'
+                      ? 'bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-300 border-emerald-200/80 dark:border-emerald-800/70'
+                      : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border-slate-200/80 dark:border-slate-700'
                   )}
                 >
                   {selectedFolder.status === 'En cours'
@@ -473,14 +473,14 @@ const FolderDetailPane: React.FC<FolderDetailPaneProps> = ({
                     : t('folders.explorer.filterClosed')}
                 </span>
                 {deptName && (
-                  <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-700 border border-slate-300">
-                    <Building2 className="h-3 w-3 text-primary" />
+                  <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-200/70 dark:border-slate-700">
+                    <Building2 className="h-3 w-3 text-[#2c5282] dark:text-sky-400" />
                     <span>{deptName}</span>
                   </span>
                 )}
               </div>
               {selectedFolder.description && (
-                <p className="text-sm text-slate-600 leading-relaxed">
+                <p className="text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
                   {selectedFolder.description}
                 </p>
               )}
@@ -496,7 +496,7 @@ const FolderDetailPane: React.FC<FolderDetailPaneProps> = ({
                 onClick={() => onCreateSubfolder(selectedFolder._id)}
                 className="h-8 px-2.5 text-xs font-semibold gap-1.5"
               >
-                <FolderPlus className="h-3.5 w-3.5 text-primary" />
+                <FolderPlus className="h-3.5 w-3.5 text-[#2c5282] dark:text-sky-400" />
                 <span>{t('folders.explorer.addSubfolder')}</span>
               </Button>
               <Button
@@ -533,14 +533,14 @@ const FolderDetailPane: React.FC<FolderDetailPaneProps> = ({
                     : t('folders.explorer.activate')
                 }
               >
-                <Archive className="h-3.5 w-3.5 text-amber-600" />
+                <Archive className="h-3.5 w-3.5 text-amber-600 dark:text-amber-400" />
               </Button>
               <Button
                 type="button"
                 size="sm"
                 variant="outline"
                 onClick={() => onDeleteFolder(selectedFolder)}
-                className="h-8 px-2.5 text-xs font-semibold text-red-600 hover:bg-red-50 border-red-300"
+                className="h-8 px-2.5 text-xs font-semibold text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-950/40 border-red-200/80 dark:border-red-900/60"
                 title={t('folders.explorer.delete')}
               >
                 <Trash2 className="h-3.5 w-3.5" />
@@ -552,12 +552,12 @@ const FolderDetailPane: React.FC<FolderDetailPaneProps> = ({
 
       {/* Subfolders Grid (if any) */}
       {directSubfolders.length > 0 && (
-        <div className="bg-white border border-slate-300 rounded-xl p-4 shadow-xs space-y-3">
+        <div className="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-xl p-4 shadow-xs space-y-3">
           <div className="flex items-center justify-between">
-            <h3 className="text-sm font-bold text-slate-800 flex items-center gap-2">
+            <h3 className="text-sm font-bold text-slate-800 dark:text-slate-200 flex items-center gap-2">
               <Folder className="h-4 w-4 text-amber-500" />
               <span>{t('folders.explorer.subfolders')}</span>
-              <span className="text-xs text-slate-500 tabular-nums">
+              <span className="text-xs text-slate-500 dark:text-slate-400 tabular-nums">
                 ({directSubfolders.length})
               </span>
             </h3>
@@ -568,7 +568,7 @@ const FolderDetailPane: React.FC<FolderDetailPaneProps> = ({
                 key={sub._id}
                 type="button"
                 onClick={() => onSelectFolder(sub)}
-                className="flex items-center justify-between gap-2.5 p-2.5 rounded-lg border border-slate-300 bg-slate-100 hover:bg-blue-50 hover:border-primary/40 transition-colors text-start"
+                className="flex items-center justify-between gap-2.5 p-2.5 rounded-lg border border-slate-200/80 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-950/40 hover:bg-blue-50/50 dark:hover:bg-slate-800/70 hover:border-[#2c5282]/40 transition-colors text-start"
               >
                 <div className="flex items-center gap-2 min-w-0">
                   {sub.status === 'Fermé' ? (
@@ -576,11 +576,11 @@ const FolderDetailPane: React.FC<FolderDetailPaneProps> = ({
                   ) : (
                     <Folder className="h-4 w-4 text-amber-500 shrink-0" />
                   )}
-                  <span className="text-sm font-semibold text-slate-800 truncate">
+                  <span className="text-sm font-semibold text-slate-800 dark:text-slate-200 truncate">
                     {sub.name}
                   </span>
                 </div>
-                <span className="px-2 py-0.5 rounded-full text-xs font-bold tabular-nums bg-white border border-slate-300 text-slate-600 shrink-0">
+                <span className="px-2 py-0.5 rounded-full text-xs font-bold tabular-nums bg-white dark:bg-slate-800 border border-slate-200/70 dark:border-slate-700 text-slate-600 dark:text-slate-300 shrink-0">
                   {sub.documentCount ?? 0}
                 </span>
               </button>
@@ -590,23 +590,23 @@ const FolderDetailPane: React.FC<FolderDetailPaneProps> = ({
       )}
 
       {/* Classified Documents Table */}
-      <div className="bg-white border border-slate-300 rounded-xl shadow-xs overflow-hidden">
-        <div className="p-4 border-b border-slate-300 flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-slate-100">
+      <div className="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-xl shadow-xs overflow-hidden">
+        <div className="p-4 border-b border-slate-200/80 dark:border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-slate-50/60 dark:bg-slate-900/80">
           <div className="flex items-center gap-2 flex-wrap">
-            <h3 className="text-sm sm:text-base font-bold text-slate-900 flex items-center gap-2 me-2">
-              <FileText className="h-4 w-4 text-primary" />
+            <h3 className="text-sm sm:text-base font-bold text-slate-900 dark:text-slate-100 flex items-center gap-2 me-2">
+              <FileText className="h-4 w-4 text-[#2c5282] dark:text-sky-400" />
               <span>{t('folders.explorer.classifiedDocuments')}</span>
             </h3>
 
-            <div className="inline-flex items-center rounded-lg bg-slate-100 p-0.5 border border-slate-300">
+            <div className="inline-flex items-center rounded-lg bg-slate-100 dark:bg-slate-800 p-0.5 border border-slate-200/70 dark:border-slate-700/70">
               <button
                 type="button"
                 onClick={() => setDocTypeFilter('all')}
                 className={cn(
                   'px-2.5 py-1 rounded-md text-xs font-semibold transition-colors tabular-nums',
                   docTypeFilter === 'all'
-                    ? 'bg-white text-primary shadow-2xs'
-                    : 'text-slate-600'
+                    ? 'bg-white dark:bg-slate-900 text-[#2c5282] dark:text-sky-300 shadow-2xs'
+                    : 'text-slate-600 dark:text-slate-400'
                 )}
               >
                 {t('folders.explorer.allTypes')} ({totalInFolder})
@@ -617,8 +617,8 @@ const FolderDetailPane: React.FC<FolderDetailPaneProps> = ({
                 className={cn(
                   'px-2.5 py-1 rounded-md text-xs font-semibold transition-colors tabular-nums',
                   docTypeFilter === 'incoming'
-                    ? 'bg-white text-primary shadow-2xs'
-                    : 'text-slate-600'
+                    ? 'bg-white dark:bg-slate-900 text-[#2c5282] dark:text-sky-300 shadow-2xs'
+                    : 'text-slate-600 dark:text-slate-400'
                 )}
               >
                 {t('folders.explorer.incoming')} ({incomingList.length})
@@ -629,8 +629,8 @@ const FolderDetailPane: React.FC<FolderDetailPaneProps> = ({
                 className={cn(
                   'px-2.5 py-1 rounded-md text-xs font-semibold transition-colors tabular-nums',
                   docTypeFilter === 'outgoing'
-                    ? 'bg-white text-emerald-700 shadow-2xs'
-                    : 'text-slate-600'
+                    ? 'bg-white dark:bg-slate-900 text-emerald-700 dark:text-emerald-300 shadow-2xs'
+                    : 'text-slate-600 dark:text-slate-400'
                 )}
               >
                 {t('folders.explorer.outgoing')} ({outgoingList.length})
@@ -639,12 +639,12 @@ const FolderDetailPane: React.FC<FolderDetailPaneProps> = ({
           </div>
 
           <div className="relative sm:w-64">
-            <Search className="h-4 w-4 text-slate-500 absolute start-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+            <Search className="h-4 w-4 text-slate-500 dark:text-slate-400 absolute start-3 top-1/2 -translate-y-1/2 pointer-events-none" />
             <Input
               value={docSearch}
               onChange={(e) => setDocSearch(e.target.value)}
               placeholder={t('folders.explorer.searchDocsPlaceholder')}
-              className="h-9 ps-9 pe-3 text-sm bg-white border-slate-200 rounded-lg"
+              className="h-9 ps-9 pe-3 text-sm bg-white dark:bg-slate-950 border-slate-200 dark:border-slate-700 rounded-lg"
             />
           </div>
         </div>
@@ -657,8 +657,8 @@ const FolderDetailPane: React.FC<FolderDetailPaneProps> = ({
           </div>
         ) : mergedDocuments.length === 0 ? (
           <div className="py-12 px-4 text-center space-y-2.5">
-            <FolderOpen className="h-10 w-10 mx-auto text-slate-300" />
-            <p className="text-sm font-semibold text-slate-700">
+            <FolderOpen className="h-10 w-10 mx-auto text-slate-300 dark:text-slate-600" />
+            <p className="text-sm font-semibold text-slate-700 dark:text-slate-300">
               {t('folders.explorer.noDocsInFolder')}
             </p>
             {canManageFolders && unclassifiedTotal > 0 && (
@@ -676,9 +676,9 @@ const FolderDetailPane: React.FC<FolderDetailPaneProps> = ({
           </div>
         ) : (
           <div className="overflow-x-auto">
-            <table className="w-full text-sm border-collapse">
+            <table className="w-full text-sm">
               <thead>
-                <tr className="border-b border-slate-300 bg-slate-100 text-xs font-bold text-slate-600">
+                <tr className="border-b border-slate-200/80 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-950/40 text-xs font-bold text-slate-600 dark:text-slate-400">
                   <th className="py-2.5 px-4 text-start whitespace-nowrap">
                     {t('folders.explorer.colRef')}
                   </th>
@@ -693,7 +693,7 @@ const FolderDetailPane: React.FC<FolderDetailPaneProps> = ({
                   </th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-300">
+              <tbody className="divide-y divide-slate-200/70 dark:divide-slate-800/80">
                 {mergedDocuments.map(({ direction, doc, dateStr }) => {
                   const isIncoming = direction === 'incoming';
                   const refText = `${doc.serialNumber}/${doc.year}`;
@@ -704,7 +704,7 @@ const FolderDetailPane: React.FC<FolderDetailPaneProps> = ({
                   return (
                     <tr
                       key={`${direction}-${doc._id}`}
-                      className="hover:bg-slate-100 transition-colors"
+                      className="hover:bg-slate-50/80 dark:hover:bg-slate-800/40 transition-colors"
                     >
                       <td className="py-3 px-4 align-middle whitespace-nowrap">
                         <div className="flex items-center gap-1.5">
@@ -712,8 +712,8 @@ const FolderDetailPane: React.FC<FolderDetailPaneProps> = ({
                             className={cn(
                               'inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-bold border tabular-nums',
                               isIncoming
-                                ? 'bg-blue-50 text-primary border-blue-300'
-                                : 'bg-emerald-50 text-emerald-700 border-emerald-300'
+                                ? 'bg-blue-50 dark:bg-blue-950/60 text-[#2c5282] dark:text-blue-300 border-blue-200/80 dark:border-blue-800/70'
+                                : 'bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 border-emerald-200/80 dark:border-emerald-800/70'
                             )}
                           >
                             {isIncoming ? (
@@ -735,19 +735,19 @@ const FolderDetailPane: React.FC<FolderDetailPaneProps> = ({
                               ? onPreviewDocument(doc, direction)
                               : navigate(`/dashboard/mail/${direction}/${doc._id}`)
                           }
-                          className="font-semibold text-slate-900 hover:text-primary text-start line-clamp-1 transition-colors"
+                          className="font-semibold text-slate-900 dark:text-slate-100 hover:text-[#2c5282] dark:hover:text-sky-300 text-start line-clamp-1 transition-colors"
                           title={doc.subject}
                         >
                           {doc.subject}
                         </button>
                         {counterpart && (
-                          <p className="text-xs text-slate-500 truncate mt-0.5">
+                          <p className="text-xs text-slate-500 dark:text-slate-400 truncate mt-0.5">
                             {counterpart}
                           </p>
                         )}
                       </td>
 
-                      <td className="py-3 px-4 align-middle whitespace-nowrap text-xs text-slate-600 tabular-nums">
+                      <td className="py-3 px-4 align-middle whitespace-nowrap text-xs text-slate-600 dark:text-slate-400 tabular-nums">
                         <span className="inline-flex items-center gap-1.5">
                           <Calendar className="h-3.5 w-3.5 shrink-0" />
                           <bdi dir={dir}>{formatLongDate(dateStr, locale)}</bdi>
@@ -763,7 +763,7 @@ const FolderDetailPane: React.FC<FolderDetailPaneProps> = ({
                               size="sm"
                               onClick={() => onPreviewDocument(doc, direction)}
                               title={t('folders.explorer.previewPdf')}
-                              className="h-8 w-8 p-0 text-primary hover:bg-blue-50"
+                              className="h-8 w-8 p-0 text-[#2c5282] dark:text-sky-300 hover:bg-blue-50 dark:hover:bg-blue-950/50"
                             >
                               <Eye className="h-4 w-4" />
                             </Button>
@@ -777,7 +777,7 @@ const FolderDetailPane: React.FC<FolderDetailPaneProps> = ({
                               navigate(`/dashboard/mail/${direction}/${doc._id}`)
                             }
                             title={t('folders.explorer.openDetails')}
-                            className="h-8 w-8 p-0 text-slate-600 hover:bg-slate-100"
+                            className="h-8 w-8 p-0 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800"
                           >
                             <ExternalLink className="h-4 w-4" />
                           </Button>
@@ -795,7 +795,7 @@ const FolderDetailPane: React.FC<FolderDetailPaneProps> = ({
                                 })
                               }
                               title={t('folders.explorer.removeFromFolder')}
-                              className="h-8 w-8 p-0 text-red-600 hover:bg-red-50"
+                              className="h-8 w-8 p-0 text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-950/40"
                             >
                               <FolderMinus className="h-4 w-4" />
                             </Button>

@@ -338,15 +338,15 @@ const MailLifecycleStepper: React.FC<MailLifecycleStepperProps> = ({
   const getNodeClasses = (state: StepVisualState) => {
     switch (state) {
       case 'completed':
-        return 'bg-emerald-600 border-emerald-600 text-white';
+        return 'bg-emerald-600 dark:bg-emerald-500 border-emerald-600 dark:border-emerald-500 text-white';
       case 'processing':
-        return 'bg-primary-light border-primary text-primary';
+        return 'bg-[#ebf4ff] dark:bg-blue-950/70 border-[#2c5282] dark:border-blue-400 text-[#2c5282] dark:text-blue-300';
       case 'warning':
-        return 'bg-amber-50 border-amber-500 text-amber-700';
+        return 'bg-amber-50 dark:bg-amber-950/70 border-amber-500 dark:border-amber-400 text-amber-700 dark:text-amber-300';
       case 'current':
-        return 'bg-primary-light/70 border-primary text-primary';
+        return 'bg-[#ebf4ff]/70 dark:bg-blue-950/40 border-[#2c5282] dark:border-blue-400 text-[#2c5282] dark:text-blue-300';
       default:
-        return 'bg-slate-50 border-slate-200 text-slate-700';
+        return 'bg-slate-50 dark:bg-slate-800 border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300';
     }
   };
 
@@ -370,14 +370,14 @@ const MailLifecycleStepper: React.FC<MailLifecycleStepperProps> = ({
   return (
     <section
       aria-label={t('documents.lifecycle.title')}
-      className="bg-white border border-border rounded p-4 sm:p-5 print:hidden"
+      className="bg-white dark:bg-slate-900 border border-[#e2e8f0] dark:border-slate-800 rounded p-4 sm:p-5 print:hidden"
     >
       {/* Top Strip */}
-      <div className="flex flex-wrap items-center justify-between gap-2 pb-4 mb-4 border-b border-slate-200">
-        <div className="flex items-center gap-2 text-sm font-bold text-foreground">
+      <div className="flex flex-wrap items-center justify-between gap-2 pb-4 mb-4 border-b border-slate-200 dark:border-slate-800">
+        <div className="flex items-center gap-2 text-sm font-bold text-[#1a202c] dark:text-slate-100">
           <span>{t('documents.lifecycle.title')}</span>
         </div>
-        <span className="text-xs font-semibold text-slate-700 tabular-nums">
+        <span className="text-xs font-semibold text-slate-700 dark:text-slate-300 tabular-nums">
           {t('documents.lifecycle.progress', {
             completed: completedCount,
             total: steps.length,
@@ -399,8 +399,8 @@ const MailLifecycleStepper: React.FC<MailLifecycleStepperProps> = ({
                   aria-hidden="true"
                   className={`md:hidden absolute top-9 bottom-[-1rem] start-[17px] w-0.5 ${
                     connectorFilled
-                      ? 'bg-emerald-500'
-                      : 'bg-slate-200'
+                      ? 'bg-emerald-500 dark:bg-emerald-500/80'
+                      : 'bg-slate-200 dark:bg-slate-800'
                   }`}
                 />
               )}
@@ -411,8 +411,8 @@ const MailLifecycleStepper: React.FC<MailLifecycleStepperProps> = ({
                   aria-hidden="true"
                   className={`hidden md:block absolute top-[17px] start-[calc(50%+22px)] end-[calc(-50%+22px)] h-0.5 ${
                     connectorFilled
-                      ? 'bg-emerald-500'
-                      : 'bg-slate-200'
+                      ? 'bg-emerald-500 dark:bg-emerald-500/80'
+                      : 'bg-slate-200 dark:bg-slate-800'
                   }`}
                 />
               )}
@@ -429,18 +429,18 @@ const MailLifecycleStepper: React.FC<MailLifecycleStepperProps> = ({
               {/* Step Copy & Badges */}
               <div className="min-w-0 flex-1 md:text-center md:px-1.5 space-y-1">
                 <div className="flex items-center md:justify-center gap-1.5">
-                  <span className="text-[13px] font-semibold text-slate-700 tabular-nums">
+                  <span className="text-[13px] font-semibold text-slate-700 dark:text-slate-300 tabular-nums">
                     {step.number}.
                   </span>
                   <p
                     className={`text-xs sm:text-sm font-bold leading-snug ${
                       step.state === 'completed'
-                        ? 'text-foreground'
+                        ? 'text-[#1a202c] dark:text-slate-100'
                         : step.state === 'warning'
-                          ? 'text-amber-800'
+                          ? 'text-amber-800 dark:text-amber-300'
                           : step.state === 'processing' || step.state === 'current'
-                            ? 'text-primary'
-                            : 'text-slate-700'
+                            ? 'text-[#2c5282] dark:text-blue-400'
+                            : 'text-slate-700 dark:text-slate-300'
                     }`}
                   >
                     {step.title}
@@ -448,7 +448,7 @@ const MailLifecycleStepper: React.FC<MailLifecycleStepperProps> = ({
                 </div>
 
                 {step.subtitle && (
-                  <p className="text-xs text-slate-700 leading-relaxed tabular-nums">
+                  <p className="text-xs text-slate-700 dark:text-slate-300 leading-relaxed tabular-nums">
                     {step.subtitle}
                   </p>
                 )}
@@ -461,8 +461,8 @@ const MailLifecycleStepper: React.FC<MailLifecycleStepperProps> = ({
                         title={badgeText}
                         className={`inline-flex items-center px-2 py-0.5 rounded text-[13px] font-semibold max-w-[160px] truncate border ${
                           step.highlighted
-                            ? 'bg-primary-light text-primary border-blue-200'
-                            : 'bg-slate-100 text-slate-700 border-slate-200'
+                            ? 'bg-[#ebf4ff] dark:bg-blue-950/60 text-[#2c5282] dark:text-blue-300 border-[#bee3f8] dark:border-blue-800'
+                            : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 border-slate-200 dark:border-slate-700'
                         }`}
                       >
                         {badgeText}
@@ -471,7 +471,7 @@ const MailLifecycleStepper: React.FC<MailLifecycleStepperProps> = ({
                     {step.badges.length > 2 && (
                       <span
                         title={step.badges.slice(2).join(', ')}
-                        className="text-[13px] font-semibold text-slate-700 tabular-nums px-1"
+                        className="text-[13px] font-semibold text-slate-700 dark:text-slate-300 tabular-nums px-1"
                       >
                         +{step.badges.length - 2}
                       </span>

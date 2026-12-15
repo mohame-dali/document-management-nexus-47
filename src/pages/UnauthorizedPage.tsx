@@ -12,26 +12,26 @@ const UnauthorizedPage = () => {
   const homeRoute = getDefaultLandingRoute(currentUser);
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-slate-50" dir="rtl">
-      <div className="text-center p-8 bg-white border border-border rounded shadow-sm max-w-md w-full mx-4">
+    <div className="min-h-screen flex items-center justify-center bg-[#f7fafc]" dir="rtl">
+      <div className="text-center p-8 bg-white border border-[#e2e8f0] rounded shadow-sm max-w-md w-full mx-4">
         <div className="flex justify-center mb-4">
-          <ShieldAlert className="h-16 w-16 text-destructive" />
+          <ShieldAlert className="h-16 w-16 text-[#e53e3e]" />
         </div>
-        <h1 className="text-2xl font-bold text-foreground mb-3">غير مصرح بالوصول</h1>
-        <p className="text-slate-700 text-sm leading-relaxed mb-6">
+        <h1 className="text-2xl font-bold text-[#1a202c] mb-3">غير مصرح بالوصول</h1>
+        <p className="text-slate-700 dark:text-slate-300 text-sm leading-relaxed mb-6">
           ليس لديك صلاحية للوصول إلى هذه الصفحة. يرجى التواصل مع مسؤول النظام إذا كنت تعتقد أن هذا خطأ.
         </p>
         <div className="flex flex-col sm:flex-row gap-3 justify-center">
           <Button 
             onClick={() => navigate(homeRoute)}
-            className="h-11 px-6 bg-primary text-white hover:bg-primary-dark rounded font-medium"
+            className="h-11 px-6 bg-[#2c5282] text-white hover:bg-[#2a4365] rounded font-medium"
           >
             الصفحة الرئيسية
           </Button>
           <Button 
             variant="outline" 
             onClick={() => navigate(-1)}
-            className="h-11 px-6 border-border text-slate-700 hover:bg-slate-50 rounded font-medium"
+            className="h-11 px-6 border-[#e2e8f0] text-slate-700 dark:text-slate-300 hover:bg-[#f7fafc] rounded font-medium"
           >
             العودة
           </Button>

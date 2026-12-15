@@ -63,20 +63,20 @@ const SelectedFileChip: React.FC<SelectedFileChipProps> = ({
   }, [file, isImg]);
 
   return (
-    <div className="flex items-center gap-2 px-2.5 py-1.5 bg-white border border-slate-200 rounded-lg text-xs text-slate-800 shadow-2xs">
+    <div className="flex items-center gap-2 px-2.5 py-1.5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg text-xs text-slate-800 dark:text-slate-100 shadow-2xs">
       {isImg && thumbUrl ? (
         <img
           src={thumbUrl}
           alt={file.name}
-          className="w-7 h-7 rounded object-cover shrink-0 border border-slate-200"
+          className="w-7 h-7 rounded object-cover shrink-0 border border-slate-200 dark:border-slate-700"
         />
       ) : isPdf ? (
-        <span className="w-7 h-7 rounded bg-rose-50 border border-rose-200 flex items-center justify-center shrink-0">
-          <FileText className="h-3.5 w-3.5 text-rose-600" />
+        <span className="w-7 h-7 rounded bg-rose-50 dark:bg-rose-950/60 border border-rose-200 dark:border-rose-800/60 flex items-center justify-center shrink-0">
+          <FileText className="h-3.5 w-3.5 text-rose-600 dark:text-rose-400" />
         </span>
       ) : (
-        <span className="w-7 h-7 rounded bg-blue-50 border border-blue-200 flex items-center justify-center shrink-0">
-          <FileIcon className="h-3.5 w-3.5 text-blue-600" />
+        <span className="w-7 h-7 rounded bg-blue-50 dark:bg-blue-950/60 border border-blue-200 dark:border-blue-800/60 flex items-center justify-center shrink-0">
+          <FileIcon className="h-3.5 w-3.5 text-blue-600 dark:text-blue-400" />
         </span>
       )}
 
@@ -84,7 +84,7 @@ const SelectedFileChip: React.FC<SelectedFileChipProps> = ({
         <p className="truncate font-medium leading-tight" dir="ltr">
           {file.name}
         </p>
-        <p className="text-[11px] text-slate-500 tabular-nums leading-tight">
+        <p className="text-[11px] text-slate-500 dark:text-slate-400 tabular-nums leading-tight">
           {(file.size / 1024).toFixed(0)} {kbLabel}
         </p>
       </div>
@@ -93,7 +93,7 @@ const SelectedFileChip: React.FC<SelectedFileChipProps> = ({
         <button
           type="button"
           onClick={() => onPreview(file)}
-          className="w-6 h-6 inline-flex items-center justify-center text-slate-500 hover:text-blue-600 hover:bg-slate-100 rounded transition-colors"
+          className="w-6 h-6 inline-flex items-center justify-center text-slate-500 dark:text-slate-400 hover:text-blue-600 dark:hover:text-blue-400 hover:bg-slate-100 dark:hover:bg-slate-800 rounded transition-colors"
           title={previewTitle}
           aria-label={previewTitle}
         >
@@ -102,7 +102,7 @@ const SelectedFileChip: React.FC<SelectedFileChipProps> = ({
         <button
           type="button"
           onClick={onRemove}
-          className="w-6 h-6 inline-flex items-center justify-center text-slate-500 hover:text-rose-600 hover:bg-rose-50 rounded transition-colors"
+          className="w-6 h-6 inline-flex items-center justify-center text-slate-500 dark:text-slate-400 hover:text-rose-600 dark:hover:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/40 rounded transition-colors"
           title={removeTitle}
           aria-label={removeTitle}
         >
@@ -228,7 +228,7 @@ export const MessageInput: React.FC<MessageInputProps> = ({
   const hasContentToSend = content.trim().length > 0 || selectedFiles.length > 0;
 
   return (
-    <div className="border-t border-slate-300 bg-white px-3 sm:px-4 py-2.5 shrink-0">
+    <div className="border-t border-slate-200/80 dark:border-slate-800 bg-white dark:bg-slate-900 px-3 sm:px-4 py-2.5 shrink-0">
       {/* Hidden file input */}
       <input
         type="file"
@@ -241,7 +241,7 @@ export const MessageInput: React.FC<MessageInputProps> = ({
 
       {/* Selected-file preview chips before sending */}
       {selectedFiles.length > 0 && (
-        <div className="flex flex-wrap gap-2 mb-2 p-2 bg-slate-50 border border-slate-300 rounded-xl">
+        <div className="flex flex-wrap gap-2 mb-2 p-2 bg-slate-50 dark:bg-slate-950/70 border border-slate-200/80 dark:border-slate-800 rounded-xl">
           {selectedFiles.map((file, idx) => (
             <SelectedFileChip
               key={`${file.name}-${file.size}-${idx}`}
@@ -265,14 +265,14 @@ export const MessageInput: React.FC<MessageInputProps> = ({
       />
 
       {/* Sticky Composer Bar */}
-      <div className="flex items-end gap-2 bg-slate-50 border border-slate-200 rounded-xl px-2.5 py-2 focus-within:border-blue-500 focus-within:ring-2 focus-within:ring-blue-500/15 transition-all">
+      <div className="flex items-end gap-2 bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl px-2.5 py-2 focus-within:border-blue-500 dark:focus-within:border-blue-500 focus-within:ring-2 focus-within:ring-blue-500/15 transition-all">
         {/* Attachment picker button */}
         <button
           type="button"
           onClick={() => fileInputRef.current?.click()}
           disabled={disabled || selectedFiles.length >= MAX_FILES}
           aria-label={t('messages.attachFileCount', { current: selectedFiles.length, max: MAX_FILES })}
-          className="h-9 w-9 inline-flex items-center justify-center text-slate-600 hover:text-blue-600 hover:bg-slate-200 rounded-lg transition-colors disabled:opacity-40 disabled:cursor-not-allowed shrink-0"
+          className="h-9 w-9 inline-flex items-center justify-center text-slate-600 dark:text-slate-300 hover:text-blue-600 dark:hover:text-blue-400 hover:bg-slate-200/60 dark:hover:bg-slate-800 rounded-lg transition-colors disabled:opacity-40 disabled:cursor-not-allowed shrink-0"
           title={t('messages.attachFileCount', { current: selectedFiles.length, max: MAX_FILES })}
         >
           <Paperclip className="w-4 h-4" />
@@ -287,7 +287,7 @@ export const MessageInput: React.FC<MessageInputProps> = ({
           onKeyDown={handleKeyDown}
           placeholder={effectivePlaceholder}
           disabled={disabled}
-          className="flex-1 bg-transparent border-none outline-none resize-none text-sm text-slate-900 placeholder:text-slate-600 py-1.5 max-h-32 leading-relaxed"
+          className="flex-1 bg-transparent border-none outline-none resize-none text-sm text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 py-1.5 max-h-32 leading-relaxed"
         />
 
         {/* Vibrant Send Button */}
@@ -297,7 +297,7 @@ export const MessageInput: React.FC<MessageInputProps> = ({
           disabled={!hasContentToSend || disabled}
           aria-label={t('messages.send')}
           title={t('messages.send')}
-          className="h-9 px-3.5 inline-flex items-center justify-center gap-1.5 rounded-lg text-xs font-semibold bg-blue-600 hover:bg-blue-700 text-white disabled:bg-slate-200 disabled:text-slate-400 disabled:cursor-not-allowed transition-colors shrink-0 whitespace-nowrap"
+          className="h-9 px-3.5 inline-flex items-center justify-center gap-1.5 rounded-lg text-xs font-semibold bg-blue-600 hover:bg-blue-700 text-white disabled:bg-slate-200 dark:disabled:bg-slate-800 disabled:text-slate-400 dark:disabled:text-slate-500 disabled:cursor-not-allowed transition-colors shrink-0 whitespace-nowrap"
         >
           {disabled ? (
             <Loader2 className="w-4 h-4 animate-spin" />
@@ -309,7 +309,7 @@ export const MessageInput: React.FC<MessageInputProps> = ({
       </div>
 
       {/* Compact Attachment Hint */}
-      <div className="flex items-center justify-between text-[11px] text-slate-500 mt-1 px-1 select-none tabular-nums">
+      <div className="flex items-center justify-between text-[11px] text-slate-500 dark:text-slate-400 mt-1 px-1 select-none tabular-nums">
         <span>{t('messages.attachmentsHint')}</span>
         {selectedFiles.length > 0 && (
           <span>

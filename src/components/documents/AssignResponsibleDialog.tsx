@@ -192,65 +192,65 @@ const AssignResponsibleDialog: React.FC<AssignResponsibleDialogProps> = ({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="w-[95vw] sm:w-[90vw] sm:max-w-[720px] max-h-[90vh] flex flex-col p-0 overflow-hidden bg-white border border-slate-300 rounded-xl shadow-lg">
-        <DialogHeader className="p-6 border-b border-slate-300 bg-slate-100 text-start">
+      <DialogContent className="w-[95vw] sm:w-[90vw] sm:max-w-[720px] max-h-[90vh] flex flex-col p-0 overflow-hidden bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-xl shadow-lg">
+        <DialogHeader className="p-6 border-b border-slate-200/80 dark:border-slate-800 bg-slate-50/90 dark:bg-slate-900 text-start">
           <div className="flex items-center gap-3">
-            <div className="flex items-center justify-center w-12 h-12 bg-blue-50 border border-blue-300 text-primary rounded-lg shrink-0">
+            <div className="flex items-center justify-center w-12 h-12 bg-blue-50/90 dark:bg-blue-950/50 border border-blue-200/70 dark:border-blue-800/60 text-[#2c5282] dark:text-blue-300 rounded-lg shrink-0">
               <UserPlus className="h-6 w-6" />
             </div>
             <div>
-              <DialogTitle className="text-xl sm:text-2xl font-bold text-primary">
+              <DialogTitle className="text-xl sm:text-2xl font-bold text-[#2c5282] dark:text-blue-300">
                 {t('documents.assignResponsible.title')}
               </DialogTitle>
-              <p className="text-base text-slate-600 mt-1">
+              <p className="text-base text-slate-600 dark:text-slate-300 mt-1">
                 {t('documents.assignResponsible.subtitle')}
               </p>
             </div>
           </div>
         </DialogHeader>
 
-        <div className="flex-1 overflow-y-auto p-6 space-y-5 bg-slate-100">
+        <div className="flex-1 overflow-y-auto p-6 space-y-5 bg-slate-50/70 dark:bg-slate-950">
           {/* Document Info Card */}
-          <div className="bg-white border border-slate-300 rounded-lg p-5 shadow-sm">
-            <div className="flex items-center gap-2 mb-3 pb-2 border-b border-slate-300">
-              <UserIcon className="h-4 w-4 text-primary" />
-              <h3 className="font-bold text-base text-slate-900">{t('documents.assignResponsible.docInfo')}</h3>
+          <div className="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-lg p-5 shadow-sm">
+            <div className="flex items-center gap-2 mb-3 pb-2 border-b border-slate-200/80 dark:border-slate-800">
+              <UserIcon className="h-4 w-4 text-[#2c5282] dark:text-blue-300" />
+              <h3 className="font-bold text-base text-slate-900 dark:text-slate-100">{t('documents.assignResponsible.docInfo')}</h3>
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-base">
               <div>
-                <p className="text-sm text-slate-700 font-medium">{t('documents.assignResponsible.serialNumber')}</p>
-                <p className="font-bold text-primary tabular-nums mt-0.5"><bdi dir="ltr">#{document.serialNumber}/{document.year}</bdi></p>
+                <p className="text-sm text-slate-700 dark:text-slate-300 font-medium">{t('documents.assignResponsible.serialNumber')}</p>
+                <p className="font-bold text-[#2c5282] dark:text-blue-300 tabular-nums mt-0.5"><bdi dir="ltr">#{document.serialNumber}/{document.year}</bdi></p>
               </div>
               <div>
-                <p className="text-sm text-slate-700 font-medium">{t('documents.assignResponsible.subject')}</p>
-                <p className="font-bold text-slate-900 line-clamp-2 mt-0.5">{document.subject}</p>
+                <p className="text-sm text-slate-700 dark:text-slate-300 font-medium">{t('documents.assignResponsible.subject')}</p>
+                <p className="font-bold text-slate-900 dark:text-slate-100 line-clamp-2 mt-0.5">{document.subject}</p>
               </div>
             </div>
           </div>
 
           {/* User Selection */}
           <div className="space-y-3">
-            <Label className="text-base font-bold text-slate-900 flex items-center gap-2">
-              <Users className="h-5 w-5 text-primary" />
+            <Label className="text-base font-bold text-slate-900 dark:text-slate-100 flex items-center gap-2">
+              <Users className="h-5 w-5 text-[#2c5282] dark:text-blue-300" />
               {t('documents.assignResponsible.responsibleUser')}
             </Label>
             
-            <div className="bg-white border border-slate-300 rounded-lg p-5 shadow-sm">
+            <div className="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-lg p-5 shadow-sm">
               <Select value={selectedUser} onValueChange={setSelectedUser}>
-                <SelectTrigger className="w-full h-12 text-base border-slate-300 rounded-lg focus:border-primary bg-white text-slate-900">
+                <SelectTrigger className="w-full h-12 text-base border-slate-300 dark:border-slate-700 rounded-lg focus:border-[#2c5282] bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100">
                   <SelectValue placeholder={t('documents.assignResponsible.selectPlaceholder')} />
                 </SelectTrigger>
-                <SelectContent className="bg-white border border-slate-300 rounded-lg">
+                <SelectContent className="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-lg">
                   {isLoading ? (
                     <SelectItem value="loading" disabled>
                       <div className="flex items-center gap-2 py-2">
-                        <div className="animate-spin rounded-full h-4 w-4 border-t-2 border-b-2 border-primary"></div>
+                        <div className="animate-spin rounded-full h-4 w-4 border-t-2 border-b-2 border-[#2c5282] dark:border-blue-400"></div>
                         <span>{t('documents.assignResponsible.loadingUsers')}</span>
                       </div>
                     </SelectItem>
                   ) : departmentUsers.length === 0 ? (
                     <SelectItem value="none" disabled>
-                      <div className="flex items-center gap-2 text-slate-700 py-2">
+                      <div className="flex items-center gap-2 text-slate-700 dark:text-slate-300 py-2">
                         <Users className="h-4 w-4" />
                         <span>{t('documents.assignResponsible.noUsersInDepartment')}</span>
                       </div>
@@ -263,26 +263,26 @@ const AssignResponsibleDialog: React.FC<AssignResponsibleDialogProps> = ({
                       return (
                         <SelectItem key={user._id} value={user._id} className="py-2.5 text-base">
                           <div className="flex items-center gap-3">
-                            <div className="flex items-center justify-center w-8 h-8 bg-blue-50 text-primary rounded-lg shrink-0">
+                            <div className="flex items-center justify-center w-8 h-8 bg-blue-50/90 dark:bg-blue-950/50 text-[#2c5282] dark:text-blue-300 rounded-lg shrink-0">
                               <UserIcon className="h-4 w-4" />
                             </div>
                             <div className="flex-1 text-start">
                               <div className="flex items-center gap-2 flex-wrap">
-                                <span className="font-bold text-slate-900">{display.primary}</span>
+                                <span className="font-bold text-slate-900 dark:text-slate-100">{display.primary}</span>
                                 {display.secondary && (
-                                  <span className="text-xs text-slate-500" dir="ltr">@{display.secondary}</span>
+                                  <span className="text-xs text-slate-500 dark:text-slate-400" dir="ltr">@{display.secondary}</span>
                                 )}
                                 {deptLabel && (
                                   <Badge
                                     variant="secondary"
-                                    className="text-xs px-2 py-0.5 rounded-full bg-blue-50 text-primary border border-blue-300"
+                                    className="text-xs px-2 py-0.5 rounded-full bg-blue-50 text-[#2c5282] border border-blue-200/80 dark:bg-blue-950/60 dark:text-blue-200 dark:border-blue-800/60"
                                   >
                                     <Building2 className="h-3 w-3 me-1" />
                                     {deptLabel}
                                   </Badge>
                                 )}
                                 {roleLabel && (
-                                  <Badge variant="outline" className="text-xs px-2 py-0.5 rounded-full border-slate-300">
+                                  <Badge variant="outline" className="text-xs px-2 py-0.5 rounded-full border-slate-200/80 dark:border-slate-700">
                                     <Shield className="h-3 w-3 me-1" />
                                     {roleLabel}
                                   </Badge>
@@ -298,8 +298,8 @@ const AssignResponsibleDialog: React.FC<AssignResponsibleDialogProps> = ({
               </Select>
               
               {selectedUser && (
-                <div className="mt-4 p-3.5 bg-emerald-50 border border-emerald-300 rounded-lg">
-                  <div className="flex items-center gap-2 text-emerald-800">
+                <div className="mt-4 p-3.5 bg-emerald-50/90 dark:bg-emerald-950/40 border border-emerald-200/80 dark:border-emerald-800/60 rounded-lg">
+                  <div className="flex items-center gap-2 text-emerald-800 dark:text-emerald-300">
                     <CheckCircle2 className="h-5 w-5" />
                     <span className="text-base font-bold">{t('documents.assignResponsible.userSelectedSuccess')}</span>
                   </div>
@@ -309,12 +309,12 @@ const AssignResponsibleDialog: React.FC<AssignResponsibleDialogProps> = ({
           </div>
 
           {/* Department Info */}
-          <div className="bg-white border border-slate-300 rounded-lg p-4 text-base shadow-sm">
-            <div className="flex items-center gap-2 text-slate-700 font-medium">
-              <Shield className="h-4 w-4 text-primary" />
+          <div className="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-lg p-4 text-base shadow-sm">
+            <div className="flex items-center gap-2 text-slate-700 dark:text-slate-200 font-medium">
+              <Shield className="h-4 w-4 text-[#2c5282] dark:text-blue-300" />
               <span>{t('documents.assignResponsible.activeDepartment', { department: activeDepartmentLabel })}</span>
             </div>
-            <p className="text-sm text-slate-700 mt-1">
+            <p className="text-sm text-slate-700 dark:text-slate-300 mt-1">
               {isRhScope
                 ? t('documents.assignResponsible.scopeNoticeRh')
                 : t('documents.assignResponsible.scopeNoticeStandard')}
@@ -322,11 +322,11 @@ const AssignResponsibleDialog: React.FC<AssignResponsibleDialogProps> = ({
           </div>
         </div>
 
-        <DialogFooter className="p-4 sm:p-6 border-t border-slate-300 bg-slate-100 flex-row-reverse justify-start gap-3">
+        <DialogFooter className="p-4 sm:p-6 border-t border-slate-200/80 dark:border-slate-800 bg-slate-50/90 dark:bg-slate-900 flex-row-reverse justify-start gap-3">
           <Button
             onClick={handleAssignResponsible}
             disabled={!selectedUser || assignResponsibleMutation.isPending}
-            className="h-11 px-7 bg-primary hover:bg-primary-dark text-white text-base font-semibold rounded-lg disabled:opacity-50"
+            className="h-11 px-7 bg-[#2c5282] hover:bg-[#234269] text-white text-base font-semibold rounded-lg disabled:opacity-50"
           >
             {assignResponsibleMutation.isPending ? (
               <div className="flex items-center gap-2">
@@ -344,7 +344,7 @@ const AssignResponsibleDialog: React.FC<AssignResponsibleDialogProps> = ({
             variant="outline"
             onClick={() => onOpenChange(false)}
             disabled={assignResponsibleMutation.isPending}
-            className="h-11 px-6 border-slate-300 hover:bg-slate-100 text-base font-medium rounded-lg text-slate-700"
+            className="h-11 px-6 border-slate-300 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 text-base font-medium rounded-lg text-slate-700 dark:text-slate-200"
           >
             {t('documents.assignResponsible.cancel')}
           </Button>

@@ -187,10 +187,10 @@ const FolderExplorerTree: React.FC<FolderExplorerTreeProps> = ({
             }}
             style={{ paddingInlineStart: `${level * 16 + 10}px` }}
             className={cn(
-              'group flex items-center gap-2 py-2 pe-2.5 rounded-lg cursor-pointer transition-colors duration-150 border text-sm select-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary',
+              'group flex items-center gap-2 py-2 pe-2.5 rounded-lg cursor-pointer transition-colors duration-150 border text-sm select-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2c5282]',
               isSelected
-                ? 'bg-primary/10 border-primary/30 text-primary-dark font-semibold'
-                : 'border-transparent hover:bg-slate-200 text-slate-800'
+                ? 'bg-[#2c5282]/10 dark:bg-sky-950/60 border-[#2c5282]/30 dark:border-sky-700/60 text-[#1e3a5f] dark:text-sky-200 font-semibold'
+                : 'border-transparent hover:bg-slate-100/80 dark:hover:bg-slate-800/60 text-slate-800 dark:text-slate-200'
             )}
           >
             {/* Expand/Collapse chevron */}
@@ -202,7 +202,7 @@ const FolderExplorerTree: React.FC<FolderExplorerTreeProps> = ({
                   e.stopPropagation();
                   onToggleExpand(folder._id);
                 }}
-                className="w-5 h-5 rounded flex items-center justify-center text-slate-500 hover:bg-slate-200 hover:text-slate-800 shrink-0"
+                className="w-5 h-5 rounded flex items-center justify-center text-slate-500 dark:text-slate-400 hover:bg-slate-200/70 dark:hover:bg-slate-700/70 hover:text-slate-800 dark:hover:text-slate-100 shrink-0"
               >
                 {isExpanded ? (
                   <ChevronDown className="h-3.5 w-3.5" />
@@ -220,8 +220,8 @@ const FolderExplorerTree: React.FC<FolderExplorerTreeProps> = ({
                 className={cn(
                   'h-4 w-4 shrink-0',
                   isSelected
-                    ? 'text-primary'
-                    : 'text-slate-400'
+                    ? 'text-[#2c5282] dark:text-sky-400'
+                    : 'text-slate-400 dark:text-slate-500'
                 )}
               />
             ) : isSelected || isExpanded ? (
@@ -229,8 +229,8 @@ const FolderExplorerTree: React.FC<FolderExplorerTreeProps> = ({
                 className={cn(
                   'h-4 w-4 shrink-0',
                   isSelected
-                    ? 'text-primary'
-                    : 'text-amber-600'
+                    ? 'text-[#2c5282] dark:text-sky-400'
+                    : 'text-amber-600 dark:text-amber-400'
                 )}
               />
             ) : (
@@ -238,8 +238,8 @@ const FolderExplorerTree: React.FC<FolderExplorerTreeProps> = ({
                 className={cn(
                   'h-4 w-4 shrink-0',
                   isSelected
-                    ? 'text-primary'
-                    : 'text-amber-500'
+                    ? 'text-[#2c5282] dark:text-sky-400'
+                    : 'text-amber-500 dark:text-amber-400'
                 )}
               />
             )}
@@ -248,7 +248,7 @@ const FolderExplorerTree: React.FC<FolderExplorerTreeProps> = ({
             <div className="flex-1 min-w-0 flex items-center gap-1.5">
               <span className="truncate">{folder.name}</span>
               {showDepartmentBadge && deptName && (
-                <span className="hidden sm:inline-block shrink-0 max-w-[90px] truncate px-1.5 py-0.2 rounded text-[11px] font-medium bg-slate-100 text-slate-600 border border-slate-300">
+                <span className="hidden sm:inline-block shrink-0 max-w-[90px] truncate px-1.5 py-0.2 rounded text-[11px] font-medium bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 border border-slate-200/70 dark:border-slate-700/70">
                   {deptName}
                 </span>
               )}
@@ -258,7 +258,7 @@ const FolderExplorerTree: React.FC<FolderExplorerTreeProps> = ({
             {isClosed && (
               <span
                 title={t('folders.explorer.filterClosed')}
-                className="w-1.5 h-1.5 rounded-full bg-slate-400 shrink-0"
+                className="w-1.5 h-1.5 rounded-full bg-slate-400 dark:bg-slate-500 shrink-0"
               />
             )}
 
@@ -267,10 +267,10 @@ const FolderExplorerTree: React.FC<FolderExplorerTreeProps> = ({
               className={cn(
                 'px-2 py-0.5 rounded-full text-xs font-bold tabular-nums shrink-0',
                 isSelected
-                  ? 'bg-primary text-white'
+                  ? 'bg-[#2c5282] text-white dark:bg-sky-500 dark:text-slate-950'
                   : docCount > 0
-                    ? 'bg-slate-100 text-slate-700'
-                    : 'text-slate-400'
+                    ? 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300'
+                    : 'text-slate-400 dark:text-slate-500'
               )}
             >
               {docCount}
@@ -283,21 +283,21 @@ const FolderExplorerTree: React.FC<FolderExplorerTreeProps> = ({
                   type="button"
                   onClick={(e) => e.stopPropagation()}
                   aria-label={t('folders.explorer.colActions')}
-                  className="opacity-0 group-hover:opacity-100 focus:opacity-100 w-6 h-6 rounded flex items-center justify-center text-slate-500 hover:text-slate-800 hover:bg-slate-200 transition-opacity shrink-0"
+                  className="opacity-0 group-hover:opacity-100 focus:opacity-100 w-6 h-6 rounded flex items-center justify-center text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-100 hover:bg-slate-200/70 dark:hover:bg-slate-700/70 transition-opacity shrink-0"
                 >
                   <MoreVertical className="h-3.5 w-3.5" />
                 </button>
               </DropdownMenuTrigger>
               <DropdownMenuContent
                 align="end"
-                className="w-52 bg-white border-slate-200"
+                className="w-52 bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800"
                 onClick={(e) => e.stopPropagation()}
               >
                 <DropdownMenuItem
                   onClick={() => onViewDetails(folder)}
                   className="flex items-center gap-2 cursor-pointer"
                 >
-                  <Info className="h-4 w-4 text-primary" />
+                  <Info className="h-4 w-4 text-[#2c5282] dark:text-sky-400" />
                   <span>{t('folders.explorer.details')}</span>
                 </DropdownMenuItem>
                 {canManageFolders && (
@@ -307,28 +307,28 @@ const FolderExplorerTree: React.FC<FolderExplorerTreeProps> = ({
                       onClick={() => onCreateSubfolder(folder._id)}
                       className="flex items-center gap-2 cursor-pointer"
                     >
-                      <FolderPlus className="h-4 w-4 text-primary" />
+                      <FolderPlus className="h-4 w-4 text-[#2c5282] dark:text-sky-400" />
                       <span>{t('folders.explorer.addSubfolder')}</span>
                     </DropdownMenuItem>
                     <DropdownMenuItem
                       onClick={() => onEdit(folder)}
                       className="flex items-center gap-2 cursor-pointer"
                     >
-                      <Edit3 className="h-4 w-4 text-slate-600" />
+                      <Edit3 className="h-4 w-4 text-slate-600 dark:text-slate-300" />
                       <span>{t('folders.explorer.edit')}</span>
                     </DropdownMenuItem>
                     <DropdownMenuItem
                       onClick={() => onMove(folder)}
                       className="flex items-center gap-2 cursor-pointer"
                     >
-                      <MoveRight className="h-4 w-4 text-slate-600 rtl:rotate-180" />
+                      <MoveRight className="h-4 w-4 text-slate-600 dark:text-slate-300 rtl:rotate-180" />
                       <span>{t('folders.explorer.move')}</span>
                     </DropdownMenuItem>
                     <DropdownMenuItem
                       onClick={() => onToggleStatus(folder)}
                       className="flex items-center gap-2 cursor-pointer"
                     >
-                      <Archive className="h-4 w-4 text-amber-600" />
+                      <Archive className="h-4 w-4 text-amber-600 dark:text-amber-400" />
                       <span>
                         {folder.status === 'En cours'
                           ? t('folders.explorer.archive')
@@ -338,7 +338,7 @@ const FolderExplorerTree: React.FC<FolderExplorerTreeProps> = ({
                     <DropdownMenuSeparator />
                     <DropdownMenuItem
                       onClick={() => onDelete(folder)}
-                      className="flex items-center gap-2 cursor-pointer text-red-600 focus:text-red-700"
+                      className="flex items-center gap-2 cursor-pointer text-red-600 dark:text-red-400 focus:text-red-700"
                     >
                       <Trash2 className="h-4 w-4" />
                       <span>{t('folders.explorer.delete')}</span>
@@ -360,21 +360,21 @@ const FolderExplorerTree: React.FC<FolderExplorerTreeProps> = ({
   };
 
   return (
-    <div className="bg-white border border-slate-300 rounded-xl shadow-xs overflow-hidden flex flex-col">
+    <div className="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-xl shadow-xs overflow-hidden flex flex-col">
       {/* Search + Filters */}
-      <div className="p-3.5 border-b border-slate-300 space-y-2.5 bg-slate-100">
+      <div className="p-3.5 border-b border-slate-200/80 dark:border-slate-800 space-y-2.5 bg-slate-50/60 dark:bg-slate-900/80">
         <div className="relative">
-          <Search className="h-4 w-4 text-slate-500 absolute start-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+          <Search className="h-4 w-4 text-slate-500 dark:text-slate-400 absolute start-3 top-1/2 -translate-y-1/2 pointer-events-none" />
           <Input
             value={searchTerm}
             onChange={(e) => onSearchChange(e.target.value)}
             placeholder={t('folders.explorer.searchFoldersPlaceholder')}
-            className="h-9 ps-9 pe-3 text-sm bg-white border-slate-200 rounded-lg"
+            className="h-9 ps-9 pe-3 text-sm bg-white dark:bg-slate-950 border-slate-200 dark:border-slate-700 rounded-lg"
           />
         </div>
 
         <div className="flex items-center justify-between gap-2 flex-wrap">
-          <div className="inline-flex items-center rounded-lg bg-slate-100 p-0.5 border border-slate-300">
+          <div className="inline-flex items-center rounded-lg bg-slate-100 dark:bg-slate-800 p-0.5 border border-slate-200/70 dark:border-slate-700/70">
             {(['all', 'En cours', 'Fermé'] as const).map((status) => {
               const active = statusFilter === status;
               const label =
@@ -391,8 +391,8 @@ const FolderExplorerTree: React.FC<FolderExplorerTreeProps> = ({
                   className={cn(
                     'px-2.5 py-1 rounded-md text-xs font-semibold transition-colors',
                     active
-                      ? 'bg-white text-primary shadow-2xs'
-                      : 'text-slate-600 hover:text-slate-900'
+                      ? 'bg-white dark:bg-slate-900 text-[#2c5282] dark:text-sky-300 shadow-2xs'
+                      : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200'
                   )}
                 >
                   {label}
@@ -406,7 +406,7 @@ const FolderExplorerTree: React.FC<FolderExplorerTreeProps> = ({
               type="button"
               onClick={onExpandAll}
               title={t('folders.explorer.expandAll')}
-              className="p-1.5 rounded-md text-slate-600 hover:bg-slate-200 transition-colors"
+              className="p-1.5 rounded-md text-slate-600 dark:text-slate-300 hover:bg-slate-200/70 dark:hover:bg-slate-800 transition-colors"
             >
               <ChevronsDown className="h-4 w-4" />
             </button>
@@ -414,7 +414,7 @@ const FolderExplorerTree: React.FC<FolderExplorerTreeProps> = ({
               type="button"
               onClick={onCollapseAll}
               title={t('folders.explorer.collapseAll')}
-              className="p-1.5 rounded-md text-slate-600 hover:bg-slate-200 transition-colors"
+              className="p-1.5 rounded-md text-slate-600 dark:text-slate-300 hover:bg-slate-200/70 dark:hover:bg-slate-800 transition-colors"
             >
               <ChevronsUp className="h-4 w-4" />
             </button>
@@ -431,13 +431,13 @@ const FolderExplorerTree: React.FC<FolderExplorerTreeProps> = ({
           className={cn(
             'w-full flex items-center gap-2 py-2 px-2.5 rounded-lg text-sm font-medium transition-colors border',
             selectedFolderId === null
-              ? 'bg-primary/10 border-primary/30 text-primary-dark font-semibold'
-              : 'border-transparent text-slate-700 hover:bg-slate-200'
+              ? 'bg-[#2c5282]/10 dark:bg-sky-950/60 border-[#2c5282]/30 dark:border-sky-700/60 text-[#1e3a5f] dark:text-sky-200 font-semibold'
+              : 'border-transparent text-slate-700 dark:text-slate-300 hover:bg-slate-100/80 dark:hover:bg-slate-800/60'
           )}
         >
-          <Home className="h-4 w-4 text-primary shrink-0" />
+          <Home className="h-4 w-4 text-[#2c5282] dark:text-sky-400 shrink-0" />
           <span className="flex-1 text-start truncate">{t('folders.explorer.overview')}</span>
-          <span className="text-xs font-bold tabular-nums text-slate-500">
+          <span className="text-xs font-bold tabular-nums text-slate-500 dark:text-slate-400">
             {folders.length}
           </span>
         </button>
@@ -451,7 +451,7 @@ const FolderExplorerTree: React.FC<FolderExplorerTreeProps> = ({
         ) : isError ? (
           <div className="p-6 text-center space-y-3">
             <AlertCircle className="h-7 w-7 text-red-500 mx-auto" />
-            <p className="text-sm font-semibold text-slate-700">
+            <p className="text-sm font-semibold text-slate-700 dark:text-slate-300">
               {t('folders.errorLoading')}
             </p>
             <Button
@@ -467,8 +467,8 @@ const FolderExplorerTree: React.FC<FolderExplorerTreeProps> = ({
           </div>
         ) : rootFolders.length === 0 ? (
           <div className="py-10 px-4 text-center space-y-2">
-            <Folder className="h-9 w-9 mx-auto text-slate-300" />
-            <p className="text-sm font-medium text-slate-600">
+            <Folder className="h-9 w-9 mx-auto text-slate-300 dark:text-slate-600" />
+            <p className="text-sm font-medium text-slate-600 dark:text-slate-400">
               {normalizedSearch || statusFilter !== 'all'
                 ? t('folders.explorer.noFoldersMatch')
                 : t('folders.explorer.noFoldersYet')}

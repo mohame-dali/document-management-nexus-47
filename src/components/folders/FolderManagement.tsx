@@ -407,27 +407,27 @@ const FolderManagement: React.FC<FolderManagementProps> = ({ readOnly = false })
       />
 
       {/* 2. Single Compact Page Header */}
-      <div className="bg-white border border-slate-300 rounded-xl shadow-xs p-4 sm:p-5 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+      <div className="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-xl shadow-xs p-4 sm:p-5 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
         <div className="flex items-center gap-3.5 min-w-0">
-          <div className="w-11 h-11 rounded-xl bg-primary/10 border border-primary/20 flex items-center justify-center text-primary shrink-0">
+          <div className="w-11 h-11 rounded-xl bg-[#2c5282]/10 dark:bg-sky-900/40 border border-[#2c5282]/20 dark:border-sky-800/60 flex items-center justify-center text-[#2c5282] dark:text-sky-300 shrink-0">
             <FolderTree className="h-5 w-5" />
           </div>
           <div className="min-w-0">
             <div className="flex items-center gap-2.5 flex-wrap">
-              <h1 className="text-xl sm:text-2xl font-bold text-foreground">
+              <h1 className="text-xl sm:text-2xl font-bold text-[#1a202c] dark:text-slate-100">
                 {t('folders.explorer.title')}
               </h1>
-              <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-slate-100 border border-slate-300 text-slate-700">
-                <Building2 className="h-3.5 w-3.5 text-primary" />
+              <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-slate-100 dark:bg-slate-800 border border-slate-200/80 dark:border-slate-700 text-slate-700 dark:text-slate-200">
+                <Building2 className="h-3.5 w-3.5 text-[#2c5282] dark:text-sky-400" />
                 <span>{scopeLabel}</span>
               </span>
-              <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold bg-amber-100 text-amber-800 border border-amber-300">
+              <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold bg-amber-100 dark:bg-amber-950/60 text-amber-800 dark:text-amber-300 border border-amber-200/80 dark:border-amber-800/70">
                 {readOnly
                   ? t('folders.page.badgeReadOnly')
                   : t('folders.page.badgeFullAccess')}
               </span>
             </div>
-            <p className="text-xs sm:text-sm text-slate-600 mt-0.5">
+            <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-400 mt-0.5">
               {readOnly
                 ? t('folders.page.subtitleReadOnly')
                 : t('folders.page.subtitleManage')}
@@ -437,16 +437,16 @@ const FolderManagement: React.FC<FolderManagementProps> = ({ readOnly = false })
 
         {/* Inline Stats & Action Buttons */}
         <div className="flex items-center gap-2.5 flex-wrap">
-          <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs sm:text-sm font-bold bg-slate-50 border border-slate-300 text-slate-700 tabular-nums">
+          <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs sm:text-sm font-bold bg-slate-50 dark:bg-slate-800 border border-slate-200/80 dark:border-slate-700 text-slate-700 dark:text-slate-200 tabular-nums">
             <span>{folders.length}</span>
-            <span className="font-medium text-slate-500">
+            <span className="font-medium text-slate-500 dark:text-slate-400">
               {t('folders.explorer.foldersStat')}
             </span>
           </span>
 
-          <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs sm:text-sm font-bold bg-slate-50 border border-slate-300 text-slate-700 tabular-nums">
+          <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs sm:text-sm font-bold bg-slate-50 dark:bg-slate-800 border border-slate-200/80 dark:border-slate-700 text-slate-700 dark:text-slate-200 tabular-nums">
             <span>{totalClassifiedCount}</span>
-            <span className="font-medium text-slate-500">
+            <span className="font-medium text-slate-500 dark:text-slate-400">
               {t('folders.explorer.classifiedStat')}
             </span>
           </span>
@@ -461,7 +461,7 @@ const FolderManagement: React.FC<FolderManagementProps> = ({ readOnly = false })
             className={
               viewMode === 'classify'
                 ? 'h-9 px-3.5 rounded-lg bg-amber-600 hover:bg-amber-700 text-white font-semibold gap-1.5 tabular-nums'
-                : 'h-9 px-3.5 rounded-lg border-amber-300 bg-amber-50 text-amber-800 hover:bg-amber-100 font-semibold gap-1.5 tabular-nums'
+                : 'h-9 px-3.5 rounded-lg border-amber-300 dark:border-amber-700/80 bg-amber-50/70 dark:bg-amber-950/40 text-amber-800 dark:text-amber-300 hover:bg-amber-100 dark:hover:bg-amber-900/50 font-semibold gap-1.5 tabular-nums'
             }
           >
             <Tag className="h-4 w-4" />
@@ -475,7 +475,7 @@ const FolderManagement: React.FC<FolderManagementProps> = ({ readOnly = false })
               type="button"
               size="sm"
               onClick={() => handleOpenCreate(null)}
-              className="h-9 px-3.5 rounded-lg bg-primary hover:bg-primary-dark text-white font-semibold gap-1.5 shadow-xs"
+              className="h-9 px-3.5 rounded-lg bg-[#2c5282] hover:bg-[#1e3a5f] text-white font-semibold gap-1.5 shadow-xs"
             >
               <Plus className="h-4 w-4" />
               <span>{t('folders.explorer.newFolder')}</span>
@@ -555,10 +555,10 @@ const FolderManagement: React.FC<FolderManagementProps> = ({ readOnly = false })
       <Dialog open={isCreateOpen} onOpenChange={setIsCreateOpen}>
         <DialogContent
           dir={dir}
-          className="w-[95vw] sm:max-w-[520px] bg-white border-slate-200 rounded-xl p-0 overflow-hidden"
+          className="w-[95vw] sm:max-w-[520px] bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800 rounded-xl p-0 overflow-hidden"
         >
-          <DialogHeader className="p-5 bg-slate-100 border-b border-slate-300 text-start">
-            <DialogTitle className="flex items-center gap-2.5 text-lg font-bold text-primary">
+          <DialogHeader className="p-5 bg-slate-50/90 dark:bg-slate-800/60 border-b border-slate-200/80 dark:border-slate-800 text-start">
+            <DialogTitle className="flex items-center gap-2.5 text-lg font-bold text-[#2c5282] dark:text-sky-300">
               <FolderPlus className="h-5 w-5" />
               <span>
                 {parentFolderId
@@ -573,13 +573,13 @@ const FolderManagement: React.FC<FolderManagementProps> = ({ readOnly = false })
           <form onSubmit={handleCreateSubmit} className="p-5 space-y-4">
             {currentUser?.role === 'Admin' && !parentFolderId && (
               <div className="space-y-1.5">
-                <label className="text-sm font-semibold text-slate-700 block">
+                <label className="text-sm font-semibold text-slate-700 dark:text-slate-200 block">
                   {t('folders.department')}
                 </label>
                 <select
                   value={formDepartmentId}
                   onChange={(e) => setFormDepartmentId(e.target.value)}
-                  className="w-full h-10 px-3 text-sm bg-white border border-slate-300 rounded-lg text-slate-900"
+                  className="w-full h-10 px-3 text-sm bg-white dark:bg-slate-950 border border-slate-300 dark:border-slate-700 rounded-lg text-slate-900 dark:text-slate-100"
                   required
                 >
                   <option value="">{t('folders.selectDepartment')}</option>
@@ -593,7 +593,7 @@ const FolderManagement: React.FC<FolderManagementProps> = ({ readOnly = false })
             )}
 
             <div className="space-y-1.5">
-              <label className="text-sm font-semibold text-slate-700 block">
+              <label className="text-sm font-semibold text-slate-700 dark:text-slate-200 block">
                 {t('folders.folderName')} *
               </label>
               <Input
@@ -606,7 +606,7 @@ const FolderManagement: React.FC<FolderManagementProps> = ({ readOnly = false })
             </div>
 
             <div className="space-y-1.5">
-              <label className="text-sm font-semibold text-slate-700 block">
+              <label className="text-sm font-semibold text-slate-700 dark:text-slate-200 block">
                 {isFr ? 'Description (optionnel)' : 'الوصف (اختياري)'}
               </label>
               <Textarea
@@ -625,7 +625,7 @@ const FolderManagement: React.FC<FolderManagementProps> = ({ readOnly = false })
               <Button
                 type="submit"
                 disabled={createFolderMutation.isPending}
-                className="bg-primary hover:bg-primary-dark text-white"
+                className="bg-[#2c5282] hover:bg-[#1e3a5f] text-white"
               >
                 {createFolderMutation.isPending
                   ? isFr
@@ -649,10 +649,10 @@ const FolderManagement: React.FC<FolderManagementProps> = ({ readOnly = false })
       <Dialog open={isEditOpen} onOpenChange={setIsEditOpen}>
         <DialogContent
           dir={dir}
-          className="w-[95vw] sm:max-w-[520px] bg-white border-slate-200 rounded-xl p-0 overflow-hidden"
+          className="w-[95vw] sm:max-w-[520px] bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800 rounded-xl p-0 overflow-hidden"
         >
-          <DialogHeader className="p-5 bg-slate-100 border-b border-slate-300 text-start">
-            <DialogTitle className="flex items-center gap-2.5 text-lg font-bold text-primary">
+          <DialogHeader className="p-5 bg-slate-50/90 dark:bg-slate-800/60 border-b border-slate-200/80 dark:border-slate-800 text-start">
+            <DialogTitle className="flex items-center gap-2.5 text-lg font-bold text-[#2c5282] dark:text-sky-300">
               <Edit3 className="h-5 w-5" />
               <span>{t('folders.editFolderName')}</span>
             </DialogTitle>
@@ -660,7 +660,7 @@ const FolderManagement: React.FC<FolderManagementProps> = ({ readOnly = false })
 
           <form onSubmit={handleEditSubmit} className="p-5 space-y-4">
             <div className="space-y-1.5">
-              <label className="text-sm font-semibold text-slate-700 block">
+              <label className="text-sm font-semibold text-slate-700 dark:text-slate-200 block">
                 {t('folders.folderName')} *
               </label>
               <Input
@@ -672,7 +672,7 @@ const FolderManagement: React.FC<FolderManagementProps> = ({ readOnly = false })
             </div>
 
             <div className="space-y-1.5">
-              <label className="text-sm font-semibold text-slate-700 block">
+              <label className="text-sm font-semibold text-slate-700 dark:text-slate-200 block">
                 {isFr ? 'Description (optionnel)' : 'الوصف (اختياري)'}
               </label>
               <Textarea
@@ -686,7 +686,7 @@ const FolderManagement: React.FC<FolderManagementProps> = ({ readOnly = false })
               <Button
                 type="submit"
                 disabled={updateFolderMutation.isPending}
-                className="bg-primary hover:bg-primary-dark text-white"
+                className="bg-[#2c5282] hover:bg-[#1e3a5f] text-white"
               >
                 {updateFolderMutation.isPending
                   ? isFr
@@ -708,15 +708,15 @@ const FolderManagement: React.FC<FolderManagementProps> = ({ readOnly = false })
 
       {/* Delete Folder Confirmation */}
       <AlertDialog open={isDeleteOpen} onOpenChange={setIsDeleteOpen}>
-        <AlertDialogContent dir={dir} className="bg-white">
+        <AlertDialogContent dir={dir} className="bg-white dark:bg-slate-900">
           <AlertDialogHeader className="text-start">
-            <AlertDialogTitle className="flex items-center gap-2 text-red-600">
+            <AlertDialogTitle className="flex items-center gap-2 text-red-600 dark:text-red-400">
               <Trash2 className="h-5 w-5" />
               <span>{t('folders.delete')}</span>
             </AlertDialogTitle>
             <AlertDialogDescription>
               {t('folders.confirmDelete')}{' '}
-              <strong className="text-slate-900">
+              <strong className="text-slate-900 dark:text-slate-100">
                 {actionFolder?.name}
               </strong>
             </AlertDialogDescription>

@@ -133,8 +133,8 @@ const FolderMoveDialog: React.FC<FolderMoveDialogProps> = ({
         <div
           className={`flex items-center gap-3 p-2.5 rounded-lg cursor-pointer transition-colors duration-150 border text-sm sm:text-base ${
             isSelected
-              ? 'bg-amber-50 border-amber-400/80 text-foreground font-bold'
-              : 'hover:bg-slate-50 border-transparent text-slate-700 font-medium'
+              ? 'bg-amber-50/70 dark:bg-amber-950/35 border-amber-400/80 dark:border-amber-700 text-[#1a202c] dark:text-amber-100 font-bold'
+              : 'hover:bg-slate-50 dark:hover:bg-slate-800/70 border-transparent text-slate-700 dark:text-slate-200 font-medium'
           }`}
           style={{ paddingInlineStart: `${level * 22 + 12}px` }}
           onClick={() => setSelectedParentId(folderOption._id)}
@@ -143,26 +143,26 @@ const FolderMoveDialog: React.FC<FolderMoveDialogProps> = ({
             <Folder
               className={`h-4 w-4 flex-shrink-0 ${
                 isSelected
-                  ? 'text-primary'
-                  : 'text-slate-600'
+                  ? 'text-[#2c5282] dark:text-sky-400'
+                  : 'text-slate-600 dark:text-slate-300'
               }`}
             />
             <span className="truncate">{folderOption.name}</span>
           </div>
           {folderOption.status === 'En cours' && (
-            <span className="text-xs px-2 py-0.5 rounded-full font-semibold bg-emerald-50 text-emerald-700 border border-emerald-300">
+            <span className="text-xs px-2 py-0.5 rounded-full font-semibold bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-300 border border-emerald-200/80 dark:border-emerald-800/70">
               {isFr ? 'Actif' : 'نشط'}
             </span>
           )}
           {isSelected && (
-            <span className="px-2 py-0.5 rounded-full text-xs font-bold bg-amber-100 text-amber-800 border border-amber-300">
+            <span className="px-2 py-0.5 rounded-full text-xs font-bold bg-amber-100 dark:bg-amber-950/60 text-amber-800 dark:text-amber-300 border border-amber-200/80 dark:border-amber-800/70">
               {isFr ? 'Sélectionné' : 'محدد'}
             </span>
           )}
         </div>
 
         {children.length > 0 && (
-          <div className="ms-3 border-s border-slate-200">
+          <div className="ms-3 border-s border-slate-200 dark:border-slate-700">
             {children.map((subfolder) =>
               renderFolderOption(subfolder, level + 1)
             )}
@@ -175,19 +175,19 @@ const FolderMoveDialog: React.FC<FolderMoveDialogProps> = ({
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent
-        className="w-[95vw] sm:w-[90vw] sm:max-w-[680px] bg-white border border-slate-300 rounded-xl p-0 overflow-hidden shadow-lg text-base"
+        className="w-[95vw] sm:w-[90vw] sm:max-w-[680px] bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-xl p-0 overflow-hidden shadow-lg text-base"
         dir={dir}
       >
-        <DialogHeader className="p-5 sm:p-6 bg-slate-100 border-b border-slate-300 text-start">
-          <DialogTitle className="flex items-center gap-3 text-lg sm:text-xl font-bold text-primary">
-            <div className="w-10 h-10 rounded-lg bg-primary/10 flex items-center justify-center text-primary shrink-0">
-              <ArrowRight className="h-5 w-5 rtl:rotate-180 text-primary" />
+        <DialogHeader className="p-5 sm:p-6 bg-slate-50/90 dark:bg-slate-800/60 border-b border-slate-200/80 dark:border-slate-800 text-start">
+          <DialogTitle className="flex items-center gap-3 text-lg sm:text-xl font-bold text-[#2c5282] dark:text-sky-300">
+            <div className="w-10 h-10 rounded-lg bg-[#2c5282]/10 dark:bg-sky-900/40 flex items-center justify-center text-[#2c5282] dark:text-sky-300 shrink-0">
+              <ArrowRight className="h-5 w-5 rtl:rotate-180 text-[#2c5282] dark:text-sky-300" />
             </div>
             <span className="truncate">
               {isFr ? `Déplacer le dossier : ${folder?.name}` : `نقل المجلد: ${folder?.name}`}
             </span>
           </DialogTitle>
-          <p className="text-slate-700 text-sm mt-1">
+          <p className="text-slate-700 dark:text-slate-300 text-sm mt-1">
             {isFr
               ? 'Choisissez le nouveau dossier parent, ou sélectionnez la racine'
               : 'اختر المجلد الأصل الجديد، أو انقر على الجذر لجعله مجلداً رئيسياً'}
@@ -198,33 +198,33 @@ const FolderMoveDialog: React.FC<FolderMoveDialogProps> = ({
           <div
             className={`flex items-center gap-3 p-3.5 rounded-lg cursor-pointer border transition-colors duration-150 ${
               selectedParentId === null
-                ? 'bg-amber-50 border-amber-400/80 text-foreground font-bold'
-                : 'bg-white border-slate-300 text-slate-700 hover:bg-slate-50'
+                ? 'bg-amber-50/70 dark:bg-amber-950/35 border-amber-400/80 dark:border-amber-700 text-[#1a202c] dark:text-amber-100 font-bold'
+                : 'bg-white dark:bg-slate-900 border-slate-200/80 dark:border-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800/70'
             }`}
             onClick={() => setSelectedParentId(null)}
           >
-            <div className="w-9 h-9 rounded-lg bg-primary/10 flex items-center justify-center text-primary shrink-0">
-              <Home className="h-4 w-4 text-primary" />
+            <div className="w-9 h-9 rounded-lg bg-[#2c5282]/10 dark:bg-sky-900/40 flex items-center justify-center text-[#2c5282] dark:text-sky-300 shrink-0">
+              <Home className="h-4 w-4 text-[#2c5282] dark:text-sky-300" />
             </div>
             <div className="flex-1">
-              <span className="block font-bold text-sm sm:text-base text-foreground">
+              <span className="block font-bold text-sm sm:text-base text-[#1a202c] dark:text-slate-100">
                 {isFr ? 'Niveau principal (Racine)' : 'المستوى الرئيسي (الجذر)'}
               </span>
-              <span className="text-xs sm:text-sm text-slate-700 font-normal">
+              <span className="text-xs sm:text-sm text-slate-700 dark:text-slate-300 font-normal">
                 {isFr
                   ? 'Placer ce dossier au premier niveau sans dossier parent'
                   : 'جعل المجلد في المستوى الأول بدون مجلد أب'}
               </span>
             </div>
             {selectedParentId === null && (
-              <span className="px-2.5 py-0.5 rounded-full text-xs font-bold bg-amber-100 text-amber-800 border border-amber-300">
+              <span className="px-2.5 py-0.5 rounded-full text-xs font-bold bg-amber-100 dark:bg-amber-950/60 text-amber-800 dark:text-amber-300 border border-amber-200/80 dark:border-amber-800/70">
                 {isFr ? 'Sélectionné' : 'محدد'}
               </span>
             )}
           </div>
 
-          <div className="border border-slate-300 rounded-lg p-3 bg-slate-100">
-            <div className="text-xs sm:text-sm font-bold text-slate-700 mb-2 px-1">
+          <div className="border border-slate-200/80 dark:border-slate-800 rounded-lg p-3 bg-slate-50/50 dark:bg-slate-950/50">
+            <div className="text-xs sm:text-sm font-bold text-slate-700 dark:text-slate-300 mb-2 px-1">
               {isFr ? 'Dossiers disponibles :' : 'المجلدات المتاحة:'}
             </div>
             <ScrollArea className="h-60">
@@ -235,12 +235,12 @@ const FolderMoveDialog: React.FC<FolderMoveDialogProps> = ({
           </div>
         </div>
 
-        <DialogFooter className="p-4 sm:p-5 bg-slate-100 border-t border-slate-300 flex flex-row-reverse justify-start gap-3">
+        <DialogFooter className="p-4 sm:p-5 bg-slate-50/90 dark:bg-slate-800/60 border-t border-slate-200/80 dark:border-slate-800 flex flex-row-reverse justify-start gap-3">
           <Button
             type="button"
             onClick={handleMove}
             disabled={moveFolderMutation.isPending}
-            className="h-10 px-6 rounded-lg bg-primary hover:bg-primary-dark text-white text-sm sm:text-base font-semibold shadow-sm"
+            className="h-10 px-6 rounded-lg bg-[#2c5282] hover:bg-[#234269] text-white text-sm sm:text-base font-semibold shadow-sm"
           >
             {moveFolderMutation.isPending
               ? isFr
@@ -254,7 +254,7 @@ const FolderMoveDialog: React.FC<FolderMoveDialogProps> = ({
             type="button"
             variant="outline"
             onClick={() => onOpenChange(false)}
-            className="h-10 px-5 rounded-lg border-slate-300 text-slate-700 hover:bg-slate-100 text-sm sm:text-base font-medium"
+            className="h-10 px-5 rounded-lg border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 text-sm sm:text-base font-medium"
           >
             {isFr ? 'Annuler' : 'إلغاء'}
           </Button>

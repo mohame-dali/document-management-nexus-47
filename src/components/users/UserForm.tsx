@@ -259,7 +259,7 @@ const UserForm: React.FC<UserFormProps> = ({
       .toLowerCase()
       .normalize('NFD')
       .replace(/[\u0300-\u036f]/g, '')
-      .replace(/[’']/g,"'");
+      .replace(/[’']/g, "'");
 
     if (
       normalizedName.includes("bureau d'ordre") ||
@@ -333,9 +333,9 @@ const UserForm: React.FC<UserFormProps> = ({
     }
 
     const allRoles = [
-      { value: 'Director', label: 'مدير الإدارة', icon: Shield, badgeClass: 'bg-gold text-foreground border border-amber-400 font-bold' },
-      { value: 'Admin', label: 'مدير', icon: Shield, badgeClass: 'bg-gold text-foreground border border-amber-400 font-bold' },
-      { value: 'AdminDepartment', label: 'آمر المصلحة', icon: Building, badgeClass: 'bg-primary text-white font-medium' },
+      { value: 'Director', label: 'مدير الإدارة', icon: Shield, badgeClass: 'bg-[#FFD758] text-[#1a202c] border border-[#e2be40] font-bold' },
+      { value: 'Admin', label: 'مدير', icon: Shield, badgeClass: 'bg-[#FFCB56] text-[#1a202c] border border-[#e2be40] font-bold' },
+      { value: 'AdminDepartment', label: 'آمر المصلحة', icon: Building, badgeClass: 'bg-[#2c5282] text-white font-medium' },
       { value: 'AdminTuningDesk', label: 'مدير المكتب', icon: Building, badgeClass: 'bg-purple-100 text-purple-900 border border-purple-200 font-semibold' },
       { value: 'User', label: 'مستخدم', icon: User, badgeClass: 'bg-emerald-100 text-emerald-900 border border-emerald-200 font-semibold' }
     ];
@@ -473,10 +473,10 @@ const UserForm: React.FC<UserFormProps> = ({
     <Form {...form}>
       <form onSubmit={form.handleSubmit(handleSubmit)} className="space-y-6" dir="rtl">
         {/* Basic Information Section */}
-        <Card className="bg-white border border-border rounded shadow-sm">
-          <CardHeader className="pb-4 border-b border-border">
-            <CardTitle className="flex items-center gap-3 text-lg sm:text-xl font-bold text-foreground">
-              <div className="w-9 h-9 rounded bg-primary/10 text-primary flex items-center justify-center shrink-0">
+        <Card className="bg-white border border-[#e2e8f0] rounded shadow-sm">
+          <CardHeader className="pb-4 border-b border-[#e2e8f0]">
+            <CardTitle className="flex items-center gap-3 text-lg sm:text-xl font-bold text-[#1a202c]">
+              <div className="w-9 h-9 rounded bg-[#2c5282]/10 text-[#2c5282] flex items-center justify-center shrink-0">
                 <User className="h-5 w-5" />
               </div>
               <span>المعلومات الأساسية</span>
@@ -489,8 +489,8 @@ const UserForm: React.FC<UserFormProps> = ({
               name="username"
               render={({ field }) => (
                 <FormItem className="space-y-2">
-                  <FormLabel className="text-base font-bold text-foreground flex items-center gap-2">
-                    <User className="h-4 w-4 text-primary" />
+                  <FormLabel className="text-base font-bold text-[#1a202c] flex items-center gap-2">
+                    <User className="h-4 w-4 text-[#2c5282]" />
                     <span>اسم المستخدم</span>
                     <span className="text-red-500 font-bold">*</span>
                   </FormLabel>
@@ -499,10 +499,10 @@ const UserForm: React.FC<UserFormProps> = ({
                       {...field} 
                       placeholder="أدخل اسم المستخدم (مثال: ahmad_ali)"
                       required
-                      className="h-11 text-base px-4 bg-white border-slate-300 rounded focus:border-primary focus:ring-1 focus:ring-primary"
+                      className="h-11 text-base px-4 bg-white border-slate-300 dark:border-slate-700 rounded focus:border-[#2c5282] focus:ring-1 focus:ring-[#2c5282]"
                     />
                   </FormControl>
-                  <p className="text-sm text-slate-700">اسم فريد يُستخدم لتسجيل الدخول والتعريف في النظام</p>
+                  <p className="text-sm text-slate-700 dark:text-slate-300">اسم فريد يُستخدم لتسجيل الدخول والتعريف في النظام</p>
                   <FormMessage />
                 </FormItem>
               )}
@@ -515,8 +515,8 @@ const UserForm: React.FC<UserFormProps> = ({
                 name="password"
                 render={({ field }) => (
                   <FormItem className="space-y-2">
-                    <FormLabel className="text-base font-bold text-foreground flex items-center gap-2">
-                      <Shield className="h-4 w-4 text-primary" />
+                    <FormLabel className="text-base font-bold text-[#1a202c] flex items-center gap-2">
+                      <Shield className="h-4 w-4 text-[#2c5282]" />
                       <span>كلمة المرور</span>
                       <span className="text-red-500 font-bold">*</span>
                     </FormLabel>
@@ -526,10 +526,10 @@ const UserForm: React.FC<UserFormProps> = ({
                         {...field} 
                         placeholder="أدخل كلمة المرور (8 أحرف على الأقل: كبير، صغير ورقم)"
                         required 
-                        className="h-11 text-base px-4 bg-white border-slate-300 rounded focus:border-primary focus:ring-1 focus:ring-primary"
+                        className="h-11 text-base px-4 bg-white border-slate-300 dark:border-slate-700 rounded focus:border-[#2c5282] focus:ring-1 focus:ring-[#2c5282]"
                       />
                     </FormControl>
-                    <p className="text-sm text-slate-700">يجب أن تحتوي كلمة المرور على 8 أحرف على الأقل، تشمل حرفاً كبيراً وحرفاً صغيراً ورقماً</p>
+                    <p className="text-sm text-slate-700 dark:text-slate-300">يجب أن تحتوي كلمة المرور على 8 أحرف على الأقل، تشمل حرفاً كبيراً وحرفاً صغيراً ورقماً</p>
                     <FormMessage />
                   </FormItem>
                 )}
@@ -540,15 +540,15 @@ const UserForm: React.FC<UserFormProps> = ({
 
         {/* Section Fiche Personnel associée */}
         {!isEditMode && (
-          <Card className="bg-white border border-border rounded shadow-sm">
-            <CardHeader className="pb-4 border-b border-border">
+          <Card className="bg-white border border-[#e2e8f0] rounded shadow-sm">
+            <CardHeader className="pb-4 border-b border-[#e2e8f0]">
               <CardTitle className="flex items-center justify-between">
                 <div className="flex items-center gap-2">
-                  <UserPlus className="h-5 w-5 text-primary" />
+                  <UserPlus className="h-5 w-5 text-[#2c5282]" />
                   <span>بطاقة الموظف المرتبطة (Fiche Personnel associée)</span>
                 </div>
                 {!canManagePersonnel && (
-                  <Badge variant="outline" className="bg-slate-50 text-slate-700 border-border">
+                  <Badge variant="outline" className="bg-[#f7fafc] text-slate-700 dark:text-slate-300 border-[#cbd5e1]">
                     اختيار من قائمة الموظفين
                   </Badge>
                 )}
@@ -558,11 +558,11 @@ const UserForm: React.FC<UserFormProps> = ({
             <CardContent className="pt-6 space-y-4">
               {/* Info : différencier RH vs AdminDepartment */}
               {canManagePersonnel ? (
-                <p className="text-sm text-slate-700 mb-4">
+                <p className="text-sm text-slate-700 dark:text-slate-300 mb-4">
                   اختر ملف موظف من القائمة أدناه أو أنشئ ملفًا جديدًا
                 </p>
               ) : (
-                <p className="text-sm text-slate-700 mb-4">
+                <p className="text-sm text-slate-700 dark:text-slate-300 mb-4">
                   اختر ملف موظف موجود في مصلحتك لربطه بهذا الحساب
                 </p>
               )}
@@ -573,12 +573,12 @@ const UserForm: React.FC<UserFormProps> = ({
                 name="personnelId"
                 render={({ field }) => (
                   <FormItem className="space-y-2">
-                    <FormLabel className="text-base font-bold text-foreground flex items-center justify-between">
+                    <FormLabel className="text-base font-bold text-[#1a202c] flex items-center justify-between">
                       <span className="flex items-center gap-1.5">
                         <span>اختيار ملف الموظف</span>
                         {isPersonnelRequired && <span className="text-red-500 font-bold">*</span>}
                       </span>
-                      <span className="text-xs font-normal text-slate-700">
+                      <span className="text-xs font-normal text-slate-700 dark:text-slate-300">
                         {availablePersonnels.length} بطاقة متاحة
                       </span>
                     </FormLabel>
@@ -587,16 +587,16 @@ const UserForm: React.FC<UserFormProps> = ({
                         value={field.value || ''}
                         onValueChange={(val) => handlePersonnelChange(val)}
                       >
-                        <SelectTrigger className="h-11 bg-white border-slate-300 text-start">
+                        <SelectTrigger className="h-11 bg-white border-slate-300 dark:border-slate-700 text-right">
                           <SelectValue placeholder="اختر موظفًا" />
                         </SelectTrigger>
                         <SelectContent dir="rtl">
                           {isLoadingPersonnel ? (
-                            <div className="p-3 text-center text-sm text-slate-700">
+                            <div className="p-3 text-center text-sm text-slate-700 dark:text-slate-300">
                               جاري تحميل القائمة...
                             </div>
                           ) : availablePersonnels.length === 0 ? (
-                            <div className="p-3 text-center text-sm text-slate-700">
+                            <div className="p-3 text-center text-sm text-slate-700 dark:text-slate-300">
                               {personnels.length > 0
                                 ? 'جميع الموظفين يمتلكون حسابات مستخدمين مسبقاً'
                                 : 'لا يوجد موظفون في مصلحتك'}
@@ -623,43 +623,43 @@ const UserForm: React.FC<UserFormProps> = ({
 
               {/* Selected Personnel Details Banner */}
               {selectedPersonnel && (
-                <div className="p-4 bg-slate-50 border border-border rounded space-y-3 mt-4">
-                  <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border pb-2">
+                <div className="p-4 bg-[#f8fafc] border border-[#e2e8f0] rounded space-y-3 mt-4">
+                  <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#e2e8f0] pb-2">
                     <span className="text-xs font-bold text-gray-600">
                       تفاصيل البطاقة المختارة:
                     </span>
-                    <span className="text-xs font-bold px-2.5 py-1 rounded bg-primary-light text-primary border border-blue-200">
+                    <span className="text-xs font-bold px-2.5 py-1 rounded bg-[#ebf4ff] text-[#2c5282] border border-[#bee3f8]">
                       بطاقة محددة للربط
                     </span>
                   </div>
                   
                   <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3 text-sm">
                     <div>
-                      <span className="text-xs text-slate-700 block">الاسم الكامل:</span>
-                      <span className="font-bold text-foreground">
+                      <span className="text-xs text-slate-700 dark:text-slate-300 block">الاسم الكامل:</span>
+                      <span className="font-bold text-[#1a202c]">
                         {selectedPersonnel.nom} {selectedPersonnel.prenom}
                       </span>
                     </div>
                     {selectedPersonnel.cin && (
                       <div>
-                        <span className="text-xs text-slate-700 block">رقم البطاقة الوطنية (CIN):</span>
-                        <span className="font-mono font-bold text-foreground">
+                        <span className="text-xs text-slate-700 dark:text-slate-300 block">رقم البطاقة الوطنية (CIN):</span>
+                        <span className="font-mono font-bold text-[#1a202c]">
                           {selectedPersonnel.cin}
                         </span>
                       </div>
                     )}
                     {selectedPersonnel.poste && (
                       <div>
-                        <span className="text-xs text-slate-700 block">المنصب / الرتبة:</span>
-                        <span className="font-semibold text-foreground">
+                        <span className="text-xs text-slate-700 dark:text-slate-300 block">المنصب / الرتبة:</span>
+                        <span className="font-semibold text-[#1a202c]">
                           {selectedPersonnel.poste}
                         </span>
                       </div>
                     )}
                     {selectedPersonnel.activeDepartment && (
                       <div className="sm:col-span-2 md:col-span-3 pt-1">
-                        <span className="text-xs text-slate-700 block">المصلحة الإدارية:</span>
-                        <span className="inline-flex items-center gap-1 font-semibold text-primary bg-blue-50 px-2.5 py-1 rounded border border-blue-200 text-xs mt-0.5">
+                        <span className="text-xs text-slate-700 dark:text-slate-300 block">المصلحة الإدارية:</span>
+                        <span className="inline-flex items-center gap-1 font-semibold text-[#2c5282] bg-blue-50 px-2.5 py-1 rounded border border-blue-200 text-xs mt-0.5">
                           <Building className="w-3.5 h-3.5" />
                           {typeof selectedPersonnel.activeDepartment === 'object' 
                             ? selectedPersonnel.activeDepartment.name 
@@ -670,7 +670,7 @@ const UserForm: React.FC<UserFormProps> = ({
                             Cet employé appartient à une unité fonctionnelle transversale (Bureau Directeur / Bureau d'Ordre). Le compte n'aura pas de département assigné.
                           </div>
                         ) : (
-                          <span className="text-xs text-slate-700 ms-2">
+                          <span className="text-xs text-slate-700 dark:text-slate-300 mr-2">
                             (تم تحديد هذه المصلحة تلقائياً أدناه، ويمكن تعديلها من قبل الإدارة)
                           </span>
                         )}
@@ -682,13 +682,13 @@ const UserForm: React.FC<UserFormProps> = ({
               
               {/* Bouton CRÉER — Visible uniquement pour RH/Admin */}
               {canManagePersonnel && (
-                <div className="mt-4 pt-4 border-t border-border">
+                <div className="mt-4 pt-4 border-t border-[#e2e8f0]">
                   <Button
                     type="button"
                     variant="outline"
                     onClick={() => navigate('/dashboard/hr/personnel/new')}
-                    className="h-11 w-full gap-2 border-primary text-primary 
-                               hover:bg-primary-light"
+                    className="h-11 w-full gap-2 border-[#2c5282] text-[#2c5282] 
+                               hover:bg-[#ebf4ff]"
                   >
                     <UserPlus className="h-4 w-4" />
                     <span>إنشاء بطاقة موظف جديدة</span>
@@ -711,10 +711,10 @@ const UserForm: React.FC<UserFormProps> = ({
         )}
 
         {/* Role & Permissions Section */}
-        <Card className="bg-white border border-border rounded shadow-sm">
-          <CardHeader className="pb-4 border-b border-border">
-            <CardTitle className="flex items-center gap-3 text-lg sm:text-xl font-bold text-foreground">
-              <div className="w-9 h-9 rounded bg-primary/10 text-primary flex items-center justify-center shrink-0">
+        <Card className="bg-white border border-[#e2e8f0] rounded shadow-sm">
+          <CardHeader className="pb-4 border-b border-[#e2e8f0]">
+            <CardTitle className="flex items-center gap-3 text-lg sm:text-xl font-bold text-[#1a202c]">
+              <div className="w-9 h-9 rounded bg-[#2c5282]/10 text-[#2c5282] flex items-center justify-center shrink-0">
                 <Shield className="h-5 w-5" />
               </div>
               <span>الدور والصلاحيات</span>
@@ -726,14 +726,14 @@ const UserForm: React.FC<UserFormProps> = ({
               name="role"
               render={({ field }) => (
                 <FormItem className="space-y-2">
-                  <FormLabel className="text-base font-bold text-foreground">الدور الوظيفي في النظام</FormLabel>
+                  <FormLabel className="text-base font-bold text-[#1a202c]">الدور الوظيفي في النظام</FormLabel>
                   <Select 
                     onValueChange={field.onChange} 
                     value={field.value}
                     disabled={effectiveUserRole === 'AdminDepartment' && !isAdminDeptRH}
                   >
                     <FormControl>
-                      <SelectTrigger className="h-11 text-base bg-white border-slate-300 rounded focus:border-primary focus:ring-1 focus:ring-primary">
+                      <SelectTrigger className="h-11 text-base bg-white border-slate-300 dark:border-slate-700 rounded focus:border-[#2c5282] focus:ring-1 focus:ring-[#2c5282]">
                         <SelectValue placeholder="اختر الدور" />
                       </SelectTrigger>
                     </FormControl>
@@ -743,7 +743,7 @@ const UserForm: React.FC<UserFormProps> = ({
                         return (
                           <SelectItem key={role.value} value={role.value} className="text-base py-2.5">
                             <div className="flex items-center gap-2">
-                              <IconComponent className="h-4 w-4 text-primary" />
+                              <IconComponent className="h-4 w-4 text-[#2c5282]" />
                               <span className="font-medium">{role.label}</span>
                             </div>
                           </SelectItem>
@@ -759,7 +759,7 @@ const UserForm: React.FC<UserFormProps> = ({
             {/* Display selected role as badge */}
             {selectedRole && (
               <div className="flex flex-col gap-2">
-                <div className="flex items-center gap-3 p-3.5 bg-slate-50 border border-border rounded">
+                <div className="flex items-center gap-3 p-3.5 bg-[#f8fafc] border border-[#e2e8f0] rounded">
                   <span className="text-base font-medium text-gray-700">الدور الحالي المحدد:</span>
                   <Badge className={`${availableRoles().find(r => r.value === selectedRole)?.badgeClass || 'bg-gray-100 text-gray-800'} text-sm px-3 py-1`}>
                     {availableRoles().find(r => r.value === selectedRole)?.label}
@@ -778,11 +778,11 @@ const UserForm: React.FC<UserFormProps> = ({
 
         {/* Departments Section */}
         {selectedRole !== 'AdminTuningDesk' && availableDepartments().length > 0 && (
-          <Card className="bg-white border border-border rounded shadow-sm">
-            <CardHeader className="pb-4 border-b border-border">
+          <Card className="bg-white border border-[#e2e8f0] rounded shadow-sm">
+            <CardHeader className="pb-4 border-b border-[#e2e8f0]">
               <CardTitle className="flex items-center justify-between">
-                <div className="flex items-center gap-3 text-lg sm:text-xl font-bold text-foreground">
-                  <div className="w-9 h-9 rounded bg-primary/10 text-primary flex items-center justify-center shrink-0">
+                <div className="flex items-center gap-3 text-lg sm:text-xl font-bold text-[#1a202c]">
+                  <div className="w-9 h-9 rounded bg-[#2c5282]/10 text-[#2c5282] flex items-center justify-center shrink-0">
                     <Building className="h-5 w-5" />
                   </div>
                   <span>المصالح التابعة</span>
@@ -808,8 +808,8 @@ const UserForm: React.FC<UserFormProps> = ({
                             key={department._id} 
                             className={`flex items-center gap-3 p-3.5 min-h-[52px] rounded border transition-colors duration-150 ${
                               isChecked
-                                ? 'bg-blue-50 border-primary/40'
-                                : 'bg-white border-border hover:border-gray-400'
+                                ? 'bg-blue-50/60 border-[#2c5282]/40'
+                                : 'bg-white border-[#cbd5e1] hover:border-gray-400'
                             }`}
                           >
                             <Checkbox 
@@ -823,16 +823,16 @@ const UserForm: React.FC<UserFormProps> = ({
                                 }
                               }}
                               disabled={effectiveUserRole === 'AdminDepartment' && !isAdminDeptRH}
-                              className="h-5 w-5 data-[state=checked]:bg-primary data-[state=checked]:border-primary"
+                              className="h-5 w-5 data-[state=checked]:bg-[#2c5282] data-[state=checked]:border-[#2c5282]"
                             />
                             <label 
                               htmlFor={`department-${department._id}`}
-                              className="flex-1 text-base font-medium text-foreground cursor-pointer select-none"
+                              className="flex-1 text-base font-medium text-[#1a202c] cursor-pointer select-none"
                             >
                               {department.name}
                             </label>
                             {isChecked && (
-                              <Check className="h-4 w-4 text-primary shrink-0" />
+                              <Check className="h-4 w-4 text-[#2c5282] shrink-0" />
                             )}
                           </div>
                         );
@@ -873,25 +873,25 @@ const UserForm: React.FC<UserFormProps> = ({
 
         {/* Active Status - In edit mode for Admin or RH Manager (non-Admin/Director) */}
         {isEditMode && (effectiveUserRole === 'Admin' || (isAdminDeptRH && user?.role !== 'Admin' && user?.role !== 'Director')) && (
-          <Card className="bg-white border border-border rounded shadow-sm">
+          <Card className="bg-white border border-[#e2e8f0] rounded shadow-sm">
             <CardContent className="pt-6">
               <FormField
                 control={form.control}
                 name="isActive"
                 render={({ field }) => (
-                  <FormItem className="flex flex-row items-center gap-3 space-y-0 p-3.5 bg-slate-50 border border-border rounded">
+                  <FormItem className="flex flex-row items-center gap-3 space-y-0 p-3.5 bg-[#f8fafc] border border-[#e2e8f0] rounded">
                     <FormControl>
                       <Checkbox
                         checked={field.value}
                         onCheckedChange={field.onChange}
-                        className="h-5 w-5 data-[state=checked]:bg-primary data-[state=checked]:border-primary"
+                        className="h-5 w-5 data-[state=checked]:bg-[#2c5282] data-[state=checked]:border-[#2c5282]"
                       />
                     </FormControl>
                     <div className="flex-1">
-                      <FormLabel className="text-base font-bold text-foreground cursor-pointer">
+                      <FormLabel className="text-base font-bold text-[#1a202c] cursor-pointer">
                         حساب نشط ومفعل
                       </FormLabel>
-                      <p className="text-sm text-slate-700 mt-0.5">
+                      <p className="text-sm text-slate-700 dark:text-slate-300 mt-0.5">
                         يمكن للمستخدم النشط تسجيل الدخول والوصول لكافة الصلاحيات الممنوحة له
                       </p>
                     </div>
@@ -904,12 +904,12 @@ const UserForm: React.FC<UserFormProps> = ({
         )}
 
         {/* Form Actions Footer */}
-        <CardFooter className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 bg-slate-50 border border-border rounded p-6">
+        <CardFooter className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 bg-[#f8fafc] border border-[#e2e8f0] rounded p-6">
           <Button 
             type="button" 
             variant="outline" 
             onClick={() => window.history.back()}
-            className="h-11 px-6 border-border hover:bg-gray-100 text-base font-medium rounded text-gray-700 flex items-center justify-center gap-2"
+            className="h-11 px-6 border-[#cbd5e1] hover:bg-gray-100 text-base font-medium rounded text-gray-700 flex items-center justify-center gap-2"
           >
             <ArrowRight className="h-4 w-4" />
             <span>إلغاء والعودة</span>
@@ -922,7 +922,7 @@ const UserForm: React.FC<UserFormProps> = ({
                 variant="outline" 
                 onClick={onResetPassword}
                 disabled={isResettingPassword}
-                className="h-11 px-5 border border-gold bg-gold/15 hover:bg-gold/30 text-foreground font-semibold text-base rounded flex items-center gap-2"
+                className="h-11 px-5 border border-[#FFCB56] bg-[#FFCB56]/15 hover:bg-[#FFCB56]/30 text-[#1a202c] font-semibold text-base rounded flex items-center gap-2"
               >
                 <RefreshCw className={`h-4 w-4 ${isResettingPassword ? 'animate-spin' : ''}`} />
                 <span>إعادة تعيين كلمة المرور</span>
@@ -932,7 +932,7 @@ const UserForm: React.FC<UserFormProps> = ({
             <Button 
               type="submit" 
               disabled={isSubmitting}
-              className="h-11 px-8 bg-primary hover:bg-primary-dark text-white text-base font-bold rounded shadow-none flex items-center justify-center gap-2"
+              className="h-11 px-8 bg-[#2c5282] hover:bg-[#234269] text-white text-base font-bold rounded shadow-none flex items-center justify-center gap-2"
             >
               {isSubmitting ? (
                 <>

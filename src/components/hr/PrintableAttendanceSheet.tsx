@@ -216,7 +216,7 @@ export const PrintableAttendanceSheet: React.FC<PrintableAttendanceSheetProps> =
       return isNonWorking ? 'bg-slate-100 text-slate-400' : 'bg-white';
     }
     if (entry.statut === 'present') {
-      return 'bg-emerald-50 text-emerald-900 font-bold';
+      return 'bg-emerald-50/70 text-emerald-900 font-bold';
     }
     if (entry.motif === 'absence_injustifiee') {
       return 'bg-red-100 text-red-900 font-bold';
@@ -237,9 +237,9 @@ export const PrintableAttendanceSheet: React.FC<PrintableAttendanceSheetProps> =
   return (
     <div className="space-y-4">
       {/* Barre d'actions écran uniquement (masquée à l'impression) */}
-      <div className="no-print print:hidden flex flex-wrap items-center justify-between gap-3 bg-white border border-border rounded p-4">
-        <div className="text-sm text-slate-600">
-          <span className="font-bold text-foreground tabular-nums">
+      <div className="no-print print:hidden flex flex-wrap items-center justify-between gap-3 bg-white border border-[#e2e8f0] rounded p-4">
+        <div className="text-sm text-[#4a5568]">
+          <span className="font-bold text-[#1a202c] tabular-nums">
             <bdi dir={isAr ? 'rtl' : 'ltr'} className="tabular-nums">
               {isAr ? `${monthNameAr} ${year}` : `${monthNameFr} ${year}`}
             </bdi>
@@ -255,7 +255,7 @@ export const PrintableAttendanceSheet: React.FC<PrintableAttendanceSheetProps> =
         <Button
           type="button"
           onClick={handlePrint}
-          className="bg-primary hover:bg-primary-dark text-white rounded font-medium gap-2 h-10 px-5"
+          className="bg-[#2c5282] hover:bg-[#1e3a5f] text-white rounded font-medium gap-2 h-10 px-5"
         >
           <Printer className="h-4 w-4" />
           <span>{isAr ? 'طباعة / PDF' : 'Imprimer / PDF'}</span>
@@ -265,16 +265,16 @@ export const PrintableAttendanceSheet: React.FC<PrintableAttendanceSheetProps> =
       {/* Feuille officielle imprimable (RTL, A4 Paysage, 31 colonnes) */}
       <div
         dir="rtl"
-        className="printable-attendance-sheet bg-white border border-border rounded p-4 sm:p-6 text-foreground shadow-none"
+        className="printable-attendance-sheet bg-white border border-[#cbd5e1] rounded p-4 sm:p-6 text-[#0f172a] shadow-none"
       >
         {/* En-tête administratif type modèle papier */}
-        <div className="printable-attendance-header grid grid-cols-3 items-start gap-4 border-b-2 border-foreground pb-3 mb-3">
+        <div className="printable-attendance-header grid grid-cols-3 items-start gap-4 border-b-2 border-[#0f172a] pb-3 mb-3">
           {/* Droite : Administration et Département */}
-          <div className="text-start space-y-1 text-xs leading-relaxed">
-            <p className="font-bold text-sm text-foreground">
+          <div className="text-right space-y-1 text-xs leading-relaxed">
+            <p className="font-bold text-sm text-[#0f172a]">
               {organization?.nomAdministration || 'الإدارة العامة للمؤسسة'}
             </p>
-            <p className="font-semibold text-slate-700">
+            <p className="font-semibold text-[#1e293b]">
               المصلحة :{' '}
               <span className="underline decoration-dotted underline-offset-4">
                 {displayDepartmentName}
@@ -299,17 +299,17 @@ export const PrintableAttendanceSheet: React.FC<PrintableAttendanceSheetProps> =
                 className="h-10 mx-auto object-contain mb-1"
               />
             )}
-            <h2 className="text-base sm:text-lg font-extrabold text-foreground tracking-normal">
+            <h2 className="text-base sm:text-lg font-extrabold text-[#0f172a] tracking-normal">
               بطاقة الحضور والغياب الشهرية
             </h2>
-            <p className="text-xs sm:text-sm font-bold text-primary-dark tabular-nums">
+            <p className="text-xs sm:text-sm font-bold text-[#1e3a5f] tabular-nums">
               لشهر : {monthNameAr} {year}
             </p>
           </div>
 
           {/* Gauche : Informations récapitulatives */}
-          <div className="text-end text-xs space-y-1">
-            <div className="inline-block text-start border border-[#334155] rounded-sm px-3 py-1.5 bg-slate-100">
+          <div className="text-left text-xs space-y-1">
+            <div className="inline-block text-right border border-[#334155] rounded-sm px-3 py-1.5 bg-slate-50/70">
               <p>
                 <span className="font-semibold">السنة :</span>{' '}
                 <span className="font-mono font-bold">{year}</span>
@@ -333,25 +333,25 @@ export const PrintableAttendanceSheet: React.FC<PrintableAttendanceSheetProps> =
         <div className="printable-attendance-scroll overflow-x-auto">
           <table className="printable-attendance-table min-w-[920px] print:min-w-0 text-[11px]">
             <thead>
-              <tr className="bg-slate-100 text-foreground font-bold">
+              <tr className="bg-slate-100 text-[#0f172a] font-bold">
                 <th rowSpan={2} className="w-[2.4%] py-1 px-0.5 text-[10px]">
                   ر.ت
                 </th>
-                <th rowSpan={2} className="w-[13.5%] py-1 px-1.5 text-start text-[11px]">
+                <th rowSpan={2} className="w-[13.5%] py-1 px-1.5 text-right text-[11px]">
                   الاسم واللقب
                   <div className="text-[9px] font-normal text-slate-600">الخطة / ب.ت.و</div>
                 </th>
-                <th colSpan={31} className="py-1 text-[11px] bg-slate-200">
+                <th colSpan={31} className="py-1 text-[11px] bg-slate-200/70">
                   أيام الشهر (من 01 إلى 31)
                 </th>
-                <th colSpan={4} className="py-1 text-[10px] bg-slate-200">
+                <th colSpan={4} className="py-1 text-[10px] bg-slate-200/70">
                   المجاميع
                 </th>
                 <th rowSpan={2} className="w-[6.65%] py-1 px-1 text-[10px]">
                   ملاحظات
                 </th>
               </tr>
-              <tr className="bg-slate-50 text-foreground font-bold">
+              <tr className="bg-slate-50 text-[#0f172a] font-bold">
                 {daysArray.map((day) => {
                   const isOutOfMonth = day > daysInMonth;
                   const dateObj = !isOutOfMonth
@@ -368,9 +368,9 @@ export const PrintableAttendanceSheet: React.FC<PrintableAttendanceSheetProps> =
                         isOutOfMonth
                           ? 'bg-slate-200 text-slate-600'
                           : isHoliday
-                          ? 'bg-amber-100 text-amber-900'
+                          ? 'bg-amber-100/80 text-amber-900'
                           : isWeekend
-                          ? 'bg-slate-200 text-slate-800'
+                          ? 'bg-slate-200/60 text-slate-800'
                           : ''
                       }`}
                     >
@@ -383,16 +383,16 @@ export const PrintableAttendanceSheet: React.FC<PrintableAttendanceSheetProps> =
                     </th>
                   );
                 })}
-                <th className="w-[2.7%] py-1 px-0.5 text-[9px] bg-emerald-50" title="أيام الحضور">
+                <th className="w-[2.7%] py-1 px-0.5 text-[9px] bg-emerald-50/70" title="أيام الحضور">
                   حضور
                 </th>
-                <th className="w-[2.7%] py-1 px-0.5 text-[9px] bg-amber-50" title="أيام العطل">
+                <th className="w-[2.7%] py-1 px-0.5 text-[9px] bg-amber-50/70" title="أيام العطل">
                   عطل
                 </th>
                 <th className="w-[2.7%] py-1 px-0.5 text-[9px] bg-sky-50/70" title="مهمة / تكوين / خدمة">
                   م/ت
                 </th>
-                <th className="w-[2.7%] py-1 px-0.5 text-[9px] bg-red-50" title="الغيابات">
+                <th className="w-[2.7%] py-1 px-0.5 text-[9px] bg-red-50/70" title="الغيابات">
                   غياب
                 </th>
               </tr>
@@ -412,12 +412,12 @@ export const PrintableAttendanceSheet: React.FC<PrintableAttendanceSheetProps> =
                   const absencesCount = item.totals.absenceInjustifiee + item.totals.otherAbsence;
 
                   return (
-                    <tr key={p._id} className="hover:bg-slate-100">
+                    <tr key={p._id} className="hover:bg-slate-50/60">
                       <td className="py-1 px-0.5 font-mono text-[10px] font-semibold">
                         {idx + 1}
                       </td>
-                      <td className="py-1 px-1.5 text-start leading-tight">
-                        <div className="font-bold text-[10px] text-foreground truncate">
+                      <td className="py-1 px-1.5 text-right leading-tight">
+                        <div className="font-bold text-[10px] text-[#0f172a] truncate">
                           {p.nom} {p.prenom}
                         </div>
                         {subtitle && (
@@ -465,16 +465,16 @@ export const PrintableAttendanceSheet: React.FC<PrintableAttendanceSheetProps> =
                         );
                       })}
 
-                      <td className="py-1 px-0.5 font-mono font-bold text-[10px] text-emerald-900 bg-emerald-50">
+                      <td className="py-1 px-0.5 font-mono font-bold text-[10px] text-emerald-900 bg-emerald-50/40">
                         {item.totals.present}
                       </td>
-                      <td className="py-1 px-0.5 font-mono font-bold text-[10px] text-amber-900 bg-amber-50">
+                      <td className="py-1 px-0.5 font-mono font-bold text-[10px] text-amber-900 bg-amber-50/40">
                         {item.totals.conge}
                       </td>
                       <td className="py-1 px-0.5 font-mono font-bold text-[10px] text-sky-900 bg-sky-50/40">
                         {item.totals.missionFormation}
                       </td>
-                      <td className="py-1 px-0.5 font-mono font-bold text-[10px] text-red-900 bg-red-50">
+                      <td className="py-1 px-0.5 font-mono font-bold text-[10px] text-red-900 bg-red-50/40">
                         {absencesCount}
                       </td>
                       <td className="py-1 px-1 text-[9px] text-slate-700">
@@ -491,8 +491,8 @@ export const PrintableAttendanceSheet: React.FC<PrintableAttendanceSheetProps> =
         </div>
 
         {/* Légende des symboles + Zone signatures officielle */}
-        <div className="printable-attendance-footer mt-4 pt-3 border-t border-border space-y-4">
-          <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs text-slate-700">
+        <div className="printable-attendance-footer mt-4 pt-3 border-t border-[#cbd5e1] space-y-4">
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs text-[#1e293b]">
             <span className="font-bold">دليل الرموز :</span>
             {legendItems.map((item) => (
               <span key={`${item.symbol}-${item.labelAr}`} className="inline-flex items-center gap-1">
@@ -510,7 +510,7 @@ export const PrintableAttendanceSheet: React.FC<PrintableAttendanceSheetProps> =
             </span>
           </div>
 
-          <div className="printable-attendance-signatures grid grid-cols-3 gap-6 pt-2 pb-6 text-xs text-center font-bold text-foreground">
+          <div className="printable-attendance-signatures grid grid-cols-3 gap-6 pt-2 pb-6 text-xs text-center font-bold text-[#0f172a]">
             <div>
               <p className="mb-10">آمر المصلحة</p>
               <p className="text-xs font-medium text-slate-700">الإمضاء والختم</p>

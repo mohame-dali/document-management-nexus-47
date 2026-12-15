@@ -22,7 +22,7 @@ const DocumentTypeField: React.FC<DocumentTypeFieldProps> = ({
   form,
   label,
   description,
-  name ="typeDocument"
+  name = "typeDocument"
 }) => {
   return (
     <FormField

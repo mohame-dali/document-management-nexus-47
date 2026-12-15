@@ -49,22 +49,22 @@ const DashboardHeader = ({ currentUser, currentYear }: DashboardHeaderProps) => 
   };
 
   return (
-    <div className="bg-white rounded-lg border border-slate-300 p-5 sm:p-6 shadow-sm">
+    <div className="bg-white dark:bg-slate-900 rounded-lg border border-slate-200/80 dark:border-slate-800 p-5 sm:p-6 shadow-sm">
       <div className="flex flex-col lg:flex-row items-start lg:items-center justify-between gap-4 lg:gap-6">
         <div className="flex-1 space-y-2">
           <div className="flex flex-col sm:flex-row items-start sm:items-center gap-3">
-            <div className="p-2.5 bg-primary-light rounded-lg border border-blue-200 text-primary shadow-xs">
+            <div className="p-2.5 bg-[#ebf4ff] dark:bg-slate-800 rounded-lg border border-[#bee3f8] dark:border-slate-700 text-[#2c5282] dark:text-blue-400 shadow-xs">
               <BarChart3 className="h-6 w-6 sm:h-7 sm:w-7" />
             </div>
             <div className="flex-1">
-              <h1 className="text-2xl sm:text-3xl font-bold text-foreground">
+              <h1 className="text-2xl sm:text-3xl font-bold text-[#1a202c] dark:text-slate-100">
                 {t('sidebar.dashboard')}
               </h1>
-              <p className="text-sm text-slate-700 mt-1 leading-relaxed">
+              <p className="text-sm text-slate-700 dark:text-slate-300 mt-1 leading-relaxed">
                 {getWelcomeMessage()}
               </p>
               {!isMobile && (
-                <p className="text-xs text-slate-700 mt-1 tabular-nums">
+                <p className="text-xs text-slate-700 dark:text-slate-300 mt-1 tabular-nums">
                   {t('dashboard.header.today')}: <bdi dir={dateDir}>{formattedDate}</bdi>
                 </p>
               )}
@@ -75,7 +75,7 @@ const DashboardHeader = ({ currentUser, currentYear }: DashboardHeaderProps) => 
         <div className="flex flex-col sm:flex-row items-start sm:items-center gap-2 sm:gap-2.5 w-full sm:w-auto">
           <Badge 
             variant="outline" 
-            className="text-xs px-3 py-1.5 bg-primary-light border-blue-200 text-primary rounded-full w-full sm:w-auto justify-center sm:justify-start font-medium"
+            className="text-xs px-3 py-1.5 bg-[#ebf4ff] dark:bg-slate-800 border-[#bee3f8] dark:border-slate-700 text-[#2c5282] dark:text-blue-300 rounded-full w-full sm:w-auto justify-center sm:justify-start font-medium"
           >
             <Building2 className="h-3.5 w-3.5 me-1.5" />
             {getRoleDisplayName(currentUser?.role)}
@@ -83,7 +83,7 @@ const DashboardHeader = ({ currentUser, currentYear }: DashboardHeaderProps) => 
           
           <Badge 
             variant="secondary" 
-            className="text-xs px-3 py-1.5 bg-secondary text-foreground border border-slate-300 rounded-full w-full sm:w-auto justify-center sm:justify-start font-medium tabular-nums"
+            className="text-xs px-3 py-1.5 bg-[#edf2f7] dark:bg-slate-800 text-[#1a202c] dark:text-slate-100 border border-slate-200/80 dark:border-slate-700 rounded-full w-full sm:w-auto justify-center sm:justify-start font-medium tabular-nums"
           >
             <Calendar className="h-3.5 w-3.5 me-1.5" />
             {currentYear}
@@ -92,7 +92,7 @@ const DashboardHeader = ({ currentUser, currentYear }: DashboardHeaderProps) => 
           {isMobile && (
             <Badge 
               variant="outline" 
-              className="text-xs px-2 py-1 w-full justify-center border-slate-300 text-slate-700 rounded-full tabular-nums"
+              className="text-xs px-2 py-1 w-full justify-center border-slate-200/80 dark:border-slate-700 text-slate-700 dark:text-slate-300 rounded-full tabular-nums"
             >
               <bdi dir={dateDir}>{formattedDate}</bdi>
             </Badge>

@@ -27,15 +27,15 @@ const OcrStatusPill: React.FC<OcrStatusPillProps> = ({
         role="status"
         aria-live="polite"
         className={cn(
-          'inline-flex items-center gap-2 rounded-full border border-blue-200 bg-blue-50 text-primary-dark font-medium transition-all',
+          'inline-flex items-center gap-2 rounded-full border border-blue-200 dark:border-blue-800/80 bg-blue-50/90 dark:bg-blue-950/50 text-[#1e3a5f] dark:text-blue-200 font-medium transition-all',
           compact ? 'px-2.5 py-1 text-xs' : 'px-3.5 py-1.5 text-xs sm:text-[13px]',
           className
         )}
       >
-        <Loader2 className="h-3.5 w-3.5 animate-spin text-primary shrink-0" />
+        <Loader2 className="h-3.5 w-3.5 animate-spin text-[#2c5282] dark:text-blue-400 shrink-0" />
         <span className="animate-pulse">{t('documents.forms.ocrStatus.processing')}</span>
         {state.progress > 0 && state.progress < 100 && (
-          <span className="font-mono text-[12px] font-semibold text-primary tabular-nums shrink-0">
+          <span className="font-mono text-[12px] font-semibold text-[#2c5282] dark:text-blue-300 tabular-nums shrink-0">
             <bdi dir="ltr">{state.progress}%</bdi>
           </span>
         )}
@@ -49,12 +49,12 @@ const OcrStatusPill: React.FC<OcrStatusPillProps> = ({
         role="status"
         aria-live="polite"
         className={cn(
-          'inline-flex items-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50 text-emerald-800 font-medium',
+          'inline-flex items-center gap-1.5 rounded-full border border-emerald-200 dark:border-emerald-800/80 bg-emerald-50/90 dark:bg-emerald-950/45 text-emerald-800 dark:text-emerald-200 font-medium',
           compact ? 'px-2.5 py-1 text-xs' : 'px-3.5 py-1.5 text-xs sm:text-[13px]',
           className
         )}
       >
-        <CheckCircle2 className="h-3.5 w-3.5 text-emerald-600 shrink-0" />
+        <CheckCircle2 className="h-3.5 w-3.5 text-emerald-600 dark:text-emerald-400 shrink-0" />
         <span>{t('documents.forms.ocrStatus.completed')}</span>
       </div>
     );
@@ -65,12 +65,12 @@ const OcrStatusPill: React.FC<OcrStatusPillProps> = ({
       role="status"
       aria-live="polite"
       className={cn(
-        'inline-flex items-center gap-1.5 rounded-full border border-amber-200 bg-amber-50 text-amber-800 font-medium',
+        'inline-flex items-center gap-1.5 rounded-full border border-amber-200 dark:border-amber-800/80 bg-amber-50/90 dark:bg-amber-950/45 text-amber-800 dark:text-amber-200 font-medium',
         compact ? 'px-2.5 py-1 text-xs' : 'px-3.5 py-1.5 text-xs sm:text-[13px]',
         className
       )}
     >
-      <AlertCircle className="h-3.5 w-3.5 text-amber-600 shrink-0" />
+      <AlertCircle className="h-3.5 w-3.5 text-amber-600 dark:text-amber-400 shrink-0" />
       <span>{t('documents.forms.ocrStatus.error')}</span>
     </div>
   );

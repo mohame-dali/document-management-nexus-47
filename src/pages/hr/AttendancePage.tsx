@@ -698,18 +698,18 @@ export const AttendancePage: React.FC = () => {
     <div className="space-y-3.5 text-start px-1 sm:px-2 max-w-full" dir={dir}>
       {/* 1. Header Actions Toolbar + Interactive 5-Card Daily Summary KPI Strip */}
       <div className="space-y-2.5 print:hidden">
-        <div className="bg-white border border-slate-300 rounded-lg px-4 sm:px-5 py-2.5 flex flex-wrap items-center justify-between gap-3 shadow-xs">
-          <div className="flex flex-wrap items-center gap-2 text-xs text-slate-600">
-            <span className="font-semibold text-slate-900">
+        <div className="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-lg px-4 sm:px-5 py-2.5 flex flex-wrap items-center justify-between gap-3 shadow-xs">
+          <div className="flex flex-wrap items-center gap-2 text-xs text-slate-600 dark:text-slate-300">
+            <span className="font-semibold text-slate-900 dark:text-slate-100">
               {isRTL ? 'ملخص الحضور اليومي' : 'Synthèse du jour'}
             </span>
-            <span aria-hidden="true" className="text-slate-300">·</span>
+            <span aria-hidden="true" className="text-slate-300 dark:text-slate-700">·</span>
             <span className="tabular-nums">
               {isRTL
                 ? `نسبة الحضور: ${stats.attendanceRatePct}%`
                 : `Taux de présence : ${stats.attendanceRatePct}%`}
             </span>
-            <span aria-hidden="true" className="text-slate-300">·</span>
+            <span aria-hidden="true" className="text-slate-300 dark:text-slate-700">·</span>
             <span className="tabular-nums">
               {isRTL
                 ? `مسجل اليوم: ${stats.saved}/${stats.total}`
@@ -722,13 +722,13 @@ export const AttendancePage: React.FC = () => {
               asChild
               variant="outline"
               size="sm"
-              className="h-9 px-3 border-slate-300 text-slate-700 hover:bg-slate-50 rounded-lg text-xs font-medium gap-1.5 whitespace-nowrap shrink-0"
+              className="h-9 px-3 border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 rounded-lg text-xs font-medium gap-1.5 whitespace-nowrap shrink-0"
             >
               <Link to="/dashboard/hr/attendance-declarations">
-                <ClipboardList className="h-3.5 w-3.5 text-amber-600" />
+                <ClipboardList className="h-3.5 w-3.5 text-amber-600 dark:text-amber-400" />
                 <span>{isRTL ? 'الإعلانات المعلقة' : 'Déclarations'}</span>
                 {pendingDeclarations > 0 && (
-                  <span className="inline-flex items-center justify-center min-w-[18px] h-[18px] px-1 text-[11px] font-bold bg-amber-100 text-amber-800 rounded-full tabular-nums">
+                  <span className="inline-flex items-center justify-center min-w-[18px] h-[18px] px-1 text-[11px] font-bold bg-amber-100 dark:bg-amber-900/70 text-amber-800 dark:text-amber-200 rounded-full tabular-nums">
                     {pendingDeclarations}
                   </span>
                 )}
@@ -740,7 +740,7 @@ export const AttendancePage: React.FC = () => {
               size="sm"
               onClick={() => setIsDailyPrintOpen(true)}
               disabled={loading}
-              className="h-9 px-3.5 bg-primary hover:bg-primary-dark text-white rounded-lg text-xs font-bold gap-1.5 whitespace-nowrap shrink-0"
+              className="h-9 px-3.5 bg-[#2c5282] hover:bg-[#1e3a5f] dark:bg-sky-700 dark:hover:bg-sky-600 text-white rounded-lg text-xs font-bold gap-1.5 whitespace-nowrap shrink-0"
             >
               <FileText className="h-3.5 w-3.5" />
               <span>{isRTL ? 'ورقة الحضور اليومية' : 'Fiche du jour'}</span>
@@ -750,7 +750,7 @@ export const AttendancePage: React.FC = () => {
               asChild
               variant="outline"
               size="sm"
-              className="h-9 px-3 border-slate-300 text-primary hover:bg-sky-50 rounded-lg text-xs font-medium gap-1.5 whitespace-nowrap shrink-0"
+              className="h-9 px-3 border-slate-300 dark:border-slate-700 text-[#2c5282] dark:text-sky-300 hover:bg-sky-50 dark:hover:bg-sky-950/50 rounded-lg text-xs font-medium gap-1.5 whitespace-nowrap shrink-0"
             >
               <Link to="/dashboard/hr/attendance/report">
                 <Printer className="h-3.5 w-3.5" />
@@ -771,23 +771,23 @@ export const AttendancePage: React.FC = () => {
             type="button"
             aria-pressed={statusFilter === 'all'}
             onClick={() => setStatusFilter('all')}
-            className={`text-start rounded-lg border px-3.5 py-2.5 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${
+            className={`text-start rounded-lg border px-3.5 py-2.5 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2c5282] ${
               statusFilter === 'all'
-                ? 'bg-sky-50/70 border-primary ring-1 ring-primary/30'
-                : 'bg-white border-slate-300 hover:border-slate-300'
+                ? 'bg-sky-50/70 dark:bg-sky-950/35 border-[#2c5282] dark:border-sky-500 ring-1 ring-[#2c5282]/30'
+                : 'bg-white dark:bg-slate-900 border-slate-200/80 dark:border-slate-800 hover:border-slate-300 dark:hover:border-slate-700'
             }`}
           >
             <div className="flex items-center justify-between gap-2">
-              <span className="text-xs font-semibold text-slate-600">
+              <span className="text-xs font-semibold text-slate-600 dark:text-slate-300">
                 {isRTL ? 'الكل' : 'Tous'}
               </span>
-              <Users className="h-4 w-4 text-primary shrink-0" />
+              <Users className="h-4 w-4 text-[#2c5282] dark:text-sky-400 shrink-0" />
             </div>
             <div className="mt-1.5 flex items-baseline justify-between gap-2 tabular-nums">
-              <span className="text-xl font-extrabold font-mono text-slate-900">
+              <span className="text-xl font-extrabold font-mono text-slate-900 dark:text-slate-100">
                 {stats.total}
               </span>
-              <span className="text-xs font-semibold text-primary">
+              <span className="text-xs font-semibold text-[#2c5282] dark:text-sky-300">
                 {stats.attendanceRatePct}% {isRTL ? 'حضور' : 'présence'}
               </span>
             </div>
@@ -800,21 +800,21 @@ export const AttendancePage: React.FC = () => {
             onClick={() => setStatusFilter(statusFilter === 'present' ? 'all' : 'present')}
             className={`text-start rounded-lg border px-3.5 py-2.5 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600 ${
               statusFilter === 'present'
-                ? 'bg-emerald-50 border-emerald-600 ring-1 ring-emerald-600/30'
-                : 'bg-white border-slate-300 hover:border-emerald-300'
+                ? 'bg-emerald-50/80 dark:bg-emerald-950/35 border-emerald-600 dark:border-emerald-500 ring-1 ring-emerald-600/30'
+                : 'bg-white dark:bg-slate-900 border-slate-200/80 dark:border-slate-800 hover:border-emerald-300 dark:hover:border-emerald-800'
             }`}
           >
             <div className="flex items-center justify-between gap-2">
-              <span className="text-xs font-semibold text-emerald-800">
+              <span className="text-xs font-semibold text-emerald-800 dark:text-emerald-300">
                 {isRTL ? 'حاضر' : 'Présent'}
               </span>
-              <CheckCircle2 className="h-4 w-4 text-emerald-600 shrink-0" />
+              <CheckCircle2 className="h-4 w-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
             </div>
             <div className="mt-1.5 flex items-baseline justify-between gap-2 tabular-nums">
-              <span className="text-xl font-extrabold font-mono text-emerald-900">
+              <span className="text-xl font-extrabold font-mono text-emerald-900 dark:text-emerald-100">
                 {stats.presents}
               </span>
-              <span className="text-xs font-medium text-emerald-700">
+              <span className="text-xs font-medium text-emerald-700 dark:text-emerald-300">
                 {stats.presentPct}%
               </span>
             </div>
@@ -827,21 +827,21 @@ export const AttendancePage: React.FC = () => {
             onClick={() => setStatusFilter(statusFilter === 'late' ? 'all' : 'late')}
             className={`text-start rounded-lg border px-3.5 py-2.5 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-600 ${
               statusFilter === 'late'
-                ? 'bg-amber-50 border-amber-600 ring-1 ring-amber-600/30'
-                : 'bg-white border-slate-300 hover:border-amber-300'
+                ? 'bg-amber-50/80 dark:bg-amber-950/35 border-amber-600 dark:border-amber-500 ring-1 ring-amber-600/30'
+                : 'bg-white dark:bg-slate-900 border-slate-200/80 dark:border-slate-800 hover:border-amber-300 dark:hover:border-amber-800'
             }`}
           >
             <div className="flex items-center justify-between gap-2">
-              <span className="text-xs font-semibold text-amber-800">
+              <span className="text-xs font-semibold text-amber-800 dark:text-amber-300">
                 {isRTL ? 'متأخر' : 'En retard'}
               </span>
-              <Clock className="h-4 w-4 text-amber-600 shrink-0" />
+              <Clock className="h-4 w-4 text-amber-600 dark:text-amber-400 shrink-0" />
             </div>
             <div className="mt-1.5 flex items-baseline justify-between gap-2 tabular-nums">
-              <span className="text-xl font-extrabold font-mono text-amber-900">
+              <span className="text-xl font-extrabold font-mono text-amber-900 dark:text-amber-100">
                 {stats.lates}
               </span>
-              <span className="text-xs font-medium text-amber-700">
+              <span className="text-xs font-medium text-amber-700 dark:text-amber-300">
                 {stats.latePct}%
               </span>
             </div>
@@ -854,21 +854,21 @@ export const AttendancePage: React.FC = () => {
             onClick={() => setStatusFilter(statusFilter === 'absent' ? 'all' : 'absent')}
             className={`text-start rounded-lg border px-3.5 py-2.5 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-600 ${
               statusFilter === 'absent'
-                ? 'bg-red-50 border-red-600 ring-1 ring-red-600/30'
-                : 'bg-white border-slate-300 hover:border-red-300'
+                ? 'bg-red-50/80 dark:bg-red-950/35 border-red-600 dark:border-red-500 ring-1 ring-red-600/30'
+                : 'bg-white dark:bg-slate-900 border-slate-200/80 dark:border-slate-800 hover:border-red-300 dark:hover:border-red-800'
             }`}
           >
             <div className="flex items-center justify-between gap-2">
-              <span className="text-xs font-semibold text-red-800">
+              <span className="text-xs font-semibold text-red-800 dark:text-red-300">
                 {isRTL ? 'غائب' : 'Absent'}
               </span>
-              <XCircle className="h-4 w-4 text-red-600 shrink-0" />
+              <XCircle className="h-4 w-4 text-red-600 dark:text-red-400 shrink-0" />
             </div>
             <div className="mt-1.5 flex items-baseline justify-between gap-2 tabular-nums">
-              <span className="text-xl font-extrabold font-mono text-red-900">
+              <span className="text-xl font-extrabold font-mono text-red-900 dark:text-red-100">
                 {stats.absents}
               </span>
-              <span className="text-xs font-medium text-red-700">
+              <span className="text-xs font-medium text-red-700 dark:text-red-300">
                 {stats.absentPct}%
               </span>
             </div>
@@ -883,21 +883,21 @@ export const AttendancePage: React.FC = () => {
             }
             className={`col-span-2 sm:col-span-1 text-start rounded-lg border px-3.5 py-2.5 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 ${
               statusFilter === 'leave_mission'
-                ? 'bg-indigo-50 border-indigo-600 ring-1 ring-indigo-600/30'
-                : 'bg-white border-slate-300 hover:border-indigo-300'
+                ? 'bg-indigo-50/80 dark:bg-indigo-950/35 border-indigo-600 dark:border-indigo-500 ring-1 ring-indigo-600/30'
+                : 'bg-white dark:bg-slate-900 border-slate-200/80 dark:border-slate-800 hover:border-indigo-300 dark:hover:border-indigo-800'
             }`}
           >
             <div className="flex items-center justify-between gap-2">
-              <span className="text-xs font-semibold text-indigo-800">
+              <span className="text-xs font-semibold text-indigo-800 dark:text-indigo-300">
                 {isRTL ? 'إجازة ومهمة' : 'Congé & Mission'}
               </span>
-              <Briefcase className="h-4 w-4 text-indigo-600 shrink-0" />
+              <Briefcase className="h-4 w-4 text-indigo-600 dark:text-indigo-400 shrink-0" />
             </div>
             <div className="mt-1.5 flex items-baseline justify-between gap-2 tabular-nums">
-              <span className="text-xl font-extrabold font-mono text-indigo-900">
+              <span className="text-xl font-extrabold font-mono text-indigo-900 dark:text-indigo-100">
                 {stats.leaveMissions}
               </span>
-              <span className="text-xs font-medium text-indigo-700">
+              <span className="text-xs font-medium text-indigo-700 dark:text-indigo-300">
                 {stats.leaveMissionPct}%
               </span>
             </div>
@@ -906,17 +906,17 @@ export const AttendancePage: React.FC = () => {
       </div>
 
       {/* 2. Date Switcher, Filters & Bulk Mark-All-Present Action */}
-      <div className="bg-white border border-slate-300 rounded-lg px-4 py-3 space-y-3 shadow-xs print:hidden">
+      <div className="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-lg px-4 py-3 space-y-3 shadow-xs print:hidden">
         <div className="flex flex-col xl:flex-row xl:items-center justify-between gap-3">
           {/* Quick Date Switcher */}
           <div className="flex flex-wrap items-center gap-2">
-            <div className="inline-flex items-center rounded-lg border border-slate-200 bg-slate-50 p-0.5">
+            <div className="inline-flex items-center rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 p-0.5">
               <Button
                 type="button"
                 variant="ghost"
                 size="sm"
                 onClick={() => shiftDate(-1)}
-                className="h-8 px-2.5 text-xs font-medium text-slate-700 hover:bg-white rounded-md gap-1 whitespace-nowrap"
+                className="h-8 px-2.5 text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-white dark:hover:bg-slate-800 rounded-md gap-1 whitespace-nowrap"
               >
                 <PrevIcon className="h-3.5 w-3.5" />
                 <span>{isRTL ? 'اليوم السابق' : 'Hier'}</span>
@@ -928,18 +928,18 @@ export const AttendancePage: React.FC = () => {
                 onClick={() => setSelectedDate(todayStr)}
                 className={`h-8 px-3 text-xs font-bold rounded-md whitespace-nowrap ${
                   selectedDate === todayStr
-                    ? 'bg-primary text-white hover:bg-primary'
-                    : 'text-slate-700 hover:bg-white'
+                    ? 'bg-[#2c5282] dark:bg-sky-700 text-white hover:bg-[#2c5282] dark:hover:bg-sky-700'
+                    : 'text-slate-700 dark:text-slate-200 hover:bg-white dark:hover:bg-slate-800'
                 }`}
               >
-                {isRTL ? 'اليوم' :"Aujourd'hui"}
+                {isRTL ? 'اليوم' : "Aujourd'hui"}
               </Button>
               <Button
                 type="button"
                 variant="ghost"
                 size="sm"
                 onClick={() => shiftDate(1)}
-                className="h-8 px-2.5 text-xs font-medium text-slate-700 hover:bg-white rounded-md gap-1 whitespace-nowrap"
+                className="h-8 px-2.5 text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-white dark:hover:bg-slate-800 rounded-md gap-1 whitespace-nowrap"
               >
                 <span>{isRTL ? 'اليوم الموالي' : 'Demain'}</span>
                 <NextIcon className="h-3.5 w-3.5" />
@@ -954,10 +954,10 @@ export const AttendancePage: React.FC = () => {
                   if (e.target.value) setSelectedDate(e.target.value);
                 }}
                 aria-label={isRTL ? 'تاريخ الحضور' : 'Date de présence'}
-                className="h-9 w-40 border-slate-300 rounded-lg text-xs bg-white tabular-nums"
+                className="h-9 w-40 border-slate-300 dark:border-slate-700 rounded-lg text-xs bg-white dark:bg-slate-950 dark:text-slate-100 tabular-nums"
               />
-              <span className="hidden sm:inline-flex items-center gap-1 text-xs font-semibold text-slate-700 tabular-nums">
-                <Calendar className="h-3.5 w-3.5 text-primary" />
+              <span className="hidden sm:inline-flex items-center gap-1 text-xs font-semibold text-slate-700 dark:text-slate-300 tabular-nums">
+                <Calendar className="h-3.5 w-3.5 text-[#2c5282] dark:text-sky-400" />
                 <bdi dir={dir}>{formatDateWithWeekday(selectedDate, isRTL ? 'ar' : 'fr')}</bdi>
               </span>
             </div>
@@ -980,9 +980,9 @@ export const AttendancePage: React.FC = () => {
         </div>
 
         {/* Department & Search Filters */}
-        <div className="flex flex-col sm:flex-row sm:items-center gap-3 pt-2 border-t border-slate-100">
+        <div className="flex flex-col sm:flex-row sm:items-center gap-3 pt-2 border-t border-slate-100 dark:border-slate-800">
           <div className="relative flex-1 min-w-0">
-            <Search className="absolute start-3 top-2.5 h-4 w-4 text-slate-600 pointer-events-none" />
+            <Search className="absolute start-3 top-2.5 h-4 w-4 text-slate-600 dark:text-slate-400 pointer-events-none" />
             <Input
               type="text"
               placeholder={
@@ -990,13 +990,13 @@ export const AttendancePage: React.FC = () => {
               }
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="h-9 w-full border-slate-300 rounded-lg text-xs ps-9 bg-white"
+              className="h-9 w-full border-slate-300 dark:border-slate-700 rounded-lg text-xs ps-9 bg-white dark:bg-slate-950 dark:text-slate-100"
             />
           </div>
 
           <div className="w-full sm:w-48 shrink-0">
             {!allowAllOption && visibleDepartments.length === 0 ? (
-              <div className="h-9 px-3 border border-slate-200 bg-slate-50 text-slate-700 rounded-lg text-xs flex items-center gap-2">
+              <div className="h-9 px-3 border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/70 text-slate-700 dark:text-slate-300 rounded-lg text-xs flex items-center gap-2">
                 <Building2 className="h-3.5 w-3.5 shrink-0" />
                 <span className="truncate">
                   {typeof currentUser?.activeDepartment === 'object' &&
@@ -1012,9 +1012,9 @@ export const AttendancePage: React.FC = () => {
               </div>
             ) : (
               <Select value={selectedDepartment} onValueChange={setSelectedDepartment}>
-                <SelectTrigger className="h-9 w-full border-slate-300 rounded-lg text-xs bg-white">
+                <SelectTrigger className="h-9 w-full border-slate-300 dark:border-slate-700 rounded-lg text-xs bg-white dark:bg-slate-950 dark:text-slate-100">
                   <div className="flex items-center gap-1.5 truncate">
-                    <Building2 className="h-3.5 w-3.5 text-slate-600 shrink-0" />
+                    <Building2 className="h-3.5 w-3.5 text-slate-600 dark:text-slate-400 shrink-0" />
                     <SelectValue
                       placeholder={
                         allowAllOption
@@ -1047,7 +1047,7 @@ export const AttendancePage: React.FC = () => {
       </div>
 
       {/* 3. Fluid Daily Attendance Matrix with Sticky Header */}
-      <div className="bg-white border border-slate-300 rounded-lg overflow-x-clip shadow-xs print:hidden">
+      <div className="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-lg overflow-x-clip shadow-xs print:hidden">
         {loading ? (
           <TableSkeleton rows={6} columns={4} />
         ) : filteredRows.length === 0 ? (
@@ -1063,10 +1063,10 @@ export const AttendancePage: React.FC = () => {
           />
         ) : (
           <>
-            <div className="sticky top-0 z-10 flex items-center justify-between gap-3 px-4 py-2.5 bg-slate-100 border-b border-slate-200 rounded-t-lg text-xs font-bold text-slate-700">
+            <div className="sticky top-0 z-10 flex items-center justify-between gap-3 px-4 py-2.5 bg-slate-50/95 dark:bg-slate-900/95 backdrop-blur-sm border-b border-slate-200 dark:border-slate-800 rounded-t-lg text-xs font-bold text-slate-700 dark:text-slate-300">
               <span>
                 {isRTL ? 'الموظف والمصلحة' : 'Employé & Département'}
-                <span className="ms-2 font-normal text-slate-500 tabular-nums">
+                <span className="ms-2 font-normal text-slate-500 dark:text-slate-400 tabular-nums">
                   ({filteredRows.length}/{attendanceRows.length})
                 </span>
               </span>
@@ -1074,7 +1074,7 @@ export const AttendancePage: React.FC = () => {
                 {isRTL ? 'حالة الحضور والملاحظات' : 'Statut du jour & Observations'}
               </span>
             </div>
-            <div className="divide-y divide-slate-100">
+            <div className="divide-y divide-slate-100 dark:divide-slate-800">
             {filteredRows.map((row) => {
               const originalIndex = attendanceRows.findIndex(
                 (r) => r.personnel._id === row.personnel._id
@@ -1090,10 +1090,10 @@ export const AttendancePage: React.FC = () => {
                   key={row.personnel._id}
                   className={`px-4 py-3 transition-colors duration-150 ${
                     pillMode === 'present'
-                      ? 'bg-white hover:bg-slate-100'
+                      ? 'bg-white dark:bg-slate-900 hover:bg-slate-50/70 dark:hover:bg-slate-800/40'
                       : pillMode === 'late'
-                      ? 'bg-amber-50 hover:bg-amber-50'
-                      : 'bg-slate-100 hover:bg-slate-50'
+                      ? 'bg-amber-50/30 dark:bg-amber-950/15 hover:bg-amber-50/50 dark:hover:bg-amber-950/25'
+                      : 'bg-slate-50/50 dark:bg-slate-900/80 hover:bg-slate-50 dark:hover:bg-slate-800/50'
                   }`}
                 >
                   <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
@@ -1109,10 +1109,10 @@ export const AttendancePage: React.FC = () => {
 
                       <div className="min-w-0">
                         <div className="flex items-center gap-2">
-                          <h3 className="text-sm font-bold text-slate-900 truncate">
+                          <h3 className="text-sm font-bold text-slate-900 dark:text-slate-100 truncate">
                             <Link
                               to={`/dashboard/hr/personnel/${row.personnel._id}/calendar`}
-                              className="hover:text-primary hover:underline transition-colors"
+                              className="hover:text-[#2c5282] dark:hover:text-sky-400 hover:underline transition-colors"
                               title={isRTL ? 'التقويم السنوي والإجازات' : 'Calendrier annuel & congés'}
                             >
                               {row.personnel.nom} {row.personnel.prenom}
@@ -1120,12 +1120,12 @@ export const AttendancePage: React.FC = () => {
                           </h3>
 
                           {saveStatus === 'saving' ? (
-                            <span className="inline-flex items-center gap-1 text-xs text-slate-500">
+                            <span className="inline-flex items-center gap-1 text-xs text-slate-500 dark:text-slate-400">
                               <Loader2 className="h-3 w-3 animate-spin" />
                             </span>
                           ) : saveStatus === 'saved' || row.hasSavedRecord ? (
                             <span
-                              className="inline-flex items-center gap-0.5 text-xs font-semibold text-emerald-700"
+                              className="inline-flex items-center gap-0.5 text-xs font-semibold text-emerald-700 dark:text-emerald-300"
                               title={isRTL ? 'تم الحفظ' : 'Enregistré'}
                             >
                               <Check className="h-3.5 w-3.5" />
@@ -1133,7 +1133,7 @@ export const AttendancePage: React.FC = () => {
                           ) : null}
                         </div>
 
-                        <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-slate-600 mt-0.5">
+                        <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-slate-600 dark:text-slate-400 mt-0.5">
                           {row.personnel.cin && (
                             <span className="font-mono tabular-nums">{row.personnel.cin}</span>
                           )}
@@ -1148,7 +1148,7 @@ export const AttendancePage: React.FC = () => {
                           {row.personnel.activeDepartment && (
                             <>
                               <span>·</span>
-                              <span className="text-slate-700 font-medium">
+                              <span className="text-slate-700 dark:text-slate-300 font-medium">
                                 {localizeDepartmentName(row.personnel.activeDepartment.name, isRTL ? 'ar' : 'fr')}
                               </span>
                             </>
@@ -1162,7 +1162,7 @@ export const AttendancePage: React.FC = () => {
                       <div
                         role="radiogroup"
                         aria-label={`${row.personnel.nom} ${row.personnel.prenom}`}
-                        className="inline-flex flex-wrap items-center gap-1 bg-slate-100 border border-slate-200 p-1 rounded-lg"
+                        className="inline-flex flex-wrap items-center gap-1 bg-slate-100/90 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 p-1 rounded-lg"
                       >
                         {/* 1. حاضر / Présent */}
                         <button
@@ -1170,10 +1170,10 @@ export const AttendancePage: React.FC = () => {
                           role="radio"
                           aria-checked={pillMode === 'present'}
                           onClick={() => handleSelectPill(originalIndex, 'present')}
-                          className={`h-8 px-3 rounded-md text-xs font-bold transition-colors inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${
+                          className={`h-8 px-3 rounded-md text-xs font-bold transition-colors inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2c5282] ${
                             pillMode === 'present'
                               ? 'bg-emerald-700 text-white shadow-xs'
-                              : 'text-slate-700 hover:text-emerald-700 hover:bg-white'
+                              : 'text-slate-700 dark:text-slate-300 hover:text-emerald-700 dark:hover:text-emerald-300 hover:bg-white dark:hover:bg-slate-800'
                           }`}
                         >
                           <CheckCircle2 className="h-3.5 w-3.5 shrink-0" />
@@ -1189,7 +1189,7 @@ export const AttendancePage: React.FC = () => {
                           className={`h-8 px-3 rounded-md text-xs font-bold transition-colors inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-600 ${
                             pillMode === 'late'
                               ? 'bg-amber-600 text-white shadow-xs'
-                              : 'text-slate-700 hover:text-amber-700 hover:bg-white'
+                              : 'text-slate-700 dark:text-slate-300 hover:text-amber-700 dark:hover:text-amber-300 hover:bg-white dark:hover:bg-slate-800'
                           }`}
                         >
                           <Clock className="h-3.5 w-3.5 shrink-0" />
@@ -1205,7 +1205,7 @@ export const AttendancePage: React.FC = () => {
                           className={`h-8 px-3 rounded-md text-xs font-bold transition-colors inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-600 ${
                             pillMode === 'absent'
                               ? 'bg-red-700 text-white shadow-xs'
-                              : 'text-slate-700 hover:text-red-700 hover:bg-white'
+                              : 'text-slate-700 dark:text-slate-300 hover:text-red-700 dark:hover:text-red-300 hover:bg-white dark:hover:bg-slate-800'
                           }`}
                         >
                           <XCircle className="h-3.5 w-3.5 shrink-0" />
@@ -1221,7 +1221,7 @@ export const AttendancePage: React.FC = () => {
                           className={`h-8 px-3 rounded-md text-xs font-bold transition-colors inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 ${
                             pillMode === 'leave_mission'
                               ? 'bg-indigo-700 text-white shadow-xs'
-                              : 'text-slate-700 hover:text-indigo-700 hover:bg-white'
+                              : 'text-slate-700 dark:text-slate-300 hover:text-indigo-700 dark:hover:text-indigo-300 hover:bg-white dark:hover:bg-slate-800'
                           }`}
                         >
                           <Briefcase className="h-3.5 w-3.5 shrink-0" />
@@ -1253,8 +1253,8 @@ export const AttendancePage: React.FC = () => {
                               });
                               void persistSingleRow(updated);
                             }}
-                            aria-label={isRTL ? 'ساعة الوصول' :"Heure d'arrivée"}
-                            className="h-8 w-24 text-xs border-amber-300 rounded-md bg-white tabular-nums"
+                            aria-label={isRTL ? 'ساعة الوصول' : "Heure d'arrivée"}
+                            className="h-8 w-24 text-xs border-amber-300 dark:border-amber-700 rounded-md bg-white dark:bg-slate-950 dark:text-slate-100 tabular-nums"
                           />
                         </div>
                       )}
@@ -1274,8 +1274,8 @@ export const AttendancePage: React.FC = () => {
                         aria-label={isRTL ? 'إضافة ملاحظة' : 'Ajouter une remarque'}
                         className={`h-8 w-8 p-0 rounded-md shrink-0 ${
                           row.detailsMotif.commentaire
-                            ? 'text-primary bg-blue-50'
-                            : 'text-slate-500 hover:bg-slate-100'
+                            ? 'text-[#2c5282] dark:text-sky-300 bg-blue-50 dark:bg-blue-950/50'
+                            : 'text-slate-500 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800'
                         }`}
                       >
                         <MessageSquare className="h-4 w-4" />
@@ -1288,7 +1288,7 @@ export const AttendancePage: React.FC = () => {
                         size="sm"
                         title={isRTL ? 'التقويم السنوي والإجازات' : 'Calendrier annuel & congés'}
                         aria-label={isRTL ? 'التقويم السنوي والإجازات' : 'Calendrier annuel & congés'}
-                        className="h-8 w-8 p-0 rounded-md shrink-0 text-primary hover:bg-sky-50"
+                        className="h-8 w-8 p-0 rounded-md shrink-0 text-[#2c5282] dark:text-sky-300 hover:bg-sky-50 dark:hover:bg-sky-950/50"
                       >
                         <Link to={`/dashboard/hr/personnel/${row.personnel._id}/calendar`}>
                           <CalendarDays className="h-4 w-4" />
@@ -1299,17 +1299,17 @@ export const AttendancePage: React.FC = () => {
 
                   {/* Inline Leave / Absence Reason Row when Absent or Leave/Mission */}
                   {isAbsentMode && (
-                    <div className="mt-2.5 pt-2.5 border-t border-slate-300 space-y-2.5">
+                    <div className="mt-2.5 pt-2.5 border-t border-slate-200/70 dark:border-slate-800 space-y-2.5">
                       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
                         <div className="flex items-center gap-2 flex-1 min-w-[220px]">
-                          <span className="text-xs font-semibold text-slate-700 whitespace-nowrap">
+                          <span className="text-xs font-semibold text-slate-700 dark:text-slate-300 whitespace-nowrap">
                             {isRTL ? 'السبب:' : 'Motif :'}
                           </span>
                           <Select
                             value={row.motif || ''}
                             onValueChange={(val) => handleMotifChange(originalIndex, val)}
                           >
-                            <SelectTrigger className="h-8 border-slate-300 rounded-md text-xs bg-white max-w-xs">
+                            <SelectTrigger className="h-8 border-slate-300 dark:border-slate-700 rounded-md text-xs bg-white dark:bg-slate-950 dark:text-slate-100 max-w-xs">
                               <SelectValue placeholder={isRTL ? 'اختر السبب' : 'Choisir le motif'} />
                             </SelectTrigger>
                             <SelectContent className="max-h-60" dir={dir}>
@@ -1330,17 +1330,17 @@ export const AttendancePage: React.FC = () => {
                           {row.impacteSolde ? (
                             <Badge
                               variant="outline"
-                              className="bg-amber-50 text-amber-900 border-amber-300 px-2.5 py-0.5 text-xs font-semibold gap-1"
+                              className="bg-amber-50 dark:bg-amber-950/60 text-amber-900 dark:text-amber-200 border-amber-300 dark:border-amber-800 px-2.5 py-0.5 text-xs font-semibold gap-1"
                             >
-                              <AlertCircle className="h-3 w-3 text-amber-600" />
+                              <AlertCircle className="h-3 w-3 text-amber-600 dark:text-amber-400" />
                               <span>{isRTL ? 'يخصم من الرصيد' : 'Déduit du solde'}</span>
                             </Badge>
                           ) : (
                             <Badge
                               variant="outline"
-                              className="bg-blue-50 text-blue-800 border-blue-200 px-2.5 py-0.5 text-xs font-medium gap-1"
+                              className="bg-blue-50 dark:bg-blue-950/60 text-blue-800 dark:text-blue-200 border-blue-200 dark:border-blue-800 px-2.5 py-0.5 text-xs font-medium gap-1"
                             >
-                              <CheckCircle2 className="h-3 w-3 text-blue-600" />
+                              <CheckCircle2 className="h-3 w-3 text-blue-600 dark:text-blue-400" />
                               <span>{isRTL ? 'لا يخصم من الرصيد' : 'Non déduit'}</span>
                             </Badge>
                           )}
@@ -1360,7 +1360,7 @@ export const AttendancePage: React.FC = () => {
                               handleDetailChange(originalIndex, 'serviceNom', e.target.value)
                             }
                             onBlur={() => void persistSingleRow(row)}
-                            className="h-8 text-xs border-slate-300 rounded-md bg-white max-w-md"
+                            className="h-8 text-xs border-slate-300 dark:border-slate-700 rounded-md bg-white dark:bg-slate-950 dark:text-slate-100 max-w-md"
                           />
                         </div>
                       )}
@@ -1375,7 +1375,7 @@ export const AttendancePage: React.FC = () => {
                               handleDetailChange(originalIndex, 'missionLieu', e.target.value)
                             }
                             onBlur={() => void persistSingleRow(row)}
-                            className="h-8 text-xs border-slate-300 rounded-md bg-white"
+                            className="h-8 text-xs border-slate-300 dark:border-slate-700 rounded-md bg-white dark:bg-slate-950 dark:text-slate-100"
                           />
                           <Input
                             type="text"
@@ -1385,7 +1385,7 @@ export const AttendancePage: React.FC = () => {
                               handleDetailChange(originalIndex, 'missionObjet', e.target.value)
                             }
                             onBlur={() => void persistSingleRow(row)}
-                            className="h-8 text-xs border-slate-300 rounded-md bg-white"
+                            className="h-8 text-xs border-slate-300 dark:border-slate-700 rounded-md bg-white dark:bg-slate-950 dark:text-slate-100"
                           />
                         </div>
                       )}
@@ -1400,7 +1400,7 @@ export const AttendancePage: React.FC = () => {
                               handleDetailChange(originalIndex, 'formationIntitule', e.target.value)
                             }
                             onBlur={() => void persistSingleRow(row)}
-                            className="h-8 text-xs border-slate-300 rounded-md bg-white"
+                            className="h-8 text-xs border-slate-300 dark:border-slate-700 rounded-md bg-white dark:bg-slate-950 dark:text-slate-100"
                           />
                           <Input
                             type="text"
@@ -1410,7 +1410,7 @@ export const AttendancePage: React.FC = () => {
                               handleDetailChange(originalIndex, 'formationOrganisme', e.target.value)
                             }
                             onBlur={() => void persistSingleRow(row)}
-                            className="h-8 text-xs border-slate-300 rounded-md bg-white"
+                            className="h-8 text-xs border-slate-300 dark:border-slate-700 rounded-md bg-white dark:bg-slate-950 dark:text-slate-100"
                           />
                           <Input
                             type="text"
@@ -1420,7 +1420,7 @@ export const AttendancePage: React.FC = () => {
                               handleDetailChange(originalIndex, 'formationDuree', e.target.value)
                             }
                             onBlur={() => void persistSingleRow(row)}
-                            className="h-8 text-xs border-slate-300 rounded-md bg-white"
+                            className="h-8 text-xs border-slate-300 dark:border-slate-700 rounded-md bg-white dark:bg-slate-950 dark:text-slate-100"
                           />
                         </div>
                       )}
@@ -1429,7 +1429,7 @@ export const AttendancePage: React.FC = () => {
 
                   {/* Optional Inline Note Row (supported for all statuses) */}
                   {isNoteOpen && (
-                    <div className="mt-2 pt-2 border-t border-slate-100 flex flex-col sm:flex-row sm:items-center gap-2">
+                    <div className="mt-2 pt-2 border-t border-slate-100 dark:border-slate-800 flex flex-col sm:flex-row sm:items-center gap-2">
                       <Input
                         type="text"
                         placeholder={isRTL ? 'أضف ملاحظة حول الحالة...' : 'Ajouter une remarque...'}
@@ -1443,7 +1443,7 @@ export const AttendancePage: React.FC = () => {
                             void persistSingleRow(row);
                           }
                         }}
-                        className="h-8 text-xs border-slate-300 rounded-md bg-white flex-1 max-w-lg"
+                        className="h-8 text-xs border-slate-300 dark:border-slate-700 rounded-md bg-white dark:bg-slate-950 dark:text-slate-100 flex-1 max-w-lg"
                       />
                       <Button
                         type="button"

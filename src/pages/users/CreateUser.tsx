@@ -129,8 +129,8 @@ const CreateUser: React.FC = () => {
   if (departmentsLoading) {
     return (
       <div className="flex items-center justify-center min-h-[400px] w-full" dir="rtl">
-        <div className="flex flex-col items-center gap-4 p-8 bg-white border border-border rounded">
-          <div className="animate-spin rounded-full h-10 w-10 border-t-2 border-b-2 border-primary"></div>
+        <div className="flex flex-col items-center gap-4 p-8 bg-white border border-[#e2e8f0] rounded">
+          <div className="animate-spin rounded-full h-10 w-10 border-t-2 border-b-2 border-[#2c5282]"></div>
           <p className="text-base text-gray-600 font-medium">جاري تحميل بيانات المصالح والصلاحيات...</p>
         </div>
       </div>
@@ -140,20 +140,20 @@ const CreateUser: React.FC = () => {
   return (
     <div className="w-full max-w-[1200px] mx-auto p-4 sm:p-6 lg:p-8 space-y-6" dir="rtl">
       {/* Header Section */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pb-4 border-b border-border">
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pb-4 border-b border-[#e2e8f0]">
         <div className="flex items-center gap-3">
-          <div className="w-11 h-11 rounded bg-primary/10 text-primary flex items-center justify-center shrink-0">
+          <div className="w-11 h-11 rounded bg-[#2c5282]/10 text-[#2c5282] flex items-center justify-center shrink-0">
             <UserPlus className="h-6 w-6" />
           </div>
           <div>
-            <h1 className="text-2xl sm:text-3xl font-bold text-foreground">إضافة مستخدم جديد</h1>
+            <h1 className="text-2xl sm:text-3xl font-bold text-[#1a202c]">إضافة مستخدم جديد</h1>
             <p className="text-base text-gray-600 mt-1">إنشاء حساب مستخدم جديد وتحديد دوره والمصالح التابع لها</p>
           </div>
         </div>
 
         <Link 
           to="/dashboard/admin/users" 
-          className="inline-flex items-center gap-2 h-11 px-5 bg-white border border-border hover:bg-gray-100 text-foreground text-base font-medium rounded transition-colors w-fit"
+          className="inline-flex items-center gap-2 h-11 px-5 bg-white border border-[#cbd5e1] hover:bg-gray-100 text-[#1a202c] text-base font-medium rounded transition-colors w-fit"
         >
           <ArrowRight className="h-4 w-4" />
           <span>العودة لقائمة المستخدمين</span>
@@ -161,11 +161,11 @@ const CreateUser: React.FC = () => {
       </div>
 
       {/* Photo Upload Section */}
-      <Card className="bg-white border border-border rounded shadow-sm">
-        <CardHeader className="pb-4 border-b border-border">
+      <Card className="bg-white border border-[#e2e8f0] rounded shadow-sm">
+        <CardHeader className="pb-4 border-b border-[#e2e8f0]">
           <CardTitle className="flex items-center justify-between">
-            <div className="flex items-center gap-3 text-lg sm:text-xl font-bold text-foreground">
-              <div className="w-9 h-9 rounded bg-primary/10 text-primary flex items-center justify-center shrink-0">
+            <div className="flex items-center gap-3 text-lg sm:text-xl font-bold text-[#1a202c]">
+              <div className="w-9 h-9 rounded bg-[#2c5282]/10 text-[#2c5282] flex items-center justify-center shrink-0">
                 <ImageIcon className="h-5 w-5" />
               </div>
               <span>الصورة الشخصية</span>
@@ -178,12 +178,12 @@ const CreateUser: React.FC = () => {
         <CardContent className="pt-6">
           <div className="flex flex-col sm:flex-row items-start sm:items-center gap-6">
             <div className="relative shrink-0">
-              <Avatar className="h-24 w-24 border-2 border-border rounded-full overflow-hidden bg-gray-50">
+              <Avatar className="h-24 w-24 border-2 border-[#cbd5e1] rounded-full overflow-hidden bg-gray-50">
                 {previewUrl ? (
                   <img src={previewUrl} alt="معاينة الصورة" className="w-full h-full object-cover rounded-full" />
                 ) : (
-                  <AvatarFallback className="bg-gray-100 text-slate-700 text-lg font-bold flex flex-col items-center justify-center">
-                    <Upload className="h-6 w-6 text-slate-700" />
+                  <AvatarFallback className="bg-gray-100 text-slate-700 dark:text-slate-300 text-lg font-bold flex flex-col items-center justify-center">
+                    <Upload className="h-6 w-6 text-slate-700 dark:text-slate-300" />
                   </AvatarFallback>
                 )}
               </Avatar>
@@ -192,7 +192,7 @@ const CreateUser: React.FC = () => {
                   type="button"
                   variant="destructive"
                   size="icon"
-                  className="absolute -top-2 -end-2 h-11 w-11 rounded-full shadow"
+                  className="absolute -top-2 -right-2 h-11 w-11 rounded-full shadow"
                   onClick={handleRemovePhoto}
                   aria-label="حذف الصورة"
                   title="حذف الصورة"
@@ -213,8 +213,8 @@ const CreateUser: React.FC = () => {
                 />
                 
                 <label htmlFor="user-photo-input" className="cursor-pointer">
-                  <div className="inline-flex items-center gap-2 h-11 px-5 bg-white hover:bg-amber-50 border border-border hover:border-gold text-foreground font-medium text-base rounded transition-colors">
-                    <Upload className="h-4 w-4 text-primary" />
+                  <div className="inline-flex items-center gap-2 h-11 px-5 bg-white hover:bg-amber-50/40 border border-[#cbd5e1] hover:border-[#FFCB56] text-[#1a202c] font-medium text-base rounded transition-colors">
+                    <Upload className="h-4 w-4 text-[#2c5282]" />
                     <span>{photoFile ? 'تغيير الصورة المحددة' : 'اختيار صورة من الجهاز'}</span>
                   </div>
                 </label>
@@ -224,7 +224,7 @@ const CreateUser: React.FC = () => {
                     type="button"
                     variant="outline"
                     onClick={handleRemovePhoto}
-                    className="h-11 px-4 border-border text-red-600 hover:bg-red-50 text-base rounded"
+                    className="h-11 px-4 border-[#cbd5e1] text-red-600 hover:bg-red-50 text-base rounded"
                   >
                     إلغاء التحديد
                   </Button>
@@ -232,14 +232,14 @@ const CreateUser: React.FC = () => {
               </div>
 
               {photoFile && (
-                <div className="p-4 bg-slate-50 border border-border rounded text-sm text-gray-700">
-                  <p className="font-semibold text-foreground">{photoFile.name}</p>
-                  <p className="text-slate-700 text-xs mt-0.5">الحجم: {(photoFile.size / 1024 / 1024).toFixed(2)} ميجابايت</p>
+                <div className="p-4 bg-[#f8fafc] border border-[#e2e8f0] rounded text-sm text-gray-700">
+                  <p className="font-semibold text-[#1a202c]">{photoFile.name}</p>
+                  <p className="text-slate-700 dark:text-slate-300 text-xs mt-0.5">الحجم: {(photoFile.size / 1024 / 1024).toFixed(2)} ميجابايت</p>
                 </div>
               )}
               
-              <div className="p-4 bg-blue-50 border border-blue-200 rounded text-sm text-blue-900 flex items-center gap-2">
-                <span className="w-2 h-2 rounded-full bg-primary shrink-0"></span>
+              <div className="p-4 bg-blue-50/60 border border-blue-200 rounded text-sm text-blue-900 flex items-center gap-2">
+                <span className="w-2 h-2 rounded-full bg-[#2c5282] shrink-0"></span>
                 <span>الحد الأقصى المسموح به لحجم الصورة 5 ميجابايت • الصيغ المدعومة: JPG, PNG, GIF</span>
               </div>
             </div>

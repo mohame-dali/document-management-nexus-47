@@ -31,15 +31,7 @@ interface ChatMessage {
   isError?: boolean;
 }
 
-const LEGACY_STORAGE_KEY = 'ai_chat_history_v1';
-const STORAGE_KEY_PREFIX = 'ai_chat_history_v1';
-const ALLOWED_AI_CHAT_ROLES = [
-  'Admin',
-  'Director',
-  'Directeur',
-  'AdminTuningDesk',
-  'AdminDepartment',
-];
+const STORAGE_KEY = 'ai_chat_history_v1';
 
 const ICON_SIZE = 56;
 const DEFAULT_WIDTH_MOBILE = 380;
@@ -53,23 +45,11 @@ const BASE_LEFT = 20;
 const BASE_BOTTOM = 20;
 const STICKY_BOTTOM = 80;
 
-function extractDocumentContextFromPath(pathname: string): {
-  documentId?: string;
-  documentType?: 'incoming' | 'outgoing';
-} {
-  if (/\/(create|edit)\/?$/.test(pathname)) return {};
-  const match = pathname.match(
-    /^\/dashboard\/(?:mail\/|documents\/)?(incoming|outgoing)(?:-documents)?\/([^/]+)\/?$/
-  );
-  if (!match) return {};
-  const documentType = match[1] as 'incoming' | 'outgoing';
-  const documentId = match[2];
-  if (!documentId || documentId === 'create' || documentId === 'edit') return {};
-  return { documentId, documentType };
-}
-
 function isDocumentDetailRoute(pathname: string): boolean {
-  return Boolean(extractDocumentContextFromPath(pathname).documentId);
+  if (/\/(create|edit)\/?$/.test(pathname)) return false;
+  return /^\/dashboard\/(?:mail\/|documents\/)?(incoming|outgoing)(?:-documents)?\/[^/]+\/?$/.test(
+    pathname
+  );
 }
 
 function getContextualPrompts(pathname: string, lang: string): string[] {
@@ -154,19 +134,6 @@ export const FloatingAIChat: React.FC = () => {
   const currentLang = i18n.language || 'ar';
   const isFr = currentLang.startsWith('fr');
 
-  const isRoleAuthorized = Boolean(
-    currentUser && ALLOWED_AI_CHAT_ROLES.includes(currentUser.role)
-  );
-
-  const userId =
-    currentUser?._id || (currentUser as { id?: string } | null)?.id || null;
-  const storageKey = userId ? `${STORAGE_KEY_PREFIX}_${userId}` : null;
-
-  const activeDocContext = useMemo(
-    () => extractDocumentContextFromPath(location.pathname),
-    [location.pathname]
-  );
-
   const suggestedQueries = useMemo(
     () => getContextualPrompts(location.pathname, currentLang),
     [location.pathname, currentLang]
@@ -174,7 +141,7 @@ export const FloatingAIChat: React.FC = () => {
 
   const scopeLabel = useMemo(() => {
     if (!currentUser) return t('ai.assistant.scopeActive');
-    if (['Admin', 'Director', 'Directeur', 'AdminTuningDesk'].includes(currentUser.role)) {
+    if (['Admin', 'Director', 'AdminTuningDesk'].includes(currentUser.role)) {
       return t('ai.assistant.scopeAll');
     }
     if (currentUser.activeDepartment?.name) {
@@ -191,7 +158,14 @@ export const FloatingAIChat: React.FC = () => {
     height: typeof window !== 'undefined' ? window.innerHeight : 800,
   }));
 
-  const [messages, setMessages] = useState<ChatMessage[]>([]);
+  const [messages, setMessages] = useState<ChatMessage[]>(() => {
+    try {
+      const saved = localStorage.getItem(STORAGE_KEY);
+      return saved ? JSON.parse(saved) : [];
+    } catch {
+      return [];
+    }
+  });
   const [input, setInput] = useState('');
   const [isLoading, setIsLoading] = useState(false);
 
@@ -200,41 +174,15 @@ export const FloatingAIChat: React.FC = () => {
 
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
-  const loadedStorageKeyRef = useRef<string | null>(null);
-  const activeAbortRef = useRef<AbortController | null>(null);
 
-  // Load & isolate per-user chat history; clear when logged out
+  // Persist chat history
   useEffect(() => {
     try {
-      localStorage.removeItem(LEGACY_STORAGE_KEY);
-    } catch {
-      // Ignore storage cleanup error
-    }
-    if (!storageKey) {
-      loadedStorageKeyRef.current = null;
-      setMessages([]);
-      setIsOpen(false);
-      return;
-    }
-    try {
-      const saved = localStorage.getItem(storageKey);
-      const parsed = saved ? JSON.parse(saved) : [];
-      setMessages(Array.isArray(parsed) ? parsed : []);
-    } catch {
-      setMessages([]);
-    }
-    loadedStorageKeyRef.current = storageKey;
-  }, [storageKey]);
-
-  // Persist chat history scoped to the current user
-  useEffect(() => {
-    if (!storageKey || loadedStorageKeyRef.current !== storageKey) return;
-    try {
-      localStorage.setItem(storageKey, JSON.stringify(messages));
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(messages));
     } catch (e) {
       console.error('Failed to save AI chat history to localStorage:', e);
     }
-  }, [messages, storageKey]);
+  }, [messages]);
 
   // Clear legacy persisted drag position so the launcher stays anchored in bottom-left
   useEffect(() => {
@@ -374,14 +322,6 @@ export const FloatingAIChat: React.FC = () => {
     const queryText = (textToSend ?? input).trim();
     if (!queryText || isLoading) return;
 
-    const historyPayload = messages
-      .filter((m) => !m.isError && m.content.trim().length > 0)
-      .slice(-4)
-      .map((m) => ({
-        role: m.role,
-        content: m.content.slice(0, 300),
-      }));
-
     const userMessage: ChatMessage = {
       id: `user-${Date.now()}`,
       role: 'user',
@@ -389,99 +329,38 @@ export const FloatingAIChat: React.FC = () => {
       timestamp: Date.now(),
     };
 
-    const assistantMsgId = `assistant-${Date.now() + 1}`;
-    let hasStreamed = false;
-
-    activeAbortRef.current?.abort();
-    const abortController = new AbortController();
-    activeAbortRef.current = abortController;
-
     setMessages((prev) => [...prev, userMessage]);
     setInput('');
     setIsLoading(true);
 
     try {
-      const res = await askAIAssistant(queryText, {
-        documentId: activeDocContext.documentId,
-        documentType: activeDocContext.documentType,
-        language: isFr ? 'fr' : 'ar',
-        history: historyPayload,
-        stream: true,
-        signal: abortController.signal,
-        onToken: (token) => {
-          if (!token) return;
-          if (!hasStreamed) {
-            hasStreamed = true;
-            setMessages((prev) => [
-              ...prev,
-              {
-                id: assistantMsgId,
-                role: 'assistant',
-                content: token,
-                timestamp: Date.now(),
-              },
-            ]);
-          } else {
-            setMessages((prev) =>
-              prev.map((m) =>
-                m.id === assistantMsgId ? { ...m, content: m.content + token } : m
-              )
-            );
-          }
-        },
-      });
+      const res = await askAIAssistant(queryText);
 
-      const finalContent = res.summary || t('ai.requestProcessed');
-      if (hasStreamed) {
-        setMessages((prev) =>
-          prev.map((m) =>
-            m.id === assistantMsgId
-              ? {
-                  ...m,
-                  content: m.content || finalContent,
-                  sources: res.sources || [],
-                }
-              : m
-          )
-        );
-      } else {
-        setMessages((prev) => [
-          ...prev,
-          {
-            id: assistantMsgId,
-            role: 'assistant',
-            content: finalContent,
-            sources: res.sources || [],
-            timestamp: Date.now(),
-          },
-        ]);
-      }
+      const assistantMessage: ChatMessage = {
+        id: `assistant-${Date.now()}`,
+        role: 'assistant',
+        content: res.summary || t('ai.requestProcessed'),
+        sources: res.sources || [],
+        timestamp: Date.now(),
+      };
+
+      setMessages((prev) => [...prev, assistantMessage]);
     } catch (err: unknown) {
-      if ((err as { name?: string })?.name === 'AbortError') {
-        return;
-      }
       console.error('[AI Chat] Erreur:', err);
       const errorObj = err as { response?: { data?: { message?: string } }; message?: string };
       const errorMessage =
         errorObj?.response?.data?.message || errorObj?.message || t('ai.errorMessage');
 
       const errorAssistantMessage: ChatMessage = {
-        id: assistantMsgId,
+        id: `assistant-${Date.now()}`,
         role: 'assistant',
         content: errorMessage,
         timestamp: Date.now(),
         isError: true,
       };
 
-      setMessages((prev) =>
-        hasStreamed
-          ? prev.map((m) => (m.id === assistantMsgId ? errorAssistantMessage : m))
-          : [...prev, errorAssistantMessage]
-      );
+      setMessages((prev) => [...prev, errorAssistantMessage]);
     } finally {
-      if (activeAbortRef.current === abortController) {
-        activeAbortRef.current = null;
-      }
       setIsLoading(false);
     }
   };
@@ -494,12 +373,8 @@ export const FloatingAIChat: React.FC = () => {
   };
 
   const clearHistory = () => {
-    activeAbortRef.current?.abort();
     setMessages([]);
-    if (storageKey) {
-      localStorage.removeItem(storageKey);
-    }
-    localStorage.removeItem(LEGACY_STORAGE_KEY);
+    localStorage.removeItem(STORAGE_KEY);
     toast.success(t('ai.assistant.clearHistory'));
   };
 
@@ -525,10 +400,6 @@ export const FloatingAIChat: React.FC = () => {
     setIsOpen(false);
   };
 
-  if (!isRoleAuthorized) {
-    return null;
-  }
-
   return (
     <>
       {/* Floating launcher button anchored cleanly in bottom-left */}
@@ -546,12 +417,12 @@ export const FloatingAIChat: React.FC = () => {
           }}
           className={`fixed left-5 z-40 ${
             hasStickyFooter ? 'bottom-20' : 'bottom-5'
-          } rounded-full bg-primary hover:bg-primary-dark
-                    
+          } rounded-full bg-[#2c5282] hover:bg-[#234269]
+                     dark:bg-[#2c5282] dark:hover:bg-[#1e3a5f]
                      text-white shadow-lg flex items-center justify-center cursor-pointer
-                     ring-2 ring-white/20
+                     ring-2 ring-white/20 dark:ring-slate-700/80
                      transition-all duration-150 select-none print:hidden
-                     focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-primary focus-visible:ring-offset-2`}
+                     focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-[#2c5282] focus-visible:ring-offset-2`}
           aria-label={t('ai.assistant.openAria')}
           title={t('ai.assistant.title')}
         >
@@ -578,8 +449,8 @@ export const FloatingAIChat: React.FC = () => {
               }}
               className="fixed z-50 flex flex-col overflow-hidden
                          w-[380px] sm:w-[420px]
-                         bg-white
-                         shadow-2xl border border-slate-200 rounded-2xl
+                         bg-white dark:bg-slate-900
+                         shadow-2xl border border-slate-200 dark:border-slate-800 rounded-2xl
                          transition-[width,height,box-shadow] duration-200
                          print:hidden
                          max-sm:!top-0 max-sm:!bottom-0 max-sm:!inset-x-0
@@ -589,12 +460,12 @@ export const FloatingAIChat: React.FC = () => {
               {/* Header */}
               <div
                 data-surface="dark"
-                className="bg-primary text-white px-4 py-2.5 flex items-center
-                           justify-between gap-2 flex-shrink-0 select-none border-b border-white/10"
+                className="bg-[#2c5282] dark:bg-slate-950 text-white px-4 py-2.5 flex items-center
+                           justify-between gap-2 flex-shrink-0 select-none border-b border-white/10 dark:border-slate-800"
               >
                 <div className="flex items-center gap-2.5 min-w-0">
                   <div className="w-8 h-8 rounded-lg bg-white/15 border border-white/15 flex items-center justify-center flex-shrink-0">
-                    <Sparkles className="w-4 h-4 text-gold" />
+                    <Sparkles className="w-4 h-4 text-[#ffcb56]" />
                   </div>
                   <div className="min-w-0">
                     <h2 className="text-sm sm:text-base font-bold text-white truncate leading-tight">
@@ -649,13 +520,13 @@ export const FloatingAIChat: React.FC = () => {
               </div>
 
               {/* Subtle Scope & Status Subtitle Pill Bar */}
-              <div className="bg-slate-100 border-b border-slate-200 px-3.5 py-1.5 flex items-center justify-between gap-2 flex-shrink-0">
-                <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-white border border-slate-300 text-[13px] font-medium text-slate-700 min-w-0 max-w-[70%]">
-                  <ShieldCheck className="w-3.5 h-3.5 text-primary flex-shrink-0" />
+              <div className="bg-slate-100/90 dark:bg-slate-900/95 border-b border-slate-200 dark:border-slate-800 px-3.5 py-1.5 flex items-center justify-between gap-2 flex-shrink-0">
+                <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-white dark:bg-slate-800 border border-slate-300/80 dark:border-slate-700 text-[13px] font-medium text-slate-700 dark:text-slate-200 min-w-0 max-w-[70%]">
+                  <ShieldCheck className="w-3.5 h-3.5 text-[#2c5282] dark:text-blue-400 flex-shrink-0" />
                   <span className="truncate">{scopeLabel}</span>
                 </div>
 
-                <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-white border border-slate-300 text-[13px] font-medium text-slate-700 flex-shrink-0">
+                <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-white dark:bg-slate-800 border border-slate-300/80 dark:border-slate-700 text-[13px] font-medium text-slate-700 dark:text-slate-200 flex-shrink-0">
                   <span
                     className={`w-2 h-2 rounded-full ${
                       isLoading
@@ -675,25 +546,25 @@ export const FloatingAIChat: React.FC = () => {
 
               {/* Messages Area */}
               <div
-                className="flex-1 overflow-y-auto custom-scrollbar p-4 space-y-4 bg-slate-50 flex flex-col"
+                className="flex-1 overflow-y-auto custom-scrollbar p-4 space-y-4 bg-slate-50 dark:bg-slate-950/60 flex flex-col"
                 aria-live="polite"
               >
                 {messages.length === 0 ? (
-                  <div className="flex-1 flex flex-col items-center justify-center text-center p-3 text-slate-700 space-y-4">
-                    <div className="w-12 h-12 rounded-2xl bg-blue-50 border border-blue-100 text-primary flex items-center justify-center shadow-2xs">
+                  <div className="flex-1 flex flex-col items-center justify-center text-center p-3 text-slate-700 dark:text-slate-300 space-y-4">
+                    <div className="w-12 h-12 rounded-2xl bg-blue-50 dark:bg-blue-950/60 border border-blue-100 dark:border-blue-900/60 text-[#2c5282] dark:text-blue-300 flex items-center justify-center shadow-2xs">
                       <Sparkles className="w-6 h-6" />
                     </div>
                     <div className="space-y-1 max-w-xs">
-                      <h3 className="font-semibold text-slate-800 text-sm">
+                      <h3 className="font-semibold text-slate-800 dark:text-slate-100 text-sm">
                         {t('ai.assistant.empty')}
                       </h3>
-                      <p className="text-xs text-slate-700 leading-relaxed">
+                      <p className="text-xs text-slate-700 dark:text-slate-300 leading-relaxed">
                         {t('ai.assistant.subtitle')}
                       </p>
                     </div>
 
                     <div className="w-full pt-1 space-y-2">
-                      <p className="text-[13px] font-medium text-slate-700 text-start">
+                      <p className="text-[13px] font-medium text-slate-700 dark:text-slate-300 text-start">
                         {t('ai.assistant.contextualPrompts')}
                       </p>
                       <div className="flex flex-col gap-2">
@@ -702,16 +573,16 @@ export const FloatingAIChat: React.FC = () => {
                             key={query}
                             type="button"
                             onClick={() => handleSendMessage(query)}
-                            className="min-h-[44px] text-xs px-3.5 py-2.5 rounded-xl bg-white
-                                       border border-slate-200
-                                       hover:border-primary
-                                       hover:text-primary
-                                       hover:bg-blue-50
-                                       transition-colors text-slate-800
+                            className="min-h-[44px] text-xs px-3.5 py-2.5 rounded-xl bg-white dark:bg-slate-900
+                                       border border-slate-200 dark:border-slate-800
+                                       hover:border-[#2c5282] dark:hover:border-blue-500/70
+                                       hover:text-[#2c5282] dark:hover:text-blue-300
+                                       hover:bg-blue-50/50 dark:hover:bg-slate-800/80
+                                       transition-colors text-slate-800 dark:text-slate-200
                                        shadow-2xs text-start flex items-center justify-between gap-2.5 group"
                           >
                             <span className="leading-snug">{query}</span>
-                            <Sparkles className="w-3.5 h-3.5 text-slate-500 group-hover:text-primary flex-shrink-0" />
+                            <Sparkles className="w-3.5 h-3.5 text-slate-500 dark:text-slate-400 group-hover:text-[#2c5282] dark:group-hover:text-blue-400 flex-shrink-0" />
                           </button>
                         ))}
                       </div>
@@ -726,24 +597,24 @@ export const FloatingAIChat: React.FC = () => {
                       }`}
                     >
                       {msg.role === 'user' ? (
-                        <div className="bg-primary text-white rounded-2xl rounded-se-xs px-3.5 py-2.5 text-sm max-w-[85%] leading-relaxed shadow-xs">
+                        <div className="bg-[#2c5282] dark:bg-blue-800 text-white rounded-2xl rounded-se-xs px-3.5 py-2.5 text-sm max-w-[85%] leading-relaxed shadow-xs">
                           <div className="whitespace-pre-wrap">{msg.content}</div>
                         </div>
                       ) : (
                         <div
                           className={`border rounded-2xl rounded-ss-xs p-3.5 text-sm max-w-[94%] shadow-2xs space-y-3 leading-relaxed ${
                             msg.isError
-                              ? 'border-red-200 bg-red-50 text-red-800'
-                              : 'bg-white text-slate-800 border-slate-200'
+                              ? 'border-red-200 bg-red-50/50 text-red-800 dark:border-red-900/70 dark:bg-red-950/30 dark:text-red-200'
+                              : 'bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-100 border-slate-200 dark:border-slate-800'
                           }`}
                         >
                           <div className="whitespace-pre-wrap">{msg.content}</div>
 
                           {/* Clickable Document Source Cards */}
                           {msg.sources && msg.sources.length > 0 && (
-                            <div className="pt-2.5 border-t border-slate-100 space-y-2">
-                              <div className="text-xs font-semibold text-slate-700 flex items-center gap-1.5">
-                                <FileText className="w-3.5 h-3.5 text-primary" />
+                            <div className="pt-2.5 border-t border-slate-100 dark:border-slate-800 space-y-2">
+                              <div className="text-xs font-semibold text-slate-700 dark:text-slate-200 flex items-center gap-1.5">
+                                <FileText className="w-3.5 h-3.5 text-[#2c5282] dark:text-blue-400" />
                                 <span className="tabular-nums">
                                   {t('ai.assistant.sourcesCount')} ({msg.sources.length})
                                 </span>
@@ -762,25 +633,25 @@ export const FloatingAIChat: React.FC = () => {
                                       key={source.documentId}
                                       type="button"
                                       onClick={() => handleNavigateToDocument(source)}
-                                      className="w-full text-start p-2.5 rounded-xl bg-slate-100
-                                                 hover:bg-blue-50
-                                                 border border-slate-300
-                                                 hover:border-primary/50
+                                      className="w-full text-start p-2.5 rounded-xl bg-slate-50/90 dark:bg-slate-800/70
+                                                 hover:bg-blue-50/50 dark:hover:bg-slate-800
+                                                 border border-slate-200/90 dark:border-slate-700/80
+                                                 hover:border-[#2c5282]/50 dark:hover:border-blue-500/60
                                                  transition-all flex flex-col gap-1.5 group shadow-2xs"
                                     >
                                       <div className="flex items-start justify-between gap-2 w-full">
                                         <div className="flex items-center gap-1.5 min-w-0 flex-1">
-                                          <FileText className="w-3.5 h-3.5 text-primary flex-shrink-0" />
-                                          <span className="truncate font-semibold text-xs text-slate-800 group-hover:text-primary">
+                                          <FileText className="w-3.5 h-3.5 text-[#2c5282] dark:text-blue-400 flex-shrink-0" />
+                                          <span className="truncate font-semibold text-xs text-slate-800 dark:text-slate-100 group-hover:text-[#2c5282] dark:group-hover:text-blue-300">
                                             {source.subject || t('ai.assistant.untitled')}
                                           </span>
                                         </div>
-                                        <ExternalLink className="w-3.5 h-3.5 text-slate-600 group-hover:text-primary flex-shrink-0 rtl-mirror" />
+                                        <ExternalLink className="w-3.5 h-3.5 text-slate-600 dark:text-slate-300 group-hover:text-[#2c5282] dark:group-hover:text-blue-400 flex-shrink-0 rtl-mirror" />
                                       </div>
 
                                       <div className="flex flex-wrap items-center gap-1.5 text-[13px]">
                                         {source.serialNumber && (
-                                          <span className="inline-flex items-center px-1.5 py-0.5 rounded bg-slate-200 text-slate-800 font-semibold tabular-nums">
+                                          <span className="inline-flex items-center px-1.5 py-0.5 rounded bg-slate-200/80 dark:bg-slate-700 text-slate-800 dark:text-slate-100 font-semibold tabular-nums">
                                             <bdi dir="ltr">
                                               #{source.serialNumber}
                                               {source.year ? ` / ${source.year}` : ''}
@@ -791,8 +662,8 @@ export const FloatingAIChat: React.FC = () => {
                                         <span
                                           className={`inline-flex items-center px-1.5 py-0.5 rounded font-semibold ${
                                             isIncoming
-                                              ? 'bg-blue-50 text-primary-dark border border-blue-300'
-                                              : 'bg-amber-50 text-amber-800 border border-amber-300'
+                                              ? 'bg-blue-50 text-[#1e3a5f] border border-blue-200/70 dark:bg-blue-950/60 dark:text-blue-300 dark:border-blue-800/60'
+                                              : 'bg-amber-50 text-amber-800 border border-amber-200/70 dark:bg-amber-950/60 dark:text-amber-300 dark:border-amber-800/60'
                                           }`}
                                         >
                                           {isIncoming
@@ -800,19 +671,19 @@ export const FloatingAIChat: React.FC = () => {
                                             : t('ai.assistant.outgoing')}
                                         </span>
 
-                                        <span className="inline-flex items-center px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-800 border border-emerald-300 font-semibold tabular-nums">
+                                        <span className="inline-flex items-center px-1.5 py-0.5 rounded bg-emerald-100/90 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-300 border border-emerald-200/70 dark:border-emerald-800/60 font-semibold tabular-nums">
                                           {scorePercent}%
                                         </span>
 
                                         {source.source && (
-                                          <span className="inline-flex items-center gap-1 text-slate-700 truncate max-w-[140px]">
+                                          <span className="inline-flex items-center gap-1 text-slate-700 dark:text-slate-300 truncate max-w-[140px]">
                                             <Building2 className="w-3 h-3 flex-shrink-0" />
                                             <span className="truncate">{source.source}</span>
                                           </span>
                                         )}
 
                                         {formattedSourceDate && (
-                                          <span className="inline-flex items-center gap-1 text-slate-700 tabular-nums ms-auto">
+                                          <span className="inline-flex items-center gap-1 text-slate-700 dark:text-slate-300 tabular-nums ms-auto">
                                             <Calendar className="w-3 h-3 flex-shrink-0" />
                                             <bdi dir="ltr">{formattedSourceDate}</bdi>
                                           </span>
@@ -827,7 +698,7 @@ export const FloatingAIChat: React.FC = () => {
 
                           {/* Reply footer: timestamp + Copy action */}
                           {!msg.isError && (
-                            <div className="pt-1.5 border-t border-slate-100 flex items-center justify-between gap-2 text-[13px] text-slate-700">
+                            <div className="pt-1.5 border-t border-slate-100 dark:border-slate-800/80 flex items-center justify-between gap-2 text-[13px] text-slate-700 dark:text-slate-300">
                               <span className="tabular-nums">
                                 <bdi dir="ltr">{formatTime(msg.timestamp, false, '')}</bdi>
                               </span>
@@ -836,16 +707,16 @@ export const FloatingAIChat: React.FC = () => {
                                 type="button"
                                 onClick={() => handleCopyReply(msg.id, msg.content)}
                                 className="inline-flex items-center gap-1 px-2 py-1 rounded-md
-                                           text-slate-700
-                                           hover:text-primary
-                                           hover:bg-slate-100
+                                           text-slate-700 dark:text-slate-300
+                                           hover:text-[#2c5282] dark:hover:text-blue-300
+                                           hover:bg-slate-100 dark:hover:bg-slate-800
                                            transition-colors font-medium"
                                 aria-label={t('ai.assistant.copyReply')}
                               >
                                 {copiedMessageId === msg.id ? (
                                   <>
-                                    <Check className="w-3.5 h-3.5 text-emerald-600" />
-                                    <span className="text-emerald-700">
+                                    <Check className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
+                                    <span className="text-emerald-700 dark:text-emerald-400">
                                       {t('ai.assistant.copied')}
                                     </span>
                                   </>
@@ -866,13 +737,13 @@ export const FloatingAIChat: React.FC = () => {
 
                 {/* Animated thinking indicator */}
                 {isLoading && (
-                  <div className="flex items-center gap-2.5 self-start bg-white border border-slate-200 text-slate-700 rounded-2xl rounded-ss-xs px-3.5 py-2.5 text-xs shadow-2xs">
-                    <Sparkles className="w-4 h-4 text-primary animate-pulse flex-shrink-0" />
+                  <div className="flex items-center gap-2.5 self-start bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-200 rounded-2xl rounded-ss-xs px-3.5 py-2.5 text-xs shadow-2xs">
+                    <Sparkles className="w-4 h-4 text-[#2c5282] dark:text-blue-400 animate-pulse flex-shrink-0" />
                     <span className="font-medium">{t('ai.assistant.searching')}</span>
                     <span className="inline-flex items-center gap-1 ms-0.5" aria-hidden="true">
-                      <span className="w-1.5 h-1.5 rounded-full bg-primary animate-bounce [animation-delay:-0.3s]" />
-                      <span className="w-1.5 h-1.5 rounded-full bg-primary animate-bounce [animation-delay:-0.15s]" />
-                      <span className="w-1.5 h-1.5 rounded-full bg-primary animate-bounce" />
+                      <span className="w-1.5 h-1.5 rounded-full bg-[#2c5282] dark:bg-blue-400 animate-bounce [animation-delay:-0.3s]" />
+                      <span className="w-1.5 h-1.5 rounded-full bg-[#2c5282] dark:bg-blue-400 animate-bounce [animation-delay:-0.15s]" />
+                      <span className="w-1.5 h-1.5 rounded-full bg-[#2c5282] dark:bg-blue-400 animate-bounce" />
                     </span>
                   </div>
                 )}
@@ -881,7 +752,7 @@ export const FloatingAIChat: React.FC = () => {
               </div>
 
               {/* Input Composer */}
-              <div className="border-t border-slate-200 px-3 pt-2.5 pb-2 bg-white flex-shrink-0 space-y-1.5">
+              <div className="border-t border-slate-200 dark:border-slate-800 px-3 pt-2.5 pb-2 bg-white dark:bg-slate-900 flex-shrink-0 space-y-1.5">
                 <div className="flex items-end gap-2">
                   <textarea
                     ref={textareaRef}
@@ -891,11 +762,11 @@ export const FloatingAIChat: React.FC = () => {
                     onKeyDown={handleKeyDown}
                     disabled={isLoading}
                     placeholder={t('ai.assistant.placeholder')}
-                    className="flex-1 min-h-[44px] max-h-[120px] resize-none bg-slate-50
-                               border border-slate-300 rounded-xl px-3 py-2.5 text-sm
-                               focus:outline-none focus:ring-2 focus:ring-primary
-                               focus:bg-white
-                               text-slate-900 font-medium placeholder:font-normal placeholder:text-slate-600
+                    className="flex-1 min-h-[44px] max-h-[120px] resize-none bg-slate-50 dark:bg-slate-950
+                               border border-slate-300 dark:border-slate-700 rounded-xl px-3 py-2.5 text-sm
+                               focus:outline-none focus:ring-2 focus:ring-[#2c5282] dark:focus:ring-blue-500
+                               focus:bg-white dark:focus:bg-slate-900
+                               text-slate-900 dark:text-slate-100 font-medium placeholder:font-normal placeholder:text-slate-400 dark:placeholder:text-slate-500
                                disabled:opacity-50 overflow-y-auto leading-relaxed transition-colors"
                   />
 
@@ -903,8 +774,8 @@ export const FloatingAIChat: React.FC = () => {
                     type="button"
                     onClick={() => handleSendMessage()}
                     disabled={isLoading || !input.trim()}
-                    className="h-11 w-11 min-w-[44px] min-h-[44px] rounded-xl bg-primary hover:bg-primary-dark
-                               text-white
+                    className="h-11 w-11 min-w-[44px] min-h-[44px] rounded-xl bg-[#2c5282] hover:bg-[#234269]
+                               dark:bg-blue-700 dark:hover:bg-blue-600 text-white
                                disabled:opacity-40 disabled:cursor-not-allowed transition-all
                                flex items-center justify-center flex-shrink-0 shadow-xs"
                     aria-label={t('ai.assistant.send')}
@@ -914,7 +785,7 @@ export const FloatingAIChat: React.FC = () => {
                   </button>
                 </div>
 
-                <div className="flex items-center justify-between text-[13px] text-slate-700 px-1">
+                <div className="flex items-center justify-between text-[13px] text-slate-700 dark:text-slate-300 px-1">
                   <span>{t('ai.assistant.composerHint')}</span>
                 </div>
               </div>

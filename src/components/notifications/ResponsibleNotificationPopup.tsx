@@ -48,12 +48,12 @@ const ResponsibleNotificationPopup: React.FC<ResponsibleNotificationPopupProps> 
       className={`fixed top-4 end-4 z-[9999] print:hidden animate-in ${dir === 'rtl' ? 'slide-in-from-left-full' : 'slide-in-from-right-full'} duration-200`}
       dir={dir}
     >
-      <Card className="w-[26rem] max-w-[calc(100vw-2rem)] bg-white border-2 border-primary shadow-lg rounded-xl overflow-hidden">
-        <CardHeader className="pb-3 bg-slate-100 border-b border-slate-300">
+      <Card className="w-[26rem] max-w-[calc(100vw-2rem)] bg-white dark:bg-slate-900 border-2 border-[#2c5282] dark:border-blue-500/80 shadow-lg rounded-xl overflow-hidden">
+        <CardHeader className="pb-3 bg-slate-50/90 dark:bg-slate-800/70 border-b border-slate-200/80 dark:border-slate-800">
           <div className="flex items-center justify-between gap-2">
             <div className="flex items-center gap-2 min-w-0">
-              <FileText className="h-5 w-5 text-primary shrink-0" />
-              <CardTitle className="text-base sm:text-lg text-primary-dark truncate">
+              <FileText className="h-5 w-5 text-[#2c5282] dark:text-blue-400 shrink-0" />
+              <CardTitle className="text-base sm:text-lg text-[#1e3a5f] dark:text-blue-200 truncate">
                 {isFr ? 'Vous avez été désigné responsable' : 'تم تعيينك كمسؤول'}
               </CardTitle>
             </div>
@@ -62,14 +62,14 @@ const ResponsibleNotificationPopup: React.FC<ResponsibleNotificationPopupProps> 
               size="sm"
               onClick={onTemporaryDismiss}
               aria-label={isFr ? 'Fermer la notification' : 'إغلاق الإشعار'}
-              className="h-9 w-9 p-0 text-slate-600 hover:text-slate-900 shrink-0"
+              className="h-9 w-9 p-0 text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white shrink-0"
             >
               <X className="h-4 w-4" />
             </Button>
           </div>
           <Badge
             variant="secondary"
-            className="w-fit bg-blue-50 text-primary border border-blue-300"
+            className="w-fit bg-blue-50 text-[#2c5282] border border-blue-200/70 dark:bg-blue-950/60 dark:text-blue-300 dark:border-blue-800/60"
           >
             {isFr ? 'Notification importante' : 'إشعار مهم'}
           </Badge>
@@ -89,20 +89,20 @@ const ResponsibleNotificationPopup: React.FC<ResponsibleNotificationPopupProps> 
                 }
               }}
               aria-label={isFr ? `Ouvrir le document ${documentSerialNumber}/${documentYear}` : `فتح الوثيقة ${documentSerialNumber}/${documentYear}`}
-              className="group rounded-lg border border-slate-300 bg-slate-100 p-3 cursor-pointer transition-colors hover:bg-blue-50 hover:border-blue-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+              className="group rounded-lg border border-slate-200/80 dark:border-slate-700/80 bg-slate-50/70 dark:bg-slate-800/50 p-3 cursor-pointer transition-colors hover:bg-blue-50/80 dark:hover:bg-blue-950/40 hover:border-blue-300 dark:hover:border-blue-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2c5282]"
             >
               <div className="flex items-start gap-2.5">
-                <FileText className="h-4 w-4 mt-1 text-primary shrink-0" />
+                <FileText className="h-4 w-4 mt-1 text-[#2c5282] dark:text-blue-400 shrink-0" />
                 <div className="flex-1 min-w-0">
                   <div className="flex items-start justify-between gap-2">
-                    <p className="font-semibold text-slate-900 group-hover:text-primary leading-relaxed transition-colors">
+                    <p className="font-semibold text-slate-900 dark:text-slate-100 group-hover:text-[#2c5282] dark:group-hover:text-blue-300 leading-relaxed transition-colors">
                       {documentSubject}
                     </p>
-                    <ExternalLink className="h-4 w-4 mt-1 text-slate-400 group-hover:text-primary shrink-0 transition-colors" />
+                    <ExternalLink className="h-4 w-4 mt-1 text-slate-400 group-hover:text-[#2c5282] dark:group-hover:text-blue-300 shrink-0 transition-colors" />
                   </div>
-                  <p className="text-sm text-slate-700 mt-1 tabular-nums">
+                  <p className="text-sm text-slate-700 dark:text-slate-300 mt-1 tabular-nums">
                     {isFr ? 'N° du document : ' : 'رقم الوثيقة: '}
-                    <bdi dir="ltr" className="font-semibold text-primary">
+                    <bdi dir="ltr" className="font-semibold text-[#2c5282] dark:text-blue-300">
                       {documentSerialNumber}/{documentYear}
                     </bdi>
                   </p>
@@ -111,16 +111,16 @@ const ResponsibleNotificationPopup: React.FC<ResponsibleNotificationPopupProps> 
             </div>
 
             <div className="flex items-center gap-2 px-1">
-              <User className="h-4 w-4 text-slate-500 shrink-0" />
-              <span className="text-sm text-slate-700">
+              <User className="h-4 w-4 text-slate-500 dark:text-slate-400 shrink-0" />
+              <span className="text-sm text-slate-700 dark:text-slate-300">
                 {isFr ? 'Assigné par : ' : 'تم التعيين بواسطة: '}
-                <span className="font-medium text-slate-900">{assignedBy}</span>
+                <span className="font-medium text-slate-900 dark:text-slate-100">{assignedBy}</span>
               </span>
             </div>
 
             <div className="flex items-center gap-2 px-1">
-              <Calendar className="h-4 w-4 text-slate-500 shrink-0" />
-              <span className="text-sm text-slate-700 tabular-nums">
+              <Calendar className="h-4 w-4 text-slate-500 dark:text-slate-400 shrink-0" />
+              <span className="text-sm text-slate-700 dark:text-slate-300 tabular-nums">
                 <bdi dir={dir} className="tabular-nums">
                   {formatLongDate(assignedAt, isFr ? 'fr' : 'ar')}
                 </bdi>
@@ -129,10 +129,10 @@ const ResponsibleNotificationPopup: React.FC<ResponsibleNotificationPopupProps> 
           </div>
 
           {/* Actions */}
-          <div className="flex flex-wrap items-center gap-2 pt-3 border-t border-slate-300">
+          <div className="flex flex-wrap items-center gap-2 pt-3 border-t border-slate-200/80 dark:border-slate-800">
             <Button
               onClick={handleOpen}
-              className="flex-1 min-w-[130px] bg-primary hover:bg-primary-dark text-white font-medium"
+              className="flex-1 min-w-[130px] bg-[#2c5282] hover:bg-[#234269] text-white font-medium"
               size="sm"
             >
               <ExternalLink className="h-3.5 w-3.5 me-1.5" />
@@ -142,7 +142,7 @@ const ResponsibleNotificationPopup: React.FC<ResponsibleNotificationPopupProps> 
               variant="outline"
               onClick={onMarkAsRead}
               size="sm"
-              className="border-slate-300 text-slate-700 hover:bg-slate-100"
+              className="border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800"
             >
               <Check className="h-3.5 w-3.5 me-1" />
               {isFr ? 'Marquer comme lu' : 'تم الاطلاع'}
@@ -152,7 +152,7 @@ const ResponsibleNotificationPopup: React.FC<ResponsibleNotificationPopupProps> 
               onClick={onTemporaryDismiss}
               size="sm"
               title={isFr ? 'Masquer temporairement' : 'إخفاء مؤقت'}
-              className="text-slate-600 hover:bg-slate-100"
+              className="text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800"
             >
               {isFr ? 'Masquer' : 'إخفاء مؤقت'}
             </Button>

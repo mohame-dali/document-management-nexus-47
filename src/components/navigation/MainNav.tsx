@@ -1,6 +1,6 @@
 
-import { Link, useLocation } from"react-router-dom";
-import { useAuth } from"@/contexts/AuthContext";
+import { Link, useLocation } from "react-router-dom";
+import { useAuth } from "@/contexts/AuthContext";
 import { 
   Users, 
   FolderOpen, 
@@ -12,9 +12,9 @@ import {
   Send,
   Menu,
   Shield
-} from"lucide-react";
+} from "lucide-react";
 
-import { Button } from"@/components/ui/button";
+import { Button } from "@/components/ui/button";
 import {
   NavigationMenu,
   NavigationMenuContent,
@@ -23,11 +23,11 @@ import {
   NavigationMenuList,
   NavigationMenuTrigger,
   navigationMenuTriggerStyle,
-} from"@/components/ui/navigation-menu";
+} from "@/components/ui/navigation-menu";
 
-import { Sheet, SheetContent, SheetTrigger } from"@/components/ui/sheet";
-import { cn } from"@/lib/utils";
-import { useDirection } from"@/i18n/useDirection";
+import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
+import { cn } from "@/lib/utils";
+import { useDirection } from "@/i18n/useDirection";
 
 const MainNav = () => {
   const location = useLocation();
@@ -37,59 +37,59 @@ const MainNav = () => {
   // Define navigation items based on user role
   const navItems = [
     {
-      title:"Dashboard",
-      href:"/dashboard",
+      title: "Dashboard",
+      href: "/dashboard",
       icon: <Home className="h-5 w-5" />,
-      roles: ["Director","Admin"],
+      roles: ["Director", "Admin"],
     },
     {
-      title:"Users",
-      href:"/dashboard/users",
+      title: "Users",
+      href: "/dashboard/users",
       icon: <Users className="h-5 w-5" />,
       roles: ["Admin"],
     },
     {
-      title:"Departments",
-      href:"/dashboard/departments",
+      title: "Departments",
+      href: "/dashboard/departments",
       icon: <Settings className="h-5 w-5" />,
-      roles: ["Director","Admin"],
+      roles: ["Director", "Admin"],
     },
     {
-      title:"Incoming Docs",
-      href:"/dashboard/incoming-documents",
+      title: "Incoming Docs",
+      href: "/dashboard/incoming-documents",
       icon: <FileText className="h-5 w-5" />,
-      roles: ["Director","Admin","AdminDepartment","AdminTuningDesk","User"],
+      roles: ["Director", "Admin", "AdminDepartment", "AdminTuningDesk", "User"],
     },
     {
-      title:"Outgoing Docs",
-      href:"/dashboard/outgoing-documents",
+      title: "Outgoing Docs",
+      href: "/dashboard/outgoing-documents",
       icon: <Send className="h-5 w-5" />,
-      roles: ["Director","Admin","AdminDepartment","AdminTuningDesk","User"],
+      roles: ["Director", "Admin", "AdminDepartment", "AdminTuningDesk", "User"],
     },
     {
-      title:"Scan",
-      href:"/dashboard/scan",
+      title: "Scan",
+      href: "/dashboard/scan",
       icon: <ScanLine className="h-5 w-5" />,
-      roles: ["Admin","AdminTuningDesk"],
+      roles: ["Admin", "AdminTuningDesk"],
     },
     {
-      title:"Folders",
-      href:"/dashboard/folders",
+      title: "Folders",
+      href: "/dashboard/folders",
       icon: <FolderOpen className="h-5 w-5" />,
-      roles: ["Director","Admin","AdminDepartment","AdminTuningDesk","User"],
+      roles: ["Director", "Admin", "AdminDepartment", "AdminTuningDesk", "User"],
     },
     {
-      title:"Messages",
-      href:"/dashboard/messages",
+      title: "Messages",
+      href: "/dashboard/messages",
       icon: <Mail className="h-5 w-5" />,
-      roles: ["Director","Admin","AdminDepartment","AdminTuningDesk","User"],
-      badge:"new" // Highlight messages as new feature
+      roles: ["Director", "Admin", "AdminDepartment", "AdminTuningDesk", "User"],
+      badge: "new" // Highlight messages as new feature
     },
     {
-      title:"Audit Trail",
-      href:"/dashboard/audit-trail",
+      title: "Audit Trail",
+      href: "/dashboard/audit-trail",
       icon: <Shield className="h-5 w-5" />,
-      roles: ["Director","Admin"],
+      roles: ["Director", "Admin"],
     },
   ];
 
@@ -114,13 +114,13 @@ const MainNav = () => {
                   <NavigationMenuLink 
                     className={cn(
                       navigationMenuTriggerStyle(),
-                      isActive(item.href) &&"bg-accent text-accent-foreground"
+                      isActive(item.href) && "bg-accent text-accent-foreground"
                     )}
                   >
                     <div className="flex items-center gap-2">
                       {item.icon}
                       <span>{item.title}</span>
-                      {item.badge ==="new" && (
+                      {item.badge === "new" && (
                         <span className="ms-2 text-xs bg-red-500 text-white px-1.5 py-0.5 rounded-full">
                           new
                         </span>
@@ -150,13 +150,13 @@ const MainNav = () => {
                   key={item.href}
                   to={item.href}
                   className={cn(
-"flex items-center gap-2 px-2 py-1.5 text-sm rounded hover:bg-accent",
-                    isActive(item.href) &&"bg-accent text-accent-foreground font-medium"
+                    "flex items-center gap-2 px-2 py-1.5 text-sm rounded hover:bg-accent",
+                    isActive(item.href) && "bg-accent text-accent-foreground font-medium"
                   )}
                 >
                   {item.icon}
                   <span>{item.title}</span>
-                  {item.badge ==="new" && (
+                  {item.badge === "new" && (
                     <span className="ms-auto text-xs bg-red-500 text-white px-1.5 py-0.5 rounded-full">
                       new
                     </span>

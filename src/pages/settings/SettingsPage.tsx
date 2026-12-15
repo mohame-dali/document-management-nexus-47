@@ -205,7 +205,7 @@ const SettingsPage: React.FC = () => {
         toast.error(
           isRTL
             ? 'تعذر حفظ سياسة محاولات الدخول على الخادم'
-            :"Impossible d'enregistrer la politique de tentatives sur le serveur"
+            : "Impossible d'enregistrer la politique de tentatives sur le serveur"
         );
         setIsSavingPreferences(false);
         return;
@@ -254,13 +254,13 @@ const SettingsPage: React.FC = () => {
   }> = [
     {
       id: 'institution',
-      title: isRTL ? 'إعدادات المؤسسة' :"Paramètres de l'institution",
+      title: isRTL ? 'إعدادات المؤسسة' : "Paramètres de l'institution",
       items: [
         ...(canManageOrg
           ? [
               {
                 id: 'organization' as SettingsSectionId,
-                label: isRTL ? 'هوية المؤسسة' :"Identité de l'institution",
+                label: isRTL ? 'هوية المؤسسة' : "Identité de l'institution",
                 icon: Building2,
               },
             ]
@@ -290,7 +290,7 @@ const SettingsPage: React.FC = () => {
           ? [
               {
                 id: 'archiveImport' as SettingsSectionId,
-                label: isRTL ? 'استيراد الأرشيف' :"Import d'archives",
+                label: isRTL ? 'استيراد الأرشيف' : "Import d'archives",
                 icon: FolderUp,
               },
             ]
@@ -313,10 +313,10 @@ const SettingsPage: React.FC = () => {
     <div dir={dir} className="w-full max-w-[1400px] mx-auto">
       <div className="flex flex-col lg:flex-row gap-6 items-start">
         {/* Left / Right Vertical Navigation Rail (RTL = Right, LTR = Left) */}
-        <aside className="w-full lg:w-64 shrink-0 bg-white border border-slate-200 rounded-xl p-3 space-y-5 lg:sticky lg:top-20">
+        <aside className="w-full lg:w-64 shrink-0 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-3 space-y-5 lg:sticky lg:top-20">
           {navGroups.map((group) => (
             <div key={group.id} className="space-y-1">
-              <p className="px-3 py-1 text-xs font-bold text-slate-500">
+              <p className="px-3 py-1 text-xs font-bold text-slate-500 dark:text-slate-400">
                 {group.title}
               </p>
               <nav className="space-y-0.5" aria-label={group.title}>
@@ -332,16 +332,16 @@ const SettingsPage: React.FC = () => {
                       className={cn(
                         'w-full flex items-center gap-2.5 px-3 py-2.5 rounded-lg text-sm transition-colors text-start relative',
                         isActive
-                          ? 'bg-primary/10 text-primary font-semibold'
-                          : 'text-slate-700 hover:bg-slate-200 font-medium'
+                          ? 'bg-[#2c5282]/10 dark:bg-blue-950/60 text-[#2c5282] dark:text-blue-300 font-semibold'
+                          : 'text-slate-700 dark:text-slate-300 hover:bg-slate-100/80 dark:hover:bg-slate-800/70 font-medium'
                       )}
                     >
                       <Icon
                         className={cn(
                           'w-4 h-4 shrink-0',
                           isActive
-                            ? 'text-primary'
-                            : 'text-slate-500'
+                            ? 'text-[#2c5282] dark:text-blue-400'
+                            : 'text-slate-500 dark:text-slate-400'
                         )}
                       />
                       <span className="truncate">{item.label}</span>
@@ -352,13 +352,13 @@ const SettingsPage: React.FC = () => {
             </div>
           ))}
 
-          <div className="pt-3 border-t border-slate-200">
+          <div className="pt-3 border-t border-slate-200 dark:border-slate-800">
             <button
               type="button"
               onClick={() => navigate('/dashboard/profile/my-profile')}
-              className="w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs font-medium text-slate-600 hover:bg-slate-200 text-start transition-colors"
+              className="w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-100/80 dark:hover:bg-slate-800/70 text-start transition-colors"
             >
-              <UserIcon className="w-3.5 h-3.5 text-slate-500 shrink-0" />
+              <UserIcon className="w-3.5 h-3.5 text-slate-500 dark:text-slate-400 shrink-0" />
               <span className="truncate">
                 {isRTL ? 'حسابي وكلمة المرور' : 'Mon compte & mot de passe'}
               </span>
@@ -367,20 +367,20 @@ const SettingsPage: React.FC = () => {
         </aside>
 
         {/* Main Content Panel (renders ONLY the active section) */}
-        <main className="flex-1 min-w-0 w-full bg-white border border-slate-200 rounded-xl p-5 sm:p-7 shadow-xs">
+        <main className="flex-1 min-w-0 w-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-5 sm:p-7 shadow-xs">
           {activeSection === 'organization' && canManageOrg && (
             <OrganizationIdentityPanel />
           )}
 
           {activeSection === 'scanner' && (
             <div className="space-y-6">
-              <div className="pb-5 border-b border-slate-200">
-                <h2 className="text-xl font-bold text-slate-900">
+              <div className="pb-5 border-b border-slate-200 dark:border-slate-800">
+                <h2 className="text-xl font-bold text-slate-900 dark:text-slate-100">
                   {isRTL
                     ? 'إعدادات الماسح الضوئي والتعرف الضوئي (OCR)'
                     : 'Station de numérisation & OCR'}
                 </h2>
-                <p className="text-sm text-slate-600 mt-1">
+                <p className="text-sm text-slate-600 dark:text-slate-300 mt-1">
                   {isRTL
                     ? 'ضبط الدقة الافتراضية، وضع الألوان، وحدة التغذية التلقائية (ADF)، ولغات OCR الخاصة بهذا الجهاز.'
                     : 'Configurez la résolution, le mode couleur, le chargeur ADF et les langues OCR pour ce poste.'}
@@ -392,31 +392,31 @@ const SettingsPage: React.FC = () => {
 
           {activeSection === 'preferences' && (
             <div className="space-y-8">
-              <div className="pb-5 border-b border-slate-200">
-                <h2 className="text-xl font-bold text-slate-900">
+              <div className="pb-5 border-b border-slate-200 dark:border-slate-800">
+                <h2 className="text-xl font-bold text-slate-900 dark:text-slate-100">
                   {isRTL ? 'تفضيلات النظام وسياسات الأمان' : 'Préférences système et sécurité'}
                 </h2>
-                <p className="text-sm text-slate-600 mt-1">
+                <p className="text-sm text-slate-600 dark:text-slate-300 mt-1">
                   {isRTL
                     ? 'ضبط طريقة عرض الجداول والمستندات، ومهلة الجلسات وضوابط الأمان العامة.'
-                    :"Réglez l'affichage des tableaux, l'ouverture PDF et les politiques de session."}
+                    : "Réglez l'affichage des tableaux, l'ouverture PDF et les politiques de session."}
                 </p>
               </div>
 
               {/* Display Preferences */}
               <div className="space-y-5">
-                <h3 className="text-base font-bold text-slate-900 flex items-center gap-2">
-                  <Sliders className="w-4 h-4 text-primary" />
-                  <span>{isRTL ? 'تفضيلات العرض' :"Préférences d'affichage"}</span>
+                <h3 className="text-base font-bold text-slate-900 dark:text-slate-100 flex items-center gap-2">
+                  <Sliders className="w-4 h-4 text-[#2c5282] dark:text-blue-400" />
+                  <span>{isRTL ? 'تفضيلات العرض' : "Préférences d'affichage"}</span>
                 </h3>
 
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                   <div className="space-y-1.5">
-                    <Label htmlFor="pref-density" className="text-sm font-semibold text-slate-900">
+                    <Label htmlFor="pref-density" className="text-sm font-semibold text-slate-900 dark:text-slate-100">
                       {isRTL ? 'كثافة جداول الوثائق' : 'Densité des tableaux'}
                     </Label>
                     <Select value={tableDensity} onValueChange={setTableDensity}>
-                      <SelectTrigger id="pref-density" className="h-10 text-sm border-slate-300 rounded-lg bg-white">
+                      <SelectTrigger id="pref-density" className="h-10 text-sm border-slate-300 dark:border-slate-700 rounded-lg bg-white dark:bg-slate-950">
                         <SelectValue />
                       </SelectTrigger>
                       <SelectContent>
@@ -428,11 +428,11 @@ const SettingsPage: React.FC = () => {
                   </div>
 
                   <div className="space-y-1.5">
-                    <Label htmlFor="pref-items-per-page" className="text-sm font-semibold text-slate-900">
+                    <Label htmlFor="pref-items-per-page" className="text-sm font-semibold text-slate-900 dark:text-slate-100">
                       {isRTL ? 'عدد العناصر في الصفحة' : 'Éléments par page'}
                     </Label>
                     <Select value={itemsPerPage} onValueChange={setItemsPerPage}>
-                      <SelectTrigger id="pref-items-per-page" className="h-10 text-sm border-slate-300 rounded-lg bg-white">
+                      <SelectTrigger id="pref-items-per-page" className="h-10 text-sm border-slate-300 dark:border-slate-700 rounded-lg bg-white dark:bg-slate-950">
                         <SelectValue />
                       </SelectTrigger>
                       <SelectContent>
@@ -445,11 +445,11 @@ const SettingsPage: React.FC = () => {
                   </div>
 
                   <div className="space-y-1.5">
-                    <Label htmlFor="pref-sort-order" className="text-sm font-semibold text-slate-900">
+                    <Label htmlFor="pref-sort-order" className="text-sm font-semibold text-slate-900 dark:text-slate-100">
                       {isRTL ? 'الترتيب الافتراضي للمراسلات' : 'Tri par défaut'}
                     </Label>
                     <Select value={defaultSortOrder} onValueChange={setDefaultSortOrder}>
-                      <SelectTrigger id="pref-sort-order" className="h-10 text-sm border-slate-300 rounded-lg bg-white">
+                      <SelectTrigger id="pref-sort-order" className="h-10 text-sm border-slate-300 dark:border-slate-700 rounded-lg bg-white dark:bg-slate-950">
                         <SelectValue />
                       </SelectTrigger>
                       <SelectContent>
@@ -460,15 +460,15 @@ const SettingsPage: React.FC = () => {
                   </div>
                 </div>
 
-                <div className="flex items-center justify-between p-4 rounded-lg border border-slate-200 bg-slate-100">
+                <div className="flex items-center justify-between p-4 rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/40">
                   <div>
-                    <Label htmlFor="pref-auto-open" className="text-sm font-bold text-slate-900 cursor-pointer">
+                    <Label htmlFor="pref-auto-open" className="text-sm font-bold text-slate-900 dark:text-slate-100 cursor-pointer">
                       {isRTL ? 'معاينة الـ PDF تلقائياً' : 'Aperçu PDF automatique'}
                     </Label>
-                    <p className="text-xs text-slate-600 mt-0.5">
+                    <p className="text-xs text-slate-600 dark:text-slate-300 mt-0.5">
                       {isRTL
                         ? 'فتح ملف الوثيقة الممسوحة مباشرة عند النقر على السجل'
-                        :"Ouvrir automatiquement le PDF numérisé à l'ouverture d'un dossier"}
+                        : "Ouvrir automatiquement le PDF numérisé à l'ouverture d'un dossier"}
                     </p>
                   </div>
                   <Switch
@@ -480,19 +480,19 @@ const SettingsPage: React.FC = () => {
               </div>
 
               {/* System Security Policies */}
-              <div className="pt-6 border-t border-slate-200 space-y-5">
-                <h3 className="text-base font-bold text-slate-900 flex items-center gap-2">
-                  <Shield className="w-4 h-4 text-primary" />
+              <div className="pt-6 border-t border-slate-200 dark:border-slate-800 space-y-5">
+                <h3 className="text-base font-bold text-slate-900 dark:text-slate-100 flex items-center gap-2">
+                  <Shield className="w-4 h-4 text-[#2c5282] dark:text-blue-400" />
                   <span>{isRTL ? 'سياسات الأمان والجلسات' : 'Politiques de sécurité et sessions'}</span>
                 </h3>
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div className="space-y-1.5">
-                    <Label htmlFor="session-timeout" className="text-sm font-semibold text-slate-900">
-                      {isRTL ? 'مهلة انتهاء الجلسة عند عدم النشاط' :"Expiration de session d'inactivité"}
+                    <Label htmlFor="session-timeout" className="text-sm font-semibold text-slate-900 dark:text-slate-100">
+                      {isRTL ? 'مهلة انتهاء الجلسة عند عدم النشاط' : "Expiration de session d'inactivité"}
                     </Label>
                     <Select value={sessionTimeout} onValueChange={setSessionTimeout}>
-                      <SelectTrigger id="session-timeout" className="h-10 text-sm border-slate-300 rounded-lg bg-white">
+                      <SelectTrigger id="session-timeout" className="h-10 text-sm border-slate-300 dark:border-slate-700 rounded-lg bg-white dark:bg-slate-950">
                         <SelectValue />
                       </SelectTrigger>
                       <SelectContent>
@@ -505,11 +505,11 @@ const SettingsPage: React.FC = () => {
                   </div>
 
                   <div className="space-y-1.5">
-                    <Label htmlFor="max-login-attempts" className="text-sm font-semibold text-slate-900">
+                    <Label htmlFor="max-login-attempts" className="text-sm font-semibold text-slate-900 dark:text-slate-100">
                       {isRTL ? 'الحد الأقصى لمحاولات الدخول الخاطئة' : 'Tentatives de connexion maximales'}
                     </Label>
                     <Select value={maxLoginAttempts} onValueChange={setMaxLoginAttempts}>
-                      <SelectTrigger id="max-login-attempts" className="h-10 text-sm border-slate-300 rounded-lg bg-white">
+                      <SelectTrigger id="max-login-attempts" className="h-10 text-sm border-slate-300 dark:border-slate-700 rounded-lg bg-white dark:bg-slate-950">
                         <SelectValue />
                       </SelectTrigger>
                       <SelectContent>
@@ -522,12 +522,12 @@ const SettingsPage: React.FC = () => {
                 </div>
 
                 <div className="space-y-3">
-                  <div className="flex items-center justify-between p-4 rounded-lg border border-slate-200 bg-slate-100">
+                  <div className="flex items-center justify-between p-4 rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/40">
                     <div>
-                      <Label htmlFor="require-strong-pwd" className="text-sm font-bold text-slate-900 cursor-pointer">
+                      <Label htmlFor="require-strong-pwd" className="text-sm font-bold text-slate-900 dark:text-slate-100 cursor-pointer">
                         {isRTL ? 'فرض كلمات مرور قوية ومعقدة' : 'Exiger des mots de passe robustes'}
                       </Label>
-                      <p className="text-xs text-slate-600 mt-0.5">
+                      <p className="text-xs text-slate-600 dark:text-slate-300 mt-0.5">
                         {isRTL
                           ? 'إلزام المستخدمين بكلمات مرور تحتوي على حروف وأرقام ورموز'
                           : 'Imposer majuscules, minuscules, chiffres et caractères spéciaux'}
@@ -540,12 +540,12 @@ const SettingsPage: React.FC = () => {
                     />
                   </div>
 
-                  <div className="flex items-center justify-between p-4 rounded-lg border border-slate-200 bg-slate-100">
+                  <div className="flex items-center justify-between p-4 rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/40">
                     <div>
-                      <Label htmlFor="audit-logging" className="text-sm font-bold text-slate-900 cursor-pointer">
-                        {isRTL ? 'سجل المراقبة والتدقيق الأمني' :"Journalisation d'audit"}
+                      <Label htmlFor="audit-logging" className="text-sm font-bold text-slate-900 dark:text-slate-100 cursor-pointer">
+                        {isRTL ? 'سجل المراقبة والتدقيق الأمني' : "Journalisation d'audit"}
                       </Label>
-                      <p className="text-xs text-slate-600 mt-0.5">
+                      <p className="text-xs text-slate-600 dark:text-slate-300 mt-0.5">
                         {isRTL
                           ? 'تسجيل كافة عمليات الدخول وتعديلات الوثائق في سجل التدقيق'
                           : 'Enregistrer les connexions et modifications de documents'}
@@ -558,15 +558,15 @@ const SettingsPage: React.FC = () => {
                     />
                   </div>
 
-                  <div className="flex items-center justify-between p-4 rounded-lg border border-slate-200 bg-slate-100">
+                  <div className="flex items-center justify-between p-4 rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/40">
                     <div>
-                      <Label htmlFor="2fa-toggle" className="text-sm font-bold text-slate-900 cursor-pointer">
+                      <Label htmlFor="2fa-toggle" className="text-sm font-bold text-slate-900 dark:text-slate-100 cursor-pointer">
                         {isRTL ? 'التحقق بخطوتين (2FA)' : 'Authentification à deux facteurs (2FA)'}
                       </Label>
-                      <p className="text-xs text-slate-600 mt-0.5">
+                      <p className="text-xs text-slate-600 dark:text-slate-300 mt-0.5">
                         {isRTL
                           ? 'طلب رمز تحقق إضافي عند الدخول من جهاز غير معروف'
-                          :"Exiger un code supplémentaire depuis un nouvel appareil"}
+                          : "Exiger un code supplémentaire depuis un nouvel appareil"}
                       </p>
                     </div>
                     <Switch
@@ -577,12 +577,12 @@ const SettingsPage: React.FC = () => {
                   </div>
                 </div>
 
-                <div className="pt-4 border-t border-slate-200 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
+                <div className="pt-4 border-t border-slate-200 dark:border-slate-800 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
                   <Button
                     type="button"
                     variant="outline"
                     onClick={() => setIsTerminateSessionsOpen(true)}
-                    className="h-10 px-4 text-sm font-semibold border-red-200 text-red-700 hover:bg-red-50 rounded-lg gap-2 whitespace-nowrap"
+                    className="h-10 px-4 text-sm font-semibold border-red-200 dark:border-red-900/60 text-red-700 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-950/40 rounded-lg gap-2 whitespace-nowrap"
                   >
                     <LogOut className="h-4 w-4" />
                     <span>{isRTL ? 'إنهاء جميع الجلسات الأخرى' : 'Fermer les autres sessions'}</span>
@@ -592,7 +592,7 @@ const SettingsPage: React.FC = () => {
                     type="button"
                     onClick={handleSavePreferencesAndSecurity}
                     disabled={isSavingPreferences}
-                    className="h-10 px-6 text-sm font-semibold bg-primary hover:bg-primary-dark text-white rounded-lg gap-2 whitespace-nowrap"
+                    className="h-10 px-6 text-sm font-semibold bg-[#2c5282] hover:bg-[#234269] text-white rounded-lg gap-2 whitespace-nowrap"
                   >
                     <Save className="h-4 w-4" />
                     <span>{isRTL ? 'حفظ التفضيلات والأمان' : 'Enregistrer'}</span>
@@ -612,11 +612,11 @@ const SettingsPage: React.FC = () => {
 
           {activeSection === 'notifications' && (
             <div className="space-y-6">
-              <div className="pb-5 border-b border-slate-200">
-                <h2 className="text-xl font-bold text-slate-900">
+              <div className="pb-5 border-b border-slate-200 dark:border-slate-800">
+                <h2 className="text-xl font-bold text-slate-900 dark:text-slate-100">
                   {isRTL ? 'قنوات وتفضيلات الإشعارات' : 'Canaux et préférences de notifications'}
                 </h2>
-                <p className="text-sm text-slate-600 mt-1">
+                <p className="text-sm text-slate-600 dark:text-slate-300 mt-1">
                   {isRTL
                     ? 'تخصيص التنبيهات الفورية وتنبيهات المواعيد وإشعارات البريد الإلكتروني.'
                     : 'Personnalisez les alertes en temps réel, rappels de délais et notifications.'}
@@ -624,12 +624,12 @@ const SettingsPage: React.FC = () => {
               </div>
 
               <div className="space-y-3">
-                <div className="flex items-center justify-between p-4 rounded-lg border border-slate-200 bg-slate-100">
+                <div className="flex items-center justify-between p-4 rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/40">
                   <div>
-                    <Label htmlFor="instant-alerts" className="text-sm font-bold text-slate-900 cursor-pointer">
-                      {isRTL ? 'إشعارات فورية على الشاشة' :"Notifications instantanées à l'écran"}
+                    <Label htmlFor="instant-alerts" className="text-sm font-bold text-slate-900 dark:text-slate-100 cursor-pointer">
+                      {isRTL ? 'إشعارات فورية على الشاشة' : "Notifications instantanées à l'écran"}
                     </Label>
-                    <p className="text-xs text-slate-600 mt-0.5">
+                    <p className="text-xs text-slate-600 dark:text-slate-300 mt-0.5">
                       {isRTL
                         ? 'إظهار تنبيهات منبثقة عند استلام معاملات أو توجيهات جديدة'
                         : 'Afficher une notification à la réception de nouveaux courriers'}
@@ -642,15 +642,15 @@ const SettingsPage: React.FC = () => {
                   />
                 </div>
 
-                <div className="flex items-center justify-between p-4 rounded-lg border border-slate-200 bg-slate-100">
+                <div className="flex items-center justify-between p-4 rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/40">
                   <div>
-                    <Label htmlFor="deadline-reminders" className="text-sm font-bold text-slate-900 cursor-pointer">
+                    <Label htmlFor="deadline-reminders" className="text-sm font-bold text-slate-900 dark:text-slate-100 cursor-pointer">
                       {isRTL ? 'تنبيهات مواعيد المعالجة والتأخيرات' : 'Rappels de délais et retards'}
                     </Label>
-                    <p className="text-xs text-slate-600 mt-0.5">
+                    <p className="text-xs text-slate-600 dark:text-slate-300 mt-0.5">
                       {isRTL
                         ? 'تنبيه عند اقتراب المهلة المحددة للرد على المعاملات الواردة'
-                        :"Alerter à l'approche des échéances de traitement"}
+                        : "Alerter à l'approche des échéances de traitement"}
                     </p>
                   </div>
                   <Switch
@@ -660,15 +660,15 @@ const SettingsPage: React.FC = () => {
                   />
                 </div>
 
-                <div className="flex items-center justify-between p-4 rounded-lg border border-slate-200 bg-slate-100">
+                <div className="flex items-center justify-between p-4 rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/40">
                   <div>
-                    <Label htmlFor="email-notifications" className="text-sm font-bold text-slate-900 cursor-pointer">
+                    <Label htmlFor="email-notifications" className="text-sm font-bold text-slate-900 dark:text-slate-100 cursor-pointer">
                       {isRTL ? 'إشعارات البريد الإلكتروني' : 'Notifications par e-mail'}
                     </Label>
-                    <p className="text-xs text-slate-600 mt-0.5">
+                    <p className="text-xs text-slate-600 dark:text-slate-300 mt-0.5">
                       {isRTL
                         ? 'إرسال إشعار بريدي عند إسناد وثيقة أو إحالتها إلى مصلحتك'
-                        :"Envoyer un e-mail lors de l'attribution d'un document"}
+                        : "Envoyer un e-mail lors de l'attribution d'un document"}
                     </p>
                   </div>
                   <Switch
@@ -678,15 +678,15 @@ const SettingsPage: React.FC = () => {
                   />
                 </div>
 
-                <div className="flex items-center justify-between p-4 rounded-lg border border-slate-200 bg-slate-100">
+                <div className="flex items-center justify-between p-4 rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/40">
                   <div>
-                    <Label htmlFor="sound-alerts" className="text-sm font-bold text-slate-900 cursor-pointer">
+                    <Label htmlFor="sound-alerts" className="text-sm font-bold text-slate-900 dark:text-slate-100 cursor-pointer">
                       {isRTL ? 'التنبيه الصوتي' : 'Alerte sonore'}
                     </Label>
-                    <p className="text-xs text-slate-600 mt-0.5">
+                    <p className="text-xs text-slate-600 dark:text-slate-300 mt-0.5">
                       {isRTL
                         ? 'تشغيل نغمة تنبيه هادئة عند ورود رسالة داخلية جديدة'
-                        :"Jouer un son discret à la réception d'un message"}
+                        : "Jouer un son discret à la réception d'un message"}
                     </p>
                   </div>
                   <Switch
@@ -696,12 +696,12 @@ const SettingsPage: React.FC = () => {
                   />
                 </div>
 
-                <div className="flex items-center justify-between p-4 rounded-lg border border-slate-200 bg-slate-100">
+                <div className="flex items-center justify-between p-4 rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/40">
                   <div>
-                    <Label htmlFor="daily-digest" className="text-sm font-bold text-slate-900 cursor-pointer">
+                    <Label htmlFor="daily-digest" className="text-sm font-bold text-slate-900 dark:text-slate-100 cursor-pointer">
                       {isRTL ? 'التقرير الصباحي اليومي' : 'Résumé quotidien du matin'}
                     </Label>
-                    <p className="text-xs text-slate-600 mt-0.5">
+                    <p className="text-xs text-slate-600 dark:text-slate-300 mt-0.5">
                       {isRTL
                         ? 'تلقي ملخص يومي في بداية الدوام بجميع المعاملات المعلقة'
                         : 'Recevoir un récapitulatif matinal des dossiers en attente'}
@@ -715,11 +715,11 @@ const SettingsPage: React.FC = () => {
                 </div>
               </div>
 
-              <div className="pt-4 border-t border-slate-200 flex justify-end">
+              <div className="pt-4 border-t border-slate-200 dark:border-slate-800 flex justify-end">
                 <Button
                   type="button"
                   onClick={handleSaveNotificationPreferences}
-                  className="h-10 px-6 text-sm font-semibold bg-primary hover:bg-primary-dark text-white rounded-lg gap-2 whitespace-nowrap"
+                  className="h-10 px-6 text-sm font-semibold bg-[#2c5282] hover:bg-[#234269] text-white rounded-lg gap-2 whitespace-nowrap"
                 >
                   <Save className="h-4 w-4" />
                   <span>{isRTL ? 'حفظ تفضيلات الإشعارات' : 'Enregistrer'}</span>
@@ -734,24 +734,24 @@ const SettingsPage: React.FC = () => {
       <AlertDialog open={isTerminateSessionsOpen} onOpenChange={setIsTerminateSessionsOpen}>
         <AlertDialogContent
           dir={dir}
-          className="w-[95vw] sm:max-w-[520px] bg-white border border-slate-200 rounded-xl p-6 space-y-4"
+          className="w-[95vw] sm:max-w-[520px] bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-6 space-y-4"
         >
           <AlertDialogHeader className="text-start">
-            <div className="w-10 h-10 rounded-lg bg-red-50 border border-red-200 text-red-600 flex items-center justify-center mb-2">
+            <div className="w-10 h-10 rounded-lg bg-red-50 dark:bg-red-950/60 border border-red-200 dark:border-red-800 text-red-600 dark:text-red-400 flex items-center justify-center mb-2">
               <LogOut className="h-5 w-5" />
             </div>
-            <AlertDialogTitle className="text-lg font-bold text-slate-900">
+            <AlertDialogTitle className="text-lg font-bold text-slate-900 dark:text-slate-100">
               {isRTL ? 'تأكيد إنهاء الجلسات النشطة الأخرى' : 'Fermer les autres sessions'}
             </AlertDialogTitle>
-            <AlertDialogDescription className="text-sm text-slate-600 leading-relaxed pt-1">
+            <AlertDialogDescription className="text-sm text-slate-600 dark:text-slate-300 leading-relaxed pt-1">
               {isRTL
                 ? 'سيتم تسجيل الخروج من كافة الأجهزة والمتصفحات الأخرى المسجل الدخول إليها بحسابك، مع الإبقاء على الجلسة الحالية فقط.'
                 : 'Toutes les autres sessions actives sur vos autres appareils seront fermées.'}
             </AlertDialogDescription>
           </AlertDialogHeader>
 
-          <AlertDialogFooter className="flex flex-col-reverse sm:flex-row gap-2 pt-3 border-t border-slate-200">
-            <AlertDialogCancel className="h-10 px-5 rounded-lg border-slate-300 text-sm">
+          <AlertDialogFooter className="flex flex-col-reverse sm:flex-row gap-2 pt-3 border-t border-slate-200 dark:border-slate-800">
+            <AlertDialogCancel className="h-10 px-5 rounded-lg border-slate-300 dark:border-slate-700 text-sm">
               {isRTL ? 'إلغاء' : 'Annuler'}
             </AlertDialogCancel>
             <AlertDialogAction

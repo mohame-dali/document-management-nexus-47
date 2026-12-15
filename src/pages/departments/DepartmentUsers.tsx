@@ -43,8 +43,8 @@ const DepartmentUsersPage: React.FC = () => {
   if (isLoading) {
     return (
       <div className="flex items-center justify-center min-h-[400px] w-full" dir="rtl">
-        <div className="flex flex-col items-center gap-4 p-8 bg-white border border-border rounded">
-          <div className="animate-spin rounded-full h-10 w-10 border-t-2 border-b-2 border-primary"></div>
+        <div className="flex flex-col items-center gap-4 p-8 bg-white border border-[#e2e8f0] rounded">
+          <div className="animate-spin rounded-full h-10 w-10 border-t-2 border-b-2 border-[#2c5282]"></div>
           <p className="text-base text-gray-600 font-medium">جاري تحميل قائمة المستخدمين التابعين للمصلحة...</p>
         </div>
       </div>
@@ -54,14 +54,14 @@ const DepartmentUsersPage: React.FC = () => {
   return (
     <div className="w-full max-w-[1200px] mx-auto p-4 sm:p-6 lg:p-8 space-y-6" dir="rtl">
       {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pb-4 border-b border-border">
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pb-4 border-b border-[#e2e8f0]">
         <div className="flex items-center gap-3">
-          <div className="w-11 h-11 rounded bg-primary/10 text-primary flex items-center justify-center shrink-0">
+          <div className="w-11 h-11 rounded bg-[#2c5282]/10 text-[#2c5282] flex items-center justify-center shrink-0">
             <Users className="h-6 w-6" />
           </div>
           <div>
-            <h1 className="text-2xl sm:text-3xl font-bold text-foreground">
-              مستخدمو المصلحة: <span className="text-primary">{department?.name || 'المصلحة المحددة'}</span>
+            <h1 className="text-2xl sm:text-3xl font-bold text-[#1a202c]">
+              مستخدمو المصلحة: <span className="text-[#2c5282]">{department?.name || 'المصلحة المحددة'}</span>
             </h1>
             <p className="text-base text-gray-600 mt-1">
               عرض كافة الحسابات والموظفين المرتبطين بهذه المصلحة وصلاحياتهم
@@ -71,7 +71,7 @@ const DepartmentUsersPage: React.FC = () => {
 
         <Link
           to="/dashboard/departments"
-          className="inline-flex items-center gap-2 h-11 px-5 bg-white border border-border hover:bg-gray-100 text-foreground text-base font-medium rounded transition-colors w-fit"
+          className="inline-flex items-center gap-2 h-11 px-5 bg-white border border-[#cbd5e1] hover:bg-gray-100 text-[#1a202c] text-base font-medium rounded transition-colors w-fit"
         >
           <ArrowRight className="h-4 w-4" />
           <span>العودة لقائمة المصالح</span>
@@ -79,43 +79,43 @@ const DepartmentUsersPage: React.FC = () => {
       </div>
 
       {/* Summary card */}
-      <div className="bg-white border border-border rounded p-4 sm:p-5 shadow-sm flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+      <div className="bg-white border border-[#e2e8f0] rounded p-4 sm:p-5 shadow-sm flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
         <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded bg-gold/20 text-foreground border border-gold/50 flex items-center justify-center shrink-0">
-            <Building className="h-5 w-5 text-primary" />
+          <div className="w-10 h-10 rounded bg-[#FFCB56]/20 text-[#1a202c] border border-[#FFCB56]/50 flex items-center justify-center shrink-0">
+            <Building className="h-5 w-5 text-[#2c5282]" />
           </div>
           <div>
-            <h2 className="text-lg font-bold text-foreground">{department?.name}</h2>
+            <h2 className="text-lg font-bold text-[#1a202c]">{department?.name}</h2>
             <p className="text-sm text-gray-600">{department?.description || 'لا يوجد وصف مسجل لهذه المصلحة'}</p>
           </div>
         </div>
         <div className="flex items-center gap-2">
-          <span className="text-sm text-slate-700 font-medium">إجمالي المنسوبين:</span>
-          <span className="px-3 py-1 bg-blue-50 text-primary font-bold text-sm rounded border border-blue-200">
+          <span className="text-sm text-slate-700 dark:text-slate-300 font-medium">إجمالي المنسوبين:</span>
+          <span className="px-3 py-1 bg-blue-50 text-[#2c5282] font-bold text-sm rounded border border-blue-200">
             {users.length} {users.length === 1 ? 'مستخدم' : 'مستخدمين'}
           </span>
         </div>
       </div>
 
       {/* Users Table */}
-      <div className="rounded-xl border border-slate-300 bg-white overflow-hidden shadow-xs">
+      <div className="bg-white border border-[#e2e8f0] rounded shadow-sm overflow-hidden">
         <div className="overflow-x-auto">
           <Table className="w-full">
-            <TableHeader className="bg-slate-50 border-b border-border">
+            <TableHeader className="bg-[#f8fafc] border-b border-[#e2e8f0]">
               <TableRow className="hover:bg-transparent">
-                <TableHead className="text-start py-4 px-4 text-sm font-bold text-slate-800 w-16">الصورة</TableHead>
-                <TableHead className="text-start py-4 px-4 text-sm font-bold text-slate-800 min-w-[160px]">اسم المستخدم</TableHead>
-                <TableHead className="text-start py-4 px-4 text-sm font-bold text-slate-800 min-w-[140px]">الدور الوظيفي</TableHead>
-                <TableHead className="text-start py-4 px-4 text-sm font-bold text-slate-800 min-w-[140px]">تاريخ الانضمام</TableHead>
-                <TableHead className="text-start py-4 px-4 text-sm font-bold text-slate-800 min-w-[120px]">حالة الحساب</TableHead>
+                <TableHead className="text-right py-4 px-4 text-sm font-bold text-slate-800 w-16">الصورة</TableHead>
+                <TableHead className="text-right py-4 px-4 text-sm font-bold text-slate-800 min-w-[160px]">اسم المستخدم</TableHead>
+                <TableHead className="text-right py-4 px-4 text-sm font-bold text-slate-800 min-w-[140px]">الدور الوظيفي</TableHead>
+                <TableHead className="text-right py-4 px-4 text-sm font-bold text-slate-800 min-w-[140px]">تاريخ الانضمام</TableHead>
+                <TableHead className="text-right py-4 px-4 text-sm font-bold text-slate-800 min-w-[120px]">حالة الحساب</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
               {users.length === 0 ? (
                 <TableRow>
-                  <TableCell colSpan={5} className="h-40 text-center text-base text-slate-700">
+                  <TableCell colSpan={5} className="h-40 text-center text-base text-slate-700 dark:text-slate-300">
                     <div className="flex flex-col items-center justify-center gap-2">
-                      <Users className="h-8 w-8 text-slate-700" />
+                      <Users className="h-8 w-8 text-slate-700 dark:text-slate-300" />
                       <span>لا يوجد أي مستخدم مرتبط بهذه المصلحة حالياً.</span>
                     </div>
                   </TableCell>
@@ -124,15 +124,15 @@ const DepartmentUsersPage: React.FC = () => {
                 users.map((user) => (
                   <TableRow 
                     key={user._id} 
-                    className="min-h-[64px] h-16 hover:bg-slate-100 transition-colors duration-150 border-b border-border"
+                    className="min-h-[64px] h-16 hover:bg-slate-50/80 transition-colors duration-150 border-b border-[#e2e8f0]"
                   >
                     {/* Photo */}
-                    <TableCell className="text-start py-3 px-4">
-                      <Avatar className="h-11 w-11 rounded-full border border-border overflow-hidden bg-gray-50">
+                    <TableCell className="text-right py-3 px-4">
+                      <Avatar className="h-11 w-11 rounded-full border border-[#cbd5e1] overflow-hidden bg-gray-50">
                         {user.photo ? (
                           <AvatarImage src={getPhotoUrl(user.photo)} alt={user.username} className="object-cover" />
                         ) : (
-                          <AvatarFallback className="text-sm font-bold bg-primary/10 text-primary">
+                          <AvatarFallback className="text-sm font-bold bg-[#2c5282]/10 text-[#2c5282]">
                             {user.username.substring(0, 2).toUpperCase()}
                           </AvatarFallback>
                         )}
@@ -140,22 +140,22 @@ const DepartmentUsersPage: React.FC = () => {
                     </TableCell>
 
                     {/* Username */}
-                    <TableCell className="text-start py-3 px-4 font-bold text-base text-foreground">
+                    <TableCell className="text-right py-3 px-4 font-bold text-base text-[#1a202c]">
                       {user.username}
                     </TableCell>
 
                     {/* Role */}
-                    <TableCell className="text-start py-3 px-4">
+                    <TableCell className="text-right py-3 px-4">
                       {user.role === 'Director' ? (
-                        <span className="inline-flex items-center px-3 py-1 rounded text-xs sm:text-sm font-bold bg-gold text-foreground border border-amber-400">
+                        <span className="inline-flex items-center px-3 py-1 rounded text-xs sm:text-sm font-bold bg-[#FFD758] text-[#1a202c] border border-[#e2be40]">
                           مدير الإدارة
                         </span>
                       ) : user.role === 'Admin' ? (
-                        <span className="inline-flex items-center px-3 py-1 rounded text-xs sm:text-sm font-bold bg-gold text-foreground border border-amber-400">
+                        <span className="inline-flex items-center px-3 py-1 rounded text-xs sm:text-sm font-bold bg-[#FFCB56] text-[#1a202c] border border-[#e2be40]">
                           مدير
                         </span>
                       ) : user.role === 'AdminDepartment' ? (
-                        <span className="inline-flex items-center px-3 py-1 rounded text-xs sm:text-sm font-medium bg-primary text-white">
+                        <span className="inline-flex items-center px-3 py-1 rounded text-xs sm:text-sm font-medium bg-[#2c5282] text-white">
                           آمر المصلحة
                         </span>
                       ) : user.role === 'AdminTuningDesk' ? (
@@ -170,14 +170,14 @@ const DepartmentUsersPage: React.FC = () => {
                     </TableCell>
 
                     {/* Join Date */}
-                    <TableCell className="text-start py-3 px-4 text-sm text-gray-600 font-medium tabular-nums">
+                    <TableCell className="text-right py-3 px-4 text-sm text-gray-600 font-medium tabular-nums">
                       {user.createdAt ? (
                         <bdi dir="rtl" className="tabular-nums">{formatLongDate(user.createdAt, 'ar')}</bdi>
                       ) : 'غير مسجل'}
                     </TableCell>
 
                     {/* Status */}
-                    <TableCell className="text-start py-3 px-4">
+                    <TableCell className="text-right py-3 px-4">
                       <span className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs sm:text-sm font-semibold ${
                         user.isActive 
                           ? 'bg-emerald-50 text-emerald-800 border border-emerald-200' 

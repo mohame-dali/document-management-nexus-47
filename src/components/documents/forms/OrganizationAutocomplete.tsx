@@ -169,7 +169,7 @@ export const OrganizationAutocomplete: React.FC<OrganizationAutocompleteProps> =
                 setOpen(true);
               }}
               aria-label={t('common.clear', { defaultValue: 'Clear' })}
-              className="p-1 text-slate-400 hover:text-slate-700 rounded transition-colors"
+              className="p-1 text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 rounded transition-colors"
             >
               <X className="h-3.5 w-3.5" />
             </button>
@@ -183,7 +183,7 @@ export const OrganizationAutocomplete: React.FC<OrganizationAutocompleteProps> =
               setOpen((prev) => !prev);
             }}
             aria-label={t('documents.forms.autocomplete.suggestionsLabel')}
-            className="p-1 text-slate-500 hover:text-slate-800 rounded transition-colors"
+            className="p-1 text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-200 rounded transition-colors"
           >
             <ChevronDown className={cn('h-4 w-4 transition-transform duration-150', open && 'rotate-180')} />
           </button>
@@ -194,11 +194,11 @@ export const OrganizationAutocomplete: React.FC<OrganizationAutocompleteProps> =
         <div
           dir={dir}
           role="listbox"
-          className="absolute start-0 end-0 top-full mt-1.5 z-50 bg-white border border-slate-200 rounded-lg shadow-md max-h-60 overflow-y-auto py-1"
+          className="absolute start-0 end-0 top-full mt-1.5 z-50 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg shadow-md max-h-60 overflow-y-auto py-1"
         >
           {filteredSuggestions.length > 0 ? (
             <>
-              <div className="px-3 py-1.5 text-[11px] font-medium text-slate-500 border-b border-slate-100 text-start">
+              <div className="px-3 py-1.5 text-[11px] font-medium text-slate-500 dark:text-slate-400 border-b border-slate-100 dark:border-slate-800 text-start">
                 {t('documents.forms.autocomplete.suggestionsLabel')}
               </div>
               {filteredSuggestions.map((item, idx) => {
@@ -217,22 +217,22 @@ export const OrganizationAutocomplete: React.FC<OrganizationAutocompleteProps> =
                     className={cn(
                       'w-full flex items-center justify-between gap-2 px-3 py-2 text-sm text-start transition-colors',
                       isHighlighted
-                        ? 'bg-slate-100 text-slate-900'
-                        : 'hover:bg-slate-50 text-slate-800',
-                      isSelected && 'bg-blue-50 text-primary font-medium'
+                        ? 'bg-slate-100 dark:bg-slate-800 text-slate-900 dark:text-slate-100'
+                        : 'hover:bg-slate-50 dark:hover:bg-slate-800/70 text-slate-800 dark:text-slate-200',
+                      isSelected && 'bg-blue-50/80 dark:bg-blue-950/50 text-[#2c5282] dark:text-blue-300 font-medium'
                     )}
                   >
                     <span className="flex items-center gap-2 min-w-0">
-                      <Building2 className="h-3.5 w-3.5 shrink-0 text-slate-400" />
+                      <Building2 className="h-3.5 w-3.5 shrink-0 text-slate-400 dark:text-slate-500" />
                       <span className="truncate">{item}</span>
                     </span>
-                    {isSelected && <Check className="h-4 w-4 shrink-0 text-primary" />}
+                    {isSelected && <Check className="h-4 w-4 shrink-0 text-[#2c5282] dark:text-blue-400" />}
                   </button>
                 );
               })}
             </>
           ) : (
-            <div className="px-3 py-2.5 text-xs text-slate-500 text-start">
+            <div className="px-3 py-2.5 text-xs text-slate-500 dark:text-slate-400 text-start">
               {t('documents.forms.autocomplete.noMatchesFreeText')}
             </div>
           )}
@@ -441,7 +441,7 @@ export const MultiOrganizationAutocomplete: React.FC<MultiOrganizationAutocomple
                   addValue(trimmedInput);
                 }}
                 title={t('documents.forms.autocomplete.addCustom', { value: trimmedInput })}
-                className="p-1 text-primary hover:bg-blue-50 rounded transition-colors"
+                className="p-1 text-[#2c5282] dark:text-blue-400 hover:bg-blue-50 dark:hover:bg-blue-950/60 rounded transition-colors"
               >
                 <Plus className="h-4 w-4" />
               </button>
@@ -455,7 +455,7 @@ export const MultiOrganizationAutocomplete: React.FC<MultiOrganizationAutocomple
                 setOpen((prev) => !prev);
               }}
               aria-label={t('documents.forms.autocomplete.suggestionsLabel')}
-              className="p-1 text-slate-500 hover:text-slate-800 rounded transition-colors"
+              className="p-1 text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-200 rounded transition-colors"
             >
               <ChevronDown className={cn('h-4 w-4 transition-transform duration-150', open && 'rotate-180')} />
             </button>
@@ -466,7 +466,7 @@ export const MultiOrganizationAutocomplete: React.FC<MultiOrganizationAutocomple
           <div
             dir={dir}
             role="listbox"
-            className="absolute start-0 end-0 top-full mt-1.5 z-50 bg-white border border-slate-200 rounded-lg shadow-md max-h-60 overflow-y-auto py-1"
+            className="absolute start-0 end-0 top-full mt-1.5 z-50 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg shadow-md max-h-60 overflow-y-auto py-1"
           >
             {canAddCustom && (
               <button
@@ -475,7 +475,7 @@ export const MultiOrganizationAutocomplete: React.FC<MultiOrganizationAutocomple
                   e.preventDefault();
                   addValue(trimmedInput);
                 }}
-                className="w-full flex items-center gap-2 px-3 py-2 text-sm text-start font-medium text-primary bg-blue-50 hover:bg-blue-100 border-b border-slate-100 transition-colors"
+                className="w-full flex items-center gap-2 px-3 py-2 text-sm text-start font-medium text-[#2c5282] dark:text-blue-300 bg-blue-50/70 dark:bg-blue-950/40 hover:bg-blue-100/70 dark:hover:bg-blue-900/50 border-b border-slate-100 dark:border-slate-800 transition-colors"
               >
                 <Plus className="h-4 w-4 shrink-0" />
                 <span className="truncate">
@@ -486,7 +486,7 @@ export const MultiOrganizationAutocomplete: React.FC<MultiOrganizationAutocomple
 
             {filteredSuggestions.length > 0 ? (
               <>
-                <div className="px-3 py-1.5 text-[11px] font-medium text-slate-500 border-b border-slate-100 text-start">
+                <div className="px-3 py-1.5 text-[11px] font-medium text-slate-500 dark:text-slate-400 border-b border-slate-100 dark:border-slate-800 text-start">
                   {t('documents.forms.autocomplete.suggestionsLabel')}
                 </div>
                 {filteredSuggestions.map((item, idx) => {
@@ -504,18 +504,18 @@ export const MultiOrganizationAutocomplete: React.FC<MultiOrganizationAutocomple
                       className={cn(
                         'w-full flex items-center gap-2 px-3 py-2 text-sm text-start transition-colors',
                         isHighlighted
-                          ? 'bg-slate-100 text-slate-900'
-                          : 'hover:bg-slate-50 text-slate-800'
+                          ? 'bg-slate-100 dark:bg-slate-800 text-slate-900 dark:text-slate-100'
+                          : 'hover:bg-slate-50 dark:hover:bg-slate-800/70 text-slate-800 dark:text-slate-200'
                       )}
                     >
-                      <Building2 className="h-3.5 w-3.5 shrink-0 text-slate-400" />
+                      <Building2 className="h-3.5 w-3.5 shrink-0 text-slate-400 dark:text-slate-500" />
                       <span className="truncate">{item}</span>
                     </button>
                   );
                 })}
               </>
             ) : !canAddCustom ? (
-              <div className="px-3 py-2.5 text-xs text-slate-500 text-start">
+              <div className="px-3 py-2.5 text-xs text-slate-500 dark:text-slate-400 text-start">
                 {t('documents.forms.autocomplete.noMatchesFreeText')}
               </div>
             ) : null}
@@ -528,7 +528,7 @@ export const MultiOrganizationAutocomplete: React.FC<MultiOrganizationAutocomple
           {values.map((item) => (
             <span
               key={item}
-              className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-medium bg-slate-100 text-slate-800 border border-slate-300"
+              className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-medium bg-slate-100 dark:bg-slate-800 text-slate-800 dark:text-slate-100 border border-slate-200/80 dark:border-slate-700"
             >
               <span>{item}</span>
               {!disabled && (

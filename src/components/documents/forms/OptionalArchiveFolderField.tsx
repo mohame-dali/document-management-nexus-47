@@ -79,8 +79,8 @@ const OptionalArchiveFolderField: React.FC<OptionalArchiveFolderFieldProps> = ({
 
   return (
     <div className="space-y-2" dir={dir}>
-      <label className="text-sm font-medium leading-none text-slate-900 flex items-center gap-1.5">
-        <FolderOpen className="h-4 w-4 text-primary" />
+      <label className="text-sm font-medium leading-none text-slate-900 dark:text-slate-100 flex items-center gap-1.5">
+        <FolderOpen className="h-4 w-4 text-[#2c5282] dark:text-blue-400" />
         <span>
           {isFr
             ? 'Classer dans un dossier d’archive (facultatif)'
@@ -96,16 +96,16 @@ const OptionalArchiveFolderField: React.FC<OptionalArchiveFolderFieldProps> = ({
               variant="outline"
               role="combobox"
               aria-expanded={open}
-              className="w-full justify-between h-11 px-3 text-sm font-normal bg-white border-slate-300 rounded-lg"
+              className="w-full justify-between h-11 px-3 text-sm font-normal bg-white dark:bg-slate-900 border-slate-300 dark:border-slate-700 rounded-lg"
             >
               <span className="flex items-center gap-2 min-w-0 truncate">
-                <FolderIcon className="h-4 w-4 shrink-0 text-primary" />
+                <FolderIcon className="h-4 w-4 shrink-0 text-[#2c5282] dark:text-blue-400" />
                 {selectedLabel ? (
-                  <span className="font-medium text-slate-900 truncate">
+                  <span className="font-medium text-slate-900 dark:text-slate-100 truncate">
                     {selectedLabel}
                   </span>
                 ) : (
-                  <span className="text-slate-500 truncate">
+                  <span className="text-slate-500 dark:text-slate-400 truncate">
                     {isFr
                       ? 'Sélectionner un dossier (optionnel)...'
                       : 'اختر مجلد الأرشيف لتصنيف الوثيقة مباشرة...'}
@@ -119,16 +119,16 @@ const OptionalArchiveFolderField: React.FC<OptionalArchiveFolderFieldProps> = ({
           <PopoverContent
             align="start"
             dir={dir}
-            className="w-[var(--radix-popover-trigger-width)] min-w-[280px] p-0 bg-white border border-slate-200 rounded-lg shadow-lg"
+            className="w-[var(--radix-popover-trigger-width)] min-w-[280px] p-0 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-lg shadow-lg"
           >
-            <div className="p-2 border-b border-slate-300">
+            <div className="p-2 border-b border-slate-200/80 dark:border-slate-800">
               <div className="relative">
                 <Search className="absolute start-2.5 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-slate-400 pointer-events-none" />
                 <Input
                   value={search}
                   onChange={(e) => setSearch(e.target.value)}
                   placeholder={isFr ? 'Rechercher un dossier...' : 'ابحث عن مجلد...'}
-                  className="h-8 ps-8 text-xs bg-slate-50 border-slate-200"
+                  className="h-8 ps-8 text-xs bg-slate-50 dark:bg-slate-950 border-slate-200 dark:border-slate-700"
                   autoFocus
                 />
               </div>
@@ -136,11 +136,11 @@ const OptionalArchiveFolderField: React.FC<OptionalArchiveFolderFieldProps> = ({
 
             <div className="max-h-60 overflow-y-auto custom-scrollbar p-1.5 space-y-0.5">
               {isLoading ? (
-                <div className="py-6 text-center text-xs text-slate-500">
+                <div className="py-6 text-center text-xs text-slate-500 dark:text-slate-400">
                   {isFr ? 'Chargement des dossiers...' : 'جاري تحميل المجلدات...'}
                 </div>
               ) : filteredFolders.length === 0 ? (
-                <div className="py-6 text-center text-xs text-slate-500">
+                <div className="py-6 text-center text-xs text-slate-500 dark:text-slate-400">
                   {isFr ? 'Aucun dossier trouvé' : 'لا توجد مجلدات مطابقة'}
                 </div>
               ) : (
@@ -165,23 +165,23 @@ const OptionalArchiveFolderField: React.FC<OptionalArchiveFolderFieldProps> = ({
                       className={cn(
                         'w-full flex items-center justify-between gap-2 px-2.5 py-2 rounded-md text-xs text-start transition-colors',
                         isSelected
-                          ? 'bg-blue-50 text-primary font-semibold'
-                          : 'text-slate-800 hover:bg-slate-100'
+                          ? 'bg-blue-50 dark:bg-blue-950/60 text-[#2c5282] dark:text-blue-200 font-semibold'
+                          : 'text-slate-800 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800'
                       )}
                     >
                       <span className="flex items-center gap-2 min-w-0 flex-1">
-                        <FolderOpen className="h-3.5 w-3.5 shrink-0 text-primary" />
+                        <FolderOpen className="h-3.5 w-3.5 shrink-0 text-[#2c5282] dark:text-blue-400" />
                         <span className="truncate">{path}</span>
                       </span>
 
                       <span className="flex items-center gap-1.5 shrink-0">
                         {deptName && (
-                          <span className="text-[11px] px-1.5 py-0.5 rounded bg-slate-100 text-slate-500 max-w-[100px] truncate">
+                          <span className="text-[11px] px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400 max-w-[100px] truncate">
                             {deptName}
                           </span>
                         )}
                         {isSelected && (
-                          <Check className="h-3.5 w-3.5 text-primary" />
+                          <Check className="h-3.5 w-3.5 text-[#2c5282] dark:text-blue-300" />
                         )}
                       </span>
                     </button>
@@ -199,7 +199,7 @@ const OptionalArchiveFolderField: React.FC<OptionalArchiveFolderFieldProps> = ({
             size="sm"
             onClick={() => onChange('')}
             title={isFr ? 'Effacer le dossier' : 'إلغاء اختيار المجلد'}
-            className="h-11 w-11 p-0 shrink-0 text-slate-500 hover:text-red-600"
+            className="h-11 w-11 p-0 shrink-0 text-slate-500 hover:text-red-600 dark:hover:text-red-400"
           >
             <X className="h-4 w-4" />
           </Button>

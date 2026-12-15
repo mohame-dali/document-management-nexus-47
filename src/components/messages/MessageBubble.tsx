@@ -155,8 +155,8 @@ export const MessageBubble: React.FC<MessageBubbleProps> = ({
       <div
         className={`group relative max-w-[82%] sm:max-w-[70%] px-3.5 py-2.5 transition-colors duration-150 ${
           isOwnMessage
-            ? 'bg-blue-600 text-white rounded-2xl rounded-es-sm shadow-2xs'
-            : 'bg-white text-slate-900 border border-slate-200 rounded-2xl rounded-ee-sm shadow-2xs'
+            ? 'bg-blue-600 dark:bg-blue-600 text-white rounded-2xl rounded-es-sm shadow-2xs'
+            : 'bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 border border-slate-200 dark:border-slate-800 rounded-2xl rounded-ee-sm shadow-2xs'
         }`}
       >
         {/* Per-user soft-delete button */}
@@ -171,7 +171,7 @@ export const MessageBubble: React.FC<MessageBubbleProps> = ({
           className="absolute -top-3.5 -end-3.5 opacity-0 group-hover:opacity-100 focus-visible:opacity-100 w-9 h-9 rounded-full flex items-center justify-center transition-opacity z-10"
           title={t('messages.delete')}
         >
-          <span className="w-6 h-6 rounded-full bg-rose-600 hover:bg-rose-700 text-white flex items-center justify-center shadow-sm ring-2 ring-white">
+          <span className="w-6 h-6 rounded-full bg-rose-600 hover:bg-rose-700 text-white flex items-center justify-center shadow-sm ring-2 ring-white dark:ring-slate-950">
             {isDeleting ? (
               <Loader2 className="w-3 h-3 animate-spin" />
             ) : (
@@ -182,8 +182,8 @@ export const MessageBubble: React.FC<MessageBubbleProps> = ({
 
         {/* Sender badge in group threads for incoming messages */}
         {!isOwnMessage && isGroupThread && (
-          <div className="flex items-center gap-1.5 flex-wrap mb-1.5 pb-1 border-b border-slate-100">
-            <span className="text-xs font-bold text-slate-900">
+          <div className="flex items-center gap-1.5 flex-wrap mb-1.5 pb-1 border-b border-slate-100 dark:border-slate-800">
+            <span className="text-xs font-bold text-slate-900 dark:text-slate-100">
               {senderName}
             </span>
             {senderDeptTheme.label && (
@@ -202,7 +202,7 @@ export const MessageBubble: React.FC<MessageBubbleProps> = ({
             className={`flex items-center gap-1.5 flex-wrap mb-1.5 pb-1 border-b text-xs ${
               isOwnMessage
                 ? 'border-blue-500/60 text-blue-50'
-                : 'border-slate-100 text-slate-700'
+                : 'border-slate-100 dark:border-slate-800 text-slate-700 dark:text-slate-300'
             }`}
           >
             {message.priority === 'urgent' && (
@@ -244,7 +244,7 @@ export const MessageBubble: React.FC<MessageBubbleProps> = ({
         {/* Footer: timestamp + read receipt */}
         <div
           className={`flex items-center justify-end gap-1.5 mt-1.5 select-none ${
-            isOwnMessage ? 'text-blue-100' : 'text-slate-500'
+            isOwnMessage ? 'text-blue-100' : 'text-slate-500 dark:text-slate-400'
           }`}
         >
           <span className="text-[11px] font-medium tabular-nums">
@@ -267,13 +267,13 @@ export const MessageBubble: React.FC<MessageBubbleProps> = ({
       <AlertDialog open={confirmOpen} onOpenChange={(open) => !isDeleting && setConfirmOpen(open)}>
         <AlertDialogContent
           dir={dir}
-          className="text-start bg-white border-slate-200"
+          className="text-start bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800"
         >
           <AlertDialogHeader className="text-start">
-            <AlertDialogTitle className="text-base font-bold text-slate-900">
+            <AlertDialogTitle className="text-base font-bold text-slate-900 dark:text-slate-100">
               {t('messages.delete')}
             </AlertDialogTitle>
-            <AlertDialogDescription className="text-sm text-slate-600">
+            <AlertDialogDescription className="text-sm text-slate-600 dark:text-slate-300">
               {t('messages.confirmDeleteSingle')}
             </AlertDialogDescription>
           </AlertDialogHeader>

@@ -137,14 +137,14 @@ export const DailyAttendancePrintModal: React.FC<DailyAttendancePrintModalProps>
     if (mode === 'present') {
       return {
         label: isAr ? 'حاضر' : 'Présent',
-        toneClass: 'text-emerald-900 bg-emerald-50',
+        toneClass: 'text-emerald-900 bg-emerald-50/70',
       };
     }
     if (mode === 'late') {
       const timeSuffix = row.heureArrivee?.trim() ? ` (${row.heureArrivee.trim()})` : '';
       return {
         label: `${isAr ? 'متأخر' : 'En retard'}${timeSuffix}`,
-        toneClass: 'text-amber-900 bg-amber-50',
+        toneClass: 'text-amber-900 bg-amber-50/80',
       };
     }
 
@@ -160,13 +160,13 @@ export const DailyAttendancePrintModal: React.FC<DailyAttendancePrintModalProps>
     if (mode === 'absent') {
       return {
         label: localizedMotif || (isAr ? 'غائب' : 'Absent'),
-        toneClass: 'text-red-900 bg-red-50',
+        toneClass: 'text-red-900 bg-red-50/70',
       };
     }
 
     return {
       label: localizedMotif || (isAr ? 'إجازة / مهمة' : 'Congé / Mission'),
-      toneClass: 'text-indigo-900 bg-indigo-50',
+      toneClass: 'text-indigo-900 bg-indigo-50/70',
     };
   };
 
@@ -188,10 +188,10 @@ export const DailyAttendancePrintModal: React.FC<DailyAttendancePrintModalProps>
   const renderSheetContent = () => (
     <>
       {/* Official Header */}
-      <div className="daily-attendance-print-header border-b-2 border-foreground pb-3.5">
+      <div className="daily-attendance-print-header border-b-2 border-[#0f172a] pb-3.5">
         <div className="grid grid-cols-3 items-start gap-4">
           <div className="text-start space-y-1 text-xs leading-relaxed">
-            <p className="font-bold text-sm text-foreground">{orgDisplayName}</p>
+            <p className="font-bold text-sm text-[#0f172a]">{orgDisplayName}</p>
             <p className="font-semibold text-slate-800">
               {isAr ? 'المصلحة :' : 'Département :'}{' '}
               <span className="underline decoration-dotted underline-offset-4">
@@ -209,7 +209,7 @@ export const DailyAttendancePrintModal: React.FC<DailyAttendancePrintModalProps>
                 className="h-10 mx-auto object-contain mb-1"
               />
             )}
-            <h2 className="text-base sm:text-lg font-extrabold text-foreground leading-snug">
+            <h2 className="text-base sm:text-lg font-extrabold text-[#0f172a] leading-snug">
               {isAr
                 ? 'ورقة الحضور اليومية للموظفين'
                 : 'Fiche de Présence Journalière du Personnel'}
@@ -217,7 +217,7 @@ export const DailyAttendancePrintModal: React.FC<DailyAttendancePrintModalProps>
           </div>
 
           <div className="text-end text-xs">
-            <div className="inline-block text-start border border-slate-700 rounded-sm px-3 py-1.5 bg-slate-100 space-y-0.5">
+            <div className="inline-block text-start border border-slate-700 rounded-sm px-3 py-1.5 bg-slate-50/70 space-y-0.5">
               <p>
                 <span className="font-semibold">{isAr ? 'التاريخ :' : 'Date :'}</span>{' '}
                 <bdi dir="ltr" className="font-mono font-bold tabular-nums">
@@ -239,7 +239,7 @@ export const DailyAttendancePrintModal: React.FC<DailyAttendancePrintModalProps>
       {/* Official Summary Strip */}
       <section
         aria-label={isAr ? 'ملخص الحضور اليومي' : 'Résumé journalier'}
-        className="daily-attendance-print-summary grid grid-cols-5 border border-slate-700 divide-x rtl:divide-x-reverse divide-slate-400 bg-slate-100 text-center"
+        className="daily-attendance-print-summary grid grid-cols-5 border border-slate-700 divide-x rtl:divide-x-reverse divide-slate-400 bg-slate-50/80 text-center"
       >
         <div className="py-1.5 px-2">
           <div className="text-[11px] font-semibold text-slate-700">
@@ -286,7 +286,7 @@ export const DailyAttendancePrintModal: React.FC<DailyAttendancePrintModalProps>
       {/* Official Attendance Table */}
       <table className="daily-attendance-print-table text-xs">
         <thead>
-          <tr className="bg-slate-100 text-foreground font-bold">
+          <tr className="bg-slate-100 text-[#0f172a] font-bold">
             <th className="w-[34px] py-2 px-1.5 text-center">#</th>
             <th className="py-2 px-2 text-start">
               {isAr ? 'الاسم واللقب' : 'Nom & Prénom'}
@@ -337,7 +337,7 @@ export const DailyAttendancePrintModal: React.FC<DailyAttendancePrintModalProps>
                   <td className="py-1.5 px-1.5 text-center font-mono tabular-nums font-semibold">
                     {idx + 1}
                   </td>
-                  <td className="py-1.5 px-2 text-start font-bold text-foreground">
+                  <td className="py-1.5 px-2 text-start font-bold text-[#0f172a]">
                     {p.nom} {p.prenom}
                   </td>
                   <td className="py-1.5 px-2 text-center font-mono tabular-nums text-[11px] text-slate-800">
@@ -379,7 +379,7 @@ export const DailyAttendancePrintModal: React.FC<DailyAttendancePrintModalProps>
           </span>
         </div>
 
-        <div className="daily-attendance-print-signatures grid grid-cols-2 gap-8 pt-1 pb-6 text-xs text-center font-bold text-foreground">
+        <div className="daily-attendance-print-signatures grid grid-cols-2 gap-8 pt-1 pb-6 text-xs text-center font-bold text-[#0f172a]">
           <div className="daily-attendance-print-signature-box border border-slate-300 rounded-sm p-3 min-h-[88px] flex flex-col justify-between">
             <p>{isAr ? 'رئيس مصلحة الموارد البشرية' : 'Chef de Service RH'}</p>
             <p className="text-[11px] font-medium text-slate-600">
@@ -403,17 +403,17 @@ export const DailyAttendancePrintModal: React.FC<DailyAttendancePrintModalProps>
         <DialogContent
           data-daily-print-dialog="true"
           dir={dir}
-          className="print:hidden w-[96vw] sm:max-w-[920px] p-0 gap-0 overflow-hidden bg-white border-slate-200"
+          className="print:hidden w-[96vw] sm:max-w-[920px] p-0 gap-0 overflow-hidden bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800"
         >
           {/* Modal Preview Toolbar (hidden when printing) */}
-          <div className="print:hidden no-print flex flex-wrap items-center justify-between gap-3 px-5 py-3.5 border-b border-slate-200 bg-white pe-14">
+          <div className="print:hidden no-print flex flex-wrap items-center justify-between gap-3 px-5 py-3.5 border-b border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 pe-14">
             <div className="min-w-0">
-              <DialogTitle className="text-base sm:text-lg font-bold text-slate-900">
+              <DialogTitle className="text-base sm:text-lg font-bold text-slate-900 dark:text-slate-100">
                 {isAr
                   ? 'معاينة ورقة الحضور اليومية للطباعة (A4)'
                   : 'Aperçu — Fiche de présence journalière (A4)'}
               </DialogTitle>
-              <DialogDescription className="text-xs text-slate-600 mt-0.5 flex flex-wrap items-center gap-2">
+              <DialogDescription className="text-xs text-slate-600 dark:text-slate-400 mt-0.5 flex flex-wrap items-center gap-2">
                 <bdi dir={dir} className="font-medium">
                   {fullFormattedDate}
                 </bdi>
@@ -432,7 +432,7 @@ export const DailyAttendancePrintModal: React.FC<DailyAttendancePrintModalProps>
                 variant="outline"
                 size="sm"
                 onClick={() => onOpenChange(false)}
-                className="h-9 px-3.5 border-slate-300 text-slate-700 rounded-lg text-xs font-medium gap-1.5 whitespace-nowrap"
+                className="h-9 px-3.5 border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-200 rounded-lg text-xs font-medium gap-1.5 whitespace-nowrap"
               >
                 <X className="h-3.5 w-3.5" />
                 <span>{isAr ? 'إغلاق' : 'Fermer'}</span>
@@ -441,7 +441,7 @@ export const DailyAttendancePrintModal: React.FC<DailyAttendancePrintModalProps>
                 type="button"
                 size="sm"
                 onClick={handlePrint}
-                className="h-9 px-4 bg-primary hover:bg-primary-dark text-white rounded-lg text-xs font-bold gap-1.5 whitespace-nowrap"
+                className="h-9 px-4 bg-[#2c5282] hover:bg-[#1e3a5f] text-white rounded-lg text-xs font-bold gap-1.5 whitespace-nowrap"
               >
                 <Printer className="h-3.5 w-3.5" />
                 <span>{isAr ? 'طباعة الآن' : 'Imprimer'}</span>
@@ -450,10 +450,10 @@ export const DailyAttendancePrintModal: React.FC<DailyAttendancePrintModalProps>
           </div>
 
           {/* Scrollable A4 Portrait Preview Canvas */}
-          <div className="daily-attendance-print-viewport bg-slate-100 p-4 sm:p-6 overflow-y-auto max-h-[78vh]">
+          <div className="daily-attendance-print-viewport bg-slate-100 dark:bg-slate-950 p-4 sm:p-6 overflow-y-auto max-h-[78vh]">
             <div
               dir={dir}
-              className="daily-attendance-print-preview bg-white text-foreground w-full max-w-[210mm] mx-auto min-h-[270mm] border border-slate-300 shadow-sm p-6 sm:p-8 space-y-5"
+              className="daily-attendance-print-preview bg-white text-[#0f172a] w-full max-w-[210mm] mx-auto min-h-[270mm] border border-slate-300 shadow-sm p-6 sm:p-8 space-y-5"
             >
               {renderSheetContent()}
             </div>
@@ -468,7 +468,7 @@ export const DailyAttendancePrintModal: React.FC<DailyAttendancePrintModalProps>
           <div
             id="daily-attendance-print-sheet"
             dir={dir}
-            className="hidden print:block daily-attendance-print-sheet bg-white text-foreground w-full space-y-3"
+            className="hidden print:block daily-attendance-print-sheet bg-white text-[#0f172a] w-full space-y-3"
           >
             {renderSheetContent()}
           </div>,

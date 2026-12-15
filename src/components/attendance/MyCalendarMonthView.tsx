@@ -154,16 +154,16 @@ export const MyCalendarMonthView: React.FC<MyCalendarMonthViewProps> = ({
       {/* Grille du Calendrier */}
       {isLoading ? (
         <div className="py-20 text-center space-y-2">
-          <div className="h-6 w-6 border-2 border-primary border-t-transparent rounded-full animate-spin mx-auto" />
-          <p className="text-xs text-slate-600">
+          <div className="h-6 w-6 border-2 border-[#2c5282] dark:border-sky-400 border-t-transparent rounded-full animate-spin mx-auto" />
+          <p className="text-xs text-slate-600 dark:text-slate-300">
             {isRTL ? 'جاري تحميل بيانات الشهر...' : 'Chargement du calendrier...'}
           </p>
         </div>
       ) : (
         <div className="overflow-x-auto">
-          <div className="min-w-[640px] border border-slate-300 rounded-lg overflow-hidden bg-slate-200">
+          <div className="min-w-[640px] border border-slate-200/80 dark:border-slate-800 rounded-lg overflow-hidden bg-slate-200/70 dark:bg-slate-800">
             {/* En-têtes de colonnes (jours de la semaine) */}
-            <div className="grid grid-cols-7 gap-px border-b border-slate-300 text-center">
+            <div className="grid grid-cols-7 gap-px border-b border-slate-200/80 dark:border-slate-800 text-center">
               {weekdayHeaders.map((dayName, idx) => {
                 const isWeekendCol = idx === 0 || idx === 6;
                 return (
@@ -171,8 +171,8 @@ export const MyCalendarMonthView: React.FC<MyCalendarMonthViewProps> = ({
                     key={dayName}
                     className={`py-2.5 text-xs font-semibold ${
                       isWeekendCol
-                        ? 'bg-slate-100 text-slate-500'
-                        : 'bg-slate-50 text-slate-700'
+                        ? 'bg-slate-100/90 dark:bg-slate-800/80 text-slate-500 dark:text-slate-400'
+                        : 'bg-slate-50 dark:bg-slate-900 text-slate-700 dark:text-slate-200'
                     }`}
                   >
                     {dayName}
@@ -190,11 +190,11 @@ export const MyCalendarMonthView: React.FC<MyCalendarMonthViewProps> = ({
                       key={cell.key}
                       className={`min-h-[88px] p-2.5 select-none ${
                         cell.isWeekend
-                          ? 'bg-slate-100'
-                          : 'bg-slate-100'
+                          ? 'bg-slate-100/70 dark:bg-slate-900/50'
+                          : 'bg-slate-50/50 dark:bg-slate-950/60'
                       }`}
                     >
-                      <span className="text-xs font-medium text-slate-300 tabular-nums">
+                      <span className="text-xs font-medium text-slate-300 dark:text-slate-600 tabular-nums">
                         {cell.dayNumber}
                       </span>
                     </div>
@@ -207,10 +207,10 @@ export const MyCalendarMonthView: React.FC<MyCalendarMonthViewProps> = ({
                 const isPastUnrecordedWorkday = !att && cell.date < todayStr && !cell.isWeekend;
 
                 const cellSurface = isSelected
-                  ? 'bg-sky-50/40 ring-2 ring-inset ring-primary z-10'
+                  ? 'bg-sky-50/40 dark:bg-sky-950/25 ring-2 ring-inset ring-[#2c5282] dark:ring-sky-400 z-10'
                   : cell.isWeekend
-                  ? 'bg-slate-100 hover:bg-slate-200'
-                  : 'bg-white hover:bg-slate-100';
+                  ? 'bg-slate-50/80 dark:bg-slate-800/35 hover:bg-slate-100/70 dark:hover:bg-slate-800/60'
+                  : 'bg-white dark:bg-slate-900 hover:bg-slate-50/80 dark:hover:bg-slate-800/40';
 
                 return (
                   <div
@@ -223,11 +223,11 @@ export const MyCalendarMonthView: React.FC<MyCalendarMonthViewProps> = ({
                       <span
                         className={
                           cell.isToday
-                            ? 'bg-slate-900 text-white rounded-full w-7 h-7 inline-flex items-center justify-center text-xs font-bold tabular-nums'
+                            ? 'bg-slate-900 dark:bg-white text-white dark:text-slate-900 rounded-full w-7 h-7 inline-flex items-center justify-center text-xs font-bold tabular-nums'
                             : `text-xs font-semibold tabular-nums px-1 ${
                                 cell.isWeekend
-                                  ? 'text-slate-500'
-                                  : 'text-slate-800'
+                                  ? 'text-slate-500 dark:text-slate-400'
+                                  : 'text-slate-800 dark:text-slate-200'
                               }`
                         }
                       >
@@ -236,7 +236,7 @@ export const MyCalendarMonthView: React.FC<MyCalendarMonthViewProps> = ({
 
                       {isPastUnrecordedWorkday && (
                         <span
-                          className="w-1.5 h-1.5 rounded-full bg-slate-300"
+                          className="w-1.5 h-1.5 rounded-full bg-slate-300 dark:bg-slate-600"
                           title={isRTL ? 'غير مسجل' : 'Non saisi'}
                         />
                       )}
@@ -247,12 +247,12 @@ export const MyCalendarMonthView: React.FC<MyCalendarMonthViewProps> = ({
                       <div className="mt-2 space-y-1">
                         {att.statut === 'present' ? (
                           <div
-                            className="px-2 py-1 rounded-md text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-300 flex items-center justify-between gap-1 truncate"
+                            className="px-2 py-1 rounded-md text-xs font-semibold bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 border border-emerald-200/80 dark:border-emerald-800/70 flex items-center justify-between gap-1 truncate"
                             title={visual.label}
                           >
                             <span className="truncate">{visual.label}</span>
                             {att.heureArrivee && (
-                              <span className="text-[11px] font-medium text-emerald-600 tabular-nums shrink-0">
+                              <span className="text-[11px] font-medium text-emerald-600 dark:text-emerald-400 tabular-nums shrink-0">
                                 {att.heureArrivee}
                               </span>
                             )}
@@ -281,26 +281,26 @@ export const MyCalendarMonthView: React.FC<MyCalendarMonthViewProps> = ({
       )}
 
       {/* Résumé mensuel */}
-      <div className="pt-3 border-t border-slate-300 flex flex-wrap items-center justify-between gap-3 text-xs">
+      <div className="pt-3 border-t border-slate-200/80 dark:border-slate-800 flex flex-wrap items-center justify-between gap-3 text-xs">
         <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5">
-          <span className="text-slate-500 font-medium">
+          <span className="text-slate-500 dark:text-slate-400 font-medium">
             {isRTL ? 'حصيلة الشهر:' : 'Bilan du mois :'}
           </span>
-          <span className="text-emerald-700 font-semibold tabular-nums">
+          <span className="text-emerald-700 dark:text-emerald-400 font-semibold tabular-nums">
             {isRTL ? `حضور: ${monthStats.presents} أيام` : `Présence : ${monthStats.presents} j`}
           </span>
-          <span className="text-slate-300" aria-hidden="true">
+          <span className="text-slate-300 dark:text-slate-700" aria-hidden="true">
             ·
           </span>
-          <span className="text-rose-700 font-semibold tabular-nums">
+          <span className="text-rose-700 dark:text-rose-400 font-semibold tabular-nums">
             {isRTL ? `غياب: ${monthStats.absents} أيام` : `Absence : ${monthStats.absents} j`}
           </span>
           {monthStats.deducted > 0 && (
             <>
-              <span className="text-slate-300" aria-hidden="true">
+              <span className="text-slate-300 dark:text-slate-700" aria-hidden="true">
                 ·
               </span>
-              <span className="text-amber-700 font-semibold tabular-nums">
+              <span className="text-amber-700 dark:text-amber-400 font-semibold tabular-nums">
                 {isRTL
                   ? `أيام مخصومة من الرصيد: ${monthStats.deducted}`
                   : `Déduits du solde : ${monthStats.deducted}`}
@@ -309,7 +309,7 @@ export const MyCalendarMonthView: React.FC<MyCalendarMonthViewProps> = ({
           )}
         </div>
 
-        <span className="text-slate-500">
+        <span className="text-slate-500 dark:text-slate-400">
           {isRTL
             ? 'اضغط على أي يوم لعرض التفاصيل أدناه'
             : 'Cliquez sur un jour pour afficher les détails'}
@@ -318,16 +318,16 @@ export const MyCalendarMonthView: React.FC<MyCalendarMonthViewProps> = ({
 
       {/* Détails du jour sélectionné au clic */}
       {selectedDate && (
-        <div className="pt-4 border-t border-slate-300 space-y-3">
+        <div className="pt-4 border-t border-slate-200/80 dark:border-slate-800 space-y-3">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
             <div className="flex flex-wrap items-center gap-2">
-              <CalendarIcon className="h-4 w-4 text-primary" />
-              <h4 className="text-sm font-bold text-slate-900 tabular-nums">
+              <CalendarIcon className="h-4 w-4 text-[#2c5282] dark:text-sky-400" />
+              <h4 className="text-sm font-bold text-slate-900 dark:text-slate-100 tabular-nums">
                 <bdi dir={isRTL ? 'rtl' : 'ltr'} className="tabular-nums">
                   {formatDateWithWeekday(selectedDate, isRTL ? 'ar' : 'fr')}
                 </bdi>
               </h4>
-              <span className="text-xs text-slate-500 tabular-nums">
+              <span className="text-xs text-slate-500 dark:text-slate-400 tabular-nums">
                 {selectedDate}
               </span>
             </div>
@@ -336,7 +336,7 @@ export const MyCalendarMonthView: React.FC<MyCalendarMonthViewProps> = ({
               <div
                 className={`text-xs font-semibold px-3 py-1 rounded-full border self-start sm:self-auto ${
                   selectedDayVisual.statut === 'present'
-                    ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
+                    ? 'bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-300 border-emerald-200 dark:border-emerald-800'
                     : ''
                 }`}
                 style={
@@ -352,7 +352,7 @@ export const MyCalendarMonthView: React.FC<MyCalendarMonthViewProps> = ({
                 {selectedDayVisual.label}
               </div>
             ) : (
-              <span className="text-xs text-slate-500">
+              <span className="text-xs text-slate-500 dark:text-slate-400">
                 {isRTL ? 'لا يوجد سجل لهذا اليوم' : 'Aucun enregistrement'}
               </span>
             )}
@@ -362,8 +362,8 @@ export const MyCalendarMonthView: React.FC<MyCalendarMonthViewProps> = ({
             <div className="space-y-3 text-xs">
               <div className="flex flex-wrap items-center gap-3">
                 {selectedDayAttendance.statut === 'present' && selectedDayAttendance.heureArrivee && (
-                  <div className="flex items-center gap-1.5 text-slate-700 tabular-nums">
-                    <Clock className="h-3.5 w-3.5 text-emerald-600" />
+                  <div className="flex items-center gap-1.5 text-slate-700 dark:text-slate-200 tabular-nums">
+                    <Clock className="h-3.5 w-3.5 text-emerald-600 dark:text-emerald-400" />
                     <span>
                       {isRTL
                         ? `وقت الوصول: ${selectedDayAttendance.heureArrivee}`
@@ -375,15 +375,15 @@ export const MyCalendarMonthView: React.FC<MyCalendarMonthViewProps> = ({
                 {selectedDayAttendance.statut === 'absent' && (
                   <div className="flex items-center gap-1.5">
                     {selectedDayVisual.impacteSolde ? (
-                      <span className="text-amber-800 bg-amber-50 px-2.5 py-1 rounded-full border border-amber-300 font-semibold flex items-center gap-1">
-                        <AlertCircle className="h-3.5 w-3.5 text-amber-600" />
+                      <span className="text-amber-800 dark:text-amber-300 bg-amber-50 dark:bg-amber-950/60 px-2.5 py-1 rounded-full border border-amber-300 dark:border-amber-800 font-semibold flex items-center gap-1">
+                        <AlertCircle className="h-3.5 w-3.5 text-amber-600 dark:text-amber-400" />
                         <span>
                           {isRTL ? 'يخصم من رصيد الإجازات السنوية' : 'Déduit du solde annuel'}
                         </span>
                       </span>
                     ) : (
-                      <span className="text-blue-800 bg-blue-50 px-2.5 py-1 rounded-full border border-blue-200 font-semibold flex items-center gap-1">
-                        <CheckCircle2 className="h-3.5 w-3.5 text-blue-600" />
+                      <span className="text-blue-800 dark:text-blue-300 bg-blue-50 dark:bg-blue-950/60 px-2.5 py-1 rounded-full border border-blue-200 dark:border-blue-800 font-semibold flex items-center gap-1">
+                        <CheckCircle2 className="h-3.5 w-3.5 text-blue-600 dark:text-blue-400" />
                         <span>
                           {isRTL ? 'لا يخصم من الرصيد السنوي' : 'Non déduit du solde annuel'}
                         </span>
@@ -397,59 +397,59 @@ export const MyCalendarMonthView: React.FC<MyCalendarMonthViewProps> = ({
               {selectedDayAttendance.detailsMotif && (
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
                   {selectedDayAttendance.detailsMotif.nomService && (
-                    <div className="bg-slate-100 p-2.5 rounded-lg border border-slate-300">
-                      <span className="text-slate-500 block mb-0.5 flex items-center gap-1">
-                        <Building2 className="h-3.5 w-3.5 text-primary" />
+                    <div className="bg-slate-50/80 dark:bg-slate-800/50 p-2.5 rounded-lg border border-slate-200/80 dark:border-slate-700">
+                      <span className="text-slate-500 dark:text-slate-400 block mb-0.5 flex items-center gap-1">
+                        <Building2 className="h-3.5 w-3.5 text-[#2c5282] dark:text-sky-400" />
                         <span>{isRTL ? 'المصلحة:' : 'Service :'}</span>
                       </span>
-                      <span className="font-semibold text-slate-800">
+                      <span className="font-semibold text-slate-800 dark:text-slate-200">
                         {selectedDayAttendance.detailsMotif.nomService}
                       </span>
                     </div>
                   )}
 
                   {selectedDayAttendance.detailsMotif.lieuMission && (
-                    <div className="bg-slate-100 p-2.5 rounded-lg border border-slate-300">
-                      <span className="text-slate-500 block mb-0.5 flex items-center gap-1">
-                        <Briefcase className="h-3.5 w-3.5 text-primary" />
+                    <div className="bg-slate-50/80 dark:bg-slate-800/50 p-2.5 rounded-lg border border-slate-200/80 dark:border-slate-700">
+                      <span className="text-slate-500 dark:text-slate-400 block mb-0.5 flex items-center gap-1">
+                        <Briefcase className="h-3.5 w-3.5 text-[#2c5282] dark:text-sky-400" />
                         <span>{isRTL ? 'مكان المهمة:' : 'Lieu de mission :'}</span>
                       </span>
-                      <span className="font-semibold text-slate-800">
+                      <span className="font-semibold text-slate-800 dark:text-slate-200">
                         {selectedDayAttendance.detailsMotif.lieuMission}
                       </span>
                     </div>
                   )}
 
                   {selectedDayAttendance.detailsMotif.objetMission && (
-                    <div className="bg-slate-100 p-2.5 rounded-lg border border-slate-300">
-                      <span className="text-slate-500 block mb-0.5 flex items-center gap-1">
-                        <FileText className="h-3.5 w-3.5 text-primary" />
+                    <div className="bg-slate-50/80 dark:bg-slate-800/50 p-2.5 rounded-lg border border-slate-200/80 dark:border-slate-700">
+                      <span className="text-slate-500 dark:text-slate-400 block mb-0.5 flex items-center gap-1">
+                        <FileText className="h-3.5 w-3.5 text-[#2c5282] dark:text-sky-400" />
                         <span>{isRTL ? 'موضوع المهمة:' : 'Objet de la mission :'}</span>
                       </span>
-                      <span className="font-semibold text-slate-800">
+                      <span className="font-semibold text-slate-800 dark:text-slate-200">
                         {selectedDayAttendance.detailsMotif.objetMission}
                       </span>
                     </div>
                   )}
 
                   {selectedDayAttendance.detailsMotif.intituleFormation && (
-                    <div className="bg-slate-100 p-2.5 rounded-lg border border-slate-300">
-                      <span className="text-slate-500 block mb-0.5 flex items-center gap-1">
-                        <GraduationCap className="h-3.5 w-3.5 text-primary" />
+                    <div className="bg-slate-50/80 dark:bg-slate-800/50 p-2.5 rounded-lg border border-slate-200/80 dark:border-slate-700">
+                      <span className="text-slate-500 dark:text-slate-400 block mb-0.5 flex items-center gap-1">
+                        <GraduationCap className="h-3.5 w-3.5 text-[#2c5282] dark:text-sky-400" />
                         <span>{isRTL ? 'التكوين:' : 'Formation :'}</span>
                       </span>
-                      <span className="font-semibold text-slate-800">
+                      <span className="font-semibold text-slate-800 dark:text-slate-200">
                         {selectedDayAttendance.detailsMotif.intituleFormation}
                       </span>
                     </div>
                   )}
 
                   {selectedDayAttendance.detailsMotif.commentaire && (
-                    <div className="bg-slate-100 p-2.5 rounded-lg border border-slate-300 sm:col-span-2">
-                      <span className="text-slate-500 block mb-0.5">
+                    <div className="bg-slate-50/80 dark:bg-slate-800/50 p-2.5 rounded-lg border border-slate-200/80 dark:border-slate-700 sm:col-span-2">
+                      <span className="text-slate-500 dark:text-slate-400 block mb-0.5">
                         {isRTL ? 'ملاحظة:' : 'Commentaire :'}
                       </span>
-                      <span className="text-slate-800">
+                      <span className="text-slate-800 dark:text-slate-200">
                         {selectedDayAttendance.detailsMotif.commentaire}
                       </span>
                     </div>

@@ -59,7 +59,7 @@ export class ErrorBoundary extends Component<Props, State> {
 
             {this.state.error && (
               <details className="text-left bg-slate-100 p-3 rounded-lg text-xs text-slate-700 mb-6 max-h-40 overflow-auto border border-slate-200">
-                <summary className="cursor-pointer font-medium text-slate-600 text-start mb-1">
+                <summary className="cursor-pointer font-medium text-slate-600 text-right mb-1">
                   تفاصيل الخطأ التقني
                 </summary>
                 <div className="font-mono whitespace-pre-wrap mt-2 text-red-600" dir="ltr">

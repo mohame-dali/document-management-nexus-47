@@ -207,11 +207,11 @@ const AuditTrailViewer: React.FC = () => {
     return (
       <Card dir={dir}>
         <CardContent className="p-8 text-center">
-          <Shield className="h-12 w-12 mx-auto mb-4 text-slate-500" />
-          <h3 className="text-lg font-semibold text-slate-800 mb-2">
+          <Shield className="h-12 w-12 mx-auto mb-4 text-slate-500 dark:text-slate-400" />
+          <h3 className="text-lg font-semibold text-slate-800 dark:text-slate-200 mb-2">
             {isAr ? 'غير مصرح' : 'Accès non autorisé'}
           </h3>
-          <p className="text-slate-600">
+          <p className="text-slate-600 dark:text-slate-400">
             {isAr
               ? 'ليس لديك صلاحية لعرض سجل التدقيق'
               : 'Vous n’avez pas l’autorisation de consulter le journal d’audit'}
@@ -226,24 +226,24 @@ const AuditTrailViewer: React.FC = () => {
   return (
     <div className="space-y-5" dir={dir}>
       {/* Executive Header Toolbar */}
-      <Card className="bg-white border border-border shadow-sm print:hidden">
+      <Card className="bg-white dark:bg-slate-900 border border-[#e2e8f0] dark:border-slate-800 shadow-sm print:hidden">
         <CardHeader className="py-4 px-5">
           <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
             <div className="flex items-center gap-3.5">
-              <div className="p-2.5 bg-primary rounded-lg shadow-sm shrink-0">
+              <div className="p-2.5 bg-[#2c5282] rounded-lg shadow-sm shrink-0">
                 <Shield className="h-6 w-6 text-white" />
               </div>
               <div>
-                <CardTitle className="text-xl sm:text-2xl font-bold text-foreground">
+                <CardTitle className="text-xl sm:text-2xl font-bold text-[#1a202c] dark:text-slate-100">
                   {isAr ? 'سجل التدقيق والمراجعة' : 'Journal d’audit et traçabilité'}
                 </CardTitle>
-                <p className="text-sm text-slate-600 mt-0.5">
+                <p className="text-sm text-slate-600 dark:text-slate-400 mt-0.5">
                   {isAr
                     ? 'مراقبة شاملة لجميع العمليات والأنشطة في النظام مع تحليل فوري وتصدير رسمي'
                     : 'Suivi détaillé des opérations système, événements de sécurité et actions utilisateurs'}
                 </p>
                 {pagination && (
-                  <p className="text-xs text-slate-500 mt-1 tabular-nums">
+                  <p className="text-xs text-slate-500 dark:text-slate-400 mt-1 tabular-nums">
                     {isAr
                       ? `عرض ${auditLogs.length} من أصل ${pagination.total} سجل (الصفحة ${pagination.current} من ${pagination.pages || 1})`
                       : `Affichage de ${auditLogs.length} sur ${pagination.total} entrée(s) (Page ${pagination.current} / ${pagination.pages || 1})`}
@@ -258,9 +258,9 @@ const AuditTrailViewer: React.FC = () => {
                 onClick={handleQuickCsvExport}
                 disabled={isCsvExporting || totalCount === 0}
                 variant="outline"
-                className="flex items-center gap-2 h-9 border-slate-300"
+                className="flex items-center gap-2 h-9 border-slate-300 dark:border-slate-700"
               >
-                <Download className="h-4 w-4 text-emerald-600" />
+                <Download className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />
                 <span>{isAr ? 'تصدير CSV' : 'Exporter CSV'}</span>
               </Button>
 
@@ -269,9 +269,9 @@ const AuditTrailViewer: React.FC = () => {
                 onClick={handlePrint}
                 disabled={auditLogs.length === 0}
                 variant="outline"
-                className="flex items-center gap-2 h-9 border-slate-300"
+                className="flex items-center gap-2 h-9 border-slate-300 dark:border-slate-700"
               >
-                <Printer className="h-4 w-4 text-primary" />
+                <Printer className="h-4 w-4 text-[#2c5282] dark:text-blue-400" />
                 <span>{isAr ? 'طباعة السجل' : 'Imprimer'}</span>
               </Button>
 
@@ -280,7 +280,7 @@ const AuditTrailViewer: React.FC = () => {
                 onClick={handleRefresh}
                 disabled={isFetching}
                 variant="outline"
-                className="flex items-center gap-2 h-9 border-slate-300"
+                className="flex items-center gap-2 h-9 border-slate-300 dark:border-slate-700"
               >
                 <RefreshCw className={`h-4 w-4 ${isFetching ? 'animate-spin' : ''}`} />
                 <span>{isAr ? 'تحديث' : 'Actualiser'}</span>
@@ -346,13 +346,13 @@ const AuditTrailViewer: React.FC = () => {
 
         {/* Audit Table */}
         <div className="xl:col-span-3 print:w-full">
-          <Card className="border border-slate-300 shadow-sm print:border-0 print:shadow-none">
-            <CardHeader className="py-3.5 px-5 border-b border-slate-100 print:hidden">
+          <Card className="border border-slate-200/80 dark:border-slate-800 shadow-sm print:border-0 print:shadow-none">
+            <CardHeader className="py-3.5 px-5 border-b border-slate-100 dark:border-slate-800 print:hidden">
               <div className="flex items-center justify-between gap-2">
-                <CardTitle className="text-base font-bold text-slate-900">
+                <CardTitle className="text-base font-bold text-slate-900 dark:text-slate-100">
                   {isAr ? 'سجل العمليات المفصل' : 'Journal détaillé des opérations'}
                 </CardTitle>
-                <span className="text-xs text-slate-500 tabular-nums">
+                <span className="text-xs text-slate-500 dark:text-slate-400 tabular-nums">
                   {isAr ? `${totalCount} سجل` : `${totalCount} entrée(s)`}
                 </span>
               </div>
@@ -364,10 +364,10 @@ const AuditTrailViewer: React.FC = () => {
 
           {/* Pagination */}
           {pagination && pagination.pages > 1 && (
-            <Card className="mt-4 print:hidden border border-slate-300">
+            <Card className="mt-4 print:hidden border border-slate-200/80 dark:border-slate-800">
               <CardContent className="p-3.5">
                 <div className="flex flex-wrap items-center justify-between gap-3">
-                  <div className="text-xs sm:text-sm text-slate-600 tabular-nums">
+                  <div className="text-xs sm:text-sm text-slate-600 dark:text-slate-400 tabular-nums">
                     {isAr
                       ? `الصفحة ${pagination.current} من ${pagination.pages} (${pagination.total} سجل إجمالي)`
                       : `Page ${pagination.current} sur ${pagination.pages} (${pagination.total} entrée(s) au total)`}

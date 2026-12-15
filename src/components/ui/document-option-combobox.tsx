@@ -90,22 +90,22 @@ export const DocumentOptionCombobox: React.FC<DocumentOptionComboboxProps> = ({
           disabled={disabled}
           dir="rtl"
           className={cn(
-            'w-full h-11 justify-between border-slate-300 bg-white text-slate-900 font-medium rounded text-start px-3 hover:bg-slate-50 focus:border-primary focus:ring-1 focus:ring-primary',
-            !value && 'font-normal text-slate-400',
+            'w-full h-11 justify-between border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 font-medium rounded text-start px-3 hover:bg-slate-50 dark:hover:bg-slate-800 focus:border-[#2c5282] focus:ring-1 focus:ring-[#2c5282]',
+            !value && 'font-normal text-slate-400 dark:text-slate-500',
             className
           )}
         >
           <span className="truncate flex-1 text-start">
             {value ? displayLabel : placeholder}
           </span>
-          <ChevronsUpDown className="h-4 w-4 shrink-0 text-slate-600 ms-2" />
+          <ChevronsUpDown className="h-4 w-4 shrink-0 text-slate-600 dark:text-slate-300 ms-2" />
         </Button>
       </PopoverTrigger>
 
       <PopoverContent
         dir="rtl"
         align="start"
-        className="w-[--radix-popover-trigger-width] p-0 bg-white border border-slate-300 rounded shadow-sm overflow-hidden z-50"
+        className="w-[--radix-popover-trigger-width] p-0 bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded shadow-sm overflow-hidden z-50"
       >
         <Command
           dir="rtl"
@@ -118,17 +118,17 @@ export const DocumentOptionCombobox: React.FC<DocumentOptionComboboxProps> = ({
         >
           <CommandInput
             placeholder={placeholder}
-            className="h-10 border-none border-b border-slate-200 text-sm text-start text-slate-900 placeholder:text-slate-600"
+            className="h-10 border-none border-b border-slate-200 dark:border-slate-800 text-sm text-start text-slate-900 dark:text-slate-100 placeholder:text-slate-400"
           />
           <CommandList className="max-h-60 overflow-y-auto p-1">
             {isLoading ? (
-              <div className="py-6 text-center text-xs text-slate-700 flex items-center justify-center gap-2">
-                <Loader2 className="w-4 h-4 animate-spin text-primary" />
+              <div className="py-6 text-center text-xs text-slate-700 dark:text-slate-300 flex items-center justify-center gap-2">
+                <Loader2 className="w-4 h-4 animate-spin text-[#2c5282]" />
                 <span>جاري التحميل...</span>
               </div>
             ) : (
               <>
-                <CommandEmpty className="py-4 text-center text-xs text-slate-700">
+                <CommandEmpty className="py-4 text-center text-xs text-slate-700 dark:text-slate-300">
                   {emptyMessage}
                 </CommandEmpty>
                 <CommandGroup>
@@ -139,7 +139,7 @@ export const DocumentOptionCombobox: React.FC<DocumentOptionComboboxProps> = ({
                         onValueChange('');
                         setOpen(false);
                       }}
-                      className="flex items-center gap-2 cursor-pointer px-3 py-1.5 text-xs text-red-600 hover:bg-red-50 rounded border-b border-border mb-1"
+                      className="flex items-center gap-2 cursor-pointer px-3 py-1.5 text-xs text-red-600 hover:bg-red-50 rounded border-b border-[#e2e8f0] mb-1"
                     >
                       <span className="flex-1 text-start">✕ إلغاء الاختيار (عرض الكل)</span>
                     </CommandItem>
@@ -152,13 +152,13 @@ export const DocumentOptionCombobox: React.FC<DocumentOptionComboboxProps> = ({
                         value={option.value}
                         onSelect={() => handleSelect(option.value)}
                         className={cn(
-                          'flex items-center gap-2 cursor-pointer px-3 py-2 text-sm rounded hover:bg-slate-50 transition-colors',
-                          isSelected && 'bg-primary-light text-primary font-semibold'
+                          'flex items-center gap-2 cursor-pointer px-3 py-2 text-sm rounded hover:bg-[#f7fafc] transition-colors',
+                          isSelected && 'bg-[#ebf4ff] text-[#2c5282] font-semibold'
                         )}
                       >
                         <Check
                           className={cn(
-                            'h-4 w-4 shrink-0 text-primary',
+                            'h-4 w-4 shrink-0 text-[#2c5282]',
                             isSelected ? 'opacity-100' : 'opacity-0'
                           )}
                         />

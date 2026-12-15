@@ -74,10 +74,10 @@ const ContactsList: React.FC<ContactsListProps> = ({ onSelectUser, onComposeMess
 
   const getRoleColor = (role: string) => {
     switch (role) {
-      case 'Admin': return 'bg-red-50 text-red-700 border-red-200';
-      case 'AdminDepartment': return 'bg-blue-50 text-primary border-blue-200';
-      case 'AdminTuningDesk': return 'bg-emerald-50 text-emerald-800 border-emerald-200';
-      default: return 'bg-slate-100 text-slate-700 border-slate-200';
+      case 'Admin': return 'bg-red-50 dark:bg-red-950/40 text-red-700 dark:text-red-300 border-red-200 dark:border-red-800/60';
+      case 'AdminDepartment': return 'bg-blue-50 dark:bg-sky-950/40 text-[#2c5282] dark:text-sky-300 border-blue-200 dark:border-sky-800/60';
+      case 'AdminTuningDesk': return 'bg-emerald-50 dark:bg-emerald-950/40 text-emerald-800 dark:text-emerald-300 border-emerald-200 dark:border-emerald-800/60';
+      default: return 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-700';
     }
   };
 
@@ -93,18 +93,18 @@ const ContactsList: React.FC<ContactsListProps> = ({ onSelectUser, onComposeMess
   }, {} as Record<string, number>) || {};
 
   return (
-    <Card className="border border-slate-300 shadow-xs bg-white rounded-xl overflow-hidden" dir={dir}>
-      <CardHeader className="p-4 border-b border-slate-300 bg-white">
+    <Card className="border border-slate-200/80 dark:border-slate-800 shadow-xs bg-white dark:bg-slate-900 rounded-xl overflow-hidden" dir={dir}>
+      <CardHeader className="p-4 border-b border-slate-200/80 dark:border-slate-800 bg-white dark:bg-slate-900">
         <div className="flex items-center justify-between gap-3 flex-wrap">
           <div className="flex items-center gap-2.5 min-w-0">
-            <div className="p-2 bg-slate-100 text-primary rounded-lg shrink-0">
+            <div className="p-2 bg-slate-100 dark:bg-slate-800 text-[#2c5282] dark:text-sky-400 rounded-lg shrink-0">
               <Users className="h-4 w-4" />
             </div>
             <div className="min-w-0">
-              <CardTitle className="text-sm font-bold text-slate-900 tabular-nums">
+              <CardTitle className="text-sm font-bold text-slate-900 dark:text-slate-100 tabular-nums">
                 {t('messages.allContacts')} ({filteredUsers.length})
               </CardTitle>
-              <p className="text-[13px] text-slate-700 truncate">
+              <p className="text-[13px] text-slate-700 dark:text-slate-300 truncate">
                 {isRTL
                   ? 'دليل المستخدمين ومسؤولي المصالح المتاحين للمراسلة'
                   : 'Annuaire des utilisateurs et chefs de service disponibles'}
@@ -116,7 +116,7 @@ const ContactsList: React.FC<ContactsListProps> = ({ onSelectUser, onComposeMess
             <Button
               size="sm"
               onClick={handleComposeToSelected}
-              className="h-9 px-3 rounded-lg bg-gold hover:bg-gold text-foreground border border-gold font-semibold text-xs transition-colors duration-200 flex items-center gap-1.5 tabular-nums"
+              className="h-9 px-3 rounded-lg bg-[#FFCB56] hover:bg-[#FFD758] text-[#1a202c] border border-[#FFD758] font-semibold text-xs transition-colors duration-200 flex items-center gap-1.5 tabular-nums"
             >
               <Mail className="h-3.5 w-3.5" />
               <span>{isRTL ? `مراسلة (${selectedUsers.length})` : `Écrire (${selectedUsers.length})`}</span>
@@ -128,12 +128,12 @@ const ContactsList: React.FC<ContactsListProps> = ({ onSelectUser, onComposeMess
       <CardContent className="p-4 space-y-3">
         {/* Search Bar */}
         <div className="relative">
-          <Search className="absolute start-3.5 top-2.5 h-4 w-4 text-slate-700 pointer-events-none" />
+          <Search className="absolute start-3.5 top-2.5 h-4 w-4 text-slate-700 dark:text-slate-300 pointer-events-none" />
           <Input
             placeholder={t('messages.searchContact')}
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
-            className="ps-10 pe-3 text-xs text-start bg-slate-50 border-slate-300 text-slate-900 placeholder:text-slate-600 focus:border-primary rounded-lg h-9"
+            className="ps-10 pe-3 text-xs text-start bg-slate-50 dark:bg-slate-950 border-slate-300 dark:border-slate-800 text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:border-[#2c5282] dark:focus:border-sky-500 rounded-lg h-9"
           />
         </div>
 
@@ -145,8 +145,8 @@ const ContactsList: React.FC<ContactsListProps> = ({ onSelectUser, onComposeMess
             onClick={() => setRoleFilter('all')}
             className={`h-9 px-3 text-xs rounded-lg transition-colors duration-200 tabular-nums ${
               roleFilter === 'all'
-                ? 'bg-primary hover:bg-primary-dark text-white border-transparent'
-                : 'border-slate-200 bg-white text-slate-600 hover:bg-slate-50'
+                ? 'bg-[#2c5282] hover:bg-[#234269] dark:bg-sky-700 dark:hover:bg-sky-600 text-white border-transparent'
+                : 'border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800'
             }`}
           >
             {isRTL ? 'الكل' : 'Tous'} ({Object.values(roleCounts).reduce((a, b) => a + b, 0)})
@@ -160,8 +160,8 @@ const ContactsList: React.FC<ContactsListProps> = ({ onSelectUser, onComposeMess
               onClick={() => setRoleFilter(role)}
               className={`h-9 px-3 text-xs rounded-lg transition-colors duration-200 flex items-center gap-1.5 tabular-nums ${
                 roleFilter === role
-                  ? 'bg-primary hover:bg-primary-dark text-white border-transparent'
-                  : 'border-slate-200 bg-white text-slate-600 hover:bg-slate-50'
+                  ? 'bg-[#2c5282] hover:bg-[#234269] dark:bg-sky-700 dark:hover:bg-sky-600 text-white border-transparent'
+                  : 'border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800'
               }`}
             >
               {getRoleIcon(role)}
@@ -173,22 +173,22 @@ const ContactsList: React.FC<ContactsListProps> = ({ onSelectUser, onComposeMess
 
         {/* Selected pill row */}
         {selectedUsers.length > 0 && (
-          <div className="p-2.5 bg-slate-50 rounded-lg border border-slate-300 text-xs">
-            <span className="text-slate-700 font-medium block mb-1.5 tabular-nums">
+          <div className="p-2.5 bg-slate-50 dark:bg-slate-950 rounded-lg border border-slate-200/80 dark:border-slate-800 text-xs">
+            <span className="text-slate-700 dark:text-slate-300 font-medium block mb-1.5 tabular-nums">
               {isRTL ? `المستخدمون المحددون (${selectedUsers.length}):` : `Utilisateurs sélectionnés (${selectedUsers.length}) :`}
             </span>
             <div className="flex flex-wrap gap-1.5">
               {selectedUsers.map(user => (
                 <span
                   key={user._id}
-                  className="inline-flex items-center gap-1.5 bg-white px-2 py-0.5 rounded-md border border-slate-200 text-slate-700"
+                  className="inline-flex items-center gap-1.5 bg-white dark:bg-slate-900 px-2 py-0.5 rounded-md border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200"
                 >
                   <span className="font-medium">{user.username}</span>
                   <button
                     type="button"
                     onClick={() => toggleUserSelection(user)}
                     aria-label={t('messages.deselectUserAria', { username: user.username })}
-                    className="w-6 h-6 inline-flex items-center justify-center text-slate-700 hover:text-red-600 rounded"
+                    className="w-6 h-6 inline-flex items-center justify-center text-slate-700 dark:text-slate-300 hover:text-red-600 dark:hover:text-red-400 rounded"
                   >
                     ×
                   </button>
@@ -199,21 +199,21 @@ const ContactsList: React.FC<ContactsListProps> = ({ onSelectUser, onComposeMess
         )}
 
         {/* Contact list items */}
-        <div className="divide-y divide-slate-100 max-h-[28rem] overflow-y-auto border border-slate-300 rounded-lg">
+        <div className="divide-y divide-slate-100 dark:divide-slate-800 max-h-[28rem] overflow-y-auto border border-slate-200/80 dark:border-slate-800 rounded-lg">
           {isLoading ? (
             <div className="p-4 space-y-3">
               {[1, 2, 3].map(i => (
                 <div key={i} className="animate-pulse flex items-center gap-3">
-                  <div className="w-8 h-8 bg-slate-200 rounded-full" />
+                  <div className="w-8 h-8 bg-slate-200 dark:bg-slate-800 rounded-full" />
                   <div className="flex-1 space-y-1">
-                    <div className="h-3 bg-slate-200 rounded w-1/3" />
-                    <div className="h-2.5 bg-slate-100 rounded w-1/4" />
+                    <div className="h-3 bg-slate-200 dark:bg-slate-800 rounded w-1/3" />
+                    <div className="h-2.5 bg-slate-100 dark:bg-slate-800/60 rounded w-1/4" />
                   </div>
                 </div>
               ))}
             </div>
           ) : filteredUsers.length === 0 ? (
-            <div className="text-center text-slate-700 py-8 text-xs">
+            <div className="text-center text-slate-700 dark:text-slate-300 py-8 text-xs">
               <p>{t('messages.noContactsFound')}</p>
             </div>
           ) : (
@@ -226,8 +226,8 @@ const ContactsList: React.FC<ContactsListProps> = ({ onSelectUser, onComposeMess
                   onClick={() => toggleUserSelection(user)}
                   className={`p-2.5 flex items-center justify-between cursor-pointer transition-colors duration-150 ${
                     isSelected
-                      ? 'bg-primary-light/70'
-                      : 'bg-white hover:bg-slate-50'
+                      ? 'bg-[#ebf4ff]/70 dark:bg-sky-950/40'
+                      : 'bg-white dark:bg-slate-900 hover:bg-slate-50 dark:hover:bg-slate-800/70'
                   }`}
                 >
                   <div className="flex items-center gap-2.5 min-w-0">
@@ -235,7 +235,7 @@ const ContactsList: React.FC<ContactsListProps> = ({ onSelectUser, onComposeMess
                       type="checkbox"
                       checked={isSelected}
                       onChange={() => {}}
-                      className="rounded border-slate-300 text-primary focus:ring-0"
+                      className="rounded border-slate-300 dark:border-slate-600 text-[#2c5282] dark:text-sky-500 focus:ring-0"
                     />
 
                     <PersonnelAvatar
@@ -244,12 +244,12 @@ const ContactsList: React.FC<ContactsListProps> = ({ onSelectUser, onComposeMess
                       prenom={user.prenom}
                       username={user.username}
                       size="sm"
-                      className="h-8 w-8 ring-1 ring-slate-200"
+                      className="h-8 w-8 ring-1 ring-slate-200 dark:ring-slate-700"
                     />
 
                     <div className="min-w-0">
                       <div className="flex items-center gap-1.5 flex-wrap">
-                        <span className="text-xs font-semibold text-slate-800 truncate">
+                        <span className="text-xs font-semibold text-slate-800 dark:text-slate-100 truncate">
                           {user.username}
                         </span>
                         <Badge variant="outline" className={`text-[13px] px-1.5 py-0 rounded-md ${getRoleColor(user.role)}`}>
@@ -257,7 +257,7 @@ const ContactsList: React.FC<ContactsListProps> = ({ onSelectUser, onComposeMess
                         </Badge>
                       </div>
                       {user.activeDepartment && typeof user.activeDepartment === 'object' && (
-                        <span className="text-[13px] text-slate-700 block truncate">
+                        <span className="text-[13px] text-slate-700 dark:text-slate-300 block truncate">
                           {isRTL ? 'مصلحة:' : 'Service :'} {user.activeDepartment.name}
                         </span>
                       )}
@@ -271,7 +271,7 @@ const ContactsList: React.FC<ContactsListProps> = ({ onSelectUser, onComposeMess
                       e.stopPropagation();
                       onSelectUser(user);
                     }}
-                    className="h-9 px-3 text-xs text-primary hover:bg-blue-50 rounded-lg flex items-center gap-1.5 shrink-0"
+                    className="h-9 px-3 text-xs text-[#2c5282] dark:text-sky-400 hover:bg-blue-50 dark:hover:bg-sky-950/50 rounded-lg flex items-center gap-1.5 shrink-0"
                     title={isRTL ? 'مراسلة فورية' : 'Message direct'}
                   >
                     <Mail className="h-3.5 w-3.5" />

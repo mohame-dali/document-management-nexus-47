@@ -126,7 +126,7 @@ export const EmployeeAnnualCalendarPage: React.FC = () => {
       toast.error(
         getErrorMessage(
           err,
-          isRTL ? 'تعذر حفظ التخطيط' :"Erreur lors de l'enregistrement",
+          isRTL ? 'تعذر حفظ التخطيط' : "Erreur lors de l'enregistrement",
           lang
         )
       );
@@ -290,9 +290,9 @@ export const EmployeeAnnualCalendarPage: React.FC = () => {
 
   if (isLoading) {
     return (
-      <div className="bg-white border border-slate-300 rounded-xl p-12 flex flex-col items-center justify-center gap-3 shadow-xs" dir={dir}>
-        <RefreshCw className="w-7 h-7 animate-spin text-primary" />
-        <p className="text-sm text-slate-600">
+      <div className="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-xl p-12 flex flex-col items-center justify-center gap-3 shadow-xs" dir={dir}>
+        <RefreshCw className="w-7 h-7 animate-spin text-[#2c5282] dark:text-sky-400" />
+        <p className="text-sm text-slate-600 dark:text-slate-300">
           {isRTL ? 'جاري تحميل التقويم السنوي للموظف...' : 'Chargement du calendrier annuel...'}
         </p>
       </div>
@@ -301,7 +301,7 @@ export const EmployeeAnnualCalendarPage: React.FC = () => {
 
   if (isError || !calendarData) {
     return (
-      <div className="bg-white border border-slate-300 rounded-xl p-8 shadow-xs" dir={dir}>
+      <div className="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-xl p-8 shadow-xs" dir={dir}>
         <EmptyState
           icon={<AlertCircle className="h-6 w-6 text-red-600" />}
           title={isRTL ? 'تعذر عرض التقويم السنوي' : 'Impossible de charger le calendrier annuel'}
@@ -317,7 +317,7 @@ export const EmployeeAnnualCalendarPage: React.FC = () => {
               <Button variant="outline" onClick={() => navigate('/dashboard/hr/personnel')}>
                 {isRTL ? 'العودة للقائمة' : 'Retour à la liste'}
               </Button>
-              <Button onClick={() => refetch()} className="bg-primary hover:bg-primary-dark text-white">
+              <Button onClick={() => refetch()} className="bg-[#2c5282] hover:bg-[#1e3a5f] text-white">
                 {isRTL ? 'إعادة المحاولة' : 'Réessayer'}
               </Button>
             </div>
@@ -341,42 +341,42 @@ export const EmployeeAnnualCalendarPage: React.FC = () => {
     {
       key: 'present',
       label: isRTL ? 'حاضر' : 'Présent',
-      swatch: 'bg-emerald-100 border-emerald-300',
+      swatch: 'bg-emerald-100 border-emerald-300 dark:bg-emerald-950/75 dark:border-emerald-800',
     },
     {
       key: 'late',
       label: isRTL ? 'متأخر' : 'En retard',
-      swatch: 'bg-amber-100 border-amber-300',
+      swatch: 'bg-amber-100 border-amber-300 dark:bg-amber-950/75 dark:border-amber-800',
     },
     {
       key: 'leave_monthly',
       label: isRTL ? 'إجازة شهرية' : 'Congé mensuel',
-      swatch: 'bg-violet-100 border-violet-300',
+      swatch: 'bg-violet-100 border-violet-300 dark:bg-violet-950/75 dark:border-violet-800',
     },
     {
       key: 'leave_annual',
       label: isRTL ? 'إجازة سنوية / أخرى' : 'Congé annuel / autre',
-      swatch: 'bg-indigo-100 border-indigo-300',
+      swatch: 'bg-indigo-100 border-indigo-300 dark:bg-indigo-950/75 dark:border-indigo-800',
     },
     {
       key: 'mission',
       label: isRTL ? 'مهمة / تكوين' : 'Mission / Formation',
-      swatch: 'bg-cyan-100 border-cyan-300',
+      swatch: 'bg-cyan-100 border-cyan-300 dark:bg-cyan-950/75 dark:border-cyan-800',
     },
     {
       key: 'absent',
       label: isRTL ? 'غياب' : 'Absence',
-      swatch: 'bg-rose-100 border-rose-300',
+      swatch: 'bg-rose-100 border-rose-300 dark:bg-rose-950/75 dark:border-rose-800',
     },
     {
       key: 'holiday',
       label: isRTL ? 'عطلة رسمية' : 'Jour férié',
-      swatch: 'bg-teal-50 border-teal-200',
+      swatch: 'bg-teal-50 border-teal-200 dark:bg-teal-950/40 dark:border-teal-800',
     },
     {
       key: 'weekend',
       label: isRTL ? 'عطلة أسبوعية' : 'Week-end',
-      swatch: 'bg-slate-100 border-slate-200',
+      swatch: 'bg-slate-100 border-slate-200 dark:bg-slate-800 dark:border-slate-700',
     },
   ];
 
@@ -410,7 +410,7 @@ export const EmployeeAnnualCalendarPage: React.FC = () => {
       </div>
 
       {/* 1. Top Employee Header & Actions */}
-      <div className="bg-white border border-slate-300 rounded-xl px-4 sm:px-5 py-4 shadow-xs flex flex-col xl:flex-row xl:items-center justify-between gap-4 print:hidden">
+      <div className="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-xl px-4 sm:px-5 py-4 shadow-xs flex flex-col xl:flex-row xl:items-center justify-between gap-4 print:hidden">
         <div className="flex items-start sm:items-center gap-3.5 min-w-0">
           <Button
             type="button"
@@ -418,7 +418,7 @@ export const EmployeeAnnualCalendarPage: React.FC = () => {
             size="sm"
             onClick={() => navigate('/dashboard/hr/personnel')}
             title={isRTL ? 'العودة إلى قائمة الموظفين' : 'Retour à la liste'}
-            className="h-9 w-9 p-0 rounded-lg border-slate-300 shrink-0"
+            className="h-9 w-9 p-0 rounded-lg border-slate-300 dark:border-slate-700 shrink-0"
           >
             <BackIcon className="h-4 w-4" />
           </Button>
@@ -432,37 +432,37 @@ export const EmployeeAnnualCalendarPage: React.FC = () => {
 
           <div className="min-w-0 space-y-1">
             <div className="flex flex-wrap items-center gap-2.5">
-              <h1 className="text-lg sm:text-xl font-bold text-slate-900 truncate">
+              <h1 className="text-lg sm:text-xl font-bold text-slate-900 dark:text-slate-100 truncate">
                 {fullName}
               </h1>
               <Link
                 to={`/dashboard/hr/personnel/${personnel._id}`}
-                className="text-xs font-semibold text-primary hover:underline whitespace-nowrap shrink-0"
+                className="text-xs font-semibold text-[#2c5282] dark:text-sky-400 hover:underline whitespace-nowrap shrink-0"
               >
                 {isRTL ? 'عرض البطاقة المهنية' : 'Fiche employé'}
               </Link>
             </div>
 
-            <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-slate-600">
+            <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-slate-600 dark:text-slate-300">
               {personnel.matricule && (
                 <span className="tabular-nums">
                   {isRTL ? 'المعرف:' : 'Matricule :'}{' '}
-                  <strong className="font-mono text-slate-900">{personnel.matricule}</strong>
+                  <strong className="font-mono text-slate-900 dark:text-slate-100">{personnel.matricule}</strong>
                 </span>
               )}
               {personnel.cin && (
                 <span className="tabular-nums">
                   {isRTL ? 'ب.ت.و:' : 'CIN :'}{' '}
-                  <strong className="font-mono text-slate-900">{personnel.cin}</strong>
+                  <strong className="font-mono text-slate-900 dark:text-slate-100">{personnel.cin}</strong>
                 </span>
               )}
               <span className="inline-flex items-center gap-1">
-                <Building2 className="h-3.5 w-3.5 text-slate-500 shrink-0" />
+                <Building2 className="h-3.5 w-3.5 text-slate-500 dark:text-slate-400 shrink-0" />
                 <span>{departmentLabel}</span>
               </span>
               {posteLabel !== '—' && (
                 <span className="inline-flex items-center gap-1">
-                  <Briefcase className="h-3.5 w-3.5 text-slate-500 shrink-0" />
+                  <Briefcase className="h-3.5 w-3.5 text-slate-500 dark:text-slate-400 shrink-0" />
                   <span>{posteLabel}</span>
                 </span>
               )}
@@ -472,18 +472,18 @@ export const EmployeeAnnualCalendarPage: React.FC = () => {
 
         {/* Year Switcher + Primary Actions */}
         <div className="flex flex-wrap items-center gap-2 shrink-0">
-          <div className="inline-flex items-center rounded-lg border border-slate-200 bg-slate-50 p-0.5">
+          <div className="inline-flex items-center rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 p-0.5">
             <Button
               type="button"
               variant="ghost"
               size="sm"
               onClick={() => handleYearChange(selectedYear - 1)}
               aria-label={isRTL ? 'السنة السابقة' : 'Année précédente'}
-              className="h-8 w-8 p-0 rounded-md text-slate-700"
+              className="h-8 w-8 p-0 rounded-md text-slate-700 dark:text-slate-200"
             >
               <PrevIcon className="h-4 w-4" />
             </Button>
-            <span className="px-3 text-sm font-bold text-slate-900 tabular-nums">
+            <span className="px-3 text-sm font-bold text-slate-900 dark:text-slate-100 tabular-nums">
               {selectedYear}
             </span>
             <Button
@@ -492,7 +492,7 @@ export const EmployeeAnnualCalendarPage: React.FC = () => {
               size="sm"
               onClick={() => handleYearChange(selectedYear + 1)}
               aria-label={isRTL ? 'السنة الموالية' : 'Année suivante'}
-              className="h-8 w-8 p-0 rounded-md text-slate-700"
+              className="h-8 w-8 p-0 rounded-md text-slate-700 dark:text-slate-200"
             >
               <NextIcon className="h-4 w-4" />
             </Button>
@@ -507,7 +507,7 @@ export const EmployeeAnnualCalendarPage: React.FC = () => {
             className={`h-9 px-3.5 text-xs font-bold rounded-lg gap-1.5 whitespace-nowrap shrink-0 transition-colors ${
               checkboxMode
                 ? 'bg-blue-600 hover:bg-blue-700 text-white border-blue-600'
-                : 'border-slate-300 text-slate-700 hover:bg-slate-50'
+                : 'border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800'
             }`}
           >
             <CheckSquare className="h-4 w-4" />
@@ -520,7 +520,7 @@ export const EmployeeAnnualCalendarPage: React.FC = () => {
               variant="outline"
               size="sm"
               onClick={handleClearSelection}
-              className="h-9 px-3 text-xs font-semibold border-blue-300 text-blue-700 hover:bg-blue-50 rounded-lg gap-1.5 whitespace-nowrap shrink-0"
+              className="h-9 px-3 text-xs font-semibold border-blue-300 dark:border-blue-700 text-blue-700 dark:text-blue-300 hover:bg-blue-50 dark:hover:bg-blue-950/50 rounded-lg gap-1.5 whitespace-nowrap shrink-0"
             >
               <Eraser className="h-3.5 w-3.5" />
               <span>{isRTL ? 'مسح التحديد' : 'Tout désélectionner'}</span>
@@ -531,7 +531,7 @@ export const EmployeeAnnualCalendarPage: React.FC = () => {
             type="button"
             size="sm"
             onClick={handleOpenManualPlan}
-            className="h-9 px-3.5 text-xs font-bold bg-primary hover:bg-primary-dark text-white rounded-lg gap-1.5 whitespace-nowrap shrink-0"
+            className="h-9 px-3.5 text-xs font-bold bg-[#2c5282] hover:bg-[#1e3a5f] text-white rounded-lg gap-1.5 whitespace-nowrap shrink-0"
           >
             <CalendarPlus className="h-4 w-4" />
             <span>{isRTL ? 'تخطيط إجازة / مهمة' : 'Planifier un congé'}</span>
@@ -542,7 +542,7 @@ export const EmployeeAnnualCalendarPage: React.FC = () => {
             variant="outline"
             size="sm"
             onClick={() => window.print()}
-            className="h-9 px-3.5 text-xs font-semibold border-slate-300 text-slate-700 hover:bg-slate-50 rounded-lg gap-1.5 whitespace-nowrap shrink-0"
+            className="h-9 px-3.5 text-xs font-semibold border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 rounded-lg gap-1.5 whitespace-nowrap shrink-0"
           >
             <Printer className="h-4 w-4" />
             <span>{isRTL ? 'طباعة البطاقة السنوية' : 'Imprimer le planning annuel'}</span>
@@ -553,41 +553,41 @@ export const EmployeeAnnualCalendarPage: React.FC = () => {
       {/* 2. 4 Clean KPI Summary Cards */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 print:gap-2">
         {/* Card 1: Annual Allowance */}
-        <div className="bg-white border border-slate-300 rounded-xl px-4 py-3 shadow-xs print:shadow-none print:rounded-md">
+        <div className="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-xl px-4 py-3 shadow-xs print:shadow-none print:rounded-md">
           <div className="flex items-center justify-between gap-2">
-            <span className="text-xs font-semibold text-slate-600">
+            <span className="text-xs font-semibold text-slate-600 dark:text-slate-400">
               {isRTL ? 'الرصيد السنوي' : 'Solde annuel'}
             </span>
-            <CalendarDays className="h-4 w-4 text-primary shrink-0 print:hidden" />
+            <CalendarDays className="h-4 w-4 text-[#2c5282] dark:text-sky-400 shrink-0 print:hidden" />
           </div>
           <div className="mt-1.5 flex items-baseline gap-1.5 tabular-nums">
-            <span className="text-2xl font-extrabold font-mono text-slate-900">
+            <span className="text-2xl font-extrabold font-mono text-slate-900 dark:text-slate-100">
               {summary.totalDays}
             </span>
-            <span className="text-xs text-slate-500">
+            <span className="text-xs text-slate-500 dark:text-slate-400">
               {isRTL ? 'يوم' : 'jours'}
             </span>
           </div>
         </div>
 
         {/* Card 2: Used & Planned */}
-        <div className="bg-white border border-slate-300 rounded-xl px-4 py-3 shadow-xs print:shadow-none print:rounded-md">
+        <div className="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-xl px-4 py-3 shadow-xs print:shadow-none print:rounded-md">
           <div className="flex items-center justify-between gap-2">
-            <span className="text-xs font-semibold text-slate-600">
+            <span className="text-xs font-semibold text-slate-600 dark:text-slate-400">
               {isRTL ? 'الإجازات المبرمجة والمستهلكة' : 'Congés pris & planifiés'}
             </span>
-            <Clock className="h-4 w-4 text-violet-600 shrink-0 print:hidden" />
+            <Clock className="h-4 w-4 text-violet-600 dark:text-violet-400 shrink-0 print:hidden" />
           </div>
           <div className="mt-1.5 flex items-baseline justify-between gap-2 tabular-nums">
             <div className="flex items-baseline gap-1.5">
-              <span className="text-2xl font-extrabold font-mono text-violet-700">
+              <span className="text-2xl font-extrabold font-mono text-violet-700 dark:text-violet-300">
                 {totalConsumedAndPlanned}
               </span>
-              <span className="text-xs text-slate-500">
+              <span className="text-xs text-slate-500 dark:text-slate-400">
                 {isRTL ? 'يوم' : 'j'}
               </span>
             </div>
-            <span className="text-[11px] font-medium text-slate-500">
+            <span className="text-[11px] font-medium text-slate-500 dark:text-slate-400">
               {isRTL
                 ? `مستهلكة ${summary.usedDays} · مبرمجة ${summary.plannedDays}`
                 : `Pris ${summary.usedDays} · Prévus ${summary.plannedDays}`}
@@ -596,18 +596,18 @@ export const EmployeeAnnualCalendarPage: React.FC = () => {
         </div>
 
         {/* Card 3: Remaining */}
-        <div className="bg-white border border-slate-300 rounded-xl px-4 py-3 shadow-xs print:shadow-none print:rounded-md">
+        <div className="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-xl px-4 py-3 shadow-xs print:shadow-none print:rounded-md">
           <div className="flex items-center justify-between gap-2">
-            <span className="text-xs font-semibold text-slate-600">
+            <span className="text-xs font-semibold text-slate-600 dark:text-slate-400">
               {isRTL ? 'الرصيد المتبقي' : 'Solde restant'}
             </span>
             <CheckCircle2
               className={`h-4 w-4 shrink-0 print:hidden ${
                 summary.remainingDays <= 0
-                  ? 'text-red-600'
+                  ? 'text-red-600 dark:text-red-400'
                   : summary.remainingDays <= 5
-                  ? 'text-amber-600'
-                  : 'text-emerald-600'
+                  ? 'text-amber-600 dark:text-amber-400'
+                  : 'text-emerald-600 dark:text-emerald-400'
               }`}
             />
           </div>
@@ -615,38 +615,38 @@ export const EmployeeAnnualCalendarPage: React.FC = () => {
             <span
               className={`text-2xl font-extrabold font-mono ${
                 summary.remainingDays <= 0
-                  ? 'text-red-700'
+                  ? 'text-red-700 dark:text-red-400'
                   : summary.remainingDays <= 5
-                  ? 'text-amber-700'
-                  : 'text-emerald-700'
+                  ? 'text-amber-700 dark:text-amber-400'
+                  : 'text-emerald-700 dark:text-emerald-400'
               }`}
             >
               {summary.remainingDays}
             </span>
-            <span className="text-xs text-slate-500">
+            <span className="text-xs text-slate-500 dark:text-slate-400">
               {isRTL ? 'يوم متاح' : 'jours restants'}
             </span>
           </div>
         </div>
 
         {/* Card 4: Presence & Missions */}
-        <div className="bg-white border border-slate-300 rounded-xl px-4 py-3 shadow-xs print:shadow-none print:rounded-md">
+        <div className="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-xl px-4 py-3 shadow-xs print:shadow-none print:rounded-md">
           <div className="flex items-center justify-between gap-2">
-            <span className="text-xs font-semibold text-slate-600">
+            <span className="text-xs font-semibold text-slate-600 dark:text-slate-400">
               {isRTL ? 'أيام الحضور والمهام' : 'Présence & Missions'}
             </span>
-            <UserCheck className="h-4 w-4 text-cyan-600 shrink-0 print:hidden" />
+            <UserCheck className="h-4 w-4 text-cyan-600 dark:text-cyan-400 shrink-0 print:hidden" />
           </div>
           <div className="mt-1.5 flex items-baseline justify-between gap-2 tabular-nums">
             <div className="flex items-baseline gap-1.5">
-              <span className="text-2xl font-extrabold font-mono text-slate-900">
+              <span className="text-2xl font-extrabold font-mono text-slate-900 dark:text-slate-100">
                 {summary.presentDays + summary.missionDays}
               </span>
-              <span className="text-xs text-slate-500">
+              <span className="text-xs text-slate-500 dark:text-slate-400">
                 {isRTL ? 'يوم' : 'j'}
               </span>
             </div>
-            <span className="text-[11px] font-medium text-slate-500">
+            <span className="text-[11px] font-medium text-slate-500 dark:text-slate-400">
               {isRTL
                 ? `حضور ${summary.presentDays} · مهام ${summary.missionDays}`
                 : `Prés. ${summary.presentDays} · Miss. ${summary.missionDays}`}
@@ -658,9 +658,9 @@ export const EmployeeAnnualCalendarPage: React.FC = () => {
       {/* 3. Interactive Selection Hint / Legend Bar */}
       <div className="print:hidden">
         {checkboxMode ? (
-          <div className="bg-blue-50 border border-blue-300 rounded-xl px-4 py-2.5 flex flex-wrap items-center justify-between gap-3">
-            <div className="flex items-center gap-2 text-xs font-semibold text-blue-900 tabular-nums">
-              <CheckSquare className="h-4 w-4 text-blue-600 shrink-0" />
+          <div className="bg-blue-50/90 dark:bg-blue-950/40 border border-blue-300 dark:border-blue-700/60 rounded-xl px-4 py-2.5 flex flex-wrap items-center justify-between gap-3">
+            <div className="flex items-center gap-2 text-xs font-semibold text-blue-900 dark:text-blue-100 tabular-nums">
+              <CheckSquare className="h-4 w-4 text-blue-600 dark:text-blue-400 shrink-0" />
               <span>
                 {isRTL
                   ? 'وضع التحديد المباشر مفعّل — انقر على أي يوم في التقويم لتحديده أو إلغاء تحديده ثم اختر الإجراء من الشريط السفلي.'
@@ -674,7 +674,7 @@ export const EmployeeAnnualCalendarPage: React.FC = () => {
                   variant="outline"
                   size="sm"
                   onClick={handleClearSelection}
-                  className="h-8 px-2.5 text-xs border-blue-300 text-blue-800 bg-white gap-1"
+                  className="h-8 px-2.5 text-xs border-blue-300 dark:border-blue-700 text-blue-800 dark:text-blue-200 bg-white dark:bg-slate-900 gap-1"
                 >
                   <Eraser className="h-3.5 w-3.5" />
                   <span>{isRTL ? 'مسح التحديد' : 'Tout désélectionner'}</span>
@@ -685,7 +685,7 @@ export const EmployeeAnnualCalendarPage: React.FC = () => {
                 variant="ghost"
                 size="sm"
                 onClick={handleToggleCheckboxMode}
-                className="h-8 px-2.5 text-xs text-slate-700 gap-1"
+                className="h-8 px-2.5 text-xs text-slate-700 dark:text-slate-200 gap-1"
               >
                 <X className="h-3.5 w-3.5" />
                 <span>{isRTL ? 'إنهاء التحديد' : 'Quitter le mode'}</span>
@@ -693,8 +693,8 @@ export const EmployeeAnnualCalendarPage: React.FC = () => {
             </div>
           </div>
         ) : anchorDate ? (
-          <div className="bg-sky-50/90 border border-primary/40 rounded-xl px-4 py-2.5 flex flex-wrap items-center justify-between gap-3">
-            <div className="text-xs font-semibold text-primary-dark tabular-nums">
+          <div className="bg-sky-50/90 dark:bg-sky-950/40 border border-[#2c5282]/40 dark:border-sky-600/50 rounded-xl px-4 py-2.5 flex flex-wrap items-center justify-between gap-3">
+            <div className="text-xs font-semibold text-[#1e3a5f] dark:text-sky-200 tabular-nums">
               {isRTL
                 ? `تم تحديد تاريخ البداية: ${anchorDate} — اضغط على تاريخ النهاية في التقويم، أو اضغط نفس اليوم للتعديل.`
                 : `Date de début sélectionnée : ${anchorDate} — cliquez sur la date de fin, ou recliquez le même jour.`}
@@ -704,7 +704,7 @@ export const EmployeeAnnualCalendarPage: React.FC = () => {
                 type="button"
                 size="sm"
                 onClick={handleOpenManualPlan}
-                className="h-8 px-3 text-xs font-bold bg-primary hover:bg-primary-dark text-white whitespace-nowrap"
+                className="h-8 px-3 text-xs font-bold bg-[#2c5282] hover:bg-[#1e3a5f] text-white whitespace-nowrap"
               >
                 {isRTL ? 'تخطيط هذا اليوم' : 'Planifier ce jour'}
               </Button>
@@ -716,7 +716,7 @@ export const EmployeeAnnualCalendarPage: React.FC = () => {
                   setAnchorDate(null);
                   setHoverDate(null);
                 }}
-                className="h-8 px-2.5 text-xs text-slate-600 gap-1"
+                className="h-8 px-2.5 text-xs text-slate-600 dark:text-slate-300 gap-1"
               >
                 <X className="h-3.5 w-3.5" />
                 <span>{isRTL ? 'إلغاء التحديد' : 'Annuler'}</span>
@@ -724,19 +724,19 @@ export const EmployeeAnnualCalendarPage: React.FC = () => {
             </div>
           </div>
         ) : (
-          <div className="bg-white border border-slate-300 rounded-xl px-4 py-2.5 flex flex-wrap items-center justify-between gap-3">
+          <div className="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-xl px-4 py-2.5 flex flex-wrap items-center justify-between gap-3">
             <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs">
-              <span className="font-semibold text-slate-600">
+              <span className="font-semibold text-slate-600 dark:text-slate-400">
                 {isRTL ? 'دليل الألوان:' : 'Légende :'}
               </span>
               {legendItems.map((item) => (
-                <span key={item.key} className="inline-flex items-center gap-1.5 text-slate-700">
+                <span key={item.key} className="inline-flex items-center gap-1.5 text-slate-700 dark:text-slate-300">
                   <span className={`w-3 h-3 rounded border shrink-0 ${item.swatch}`} />
                   <span>{item.label}</span>
                 </span>
               ))}
             </div>
-            <span className="text-[11px] text-slate-500">
+            <span className="text-[11px] text-slate-500 dark:text-slate-400">
               {isRTL
                 ? 'انقر على يوم البداية ثم يوم النهاية لتخطيط فترة مباشرة، أو فعّل التحديد المباشر'
                 : 'Cliquez début puis fin pour planifier une plage, ou activez la sélection par cases'}
@@ -776,12 +776,12 @@ export const EmployeeAnnualCalendarPage: React.FC = () => {
         <div
           role="region"
           aria-label={isRTL ? 'شريط الإجراءات السريعة للأيام المحددة' : 'Barre d’actions rapides'}
-          className="print:hidden sticky bottom-4 z-40 bg-white border border-blue-200 rounded-2xl p-3 sm:px-4 sm:py-3 shadow-[0_12px_32px_-8px_rgba(15,23,42,0.22)] flex flex-col gap-2.5"
+          className="print:hidden sticky bottom-4 z-40 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border border-blue-200 dark:border-blue-800/80 rounded-2xl p-3 sm:px-4 sm:py-3 shadow-[0_12px_32px_-8px_rgba(15,23,42,0.22)] flex flex-col gap-2.5"
         >
           <div className="flex flex-wrap items-center justify-between gap-2.5">
             <div className="flex items-center gap-2.5">
-              <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-blue-50 text-blue-800 border border-blue-200 text-xs font-extrabold tabular-nums">
-                <CheckSquare className="h-3.5 w-3.5 text-blue-600" />
+              <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-blue-50 dark:bg-blue-950/70 text-blue-800 dark:text-blue-200 border border-blue-200 dark:border-blue-800 text-xs font-extrabold tabular-nums">
+                <CheckSquare className="h-3.5 w-3.5 text-blue-600 dark:text-blue-400" />
                 <span>
                   {isRTL
                     ? `تم تحديد ${selectedDates.length} أيام`
@@ -792,7 +792,7 @@ export const EmployeeAnnualCalendarPage: React.FC = () => {
                 type="button"
                 disabled={isBatchBusy}
                 onClick={handleClearSelection}
-                className="text-xs font-semibold text-slate-600 hover:text-slate-900 underline-offset-2 hover:underline inline-flex items-center gap-1 disabled:opacity-50"
+                className="text-xs font-semibold text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white underline-offset-2 hover:underline inline-flex items-center gap-1 disabled:opacity-50"
               >
                 <X className="h-3.5 w-3.5" />
                 <span>{isRTL ? 'مسح التحديد' : 'Tout désélectionner'}</span>
@@ -808,10 +808,10 @@ export const EmployeeAnnualCalendarPage: React.FC = () => {
                 maxLength={500}
                 placeholder={isRTL ? 'ملاحظة اختيارية...' : 'Note optionnelle...'}
                 aria-label={isRTL ? 'ملاحظة اختيارية للأيام المحددة' : 'Note optionnelle'}
-                className="h-8 text-xs bg-slate-100 border-slate-300"
+                className="h-8 text-xs bg-slate-50/80 dark:bg-slate-950 border-slate-300 dark:border-slate-700"
               />
               {isBatchBusy && (
-                <Loader2 className="h-4 w-4 animate-spin text-blue-600 shrink-0" />
+                <Loader2 className="h-4 w-4 animate-spin text-blue-600 dark:text-blue-400 shrink-0" />
               )}
             </div>
           </div>
@@ -871,7 +871,7 @@ export const EmployeeAnnualCalendarPage: React.FC = () => {
               size="sm"
               disabled={isBatchBusy}
               onClick={() => void handleBatchClear()}
-              className="h-8 px-3 rounded-lg text-xs font-bold border-rose-300 bg-rose-50/80 text-rose-700 hover:bg-rose-100 gap-1 whitespace-nowrap ms-auto"
+              className="h-8 px-3 rounded-lg text-xs font-bold border-rose-300 bg-rose-50/80 text-rose-700 hover:bg-rose-100 dark:bg-rose-950/60 dark:border-rose-800 dark:text-rose-300 dark:hover:bg-rose-950 gap-1 whitespace-nowrap ms-auto"
             >
               <Trash2 className="h-3.5 w-3.5" />
               <span>{isRTL ? 'إلغاء التخطيط' : 'Effacer'}</span>

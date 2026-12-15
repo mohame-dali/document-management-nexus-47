@@ -44,14 +44,14 @@ export const RestoreBackupDialog: React.FC<RestoreBackupDialogProps> = ({
     <Dialog open={open} onOpenChange={(v) => !v && onClose()}>
       <DialogContent
         dir="ltr"
-        className="max-w-lg rounded-xl bg-white border border-slate-300 shadow-lg text-left"
+        className="max-w-lg rounded-xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-lg text-left"
       >
         <DialogHeader className="text-left">
-          <DialogTitle className="flex items-center gap-2 text-red-600">
+          <DialogTitle className="flex items-center gap-2 text-red-600 dark:text-red-400">
             <AlertTriangle className="w-5 h-5 shrink-0" />
             <span>Restaurer une sauvegarde</span>
           </DialogTitle>
-          <DialogDescription className="text-sm text-slate-600 leading-relaxed pt-2">
+          <DialogDescription className="text-sm text-slate-600 dark:text-slate-300 leading-relaxed pt-2">
             <strong>Avertissement :</strong> cette opération va{' '}
             <strong>remplacer les données actuelles</strong> par le contenu de cette sauvegarde.
             <br />
@@ -60,25 +60,25 @@ export const RestoreBackupDialog: React.FC<RestoreBackupDialogProps> = ({
         </DialogHeader>
 
         {backupInfo && (
-          <div className="bg-amber-50 border border-amber-300 rounded-lg p-3.5 text-sm space-y-1.5">
+          <div className="bg-amber-50/80 dark:bg-amber-950/35 border border-amber-200/80 dark:border-amber-800/70 rounded-lg p-3.5 text-sm space-y-1.5">
             <div className="flex justify-between gap-2">
-              <span className="text-slate-700">Fichier :</span>
-              <span className="font-semibold font-mono text-slate-800 truncate">
+              <span className="text-slate-700 dark:text-slate-300">Fichier :</span>
+              <span className="font-semibold font-mono text-slate-800 dark:text-slate-100 truncate">
                 {backupInfo.fileName}
               </span>
             </div>
             {backupInfo.createdAt && (
               <div className="flex justify-between gap-2">
-                <span className="text-slate-700">Date :</span>
-                <span className="font-semibold text-slate-800 tabular-nums">
+                <span className="text-slate-700 dark:text-slate-300">Date :</span>
+                <span className="font-semibold text-slate-800 dark:text-slate-100 tabular-nums">
                   {formatDateTime(backupInfo.createdAt, 'fr')}
                 </span>
               </div>
             )}
             {typeof backupInfo.fileSize === 'number' && backupInfo.fileSize > 0 && (
               <div className="flex justify-between gap-2">
-                <span className="text-slate-700">Taille :</span>
-                <span className="font-semibold text-slate-800 tabular-nums">
+                <span className="text-slate-700 dark:text-slate-300">Taille :</span>
+                <span className="font-semibold text-slate-800 dark:text-slate-100 tabular-nums">
                   {(backupInfo.fileSize / 1024 / 1024).toFixed(2)} MB
                 </span>
               </div>
@@ -87,9 +87,9 @@ export const RestoreBackupDialog: React.FC<RestoreBackupDialogProps> = ({
         )}
 
         <div className="space-y-2 pt-2">
-          <Label htmlFor="confirm-restore" className="text-sm font-medium text-slate-800">
+          <Label htmlFor="confirm-restore" className="text-sm font-medium text-slate-800 dark:text-slate-200">
             Pour confirmer, saisissez{' '}
-            <code className="bg-red-100 text-red-700 border border-red-300 px-1.5 py-0.5 rounded font-mono text-xs">
+            <code className="bg-red-100 dark:bg-red-950/60 text-red-700 dark:text-red-300 border border-red-200/70 dark:border-red-900/60 px-1.5 py-0.5 rounded font-mono text-xs">
               RESTORE
             </code>{' '}
             ci-dessous :
@@ -99,7 +99,7 @@ export const RestoreBackupDialog: React.FC<RestoreBackupDialogProps> = ({
             value={confirmText}
             onChange={(e) => setConfirmText(e.target.value)}
             placeholder="RESTORE"
-            className="h-11 font-mono rounded-lg bg-white border-slate-300 text-slate-900 placeholder:text-slate-600"
+            className="h-11 font-mono rounded-lg bg-white dark:bg-slate-950 border-slate-300 dark:border-slate-700 text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500"
             dir="ltr"
             autoComplete="off"
           />
@@ -111,7 +111,7 @@ export const RestoreBackupDialog: React.FC<RestoreBackupDialogProps> = ({
             variant="outline"
             onClick={onClose}
             disabled={isLoading}
-            className="h-11 rounded-lg border-slate-300 text-slate-700 hover:bg-slate-100"
+            className="h-11 rounded-lg border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800"
           >
             Annuler
           </Button>
