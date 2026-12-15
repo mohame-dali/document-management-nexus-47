@@ -70,7 +70,7 @@ const FolderSidebar: React.FC<FolderSidebarProps> = ({ className, onNavigate }) 
     return (
       <div key={folder._id}>
         <div
-          className="flex items-center gap-2 p-1.5 rounded hover:bg-[#2d3748] cursor-pointer transition-colors duration-200 text-slate-200"
+          className="flex items-center gap-2 p-1.5 rounded hover:bg-sidebar-accent cursor-pointer transition-colors duration-200 text-slate-200"
           style={{ paddingInlineStart: `${level * 14 + 6}px` }}
         >
           {hasChildren ? (
@@ -79,7 +79,7 @@ const FolderSidebar: React.FC<FolderSidebarProps> = ({ className, onNavigate }) 
                 e.stopPropagation();
                 toggleExpanded(folder._id);
               }}
-              className="p-1 hover:bg-[#1a202c] rounded text-slate-300 hover:text-white transition-colors duration-200"
+              className="p-1 hover:bg-sidebar rounded text-slate-300 hover:text-white transition-colors duration-200"
             >
               {isExpanded ? (
                 <ChevronDown className="h-3 w-3" />
@@ -107,7 +107,7 @@ const FolderSidebar: React.FC<FolderSidebarProps> = ({ className, onNavigate }) 
             variant="outline" 
             className={`text-[13px] px-1.5 py-0 rounded font-normal ${
               folder.status === 'En cours' 
-                ? 'bg-[#FFCB56]/20 text-[#FFD758] border-[#FFCB56]/40' 
+                ? 'bg-gold/20 text-gold border-gold/40' 
                 : 'bg-slate-700/50 text-slate-300 border-slate-600'
             }`}
           >
@@ -164,7 +164,7 @@ const FolderSidebar: React.FC<FolderSidebarProps> = ({ className, onNavigate }) 
           <Button
             variant="outline"
             size="sm"
-            className="w-full h-11 text-xs flex items-center justify-center gap-1.5 bg-[#1a202c] hover:bg-[#2d3748] text-slate-200 hover:text-white border-slate-700 rounded transition-colors duration-200"
+            className="w-full h-11 text-xs flex items-center justify-center gap-1.5 bg-sidebar hover:bg-sidebar-accent text-slate-200 hover:text-white border-slate-700 rounded transition-colors duration-200"
             onClick={() => {
               navigate('/dashboard/folders');
               onNavigate?.();

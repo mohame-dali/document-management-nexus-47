@@ -176,70 +176,65 @@ exports.handleScannedDocument = (req, res, next) => {
     }
   }
 
-  if (resolvedScanId) {
-    const scannerService = require('../utils/scanner');
-    const { validateScanId } = require('../utils/scanner/validation');
-    try {
-      const safeScanId = validateScanId(resolvedScanId);
-      const job = scannerService.getStatusManager().getJob(safeScanId);
-      const requestUserId = String(req.user?.id || req.user?._id || '');
-
-      if (!job) {
-        return res.status(400).json({ success: false, message: 'Scanned job not found' });
-      }
-      if (job.ownerId && requestUserId && job.ownerId !== requestUserId) {
-        return res.status(403).json({ success: false, message: 'Forbidden scan access' });
-      }
-      if (job.stage !== 'done' || !job.filePath) {
-        return res.status(400).json({ success: false, message: 'Scanned file not ready' });
-      }
-
-      const allowedTempRoot = path.resolve(scannerService.getConfig().tempDir);
-      const jobFilePath = path.resolve(job.filePath);
-      if (!jobFilePath.startsWith(allowedTempRoot + path.sep) || !fs.existsSync(jobFilePath)) {
-        return res.status(400).json({ success: false, message: 'Scanned file not found' });
-      }
-
-      req.body.scannedDocumentPath = jobFilePath;
-      return next();
-    } catch (_) {
-      return res.status(400).json({ success: false, message: 'Invalid scan identifier' });
-    }
+  if (!resolvedScanId) {
+    return res.status(400).json({
+      success: false,
+      message: 'Valid scan identifier is required for scannedDocumentPath',
+    });
   }
 
-  // Fallback for courrier/... relative DB paths or direct temp upload paths
-  const courrierRoot = resolveCourrierRoot();
-  if (rawPath.startsWith('courrier/')) {
-    const cleanRel = rawPath.replace(/\\/g, '/').replace(/^\/+/, '');
-    const primaryCourrierPath = path.resolve(courrierRoot, cleanRel.slice('courrier/'.length));
+  const scannerService = require('../utils/scanner');
+  const { validateScanId } = require('../utils/scanner/validation');
+  try {
+    const safeScanId = validateScanId(resolvedScanId);
+    const job = scannerService.getStatusManager().getJob(safeScanId);
+    const requestUserId = String(req.user?.id || req.user?._id || '');
+
+    if (!job) {
+      return res.status(400).json({ success: false, message: 'Scanned job not found' });
+    }
+    if (job.ownerId && (!requestUserId || String(job.ownerId) !== requestUserId)) {
+      return res.status(403).json({ success: false, message: 'Forbidden scan access' });
+    }
+    if (job.stage !== 'done' || (!job.filePath && !job.finalFilePath)) {
+      return res.status(400).json({ success: false, message: 'Scanned file not ready' });
+    }
+
+    const allowedTempRoot = path.resolve(scannerService.getConfig().tempDir);
+    const courrierRoot = resolveCourrierRoot({ ensureDir: false });
     const legacyCourrierRoot = path.resolve(__dirname, '..', 'courrier');
-    const legacyCourrierPath = path.resolve(__dirname, '..', cleanRel);
 
-    const isPrimaryValid =
-      isPathInsideRoot(primaryCourrierPath, courrierRoot) &&
-      fs.existsSync(primaryCourrierPath) &&
-      fs.statSync(primaryCourrierPath).isFile();
-    const isLegacyValid =
-      isPathInsideRoot(legacyCourrierPath, legacyCourrierRoot) &&
-      fs.existsSync(legacyCourrierPath) &&
-      fs.statSync(legacyCourrierPath).isFile();
-
-    if (!isPrimaryValid && !isLegacyValid) {
-      return res.status(400).json({ success: false, message: 'Invalid file path' });
+    let resolvedJobFilePath = null;
+    if (job.filePath) {
+      const candidateTemp = path.resolve(job.filePath);
+      if (isPathInsideRoot(candidateTemp, allowedTempRoot) && fs.existsSync(candidateTemp) && fs.statSync(candidateTemp).isFile()) {
+        resolvedJobFilePath = candidateTemp;
+      }
     }
+
+    if (!resolvedJobFilePath && job.finalFilePath) {
+      const candidateFinal = path.resolve(job.finalFilePath);
+      if (
+        (isPathInsideRoot(candidateFinal, courrierRoot) || isPathInsideRoot(candidateFinal, legacyCourrierRoot)) &&
+        fs.existsSync(candidateFinal) &&
+        fs.statSync(candidateFinal).isFile()
+      ) {
+        const matchedRoot = isPathInsideRoot(candidateFinal, courrierRoot) ? courrierRoot : legacyCourrierRoot;
+        const relSub = path.relative(matchedRoot, candidateFinal).replace(/\\/g, '/');
+        resolvedJobFilePath = `courrier/${relSub}`;
+      }
+    }
+
+    if (!resolvedJobFilePath) {
+      return res.status(400).json({ success: false, message: 'Scanned file not found' });
+    }
+
+    req.body.scanId = safeScanId;
+    req.body.scannedDocumentPath = resolvedJobFilePath;
     return next();
+  } catch (_) {
+    return res.status(400).json({ success: false, message: 'Invalid scan identifier' });
   }
-
-  const requestedPath = path.isAbsolute(rawPath) ? path.resolve(rawPath) : path.resolve(process.cwd(), rawPath);
-  if (!requestedPath.startsWith(uploadDir + path.sep)) {
-    return res.status(400).json({ success: false, message: 'Invalid file path' });
-  }
-  if (!fs.existsSync(requestedPath) || !fs.statSync(requestedPath).isFile()) {
-    return res.status(400).json({ success: false, message: 'File not found' });
-  }
-
-  req.body.scannedDocumentPath = requestedPath;
-  return next();
 };
 
 // Export configured secure multer instances

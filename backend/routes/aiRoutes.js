@@ -23,7 +23,7 @@ router.post(
 router.post(
   '/summarize',
   protect,
-  authorize('Admin', 'Director', 'AdminTuningDesk', 'AdminDepartment'),
+  authorize('Admin', 'Director', 'Directeur', 'AdminTuningDesk', 'AdminDepartment'),
   aiRateLimiter,
   summarize
 );
@@ -32,7 +32,7 @@ router.post(
 router.post(
   '/translate',
   protect,
-  authorize('Admin', 'Director', 'AdminTuningDesk', 'AdminDepartment'),
+  authorize('Admin', 'Director', 'Directeur', 'AdminTuningDesk', 'AdminDepartment'),
   aiRateLimiter,
   translate
 );
@@ -41,7 +41,7 @@ router.post(
 router.post(
   '/chat',
   protect,
-  authorize('Admin', 'Director', 'AdminTuningDesk', 'AdminDepartment'),
+  authorize('Admin', 'Director', 'Directeur', 'AdminTuningDesk', 'AdminDepartment'),
   aiRateLimiter,
   chatSearch
 );
@@ -50,7 +50,7 @@ router.post(
 router.post(
   '/reindex-failed',
   protect,
-  authorize('Admin', 'Director'),
+  authorize('Admin', 'Director', 'Directeur'),
   async (req, res) => {
     try {
       const { retryFailedIndexes } = require('../services/indexRetryScheduler');

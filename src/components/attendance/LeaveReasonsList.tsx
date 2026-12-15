@@ -39,11 +39,11 @@ interface LeaveReasonsListProps {
 }
 
 const CATEGORY_LABELS: Record<string, { ar: string; fr: string; color: string }> = {
-  conge: { ar: 'عطلة', fr: 'Congé', color: 'bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-300 border-emerald-200 dark:border-emerald-800' },
-  mission: { ar: 'مهمة', fr: 'Mission', color: 'bg-indigo-50 dark:bg-indigo-950/50 text-indigo-700 dark:text-indigo-300 border-indigo-200 dark:border-indigo-800' },
-  formation: { ar: 'تكوين', fr: 'Formation', color: 'bg-blue-50 dark:bg-blue-950/50 text-blue-700 dark:text-blue-300 border-blue-200 dark:border-blue-800' },
-  service: { ar: 'خدمة', fr: 'Service', color: 'bg-amber-50 dark:bg-amber-950/50 text-amber-700 dark:text-amber-300 border-amber-200 dark:border-amber-800' },
-  autre: { ar: 'أخرى', fr: 'Autre', color: 'bg-slate-50 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-700' },
+  conge: { ar: 'عطلة', fr: 'Congé', color: 'bg-emerald-50 text-emerald-700 border-emerald-200' },
+  mission: { ar: 'مهمة', fr: 'Mission', color: 'bg-indigo-50 text-indigo-700 border-indigo-200' },
+  formation: { ar: 'تكوين', fr: 'Formation', color: 'bg-blue-50 text-blue-700 border-blue-200' },
+  service: { ar: 'خدمة', fr: 'Service', color: 'bg-amber-50 text-amber-700 border-amber-200' },
+  autre: { ar: 'أخرى', fr: 'Autre', color: 'bg-slate-50 text-slate-700 border-slate-200' },
 };
 
 export const LeaveReasonsList: React.FC<LeaveReasonsListProps> = ({
@@ -57,7 +57,7 @@ export const LeaveReasonsList: React.FC<LeaveReasonsListProps> = ({
 
   if (loading) {
     return (
-      <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-lg p-4">
+      <div className="bg-white border border-slate-200 rounded-lg p-4">
         <TableSkeleton rows={6} columns={7} />
       </div>
     );
@@ -65,10 +65,10 @@ export const LeaveReasonsList: React.FC<LeaveReasonsListProps> = ({
 
   if (reasons.length === 0) {
     return (
-      <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-lg">
+      <div className="bg-white border border-slate-200 rounded-lg">
         <EmptyState
-          icon={<Tag className="h-10 w-10 text-slate-700 dark:text-slate-300" />}
-          title={isRTL ? 'لا توجد أنواع غياب مطابقة' : "Aucun type d'absence correspondant"}
+          icon={<Tag className="h-10 w-10 text-slate-700" />}
+          title={isRTL ? 'لا توجد أنواع غياب مطابقة' :"Aucun type d'absence correspondant"}
           description={isRTL ? 'قم بتعديل خيارات البحث أو الفلترة أو أضف نوع غياب جديد.' : 'Ajustez vos filtres ou ajoutez un nouveau type.'}
         />
       </div>
@@ -76,59 +76,59 @@ export const LeaveReasonsList: React.FC<LeaveReasonsListProps> = ({
   }
 
   return (
-    <div className="rounded-xl border border-slate-300 dark:border-slate-800 bg-white dark:bg-slate-900 overflow-hidden shadow-xs">
+    <div className="rounded-xl border border-slate-300 bg-white overflow-hidden shadow-xs">
       <div className="overflow-x-auto max-h-[650px]">
         <Table dir={dir} className="w-full text-start border-collapse">
-        <TableHeader className="sticky top-0 z-20 bg-slate-50 dark:bg-slate-800/95 border-b border-slate-200 dark:border-slate-700 backdrop-blur-sm">
-          <TableRow className="hover:bg-transparent border-slate-200 dark:border-slate-700">
-            <TableHead className="w-16 text-slate-800 dark:text-slate-200 font-bold text-xs py-3 px-4 text-start whitespace-nowrap">
+        <TableHeader className="sticky top-0 z-20 bg-slate-50 border-b border-slate-200">
+          <TableRow className="hover:bg-transparent border-slate-200">
+            <TableHead className="w-16 text-slate-800 font-bold text-xs py-3 px-4 text-start whitespace-nowrap">
               {isRTL ? 'الترتيب' : 'Ordre'}
             </TableHead>
-            <TableHead className="text-slate-800 dark:text-slate-200 font-bold text-xs py-3 px-4 text-start whitespace-nowrap">
+            <TableHead className="text-slate-800 font-bold text-xs py-3 px-4 text-start whitespace-nowrap">
               {isRTL ? 'الرمز' : 'Code'}
             </TableHead>
-            <TableHead className="text-slate-800 dark:text-slate-200 font-bold text-xs py-3 px-4 text-start whitespace-nowrap">
+            <TableHead className="text-slate-800 font-bold text-xs py-3 px-4 text-start whitespace-nowrap">
               {isRTL ? 'المسمى' : 'Libellé'}
             </TableHead>
-            <TableHead className="text-slate-800 dark:text-slate-200 font-bold text-xs py-3 px-4 text-start whitespace-nowrap">
+            <TableHead className="text-slate-800 font-bold text-xs py-3 px-4 text-start whitespace-nowrap">
               {isRTL ? 'التصنيف' : 'Catégorie'}
             </TableHead>
-            <TableHead className="text-slate-800 dark:text-slate-200 font-bold text-xs py-3 px-4 text-center whitespace-nowrap">
+            <TableHead className="text-slate-800 font-bold text-xs py-3 px-4 text-center whitespace-nowrap">
               {isRTL ? 'خصم من الرصيد' : 'Impact solde'}
             </TableHead>
-            <TableHead className="text-slate-800 dark:text-slate-200 font-bold text-xs py-3 px-4 text-center whitespace-nowrap">
+            <TableHead className="text-slate-800 font-bold text-xs py-3 px-4 text-center whitespace-nowrap">
               {isRTL ? 'الحالة' : 'Statut'}
             </TableHead>
-            <TableHead className="w-36 text-slate-800 dark:text-slate-200 font-bold text-xs py-3 px-4 text-center whitespace-nowrap">
+            <TableHead className="w-36 text-slate-800 font-bold text-xs py-3 px-4 text-center whitespace-nowrap">
               {isRTL ? 'الإجراءات' : 'Actions'}
             </TableHead>
           </TableRow>
         </TableHeader>
-        <TableBody className="divide-y divide-slate-200 dark:divide-slate-800">
+        <TableBody className="divide-y divide-slate-200">
           {reasons.map((reason) => {
             const catInfo = CATEGORY_LABELS[reason.category] || CATEGORY_LABELS.autre;
             return (
               <TableRow
                 key={reason._id}
-                className="hover:bg-slate-50 dark:hover:bg-slate-800/70 transition-colors duration-150 border-slate-200 dark:border-slate-800"
+                className="hover:bg-slate-50 transition-colors duration-150 border-slate-200"
               >
-                <TableCell className="py-3 px-4 text-xs font-mono font-bold text-slate-700 dark:text-slate-300 tabular-nums">
+                <TableCell className="py-3 px-4 text-xs font-mono font-bold text-slate-700 tabular-nums">
                   {reason.order ?? 100}
                 </TableCell>
 
                 <TableCell className="py-3 px-4">
                   <div className="flex items-center gap-2">
                     <span
-                      className="w-3 h-3 rounded-full flex-shrink-0 border border-black/10 dark:border-white/20"
+                      className="w-3 h-3 rounded-full flex-shrink-0 border border-black/10"
                       style={{ backgroundColor: reason.color || '#e2e8f0' }}
                       title={reason.color}
                     />
-                    <span className="font-mono text-xs font-semibold text-[#2c5282] dark:text-blue-300 bg-slate-100 dark:bg-slate-800 px-2 py-0.5 rounded-md tabular-nums" dir="ltr">
+                    <span className="font-mono text-xs font-semibold text-primary bg-slate-100 px-2 py-0.5 rounded-md tabular-nums" dir="ltr">
                       {reason.code}
                     </span>
                     {reason.isSystem && (
-                      <Badge variant="outline" className="text-[13px] bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border-slate-300 dark:border-slate-700 gap-1 px-1.5 py-0 h-5 font-medium">
-                        <ShieldCheck className="h-3 w-3 text-slate-700 dark:text-slate-300" />
+                      <Badge variant="outline" className="text-[13px] bg-slate-100 text-slate-600 border-slate-300 gap-1 px-1.5 py-0 h-5 font-medium">
+                        <ShieldCheck className="h-3 w-3 text-slate-700" />
                         {isRTL ? 'نظامي' : 'Système'}
                       </Badge>
                     )}
@@ -137,21 +137,21 @@ export const LeaveReasonsList: React.FC<LeaveReasonsListProps> = ({
 
                 <TableCell className="py-3 px-4">
                   <div>
-                    <span className="font-bold text-sm text-slate-900 dark:text-slate-100">
+                    <span className="font-bold text-sm text-slate-900">
                       {isRTL ? reason.labelAr : reason.labelFr || reason.labelAr}
                     </span>
                     {isRTL && reason.labelFr && (
-                      <span className="block text-xs text-slate-600 dark:text-slate-400 font-normal" dir="ltr">
+                      <span className="block text-xs text-slate-600 font-normal" dir="ltr">
                         {reason.labelFr}
                       </span>
                     )}
                     {!isRTL && reason.labelAr && reason.labelFr && (
-                      <span className="block text-xs text-slate-600 dark:text-slate-400 font-normal" dir="rtl">
+                      <span className="block text-xs text-slate-600 font-normal" dir="rtl">
                         {reason.labelAr}
                       </span>
                     )}
                     {reason.requiresDocument && (
-                      <span className="inline-flex items-center gap-1 text-[13px] text-amber-700 dark:text-amber-300 bg-amber-50 dark:bg-amber-950/50 border border-amber-200 dark:border-amber-800 px-1.5 py-0.5 rounded-md mt-1">
+                      <span className="inline-flex items-center gap-1 text-[13px] text-amber-700 bg-amber-50 border border-amber-200 px-1.5 py-0.5 rounded-md mt-1">
                         <FileText className="h-3 w-3" />
                         {isRTL ? 'يتطلب وثيقة' : 'Justificatif requis'}
                       </span>
@@ -167,13 +167,13 @@ export const LeaveReasonsList: React.FC<LeaveReasonsListProps> = ({
 
                 <TableCell className="py-3 px-4 text-center whitespace-nowrap">
                   {reason.impacteSolde ? (
-                    <span className="inline-flex items-center gap-1 text-xs font-bold text-emerald-800 dark:text-emerald-300 bg-emerald-100/70 dark:bg-emerald-950/50 border border-emerald-300 dark:border-emerald-800 px-2 py-0.5 rounded-md">
-                      <CheckCircle2 className="h-3.5 w-3.5 text-emerald-600 dark:text-emerald-400" />
+                    <span className="inline-flex items-center gap-1 text-xs font-bold text-emerald-800 bg-emerald-100 border border-emerald-300 px-2 py-0.5 rounded-md">
+                      <CheckCircle2 className="h-3.5 w-3.5 text-emerald-600" />
                       {isRTL ? 'يخصم' : 'Déduit'}
                     </span>
                   ) : (
-                    <span className="inline-flex items-center gap-1 text-xs text-slate-700 dark:text-slate-300 bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 px-2 py-0.5 rounded-md">
-                      <XCircle className="h-3.5 w-3.5 text-slate-700 dark:text-slate-300" />
+                    <span className="inline-flex items-center gap-1 text-xs text-slate-700 bg-slate-100 border border-slate-200 px-2 py-0.5 rounded-md">
+                      <XCircle className="h-3.5 w-3.5 text-slate-700" />
                       {isRTL ? 'لا يخصم' : 'Non déduit'}
                     </span>
                   )}
@@ -186,7 +186,7 @@ export const LeaveReasonsList: React.FC<LeaveReasonsListProps> = ({
                       onCheckedChange={() => onToggle(reason._id)}
                       aria-label={isRTL ? 'تغيير الحالة' : 'Changer le statut'}
                     />
-                    <span className={`text-xs font-medium ${reason.isActive ? 'text-emerald-700 dark:text-emerald-400' : 'text-slate-700 dark:text-slate-300'}`}>
+                    <span className={`text-xs font-medium ${reason.isActive ? 'text-emerald-700' : 'text-slate-700'}`}>
                       {reason.isActive ? (isRTL ? 'نشط' : 'Actif') : isRTL ? 'معطل' : 'Inactif'}
                     </span>
                   </div>
@@ -203,7 +203,7 @@ export const LeaveReasonsList: React.FC<LeaveReasonsListProps> = ({
                             size="sm"
                             onClick={() => onEdit(reason)}
                             aria-label={isRTL ? 'تعديل نوع الغياب' : 'Modifier'}
-                            className="h-9 w-9 p-0 text-[#2c5282] dark:text-blue-400 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-lg"
+                            className="h-9 w-9 p-0 text-primary hover:bg-slate-100 rounded-lg"
                           >
                             <Edit2 className="h-4 w-4" />
                           </Button>
@@ -221,7 +221,7 @@ export const LeaveReasonsList: React.FC<LeaveReasonsListProps> = ({
                             size="sm"
                             onClick={() => onDelete(reason)}
                             aria-label={isRTL ? 'حذف نوع الغياب' : 'Supprimer'}
-                            className="h-9 w-9 p-0 rounded-lg text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-950/50"
+                            className="h-9 w-9 p-0 rounded-lg text-red-600 hover:bg-red-50"
                           >
                             <Trash2 className="h-4 w-4" />
                           </Button>

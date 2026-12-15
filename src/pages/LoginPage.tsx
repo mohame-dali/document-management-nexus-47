@@ -205,27 +205,27 @@ const LoginPage = () => {
   };
 
   return (
-    <div className="relative min-h-screen flex flex-col bg-[#f7fafc] dark:bg-slate-950 font-cairo">
+    <div className="relative min-h-screen flex flex-col bg-slate-50 font-cairo">
       <div className="absolute top-4 end-4 z-50">
         <LanguageSwitcher />
       </div>
       <div className="container mx-auto px-4 py-4 flex justify-between items-center">
-        <Link to="/" className="inline-flex items-center text-xs font-medium text-[#2c5282] dark:text-blue-400 hover:text-[#234269] transition-colors duration-200">
+        <Link to="/" className="inline-flex items-center text-xs font-medium text-primary hover:text-primary-dark transition-colors duration-200">
           <ArrowLeft className="h-4 w-4 me-1.5 rtl:rotate-180" />
           {t('login.backToHome')}
         </Link>
       </div>
       
       <div className="flex-1 flex items-center justify-center p-4">
-        <Card className="w-full max-w-md shadow-sm border border-[#e2e8f0] dark:border-slate-800 bg-white dark:bg-slate-900 rounded">
+        <Card className="w-full max-w-md shadow-sm border border-border bg-white rounded">
           <CardHeader className="space-y-1 pb-4">
             <div className="flex justify-center mb-3">
-              <div className="w-12 h-12 bg-[#ebf4ff] dark:bg-blue-950/60 rounded border border-[#bee3f8] dark:border-blue-800 flex items-center justify-center text-[#2c5282] dark:text-blue-400">
+              <div className="w-12 h-12 bg-primary-light rounded border border-blue-200 flex items-center justify-center text-primary">
                 <LogIn className="h-6 w-6" />
               </div>
             </div>
-            <CardTitle className="text-xl font-bold text-center text-[#1a202c] dark:text-slate-100">{t('login.welcome')}</CardTitle>
-            <CardDescription className="text-center text-xs text-slate-700 dark:text-slate-300">
+            <CardTitle className="text-xl font-bold text-center text-foreground">{t('login.welcome')}</CardTitle>
+            <CardDescription className="text-center text-xs text-slate-700">
               {t('login.subtitle')}
             </CardDescription>
           </CardHeader>
@@ -233,9 +233,9 @@ const LoginPage = () => {
             {attemptState?.locked ? (
               <Alert
                 variant="destructive"
-                className="mb-4 bg-amber-50 dark:bg-amber-950/40 border-amber-300 dark:border-amber-800 text-amber-950 dark:text-amber-200 rounded"
+                className="mb-4 bg-amber-50 border-amber-300 text-amber-950 rounded"
               >
-                <Lock className="h-4 w-4 text-amber-700 dark:text-amber-400" />
+                <Lock className="h-4 w-4 text-amber-700" />
                 <AlertDescription className="text-xs space-y-1.5">
                   <div className="flex items-center justify-between gap-2 flex-wrap">
                     <span className="font-bold">
@@ -243,7 +243,7 @@ const LoginPage = () => {
                     </span>
                     <span
                       dir="ltr"
-                      className="inline-flex items-center px-2 py-0.5 rounded bg-amber-200/80 dark:bg-amber-900/70 text-amber-950 dark:text-amber-100 font-bold text-[11px] tabular-nums"
+                      className="inline-flex items-center px-2 py-0.5 rounded bg-amber-200/80 text-amber-950 font-bold text-[11px] tabular-nums"
                     >
                       {attemptState.attempts}/{attemptState.maxAttempts}
                     </span>
@@ -258,9 +258,9 @@ const LoginPage = () => {
             ) : attemptState ? (
               <Alert
                 variant="destructive"
-                className="mb-4 bg-[#fff5f5] dark:bg-red-950/40 border-[#fed7d7] dark:border-red-900/70 text-[#742a2a] dark:text-red-200 rounded"
+                className="mb-4 bg-red-50 border-red-200 text-red-800 rounded"
               >
-                <AlertCircle className="h-4 w-4 text-[#e53e3e] dark:text-red-400" />
+                <AlertCircle className="h-4 w-4 text-destructive" />
                 <AlertDescription className="text-xs flex items-center justify-between gap-2 flex-wrap">
                   <span>
                     {isFr
@@ -269,15 +269,15 @@ const LoginPage = () => {
                   </span>
                   <span
                     dir="ltr"
-                    className="inline-flex items-center px-2 py-0.5 rounded bg-red-100 dark:bg-red-900/60 text-red-800 dark:text-red-100 font-bold text-[11px] tabular-nums"
+                    className="inline-flex items-center px-2 py-0.5 rounded bg-red-100 text-red-800 font-bold text-[11px] tabular-nums"
                   >
                     {attemptState.attempts}/{attemptState.maxAttempts}
                   </span>
                 </AlertDescription>
               </Alert>
             ) : loginError ? (
-              <Alert variant="destructive" className="mb-4 bg-[#fff5f5] dark:bg-red-950/40 border-[#fed7d7] dark:border-red-900/70 text-[#742a2a] dark:text-red-200 rounded">
-                <AlertCircle className="h-4 w-4 me-2 text-[#e53e3e] dark:text-red-400" />
+              <Alert variant="destructive" className="mb-4 bg-red-50 border-red-200 text-red-800 rounded">
+                <AlertCircle className="h-4 w-4 me-2 text-destructive" />
                 <AlertDescription className="text-xs">
                   {loginError}
                 </AlertDescription>
@@ -291,7 +291,7 @@ const LoginPage = () => {
                   name="username"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel className="text-xs font-medium text-slate-800 dark:text-slate-200">{t('login.username')}</FormLabel>
+                      <FormLabel className="text-xs font-medium text-slate-800">{t('login.username')}</FormLabel>
                       <FormControl>
                         <Input 
                           placeholder={t('login.enterUsername')}
@@ -302,7 +302,7 @@ const LoginPage = () => {
                           autoFocus
                         />
                       </FormControl>
-                      <FormMessage className="text-xs text-[#e53e3e]" />
+                      <FormMessage className="text-xs text-destructive" />
                     </FormItem>
                   )}
                 />
@@ -312,11 +312,11 @@ const LoginPage = () => {
                   name="password"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel className="text-xs font-medium text-slate-800 dark:text-slate-200">{t('login.password')}</FormLabel>
+                      <FormLabel className="text-xs font-medium text-slate-800">{t('login.password')}</FormLabel>
                       <FormControl>
                         <div className="relative">
                           <Input 
-                            type={showPassword ? "text" : "password"} 
+                            type={showPassword ?"text" :"password"} 
                             placeholder={t('login.enterPassword')}
                             {...field} 
                             name="password"
@@ -326,14 +326,14 @@ const LoginPage = () => {
                           <button
                             type="button"
                             onClick={() => setShowPassword(!showPassword)}
-                            className="absolute end-3 top-1/2 -translate-y-1/2 text-slate-700 dark:text-slate-300 hover:text-gray-700 focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-[#2c5282] focus-visible:ring-offset-1 p-1 rounded"
+                            className="absolute end-3 top-1/2 -translate-y-1/2 text-slate-700 hover:text-gray-700 focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-primary focus-visible:ring-offset-1 p-1 rounded"
                             aria-label={showPassword ? t('login.hidePassword') : t('login.showPassword')}
                           >
                             {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                           </button>
                         </div>
                       </FormControl>
-                      <FormMessage className="text-xs text-[#e53e3e]" />
+                      <FormMessage className="text-xs text-destructive" />
                     </FormItem>
                   )}
                 />
@@ -344,11 +344,11 @@ const LoginPage = () => {
                     id="remember-me"
                     checked={rememberMe}
                     onChange={(e) => setRememberMe(e.target.checked)}
-                    className="w-4 h-4 rounded border-[#cbd5e1] text-[#2c5282] focus:ring-[#2c5282] focus:ring-offset-0 cursor-pointer"
+                    className="w-4 h-4 rounded border-border text-primary focus:ring-primary focus:ring-offset-0 cursor-pointer"
                   />
                   <label 
                     htmlFor="remember-me" 
-                    className="text-slate-700 dark:text-slate-300 cursor-pointer select-none"
+                    className="text-slate-700 cursor-pointer select-none"
                   >
                     {t('login.rememberMe')}
                   </label>
@@ -356,7 +356,7 @@ const LoginPage = () => {
                 
                 <Button 
                   type="submit" 
-                  className="w-full bg-[#2c5282] hover:bg-[#234269] text-white rounded shadow-xs transition-colors duration-200 disabled:opacity-60" 
+                  className="w-full bg-primary hover:bg-primary-dark text-white rounded shadow-xs transition-colors duration-200 disabled:opacity-60" 
                   disabled={loading || isLockoutActiveForCurrentUser}
                 >
                   {loading ? (
@@ -379,8 +379,8 @@ const LoginPage = () => {
               </form>
             </Form>
           </CardContent>
-          <CardFooter className="flex flex-col text-center text-xs text-slate-700 dark:text-slate-300 border-t border-[#f7fafc] dark:border-slate-800 pt-3">
-            <p className="text-xs text-slate-700 dark:text-slate-300">
+          <CardFooter className="flex flex-col text-center text-xs text-slate-700 border-t border-border pt-3">
+            <p className="text-xs text-slate-700">
               {t('login.appDescription')}
             </p>
           </CardFooter>

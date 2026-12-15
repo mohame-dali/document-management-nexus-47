@@ -4,6 +4,7 @@ const Personnel = require('../models/Personnel');
 const User = require('../models/User');
 const { sanitizeSearchQuery } = require('../utils/regexUtils');
 const { resolveIncomingAccessContext } = require('../utils/incomingVisibilityHelper');
+const { hasFullHRVisibility } = require('../utils/rhAuthHelper');
 
 /**
  * Extrait les identifiants de départements autorisés pour l'utilisateur
@@ -69,20 +70,21 @@ exports.globalSearch = async (req, res) => {
     const isNum = !isNaN(Number(trimmed)) && trimmed !== '';
     const numVal = isNum ? Number(trimmed) : null;
 
-    // RBAC: Vérification du rôle et des départements
+    // RBAC: Vérification stricte du rôle, des départements et des privilèges RH
     const currentUser = req.user;
     const accessCtx = await resolveIncomingAccessContext(currentUser);
-    const isGlobalAdmin = Boolean(
+    const hasGlobalMailAccess = Boolean(
       currentUser &&
       (['Admin', 'Director', 'Directeur', 'AdminTuningDesk'].includes(currentUser.role) ||
         accessCtx.isDirectorRole ||
         accessCtx.isDirectorDeptUser)
     );
-    const hasGlobalIncomingSearch = isGlobalAdmin || accessCtx.hasPrivilegedIncomingAccess;
+    const hasGlobalIncomingSearch = hasGlobalMailAccess || accessCtx.hasPrivilegedIncomingAccess;
+    const canSearchPersonnel = await hasFullHRVisibility(currentUser);
     const userDeptIds = resolveUserDepartmentIds(currentUser);
 
-    // Si non-admin global et aucun département assigné : cloisonnement strict sans crasher
-    const hasDeptAccess = isGlobalAdmin || userDeptIds.length > 0;
+    // Si non-privilégié et aucun département assigné : cloisonnement strict sans crasher
+    const hasDeptAccess = hasGlobalMailAccess || userDeptIds.length > 0;
     const hasIncomingAccess = hasGlobalIncomingSearch || userDeptIds.length > 0;
 
     // 1. Requête Courriers entrants
@@ -124,7 +126,7 @@ exports.globalSearch = async (req, res) => {
         isDeleted: { $ne: true },
         $or: outgoingConditions
       };
-      if (!isGlobalAdmin) {
+      if (!hasGlobalMailAccess) {
         outgoingFilter.$and = [
           {
             $or: [
@@ -141,9 +143,9 @@ exports.globalSearch = async (req, res) => {
         .lean();
     }
 
-    // 3. Requête Personnel RH
+    // 3. Requête Personnel RH (strictement réservée aux rôles RH autorisés : Admin, Director, AdminDepartment RH)
     let personnelPromise;
-    if (!hasDeptAccess) {
+    if (!canSearchPersonnel) {
       personnelPromise = Promise.resolve([]);
     } else {
       const personnelConditions = [{ nom: regex }, { prenom: regex }, { cin: regex }];
@@ -151,16 +153,6 @@ exports.globalSearch = async (req, res) => {
         isDeleted: { $ne: true },
         $or: personnelConditions
       };
-      if (!isGlobalAdmin) {
-        personnelFilter.$and = [
-          {
-            $or: [
-              { activeDepartment: { $in: userDeptIds } },
-              { departments: { $in: userDeptIds } }
-            ]
-          }
-        ];
-      }
       personnelPromise = Personnel.find(personnelFilter)
         .select('_id nom prenom cin poste activeDepartment photo statut')
         .populate('activeDepartment', 'name')

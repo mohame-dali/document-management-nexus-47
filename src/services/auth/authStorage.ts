@@ -67,6 +67,13 @@ export const clearAllAuthData = (): void => {
   try {
     localStorage.removeItem(TOKEN_STORAGE_KEY);
     localStorage.removeItem(USER_STORAGE_KEY);
+    localStorage.removeItem('ai_chat_history_v1');
+    for (let i = localStorage.length - 1; i >= 0; i--) {
+      const key = localStorage.key(i);
+      if (key && key.startsWith('ai_chat_history_v1_')) {
+        localStorage.removeItem(key);
+      }
+    }
     delete api.defaults.headers.common['Authorization'];
     delete axios.defaults.headers.common['Authorization'];
   } catch (error) {

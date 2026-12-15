@@ -52,3 +52,13 @@ Desktop.ini
 *.sln
 *.sw?
 
+
+# Local environments & heavy artifacts
+venv/
+access-to-mongo-app/venv/
+access-to-mongo-app/__pycache__/
+access-to-mongo-app/*.mdb
+access-to-mongo-app/sync_config.json
+models/*.gguf
+tmp/
+*.tar.gz

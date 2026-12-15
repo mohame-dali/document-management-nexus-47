@@ -21,7 +21,9 @@ services:
       - ./courrier:/app/courrier
     environment:
       - NODE_ENV=production
-      - MONGODB_URI=mongodb://mongo:27017/dms
+      - MONGODB_URI=mongodb://${MONGO_INITDB_ROOT_USERNAME:?MONGO_INITDB_ROOT_USERNAME is required}:${MONGO_INITDB_ROOT_PASSWORD:?MONGO_INITDB_ROOT_PASSWORD is required}@mongo:27017/dms?authSource=admin
+      - JWT_SECRET=${JWT_SECRET:?JWT_SECRET is required}
+      - ACCESS_SYNC_SECRET=${ACCESS_SYNC_SECRET:-}
     depends_on:
       mongo:
         condition: service_healthy
@@ -30,10 +32,13 @@ services:
 
   mongo:
     image: mongo:6.0
+    environment:
+      - MONGO_INITDB_ROOT_USERNAME=${MONGO_INITDB_ROOT_USERNAME:?MONGO_INITDB_ROOT_USERNAME is required}
+      - MONGO_INITDB_ROOT_PASSWORD=${MONGO_INITDB_ROOT_PASSWORD:?MONGO_INITDB_ROOT_PASSWORD is required}
     volumes:
       - mongo_data:/data/db
     healthcheck:
-      test: ["CMD", "mongosh", "--eval", "db.adminCommand('ping')"]
+      test: ["CMD-SHELL", "mongosh -u \"$MONGO_INITDB_ROOT_USERNAME\" -p \"$MONGO_INITDB_ROOT_PASSWORD\" --authenticationDatabase admin --eval \"db.adminCommand('ping')\""]
       interval: 10s
       timeout: 5s
       retries: 5

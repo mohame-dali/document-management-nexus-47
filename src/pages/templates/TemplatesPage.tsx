@@ -130,12 +130,12 @@ const TemplatesPage: React.FC = () => {
   if (isLoading) {
     return (
       <div className="space-y-4" dir={dir}>
-        <div className="h-11 bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-lg animate-pulse" />
+        <div className="h-11 bg-white border border-slate-300 rounded-lg animate-pulse" />
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
           {[1, 2, 3].map((i) => (
             <div
               key={i}
-              className="h-52 bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-lg p-5 animate-pulse"
+              className="h-52 bg-white border border-slate-300 rounded-lg p-5 animate-pulse"
             />
           ))}
         </div>
@@ -146,17 +146,17 @@ const TemplatesPage: React.FC = () => {
   if (isError) {
     return (
       <div
-        className="bg-white dark:bg-slate-900 border border-red-200 dark:border-red-900/60 rounded-lg p-10 text-center space-y-3"
+        className="bg-white border border-red-200 rounded-lg p-10 text-center space-y-3"
         dir={dir}
       >
-        <AlertCircle className="h-8 w-8 text-red-600 dark:text-red-400 mx-auto" />
-        <h3 className="text-base font-bold text-slate-900 dark:text-slate-100">
+        <AlertCircle className="h-8 w-8 text-red-600 mx-auto" />
+        <h3 className="text-base font-bold text-slate-900">
           {isFr ? 'Impossible de charger les modèles' : 'تعذر تحميل النماذج'}
         </h3>
         <Button
           type="button"
           onClick={() => refetch()}
-          className="h-9 px-4 bg-[#2c5282] hover:bg-[#1e3a5f] text-white rounded-md gap-2"
+          className="h-9 px-4 bg-primary hover:bg-primary-dark text-white rounded-md gap-2"
         >
           <RotateCcw className="h-4 w-4" />
           <span>{isFr ? 'Réessayer' : 'إعادة المحاولة'}</span>
@@ -168,24 +168,24 @@ const TemplatesPage: React.FC = () => {
   return (
     <div className="space-y-4" dir={dir}>
       {/* Action & Filter Toolbar */}
-      <div className="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-lg p-3 sm:p-4 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+      <div className="bg-white border border-slate-300 rounded-lg p-3 sm:p-4 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
         <div className="flex flex-col sm:flex-row sm:items-center gap-3 flex-1 min-w-0">
           {/* Instant search */}
           <div className="relative flex-1 max-w-md min-w-0">
-            <Search className="h-4 w-4 text-slate-800 dark:text-slate-400 absolute top-1/2 -translate-y-1/2 start-3 pointer-events-none" />
+            <Search className="h-4 w-4 text-slate-800 absolute top-1/2 -translate-y-1/2 start-3 pointer-events-none" />
             <Input
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder={isFr ? 'Rechercher un modèle...' : 'بحث في النماذج...'}
               aria-label={isFr ? 'Rechercher un modèle' : 'بحث في النماذج'}
-              className="h-10 ps-9 pe-9 bg-slate-50/70 dark:bg-slate-950 border-slate-200 dark:border-slate-700 text-sm text-slate-950 dark:text-slate-100"
+              className="h-10 ps-9 pe-9 bg-slate-100 border-slate-200 text-sm text-slate-950"
             />
             {searchQuery && (
               <button
                 type="button"
                 onClick={() => setSearchQuery('')}
                 aria-label={isFr ? 'Effacer la recherche' : 'مسح البحث'}
-                className="absolute top-1/2 -translate-y-1/2 end-2.5 text-slate-800 hover:text-slate-950 dark:text-slate-400 dark:hover:text-slate-200 p-0.5 rounded"
+                className="absolute top-1/2 -translate-y-1/2 end-2.5 text-slate-800 hover:text-slate-950 p-0.5 rounded"
               >
                 <X className="h-4 w-4" />
               </button>
@@ -195,7 +195,7 @@ const TemplatesPage: React.FC = () => {
           {/* Interactive File-Type Segmented Filter */}
           {availableExtensions.length > 0 && (
             <div
-              className="inline-flex items-center gap-1 p-1 bg-slate-100 dark:bg-slate-800 rounded-lg self-start sm:self-auto overflow-x-auto max-w-full"
+              className="inline-flex items-center gap-1 p-1 bg-slate-100 rounded-lg self-start sm:self-auto overflow-x-auto max-w-full"
               role="group"
               aria-label={isFr ? 'Filtrer par format' : 'تصفية حسب الصيغة'}
             >
@@ -204,8 +204,8 @@ const TemplatesPage: React.FC = () => {
                 onClick={() => setExtensionFilter('ALL')}
                 className={`px-3 py-1.5 text-xs font-semibold rounded-md transition-colors whitespace-nowrap shrink-0 ${
                   extensionFilter === 'ALL'
-                    ? 'bg-white dark:bg-slate-900 text-[#2c5282] dark:text-blue-300 shadow-xs'
-                    : 'text-slate-900 dark:text-slate-300 hover:text-slate-950 dark:hover:text-white'
+                    ? 'bg-white text-primary shadow-xs'
+                    : 'text-slate-900 hover:text-slate-950'
                 }`}
               >
                 {isFr ? 'Tous' : 'الكل'}
@@ -217,8 +217,8 @@ const TemplatesPage: React.FC = () => {
                   onClick={() => setExtensionFilter(ext)}
                   className={`px-3 py-1.5 text-xs font-semibold font-mono rounded-md transition-colors whitespace-nowrap shrink-0 ${
                     extensionFilter === ext
-                      ? 'bg-white dark:bg-slate-900 text-[#2c5282] dark:text-blue-300 shadow-xs'
-                      : 'text-slate-900 dark:text-slate-300 hover:text-slate-950 dark:hover:text-white'
+                      ? 'bg-white text-primary shadow-xs'
+                      : 'text-slate-900 hover:text-slate-950'
                   }`}
                 >
                   {ext}
@@ -229,7 +229,7 @@ const TemplatesPage: React.FC = () => {
         </div>
 
         <div className="flex items-center justify-between lg:justify-end gap-3 shrink-0">
-          <span className="text-xs font-semibold text-slate-900 dark:text-slate-300 tabular-nums whitespace-nowrap">
+          <span className="text-xs font-semibold text-slate-900 tabular-nums whitespace-nowrap">
             {filteredTemplates.length}{' '}
             {isFr
               ? filteredTemplates.length <= 1
@@ -242,7 +242,7 @@ const TemplatesPage: React.FC = () => {
             <Button
               type="button"
               onClick={handleCreateNew}
-              className="h-10 px-4 bg-[#2c5282] hover:bg-[#1e3a5f] text-white rounded-md text-sm font-semibold flex items-center gap-2 whitespace-nowrap shrink-0"
+              className="h-10 px-4 bg-primary hover:bg-primary-dark text-white rounded-md text-sm font-semibold flex items-center gap-2 whitespace-nowrap shrink-0"
             >
               <Plus className="h-4 w-4" />
               <span>{isFr ? 'Importer un modèle' : 'رفع نموذج جديد'}</span>
@@ -259,7 +259,7 @@ const TemplatesPage: React.FC = () => {
             return (
               <article
                 key={template._id}
-                className="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-lg p-5 hover:border-[#2c5282]/60 dark:hover:border-blue-500/60 transition-colors flex flex-col justify-between"
+                className="bg-white border border-slate-300 rounded-lg p-5 hover:border-primary/60 transition-colors flex flex-col justify-between"
               >
                 <div>
                   {/* File Type Badge + Quiet Unboxed Size & Downloads */}
@@ -271,7 +271,7 @@ const TemplatesPage: React.FC = () => {
                       {fileInfo.label}
                     </span>
 
-                    <div className="flex items-center gap-1.5 text-xs font-medium text-slate-800 dark:text-slate-300 tabular-nums">
+                    <div className="flex items-center gap-1.5 text-xs font-medium text-slate-800 tabular-nums">
                       <span dir="ltr">{formatTemplateFileSize(template.fileSize)}</span>
                       <span aria-hidden="true">·</span>
                       <span>
@@ -282,19 +282,19 @@ const TemplatesPage: React.FC = () => {
                   </div>
 
                   {/* Title */}
-                  <h3 className="text-base font-bold text-slate-950 dark:text-slate-100 mt-3 line-clamp-1">
+                  <h3 className="text-base font-bold text-slate-950 mt-3 line-clamp-1">
                     {template.name}
                   </h3>
 
                   {/* Description */}
                   {template.description && (
-                    <p className="text-sm text-slate-800 dark:text-slate-300 mt-1.5 line-clamp-2 leading-relaxed">
+                    <p className="text-sm text-slate-800 mt-1.5 line-clamp-2 leading-relaxed">
                       {template.description}
                     </p>
                   )}
 
                   {/* Clean Unboxed Metadata */}
-                  <div className="text-xs font-medium text-slate-800 dark:text-slate-300 flex flex-wrap items-center gap-2 mt-4 pt-3 border-t border-slate-100 dark:border-slate-800">
+                  <div className="text-xs font-medium text-slate-800 flex flex-wrap items-center gap-2 mt-4 pt-3 border-t border-slate-100">
                     <time className="tabular-nums" dateTime={template.createdAt}>
                       {formatLongDate(template.createdAt, language)}
                     </time>
@@ -310,12 +310,12 @@ const TemplatesPage: React.FC = () => {
                 </div>
 
                 {/* Actions */}
-                <div className="mt-4 pt-3 border-t border-slate-100 dark:border-slate-800 flex items-center gap-2">
+                <div className="mt-4 pt-3 border-t border-slate-100 flex items-center gap-2">
                   <Button
                     type="button"
                     size="sm"
                     onClick={() => handleDownload(template)}
-                    className="flex-1 h-10 bg-[#2c5282] hover:bg-[#1e3a5f] text-white rounded-md font-semibold flex items-center justify-center gap-2 whitespace-nowrap"
+                    className="flex-1 h-10 bg-primary hover:bg-primary-dark text-white rounded-md font-semibold flex items-center justify-center gap-2 whitespace-nowrap"
                   >
                     <Download className="h-4 w-4" />
                     <span>{isFr ? 'Télécharger' : 'تحميل'}</span>
@@ -330,7 +330,7 @@ const TemplatesPage: React.FC = () => {
                         onClick={() => handleEdit(template)}
                         title={isFr ? 'Modifier' : 'تعديل'}
                         aria-label={isFr ? `Modifier ${template.name}` : `تعديل ${template.name}`}
-                        className="h-10 w-10 shrink-0 border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-md"
+                        className="h-10 w-10 shrink-0 border-slate-200 text-slate-900 hover:bg-slate-100 rounded-md"
                       >
                         <Edit className="h-4 w-4" />
                       </Button>
@@ -341,7 +341,7 @@ const TemplatesPage: React.FC = () => {
                         onClick={() => handleDelete(template)}
                         title={isFr ? 'Supprimer' : 'حذف'}
                         aria-label={isFr ? `Supprimer ${template.name}` : `حذف ${template.name}`}
-                        className="h-10 w-10 shrink-0 border-slate-200 dark:border-slate-700 text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-950/50 hover:border-red-200 dark:hover:border-red-800 rounded-md"
+                        className="h-10 w-10 shrink-0 border-slate-200 text-red-600 hover:bg-red-50 hover:border-red-200 rounded-md"
                       >
                         <Trash2 className="h-4 w-4" />
                       </Button>
@@ -354,12 +354,12 @@ const TemplatesPage: React.FC = () => {
         </div>
       ) : (
         /* Compact Actionable Empty State */
-        <div className="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-lg p-10 text-center space-y-3">
-          <div className="w-12 h-12 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-800 dark:text-slate-300 flex items-center justify-center mx-auto">
+        <div className="bg-white border border-slate-300 rounded-lg p-10 text-center space-y-3">
+          <div className="w-12 h-12 rounded-lg bg-slate-100 text-slate-800 flex items-center justify-center mx-auto">
             <FileText className="h-6 w-6" />
           </div>
           <div className="space-y-1">
-            <h3 className="text-base font-bold text-slate-950 dark:text-slate-100">
+            <h3 className="text-base font-bold text-slate-950">
               {hasActiveFilters
                 ? isFr
                   ? 'Aucun modèle ne correspond à votre recherche'
@@ -368,7 +368,7 @@ const TemplatesPage: React.FC = () => {
                   ? 'Aucun modèle disponible'
                   : 'لا توجد نماذج متاحة بعد'}
             </h3>
-            <p className="text-sm text-slate-800 dark:text-slate-300 max-w-md mx-auto">
+            <p className="text-sm text-slate-800 max-w-md mx-auto">
               {hasActiveFilters
                 ? isFr
                   ? 'Essayez un autre mot-clé ou réinitialisez le filtre de format.'
@@ -391,7 +391,7 @@ const TemplatesPage: React.FC = () => {
                 setSearchQuery('');
                 setExtensionFilter('ALL');
               }}
-              className="h-9 px-4 border-slate-300 dark:border-slate-700 text-slate-900 dark:text-slate-200 rounded-md inline-flex items-center gap-2"
+              className="h-9 px-4 border-slate-300 text-slate-900 rounded-md inline-flex items-center gap-2"
             >
               <X className="h-4 w-4" />
               <span>{isFr ? 'Réinitialiser' : 'إعادة ضبط البحث'}</span>
@@ -401,7 +401,7 @@ const TemplatesPage: React.FC = () => {
               <Button
                 type="button"
                 onClick={handleCreateNew}
-                className="h-10 px-5 bg-[#2c5282] hover:bg-[#1e3a5f] text-white rounded-md text-sm font-semibold inline-flex items-center gap-2"
+                className="h-10 px-5 bg-primary hover:bg-primary-dark text-white rounded-md text-sm font-semibold inline-flex items-center gap-2"
               >
                 <Plus className="h-4 w-4" />
                 <span>{isFr ? 'Importer le premier modèle' : 'رفع أول نموذج'}</span>
@@ -427,17 +427,17 @@ const TemplatesPage: React.FC = () => {
       <AlertDialog open={deleteDialogOpen} onOpenChange={setDeleteDialogOpen}>
         <AlertDialogContent dir={dir}>
           <AlertDialogHeader>
-            <AlertDialogTitle className="text-lg font-bold text-red-600 dark:text-red-400">
+            <AlertDialogTitle className="text-lg font-bold text-red-600">
               {isFr ? 'Confirmer la suppression' : 'تأكيد الحذف'}
             </AlertDialogTitle>
-            <AlertDialogDescription className="text-sm text-slate-800 dark:text-slate-300 mt-1">
+            <AlertDialogDescription className="text-sm text-slate-800 mt-1">
               {isFr
                 ? `Voulez-vous supprimer définitivement le modèle « ${templateToDelete?.name || ''} » ? Cette action est irréversible.`
-                : `هل أنت متأكد من حذف النموذج "${templateToDelete?.name || ''}"؟ هذا الإجراء لا يمكن التراجع عنه.`}
+                : `هل أنت متأكد من حذف النموذج"${templateToDelete?.name || ''}"؟ هذا الإجراء لا يمكن التراجع عنه.`}
             </AlertDialogDescription>
           </AlertDialogHeader>
-          <AlertDialogFooter className="gap-2 pt-3 border-t border-slate-200 dark:border-slate-800">
-            <AlertDialogCancel className="h-10 px-5 rounded-md border-slate-300 dark:border-slate-700">
+          <AlertDialogFooter className="gap-2 pt-3 border-t border-slate-200">
+            <AlertDialogCancel className="h-10 px-5 rounded-md border-slate-300">
               {isFr ? 'Annuler' : 'إلغاء'}
             </AlertDialogCancel>
             <AlertDialogAction

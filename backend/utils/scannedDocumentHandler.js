@@ -27,10 +27,14 @@ exports.handleScannedDocument = async (
   console.log('Provided scanned document path:', providedScannedDocumentPath);
   console.log('Final folder path:', finalFolderPath);
 
+  const os = require('os');
   const scanId = options?.scanId ? String(options.scanId).trim() : '';
   const scannerService = require('./scanner');
   const statusManager = scannerService.getStatusManager();
   const activeJob = scanId ? statusManager.getJob(scanId) : null;
+  if (scanId && activeJob?.ownerId && userId && String(activeJob.ownerId) !== String(userId)) {
+    throw new Error('Forbidden scan job ownership');
+  }
 
   let finalDocumentPath = null;
   let absoluteFilePath = null;
@@ -127,44 +131,41 @@ exports.handleScannedDocument = async (
 
     console.log('Target file path:', newFilePath);
 
-    // Enhanced path resolution
-    let sourcePath = providedScannedDocumentPath;
+    // Constrained temporary path resolution (scanner temp roots only, never arbitrary uploads/)
+    const allowedScanTempRoot = path.resolve(scannerService.getConfig().tempDir);
+    const legacyScanTempRoot = path.resolve(__dirname, '..', 'temp', 'scan');
+    const osTmpRoot = path.resolve(os.tmpdir());
 
-    // Handle various path formats
-    if (!path.isAbsolute(sourcePath)) {
-      // First try: relative to backend root
-      const backendRelativePath = path.join(__dirname, '..', sourcePath);
-      if (fs.existsSync(backendRelativePath)) {
-        sourcePath = backendRelativePath;
-        console.log('Found file relative to backend root:', sourcePath);
-      } else {
-        // Second try: in uploads folder
-        const uploadsPath = path.join(__dirname, '..', 'uploads', path.basename(sourcePath));
-        if (fs.existsSync(uploadsPath)) {
-          sourcePath = uploadsPath;
-          console.log('Found file in uploads folder:', sourcePath);
-        } else {
-          // Third try: in temp folder
-          const tempPath = path.join(__dirname, '..', 'temp', path.basename(sourcePath));
-          if (fs.existsSync(tempPath)) {
-            sourcePath = tempPath;
-            console.log('Found file in temp folder:', sourcePath);
-          } else {
-            // Fourth try: scan temp directory
-            const scanTempPath = path.join(__dirname, '..', 'temp', 'scan', path.basename(sourcePath));
-            if (fs.existsSync(scanTempPath)) {
-              sourcePath = scanTempPath;
-              console.log('Found file in scan temp folder:', sourcePath);
-            }
-          }
+    let sourcePath = null;
+    const rawCandidate = providedScannedDocumentPath.trim();
+    if (rawCandidate && !rawCandidate.includes('\0')) {
+      if (path.isAbsolute(rawCandidate)) {
+        const resolvedAbs = path.resolve(rawCandidate);
+        if (
+          isPathInsideRoot(resolvedAbs, allowedScanTempRoot) ||
+          isPathInsideRoot(resolvedAbs, legacyScanTempRoot) ||
+          isPathInsideRoot(resolvedAbs, osTmpRoot)
+        ) {
+          sourcePath = resolvedAbs;
         }
+      } else {
+        const baseName = path.basename(rawCandidate);
+        const candidates = [
+          path.resolve(allowedScanTempRoot, baseName),
+          path.resolve(legacyScanTempRoot, baseName),
+        ];
+        sourcePath = candidates.find((candidate) => fs.existsSync(candidate)) || null;
       }
+    }
+
+    if (!sourcePath) {
+      throw new Error('Scanned document source path is outside allowed temp directories');
     }
 
     console.log('Final source file path:', sourcePath);
 
     // Check if the source file exists and process it
-    if (fs.existsSync(sourcePath)) {
+    if (fs.existsSync(sourcePath) && fs.statSync(sourcePath).isFile()) {
       try {
         // Copy the scanned document to the final location
         fs.copyFileSync(sourcePath, newFilePath);

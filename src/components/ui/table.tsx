@@ -1,6 +1,6 @@
-import * as React from "react"
+import * as React from"react"
 
-import { cn } from "@/lib/utils"
+import { cn } from"@/lib/utils"
 
 const Table = React.forwardRef<
   HTMLTableElement,
@@ -14,7 +14,7 @@ const Table = React.forwardRef<
     />
   </div>
 ))
-Table.displayName = "Table"
+Table.displayName ="Table"
 
 const TableHeader = React.forwardRef<
   HTMLTableSectionElement,
@@ -23,13 +23,13 @@ const TableHeader = React.forwardRef<
   <thead
     ref={ref}
     className={cn(
-      "[&_tr]:border-b [&_tr]:border-slate-300 dark:[&_tr]:border-slate-600 bg-slate-200/80 dark:bg-slate-800",
+"[&_tr]:border-b [&_tr]:border-slate-300 bg-slate-200",
       className
     )}
     {...props}
   />
 ))
-TableHeader.displayName = "TableHeader"
+TableHeader.displayName ="TableHeader"
 
 const TableBody = React.forwardRef<
   HTMLTableSectionElement,
@@ -41,7 +41,7 @@ const TableBody = React.forwardRef<
     {...props}
   />
 ))
-TableBody.displayName = "TableBody"
+TableBody.displayName ="TableBody"
 
 const TableFooter = React.forwardRef<
   HTMLTableSectionElement,
@@ -50,13 +50,13 @@ const TableFooter = React.forwardRef<
   <tfoot
     ref={ref}
     className={cn(
-      "border-t border-slate-300/80 dark:border-slate-800 bg-slate-50/90 dark:bg-slate-900 font-semibold text-black dark:text-white [&>tr]:last:border-b-0",
+"border-t border-border bg-secondary font-semibold text-foreground [&>tr]:last:border-b-0",
       className
     )}
     {...props}
   />
 ))
-TableFooter.displayName = "TableFooter"
+TableFooter.displayName ="TableFooter"
 
 const TableRow = React.forwardRef<
   HTMLTableRowElement,
@@ -65,13 +65,13 @@ const TableRow = React.forwardRef<
   <tr
     ref={ref}
     className={cn(
-      "border-b border-slate-200 dark:border-slate-800/80 odd:bg-white even:bg-slate-50/70 dark:odd:bg-slate-900 dark:even:bg-slate-800/40 transition-colors duration-150 hover:bg-blue-50/55 dark:hover:bg-slate-800/50 data-[state=selected]:bg-blue-50/80 dark:data-[state=selected]:bg-blue-950/40",
+"border-b border-slate-300 odd:bg-card even:bg-slate-50 transition-colors duration-150 hover:bg-blue-50 data-[state=selected]:bg-primary-light",
       className
     )}
     {...props}
   />
 ))
-TableRow.displayName = "TableRow"
+TableRow.displayName ="TableRow"
 
 const TableHead = React.forwardRef<
   HTMLTableCellElement,
@@ -80,13 +80,13 @@ const TableHead = React.forwardRef<
   <th
     ref={ref}
     className={cn(
-      "h-11 px-4 py-3 text-start align-middle font-bold text-xs sm:text-sm text-slate-900 dark:text-white bg-slate-200/80 dark:bg-slate-800 tabular-nums [&:has([role=checkbox])]:pe-0",
+"h-11 px-4 py-3 text-start align-middle font-bold text-xs sm:text-sm text-foreground bg-slate-200 tabular-nums [&:has([role=checkbox])]:pe-0",
       className
     )}
     {...props}
   />
 ))
-TableHead.displayName = "TableHead"
+TableHead.displayName ="TableHead"
 
 const TableCell = React.forwardRef<
   HTMLTableCellElement,
@@ -95,13 +95,13 @@ const TableCell = React.forwardRef<
   <td
     ref={ref}
     className={cn(
-      "px-4 py-3 align-middle text-[15px] text-black dark:text-white tabular-nums [&:has([role=checkbox])]:pe-0",
+"px-4 py-3 align-middle text-[15px] text-foreground tabular-nums [&:has([role=checkbox])]:pe-0",
       className
     )}
     {...props}
   />
 ))
-TableCell.displayName = "TableCell"
+TableCell.displayName ="TableCell"
 
 const TableCaption = React.forwardRef<
   HTMLTableCaptionElement,
@@ -109,11 +109,11 @@ const TableCaption = React.forwardRef<
 >(({ className, ...props }, ref) => (
   <caption
     ref={ref}
-    className={cn("mt-4 text-sm text-slate-900 dark:text-slate-100", className)}
+    className={cn("mt-4 text-sm text-muted-foreground", className)}
     {...props}
   />
 ))
-TableCaption.displayName = "TableCaption"
+TableCaption.displayName ="TableCaption"
 
 export {
   Table,

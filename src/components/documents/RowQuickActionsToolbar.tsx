@@ -74,7 +74,7 @@ const RowQuickActionsToolbar: React.FC<RowQuickActionsToolbarProps> = ({
       <div
         onClick={(e) => e.stopPropagation()}
         className={cn(
-          'inline-flex items-center gap-0.5 rounded-lg border border-slate-200/90 dark:border-slate-700/80 bg-white/95 dark:bg-slate-900/95 px-1 py-0.5 shadow-xs shrink-0',
+          'inline-flex items-center gap-0.5 rounded-lg border border-slate-300 bg-white px-1 py-0.5 shadow-xs shrink-0',
           'opacity-100 md:opacity-0 md:group-hover:opacity-100 md:group-focus-within:opacity-100 transition-opacity duration-150',
           className
         )}
@@ -89,7 +89,7 @@ const RowQuickActionsToolbar: React.FC<RowQuickActionsToolbarProps> = ({
                   onPreviewPdf();
                 }}
                 aria-label={t('documents.quickActions.previewPdf')}
-                className="inline-flex items-center justify-center h-7 w-7 rounded-md text-[#2c5282] dark:text-blue-300 hover:bg-blue-50 dark:hover:bg-blue-950/60 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2c5282]"
+                className="inline-flex items-center justify-center h-7 w-7 rounded-md text-primary hover:bg-blue-50 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
               >
                 <Eye className="h-3.5 w-3.5" />
               </button>
@@ -107,10 +107,10 @@ const RowQuickActionsToolbar: React.FC<RowQuickActionsToolbarProps> = ({
               onClick={handleCopy}
               aria-label={copied ? t('documents.quickActions.copied') : t('documents.quickActions.copyRef')}
               className={cn(
-                'inline-flex items-center justify-center h-7 w-7 rounded-md transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2c5282]',
+                'inline-flex items-center justify-center h-7 w-7 rounded-md transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary',
                 copied
-                  ? 'bg-emerald-50 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300'
-                  : 'text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-[#2c5282] dark:hover:text-blue-300'
+                  ? 'bg-emerald-50 text-emerald-700'
+                  : 'text-slate-700 hover:bg-slate-100 hover:text-primary'
               )}
             >
               {copied ? <Check className="h-3.5 w-3.5" /> : <Copy className="h-3.5 w-3.5" />}
@@ -131,7 +131,7 @@ const RowQuickActionsToolbar: React.FC<RowQuickActionsToolbarProps> = ({
                   onAssignResponsible();
                 }}
                 aria-label={t('documents.quickActions.assignResponsible')}
-                className="inline-flex items-center justify-center h-7 w-7 rounded-md text-purple-700 dark:text-purple-300 hover:bg-purple-50 dark:hover:bg-purple-950/60 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-purple-600"
+                className="inline-flex items-center justify-center h-7 w-7 rounded-md text-purple-700 hover:bg-purple-50 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-purple-600"
               >
                 <UserPlus className="h-3.5 w-3.5" />
               </button>

@@ -183,7 +183,7 @@ const ScanSettingsComponent: React.FC<ScanSettingsProps> = ({
           </div>
         </div>
 
-        <div className="flex items-center justify-between gap-3 rounded-md border px-3 py-2.5 bg-muted/30">
+        <div className="flex items-center justify-between gap-3 rounded-md border px-3 py-2.5 bg-slate-100">
           <div className="space-y-0.5">
             <Label htmlFor="scan-page-auto-ocr" className="text-sm font-medium cursor-pointer">
               {isAr ? 'تشغيل OCR تلقائياً بعد المسح' : 'Lancer l’OCR automatiquement après numérisation'}

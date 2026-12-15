@@ -445,7 +445,7 @@ const IncomingDocumentsPage: React.FC = () => {
       <>
         {parts.map((part, i) =>
           part.toLowerCase() === query.toLowerCase() ? (
-            <mark key={i} className="bg-[#FFCB56] text-[#1a202c] px-1 py-0.5 rounded font-bold">
+            <mark key={i} className="bg-gold text-foreground px-1 py-0.5 rounded font-bold">
               {part}
             </mark>
           ) : (
@@ -459,13 +459,13 @@ const IncomingDocumentsPage: React.FC = () => {
   // Incomplete year view
   if (!isValidYear) {
     return (
-      <div className="min-h-[calc(100vh-4rem)] bg-slate-50/70 dark:bg-slate-950 p-6 sm:p-8">
-        <div className="max-w-xl mx-auto bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-xl shadow-sm p-8 sm:p-12 text-center space-y-4">
-          <div className="w-14 h-14 rounded-lg bg-blue-50/90 dark:bg-blue-950/50 border border-blue-200/70 dark:border-blue-800/60 text-[#2c5282] dark:text-blue-300 flex items-center justify-center mx-auto">
+      <div className="min-h-[calc(100vh-4rem)] bg-background p-6 sm:p-8">
+        <div className="max-w-xl mx-auto bg-white border border-slate-300 rounded-xl shadow-sm p-8 sm:p-12 text-center space-y-4">
+          <div className="w-14 h-14 rounded-lg bg-blue-50 border border-blue-300 text-primary flex items-center justify-center mx-auto">
             <Calendar className="h-7 w-7" />
           </div>
-          <h2 className="text-2xl font-bold text-[#1a202c] dark:text-slate-100">{t('incoming.yearModal.title')}</h2>
-          <p className="text-base text-slate-700 dark:text-slate-300 leading-relaxed">
+          <h2 className="text-2xl font-bold text-foreground">{t('incoming.yearModal.title')}</h2>
+          <p className="text-base text-slate-700 leading-relaxed">
             {t('incoming.yearModal.description', { year: new Date().getFullYear() })}
           </p>
           <form
@@ -476,7 +476,7 @@ const IncomingDocumentsPage: React.FC = () => {
             className="pt-2 flex flex-col items-center space-y-4"
           >
             <div className="relative">
-              <Calendar className="absolute start-3.5 top-1/2 transform -translate-y-1/2 text-slate-700 dark:text-slate-300 h-4 w-4 pointer-events-none" />
+              <Calendar className="absolute start-3.5 top-1/2 transform -translate-y-1/2 text-slate-700 h-4 w-4 pointer-events-none" />
               <Input
                 type="text"
                 inputMode="numeric"
@@ -499,11 +499,11 @@ const IncomingDocumentsPage: React.FC = () => {
                 }}
                 maxLength={4}
                 autoFocus
-                className="w-40 h-12 ps-10 text-center text-lg font-bold tabular-nums border-slate-300 dark:border-slate-700 rounded-lg focus:border-[#2c5282] bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100"
+                className="w-40 h-12 ps-10 text-center text-lg font-bold tabular-nums border-slate-300 rounded-lg focus:border-primary bg-white text-slate-900"
               />
             </div>
             {yearInput.length > 0 && yearInput.length < 4 && (
-              <p className="text-sm text-slate-700 dark:text-slate-300">
+              <p className="text-sm text-slate-700">
                 {t('incoming.yearModal.incomplete')}
               </p>
             )}
@@ -511,14 +511,14 @@ const IncomingDocumentsPage: React.FC = () => {
               <Button
                 type="submit"
                 disabled={yearInput.length !== 4 || !/^\d{4}$/.test(yearInput)}
-                className="h-11 px-6 text-base font-semibold bg-[#2c5282] hover:bg-[#234269] text-white rounded-lg transition-colors duration-200"
+                className="h-11 px-6 text-base font-semibold bg-primary hover:bg-primary-dark text-white rounded-lg transition-colors duration-200"
               >
                 {t('incoming.yearModal.confirmButton')}
               </Button>
             </div>
             {/* Quick Year Shortcuts */}
             <div className="flex items-center gap-2 pt-1">
-              <span className="text-sm font-medium text-slate-700 dark:text-slate-300">{t('incoming.yearModal.quickYears')}</span>
+              <span className="text-sm font-medium text-slate-700">{t('incoming.yearModal.quickYears')}</span>
               {[
                 new Date().getFullYear(),
                 new Date().getFullYear() - 1,
@@ -533,7 +533,7 @@ const IncomingDocumentsPage: React.FC = () => {
                     setSelectedYear(yrStr);
                     setCurrentPage(1);
                   }}
-                  className="px-2.5 py-1 text-xs font-semibold tabular-nums rounded-md border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 hover:bg-blue-50 dark:hover:bg-slate-700 hover:text-[#2c5282] dark:hover:text-blue-300 text-slate-700 dark:text-slate-200 transition-colors"
+                  className="px-2.5 py-1 text-xs font-semibold tabular-nums rounded-md border border-slate-300 bg-slate-50 hover:bg-blue-50 hover:text-primary text-slate-700 transition-colors"
                 >
                   <bdi dir="ltr">{yr}</bdi>
                 </button>
@@ -548,9 +548,9 @@ const IncomingDocumentsPage: React.FC = () => {
   // Loading view
   if (isLoading && isValidYear) {
     return (
-      <div className="min-h-[calc(100vh-4rem)] bg-slate-50/70 dark:bg-slate-950 p-3 sm:p-4 lg:p-5 space-y-4">
+      <div className="min-h-[calc(100vh-4rem)] bg-background p-3 sm:p-4 lg:p-5 space-y-4">
         <Skeleton className="h-5 w-52 rounded-md" />
-        <div className="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-xl shadow-xs p-5 sm:p-6 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+        <div className="bg-white border border-slate-300 rounded-xl shadow-xs p-5 sm:p-6 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
           <div className="flex items-center gap-3.5">
             <Skeleton className="w-12 h-12 rounded-lg shrink-0" />
             <div className="space-y-2">
@@ -568,7 +568,7 @@ const IncomingDocumentsPage: React.FC = () => {
             <Skeleton key={i} className="h-20 w-full rounded-xl" />
           ))}
         </div>
-        <div className="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-xl shadow-xs overflow-hidden">
+        <div className="bg-white border border-slate-300 rounded-xl shadow-xs overflow-hidden">
           <TableSkeleton columns={6} rows={8} />
         </div>
       </div>
@@ -578,18 +578,18 @@ const IncomingDocumentsPage: React.FC = () => {
   // Error view
   if (isError && isValidYear) {
     return (
-      <div className="min-h-[calc(100vh-4rem)] bg-slate-50/70 dark:bg-slate-950 p-6 sm:p-8">
+      <div className="min-h-[calc(100vh-4rem)] bg-background p-6 sm:p-8">
         <div className="max-w-xl mx-auto">
           <EmptyState
-            icon={<AlertCircle className="h-6 w-6 text-red-600 dark:text-red-400" />}
+            icon={<AlertCircle className="h-6 w-6 text-red-600" />}
             title={t('incoming.error.title')}
             description={t('incoming.error.description')}
-            className="rounded-xl border-red-200/80 dark:border-red-900/60 shadow-xs py-12"
+            className="rounded-xl border-red-300 shadow-xs py-12"
             action={
               <Button
                 type="button"
                 onClick={() => refetch()}
-                className="h-11 px-6 text-base font-semibold bg-[#2c5282] hover:bg-[#234269] text-white rounded-lg inline-flex items-center gap-2 transition-colors duration-200"
+                className="h-11 px-6 text-base font-semibold bg-primary hover:bg-primary-dark text-white rounded-lg inline-flex items-center gap-2 transition-colors duration-200"
               >
                 <RotateCcw className="h-4 w-4" />
                 <span>{t('incoming.error.retry')}</span>
@@ -602,7 +602,7 @@ const IncomingDocumentsPage: React.FC = () => {
   }
 
   return (
-    <div className="min-h-[calc(100vh-4rem)] bg-slate-50/70 dark:bg-slate-950 p-2 sm:p-4 lg:p-5 space-y-4">
+    <div className="min-h-[calc(100vh-4rem)] bg-background p-2 sm:p-4 lg:p-5 space-y-4">
       {/* Breadcrumb */}
       <PageBreadcrumb
         showHomeIcon
@@ -615,16 +615,16 @@ const IncomingDocumentsPage: React.FC = () => {
       />
 
       {/* 1. Page Header (En-tête) */}
-      <div className="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-xl shadow-xs p-5 sm:p-6 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+      <div className="bg-white border border-slate-300 rounded-xl shadow-xs p-5 sm:p-6 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
         <div className="flex items-start sm:items-center gap-3.5">
-          <div className="w-12 h-12 rounded-lg bg-[#2c5282] text-white flex items-center justify-center flex-shrink-0 shadow-sm">
+          <div className="w-12 h-12 rounded-lg bg-primary text-white flex items-center justify-center flex-shrink-0 shadow-sm">
             <FileInput className="h-6 w-6" />
           </div>
           <div>
-            <h1 className="text-2xl sm:text-3xl font-bold text-[#2c5282] dark:text-blue-300 leading-normal flex items-center gap-2.5">
+            <h1 className="text-2xl sm:text-3xl font-bold text-primary leading-normal flex items-center gap-2.5">
               {t('incoming.page.title')}
             </h1>
-            <p className="text-base font-medium text-slate-800 dark:text-slate-200 leading-relaxed mt-1">
+            <p className="text-base font-medium text-slate-800 leading-relaxed mt-1">
               {t('incoming.page.subtitle')}
             </p>
           </div>
@@ -634,7 +634,7 @@ const IncomingDocumentsPage: React.FC = () => {
           {/* Institutional Stats Badges */}
           <div className="flex items-center gap-2 flex-wrap">
             <span 
-              className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-sm font-bold bg-[#FFCB56] text-[#1a202c] border border-[#e5b23e] tabular-nums shadow-xs"
+              className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-sm font-bold bg-gold text-foreground border border-amber-400 tabular-nums shadow-xs"
               title={t('incoming.stats.totalDocsTooltip')}
             >
               <Inbox className="h-4 w-4" />
@@ -643,19 +643,19 @@ const IncomingDocumentsPage: React.FC = () => {
 
             {isDirector && (
               <span 
-                className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-sm font-bold bg-[#FFD758] text-[#1a202c] border border-[#e5b836] shadow-xs"
+                className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-sm font-bold bg-gold text-foreground border border-amber-400 shadow-xs"
                 title={t('incoming.stats.allDepartmentsTooltip')}
               >
-                <Building2 className="h-4 w-4 text-[#1a202c]" />
+                <Building2 className="h-4 w-4 text-foreground" />
                 {t('incoming.stats.allDepartments')}
               </span>
             )}
 
             <span 
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-sm font-semibold bg-slate-100/90 dark:bg-slate-800 text-[#1a202c] dark:text-slate-100 border border-slate-200/80 dark:border-slate-700 tabular-nums"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-sm font-semibold bg-slate-100 text-foreground border border-slate-300 tabular-nums"
               title={t('incoming.stats.activeYearTooltip')}
             >
-              <Calendar className="h-4 w-4 text-[#2c5282] dark:text-blue-300" />
+              <Calendar className="h-4 w-4 text-primary" />
               {t('incoming.stats.activeYear', { year: selectedYear })}
             </span>
           </div>
@@ -666,7 +666,7 @@ const IncomingDocumentsPage: React.FC = () => {
             variant="outline"
             onClick={handleExportPdf}
             disabled={isExporting || sortedDocuments.length === 0}
-            className="h-11 px-4 text-base font-semibold border-slate-300 dark:border-slate-700 text-[#2c5282] dark:text-blue-300 hover:bg-slate-50 dark:hover:bg-slate-800 rounded-lg transition-colors duration-200 flex items-center gap-2 print:hidden"
+            className="h-11 px-4 text-base font-semibold border-slate-300 text-primary hover:bg-slate-50 rounded-lg transition-colors duration-200 flex items-center gap-2 print:hidden"
             title={t('incoming.actions.exportPdfTooltip')}
           >
             {isExporting ? (
@@ -683,7 +683,7 @@ const IncomingDocumentsPage: React.FC = () => {
             variant="outline"
             onClick={() => exportToCsv('courriers-entrants.csv', documents as unknown as Record<string, unknown>[])}
             disabled={documents.length === 0}
-            className="h-11 px-4 text-base font-semibold border-slate-300 dark:border-slate-700 text-[#2c5282] dark:text-blue-300 hover:bg-slate-50 dark:hover:bg-slate-800 rounded-lg transition-colors duration-200 flex items-center gap-2 print:hidden"
+            className="h-11 px-4 text-base font-semibold border-slate-300 text-primary hover:bg-slate-50 rounded-lg transition-colors duration-200 flex items-center gap-2 print:hidden"
             title="تصدير Excel"
           >
             <Download className="h-4 w-4" />
@@ -696,7 +696,7 @@ const IncomingDocumentsPage: React.FC = () => {
             variant="outline"
             onClick={() => refetch()}
             disabled={isFetching}
-            className="h-11 px-4 text-base font-semibold border-slate-300 dark:border-slate-700 text-[#2c5282] dark:text-blue-300 hover:bg-slate-50 dark:hover:bg-slate-800 rounded-lg transition-colors duration-200 flex items-center gap-2 print:hidden"
+            className="h-11 px-4 text-base font-semibold border-slate-300 text-primary hover:bg-slate-50 rounded-lg transition-colors duration-200 flex items-center gap-2 print:hidden"
             title={t('common.refresh')}
           >
             <RotateCcw className={`h-4 w-4 ${isFetching ? 'animate-spin' : ''}`} />
@@ -710,14 +710,14 @@ const IncomingDocumentsPage: React.FC = () => {
                 type="button"
                 variant="outline"
                 onClick={() => navigate('/dashboard/scan')}
-                className="h-11 px-4 text-base font-semibold border-slate-300 dark:border-slate-700 text-[#2c5282] dark:text-blue-300 hover:bg-slate-50 dark:hover:bg-slate-800 rounded-lg transition-colors duration-200 flex items-center gap-2 print:hidden"
+                className="h-11 px-4 text-base font-semibold border-slate-300 text-primary hover:bg-slate-50 rounded-lg transition-colors duration-200 flex items-center gap-2 print:hidden"
               >
                 <ScanLine className="h-4 w-4" />
                 <span>{t('sidebar.scanner')}</span>
               </Button>
               <Button
                 onClick={() => navigate('/dashboard/mail/incoming/create')}
-                className="h-11 px-6 text-base font-semibold bg-[#2c5282] hover:bg-[#234269] text-white rounded-lg shadow-sm transition-colors duration-200 flex items-center gap-2 print:hidden"
+                className="h-11 px-6 text-base font-semibold bg-primary hover:bg-primary-dark text-white rounded-lg shadow-sm transition-colors duration-200 flex items-center gap-2 print:hidden"
               >
                 <PlusCircle className="h-5 w-5" />
                 <span>{t('incoming.actions.add')}</span>
@@ -729,69 +729,69 @@ const IncomingDocumentsPage: React.FC = () => {
 
       {/* 1b. Compact 4-Card KPI Summary Strip */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
-        <div className="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 border-t-2 border-t-[#2c5282] dark:border-t-blue-500 rounded-lg px-4 py-3 shadow-sm flex items-center justify-between gap-3">
+        <div className="bg-white border border-slate-300 border-t-2 border-t-[#2c5282] rounded-lg px-4 py-3 shadow-sm flex items-center justify-between gap-3">
           <div className="min-w-0">
-            <p className="text-xs font-medium text-slate-700 dark:text-slate-300 truncate">
+            <p className="text-xs font-medium text-slate-700 truncate">
               {isFr ? 'Total entrants' : 'إجمالي الوارد'}
             </p>
-            <p className="text-xl font-bold text-slate-900 dark:text-slate-100 tabular-nums mt-0.5">
+            <p className="text-xl font-bold text-slate-900 tabular-nums mt-0.5">
               {kpiStats.total}
             </p>
           </div>
-          <div className="w-9 h-9 rounded-lg bg-blue-50/90 dark:bg-blue-950/50 border border-blue-200/70 dark:border-blue-800/60 text-[#2c5282] dark:text-blue-300 flex items-center justify-center shrink-0">
+          <div className="w-9 h-9 rounded-lg bg-blue-50 border border-blue-300 text-primary flex items-center justify-center shrink-0">
             <Inbox className="w-4 h-4" />
           </div>
         </div>
 
-        <div className="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 border-t-2 border-t-amber-500 rounded-lg px-4 py-3 shadow-sm flex items-center justify-between gap-3">
+        <div className="bg-white border border-slate-300 border-t-2 border-t-amber-500 rounded-lg px-4 py-3 shadow-sm flex items-center justify-between gap-3">
           <div className="min-w-0">
-            <p className="text-xs font-medium text-slate-700 dark:text-slate-300 truncate">
+            <p className="text-xs font-medium text-slate-700 truncate">
               {isFr ? 'En attente de traitement' : 'بانتظار المعالجة'}
             </p>
-            <p className="text-xl font-bold text-amber-700 dark:text-amber-300 tabular-nums mt-0.5">
+            <p className="text-xl font-bold text-amber-700 tabular-nums mt-0.5">
               {kpiStats.pending}
             </p>
           </div>
-          <div className="w-9 h-9 rounded-lg bg-amber-50/90 dark:bg-amber-950/50 border border-amber-200/70 dark:border-amber-800/60 text-amber-600 dark:text-amber-300 flex items-center justify-center shrink-0">
+          <div className="w-9 h-9 rounded-lg bg-amber-50 border border-amber-300 text-amber-600 flex items-center justify-center shrink-0">
             <Clock className="w-4 h-4" />
           </div>
         </div>
 
-        <div className="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 border-t-2 border-t-red-500 rounded-lg px-4 py-3 shadow-sm flex items-center justify-between gap-3">
+        <div className="bg-white border border-slate-300 border-t-2 border-t-red-500 rounded-lg px-4 py-3 shadow-sm flex items-center justify-between gap-3">
           <div className="min-w-0">
-            <p className="text-xs font-medium text-slate-700 dark:text-slate-300 truncate">
+            <p className="text-xs font-medium text-slate-700 truncate">
               {isFr ? 'En retard' : 'متأخر'}
             </p>
-            <p className="text-xl font-bold text-red-600 dark:text-red-400 tabular-nums mt-0.5">
+            <p className="text-xl font-bold text-red-600 tabular-nums mt-0.5">
               {kpiStats.overdue}
             </p>
           </div>
-          <div className="w-9 h-9 rounded-lg bg-red-50/90 dark:bg-red-950/50 border border-red-200/70 dark:border-red-800/60 text-red-600 dark:text-red-400 flex items-center justify-center shrink-0">
+          <div className="w-9 h-9 rounded-lg bg-red-50 border border-red-300 text-red-600 flex items-center justify-center shrink-0">
             <AlertTriangle className="w-4 h-4" />
           </div>
         </div>
 
-        <div className="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 border-t-2 border-t-emerald-500 rounded-lg px-4 py-3 shadow-sm flex items-center justify-between gap-3">
+        <div className="bg-white border border-slate-300 border-t-2 border-t-emerald-500 rounded-lg px-4 py-3 shadow-sm flex items-center justify-between gap-3">
           <div className="min-w-0">
-            <p className="text-xs font-medium text-slate-700 dark:text-slate-300 truncate">
+            <p className="text-xs font-medium text-slate-700 truncate">
               {isFr ? 'Répondu / Archivé' : 'تم الرد / مؤرشف'}
             </p>
-            <p className="text-xl font-bold text-emerald-700 dark:text-emerald-300 tabular-nums mt-0.5">
+            <p className="text-xl font-bold text-emerald-700 tabular-nums mt-0.5">
               {kpiStats.answeredOrArchived}
             </p>
           </div>
-          <div className="w-9 h-9 rounded-lg bg-emerald-50/90 dark:bg-emerald-950/50 border border-emerald-200/70 dark:border-emerald-800/60 text-emerald-600 dark:text-emerald-300 flex items-center justify-center shrink-0">
+          <div className="w-9 h-9 rounded-lg bg-emerald-50 border border-emerald-300 text-emerald-600 flex items-center justify-center shrink-0">
             <CheckCircle2 className="w-4 h-4" />
           </div>
         </div>
       </div>
 
       {/* 2. Filters and Sorting Section (Filtres / Tri) */}
-      <div className="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-xl shadow-xs p-4 sm:p-5 space-y-4 print:hidden">
+      <div className="bg-white border border-slate-300 rounded-xl shadow-xs p-4 sm:p-5 space-y-4 print:hidden">
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-4">
           {/* Search Input */}
           <div className="relative lg:col-span-2">
-            <Search className="absolute start-3 top-1/2 transform -translate-y-1/2 text-slate-700 dark:text-slate-300 h-4 w-4 pointer-events-none" />
+            <Search className="absolute start-3 top-1/2 transform -translate-y-1/2 text-slate-700 h-4 w-4 pointer-events-none" />
             <Input
               placeholder={t('incoming.filters.searchPlaceholder')}
               value={searchQuery}
@@ -799,14 +799,14 @@ const IncomingDocumentsPage: React.FC = () => {
                 setSearchQuery(e.target.value);
                 setCurrentPage(1);
               }}
-              className="h-11 ps-10 text-base text-start border-slate-300 dark:border-slate-700 rounded-lg bg-white dark:bg-slate-900 text-slate-950 dark:text-slate-100 placeholder:text-slate-600 dark:placeholder:text-slate-400 focus:border-[#2c5282] focus:ring-1 focus:ring-[#2c5282] transition-colors duration-200"
+              className="h-11 ps-10 text-base text-start border-slate-300 rounded-lg bg-white text-slate-950 placeholder:text-slate-600 focus:border-primary focus:ring-1 focus:ring-primary transition-colors duration-200"
             />
           </div>
 
           {/* Year Filter */}
           <div>
             <div className="relative">
-              <Calendar className="absolute start-3 top-1/2 transform -translate-y-1/2 text-slate-700 dark:text-slate-300 h-4 w-4 pointer-events-none" />
+              <Calendar className="absolute start-3 top-1/2 transform -translate-y-1/2 text-slate-700 h-4 w-4 pointer-events-none" />
               <Input
                 type="text"
                 inputMode="numeric"
@@ -827,7 +827,7 @@ const IncomingDocumentsPage: React.FC = () => {
                   }
                 }}
                 maxLength={4}
-                className="h-11 ps-10 text-base text-center font-bold tabular-nums border-slate-300 dark:border-slate-700 rounded-lg bg-white dark:bg-slate-900 text-slate-950 dark:text-slate-100 placeholder:text-slate-600 dark:placeholder:text-slate-400 focus:border-[#2c5282] focus:ring-1 focus:ring-[#2c5282] transition-colors duration-200"
+                className="h-11 ps-10 text-base text-center font-bold tabular-nums border-slate-300 rounded-lg bg-white text-slate-950 placeholder:text-slate-600 focus:border-primary focus:ring-1 focus:ring-primary transition-colors duration-200"
               />
             </div>
           </div>
@@ -841,7 +841,7 @@ const IncomingDocumentsPage: React.FC = () => {
                 setCurrentPage(1);
               }}
             >
-              <SelectTrigger className="h-11 text-base text-start border-slate-300 dark:border-slate-700 rounded-lg bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100">
+              <SelectTrigger className="h-11 text-base text-start border-slate-300 rounded-lg bg-white text-slate-900">
                 <SelectValue placeholder={t('incoming.filters.sourcePlaceholder')} />
               </SelectTrigger>
               <SelectContent>
@@ -864,7 +864,7 @@ const IncomingDocumentsPage: React.FC = () => {
                 setCurrentPage(1);
               }}
             >
-              <SelectTrigger className="h-11 text-base text-start border-slate-300 dark:border-slate-700 rounded-lg bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100">
+              <SelectTrigger className="h-11 text-base text-start border-slate-300 rounded-lg bg-white text-slate-900">
                 <SelectValue placeholder={t('incoming.filters.statusPlaceholder')} />
               </SelectTrigger>
               <SelectContent>
@@ -878,12 +878,12 @@ const IncomingDocumentsPage: React.FC = () => {
         </div>
 
         {/* Department Filter row (if AdminTuningDesk) + Sort and Reset Bar */}
-        <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4 pt-3 border-t border-slate-200/80 dark:border-slate-800">
+        <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4 pt-3 border-t border-slate-300">
           <div className="flex items-center gap-3 flex-wrap">
             {/* Department Filter - Bureau d'Ordre */}
             {(isAdminTuningDesk || isBureauOrdreUser) && departments && (
               <div className="flex items-center gap-2">
-                <span className="text-sm font-semibold text-slate-900 dark:text-slate-100 whitespace-nowrap">{t('incoming.filters.departmentLabel')}</span>
+                <span className="text-sm font-semibold text-slate-900 whitespace-nowrap">{t('incoming.filters.departmentLabel')}</span>
                 <Select 
                   value={selectedDepartment} 
                   onValueChange={(val) => {
@@ -891,7 +891,7 @@ const IncomingDocumentsPage: React.FC = () => {
                     setCurrentPage(1);
                   }}
                 >
-                  <SelectTrigger className="h-9 min-w-[180px] text-sm text-start border-slate-300 dark:border-slate-700 rounded-lg bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100">
+                  <SelectTrigger className="h-9 min-w-[180px] text-sm text-start border-slate-300 rounded-lg bg-white text-slate-900">
                     <SelectValue placeholder={t('incoming.filters.departmentPlaceholder')} />
                   </SelectTrigger>
                   <SelectContent>
@@ -909,8 +909,8 @@ const IncomingDocumentsPage: React.FC = () => {
 
             {/* Sort Selector */}
             <div className="flex items-center gap-2">
-              <span className="text-sm font-semibold text-slate-900 dark:text-slate-100 flex items-center gap-1.5 whitespace-nowrap">
-                <ArrowUpDown className="h-4 w-4 text-[#2c5282] dark:text-blue-300" />
+              <span className="text-sm font-semibold text-slate-900 flex items-center gap-1.5 whitespace-nowrap">
+                <ArrowUpDown className="h-4 w-4 text-primary" />
                 {t('incoming.sort.label')}
               </span>
               <Select
@@ -933,7 +933,7 @@ const IncomingDocumentsPage: React.FC = () => {
                   setCurrentPage(1);
                 }}
               >
-                <SelectTrigger className="h-9 min-w-[170px] text-sm text-start border-slate-300 dark:border-slate-700 rounded-lg bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100">
+                <SelectTrigger className="h-9 min-w-[170px] text-sm text-start border-slate-300 rounded-lg bg-white text-slate-900">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
@@ -952,9 +952,9 @@ const IncomingDocumentsPage: React.FC = () => {
                 variant="outline"
                 size="sm"
                 onClick={handleFilterReset}
-                className="h-11 px-4 text-sm font-semibold bg-[#FFCB56] hover:bg-[#FFD758] text-[#1a202c] border border-[#e5b23e] rounded-lg flex items-center gap-1.5 transition-colors duration-200"
+                className="h-11 px-4 text-sm font-semibold bg-gold hover:bg-gold text-foreground border border-amber-400 rounded-lg flex items-center gap-1.5 transition-colors duration-200"
               >
-                <RotateCcw className="h-3.5 w-3.5 text-[#1a202c]" />
+                <RotateCcw className="h-3.5 w-3.5 text-foreground" />
                 <span>{t('incoming.filters.reset')}</span>
               </Button>
             )}
@@ -963,22 +963,22 @@ const IncomingDocumentsPage: React.FC = () => {
           {/* Right controls: View Toggle and Live Fetch indicator */}
           <div className="flex items-center gap-3">
             {isFetching && (
-              <span className="text-xs text-[#2c5282] dark:text-blue-200 font-semibold flex items-center gap-1 bg-blue-50/90 dark:bg-blue-950/50 px-2.5 py-1 rounded-full border border-blue-200/80 dark:border-blue-800/70">
+              <span className="text-xs text-primary font-semibold flex items-center gap-1 bg-blue-50 px-2.5 py-1 rounded-full border border-blue-300">
                 <Loader2 className="h-3 w-3 animate-spin" />
                 {t('incoming.filters.refreshingData')}
               </span>
             )}
 
             {/* View Mode Toggle */}
-            <div className="inline-flex items-center border border-slate-300 dark:border-slate-700 rounded-lg overflow-hidden bg-white dark:bg-slate-900">
+            <div className="inline-flex items-center border border-slate-300 rounded-lg overflow-hidden bg-white">
               <button
                 type="button"
                 onClick={() => setViewMode('table')}
                 aria-label={t('incoming.view.tableLabel')}
                 className={`h-11 px-3.5 text-base flex items-center gap-1.5 transition-colors duration-200 ${
                   viewMode === 'table'
-                    ? 'bg-[#2c5282] text-white'
-                    : 'text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800'
+                    ? 'bg-primary text-white'
+                    : 'text-slate-700 hover:bg-slate-50'
                 }`}
                 title={t('incoming.view.tableLabel')}
               >
@@ -989,10 +989,10 @@ const IncomingDocumentsPage: React.FC = () => {
                 type="button"
                 onClick={() => setViewMode('grid')}
                 aria-label={t('incoming.view.cardsLabel')}
-                className={`h-11 px-3.5 text-base flex items-center gap-1.5 border-s border-slate-300 dark:border-slate-700 transition-colors duration-200 ${
+                className={`h-11 px-3.5 text-base flex items-center gap-1.5 border-s border-slate-300 transition-colors duration-200 ${
                   viewMode === 'grid'
-                    ? 'bg-[#2c5282] text-white'
-                    : 'text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800'
+                    ? 'bg-primary text-white'
+                    : 'text-slate-700 hover:bg-slate-50'
                 }`}
                 title={t('incoming.view.cardsLabel')}
               >
@@ -1005,24 +1005,24 @@ const IncomingDocumentsPage: React.FC = () => {
       </div>
 
       {/* 3. Main Documents Content: Table or Grid */}
-      <div className="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-xl shadow-xs p-6 sm:p-8 space-y-6">
+      <div className="bg-white border border-slate-300 rounded-xl shadow-xs p-6 sm:p-8 space-y-6">
         {totalFiltered === 0 ? (
           /* Empty State */
           <EmptyState
-            icon={<FileText className="h-6 w-6 text-[#2c5282] dark:text-sky-400" />}
+            icon={<FileText className="h-6 w-6 text-primary" />}
             title={t('incoming.empty.title')}
             description={
               hasActiveFilters
                 ? t('incoming.empty.filtered')
                 : t('incoming.empty.noDocsYear', { year: selectedYear })
             }
-            className="bg-slate-50/50 dark:bg-slate-800/30 rounded-xl py-12"
+            className="bg-slate-100 rounded-xl py-12"
             action={
               hasActiveFilters ? (
                 <Button
                   type="button"
                   onClick={handleFilterReset}
-                  className="h-11 px-5 text-base font-semibold bg-[#2c5282] hover:bg-[#234269] text-white rounded-lg inline-flex items-center gap-2 transition-colors duration-200"
+                  className="h-11 px-5 text-base font-semibold bg-primary hover:bg-primary-dark text-white rounded-lg inline-flex items-center gap-2 transition-colors duration-200"
                 >
                   <RotateCcw className="h-4 w-4" />
                   <span>{t('incoming.empty.showAllYear', { year: selectedYear })}</span>
@@ -1031,7 +1031,7 @@ const IncomingDocumentsPage: React.FC = () => {
                 <Button
                   type="button"
                   onClick={() => navigate('/dashboard/mail/incoming/create')}
-                  className="h-11 px-5 text-base font-semibold bg-[#2c5282] hover:bg-[#234269] text-white rounded-lg inline-flex items-center gap-2 transition-colors duration-200"
+                  className="h-11 px-5 text-base font-semibold bg-primary hover:bg-primary-dark text-white rounded-lg inline-flex items-center gap-2 transition-colors duration-200"
                 >
                   <PlusCircle className="h-4 w-4" />
                   <span>{t('incoming.actions.addShort')}</span>
@@ -1041,11 +1041,11 @@ const IncomingDocumentsPage: React.FC = () => {
           />
         ) : viewMode === 'table' ? (
           /* TABULAR VIEW (AdminLTE style, 8h/day professional ergonomics) */
-          <div className="rounded-xl border border-slate-300 dark:border-slate-800 bg-white dark:bg-slate-900 overflow-hidden shadow-xs">
+          <div className="rounded-xl border border-slate-300 bg-white overflow-hidden shadow-xs">
             <div className="overflow-x-auto custom-scrollbar">
               <table className="w-full text-start border-collapse text-sm">
               <thead>
-                <tr className="bg-slate-200/80 dark:bg-slate-800 border-b-2 border-slate-300 dark:border-slate-600 text-black dark:text-white font-bold">
+                <tr className="bg-slate-200 border-b-2 border-slate-300 text-black font-bold">
                   {canOrganizeDocuments && (
                     <th className="py-3.5 ps-4 pe-1 w-10 text-center">
                       <Checkbox
@@ -1062,12 +1062,12 @@ const IncomingDocumentsPage: React.FC = () => {
                     <button
                       type="button"
                       onClick={() => handleTableSort('serialNumber')}
-                      className="w-full min-h-[44px] py-3.5 px-4 flex items-center gap-1.5 font-bold text-sm text-start hover:bg-slate-200/60 dark:hover:bg-slate-700/60 select-none transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2c5282] focus-visible:ring-inset"
+                      className="w-full min-h-[44px] py-3.5 px-4 flex items-center gap-1.5 font-bold text-sm text-start hover:bg-slate-200 select-none transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-inset"
                     >
                       <span>{t('incoming.table.serialNumber')}</span>
-                      {sortField === 'serialNumber' && sortDirection === 'asc' && <ChevronUp className="w-4 h-4 text-[#2c5282] dark:text-blue-300" />}
-                      {sortField === 'serialNumber' && sortDirection === 'desc' && <ChevronDown className="w-4 h-4 text-[#2c5282] dark:text-blue-300" />}
-                      {sortField !== 'serialNumber' && <ChevronsUpDown className="w-4 h-4 text-slate-700 dark:text-slate-400" />}
+                      {sortField === 'serialNumber' && sortDirection === 'asc' && <ChevronUp className="w-4 h-4 text-primary" />}
+                      {sortField === 'serialNumber' && sortDirection === 'desc' && <ChevronDown className="w-4 h-4 text-primary" />}
+                      {sortField !== 'serialNumber' && <ChevronsUpDown className="w-4 h-4 text-slate-700" />}
                     </button>
                   </th>
                   <th
@@ -1077,12 +1077,12 @@ const IncomingDocumentsPage: React.FC = () => {
                     <button
                       type="button"
                       onClick={() => handleTableSort('arrivalDate')}
-                      className="w-full min-h-[44px] py-3.5 px-4 flex items-center gap-1.5 font-bold text-sm text-start hover:bg-slate-200/60 dark:hover:bg-slate-700/60 select-none transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2c5282] focus-visible:ring-inset"
+                      className="w-full min-h-[44px] py-3.5 px-4 flex items-center gap-1.5 font-bold text-sm text-start hover:bg-slate-200 select-none transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-inset"
                     >
                       <span>{t('incoming.table.arrivalDate')}</span>
-                      {sortField === 'arrivalDate' && sortDirection === 'asc' && <ChevronUp className="w-4 h-4 text-[#2c5282] dark:text-blue-300" />}
-                      {sortField === 'arrivalDate' && sortDirection === 'desc' && <ChevronDown className="w-4 h-4 text-[#2c5282] dark:text-blue-300" />}
-                      {sortField !== 'arrivalDate' && <ChevronsUpDown className="w-4 h-4 text-slate-700 dark:text-slate-400" />}
+                      {sortField === 'arrivalDate' && sortDirection === 'asc' && <ChevronUp className="w-4 h-4 text-primary" />}
+                      {sortField === 'arrivalDate' && sortDirection === 'desc' && <ChevronDown className="w-4 h-4 text-primary" />}
+                      {sortField !== 'arrivalDate' && <ChevronsUpDown className="w-4 h-4 text-slate-700" />}
                     </button>
                   </th>
                   <th
@@ -1092,12 +1092,12 @@ const IncomingDocumentsPage: React.FC = () => {
                     <button
                       type="button"
                       onClick={() => handleTableSort('subject')}
-                      className="w-full min-h-[44px] py-3.5 px-4 flex items-center gap-1.5 font-bold text-sm text-start hover:bg-slate-200/60 dark:hover:bg-slate-700/60 select-none transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2c5282] focus-visible:ring-inset"
+                      className="w-full min-h-[44px] py-3.5 px-4 flex items-center gap-1.5 font-bold text-sm text-start hover:bg-slate-200 select-none transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-inset"
                     >
                       <span>{t('incoming.table.subjectAndType')}</span>
-                      {sortField === 'subject' && sortDirection === 'asc' && <ChevronUp className="w-4 h-4 text-[#2c5282] dark:text-blue-300" />}
-                      {sortField === 'subject' && sortDirection === 'desc' && <ChevronDown className="w-4 h-4 text-[#2c5282] dark:text-blue-300" />}
-                      {sortField !== 'subject' && <ChevronsUpDown className="w-4 h-4 text-slate-700 dark:text-slate-400" />}
+                      {sortField === 'subject' && sortDirection === 'asc' && <ChevronUp className="w-4 h-4 text-primary" />}
+                      {sortField === 'subject' && sortDirection === 'desc' && <ChevronDown className="w-4 h-4 text-primary" />}
+                      {sortField !== 'subject' && <ChevronsUpDown className="w-4 h-4 text-slate-700" />}
                     </button>
                   </th>
                   <th className="py-3.5 px-4 font-bold text-sm text-start">{t('incoming.table.source')}</th>
@@ -1108,18 +1108,18 @@ const IncomingDocumentsPage: React.FC = () => {
                     <button
                       type="button"
                       onClick={() => handleTableSort('status')}
-                      className="w-full min-h-[44px] py-3.5 px-4 flex items-center gap-1.5 font-bold text-sm text-start hover:bg-slate-200/60 dark:hover:bg-slate-700/60 select-none transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2c5282] focus-visible:ring-inset"
+                      className="w-full min-h-[44px] py-3.5 px-4 flex items-center gap-1.5 font-bold text-sm text-start hover:bg-slate-200 select-none transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-inset"
                     >
                       <span>{t('incoming.table.status')}</span>
-                      {sortField === 'status' && sortDirection === 'asc' && <ChevronUp className="w-4 h-4 text-[#2c5282] dark:text-blue-300" />}
-                      {sortField === 'status' && sortDirection === 'desc' && <ChevronDown className="w-4 h-4 text-[#2c5282] dark:text-blue-300" />}
-                      {sortField !== 'status' && <ChevronsUpDown className="w-4 h-4 text-slate-700 dark:text-slate-400" />}
+                      {sortField === 'status' && sortDirection === 'asc' && <ChevronUp className="w-4 h-4 text-primary" />}
+                      {sortField === 'status' && sortDirection === 'desc' && <ChevronDown className="w-4 h-4 text-primary" />}
+                      {sortField !== 'status' && <ChevronsUpDown className="w-4 h-4 text-slate-700" />}
                     </button>
                   </th>
                   <th className="py-3.5 px-4 font-bold text-sm text-center">{t('incoming.table.actions')}</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-300/80 dark:divide-slate-700 bg-white dark:bg-slate-900">
+              <tbody className="divide-y divide-slate-300 bg-white">
                 {paginatedDocuments.map((doc: IncomingDocument) => {
                   const urgency = getActivityUrgency(doc);
                   const priority = getDocumentPriority(doc, isFr);
@@ -1128,8 +1128,8 @@ const IncomingDocumentsPage: React.FC = () => {
                   return (
                     <tr 
                       key={doc._id}
-                      className={`group border-b border-slate-300/80 dark:border-slate-700 odd:bg-white even:bg-slate-50/90 dark:odd:bg-slate-900 dark:even:bg-slate-800/60 hover:bg-blue-50/70 dark:hover:bg-blue-950/40 transition-colors duration-150 min-h-[64px] ${
-                        selectedDocIds.includes(doc._id) ? '!bg-blue-50/60 dark:!bg-blue-950/30' : ''
+                      className={`group border-b border-slate-300 odd:bg-white even:bg-slate-50 hover:bg-blue-50 transition-colors duration-150 min-h-[64px] ${
+                        selectedDocIds.includes(doc._id) ? '!bg-blue-50' : ''
                       } ${priority.rowAccentClasses}`}
                     >
                       {canOrganizeDocuments && (
@@ -1154,16 +1154,16 @@ const IncomingDocumentsPage: React.FC = () => {
                                   ? 'bg-red-500'
                                   : priority.level === 'urgent'
                                     ? 'bg-amber-500'
-                                    : 'bg-[#2c5282] dark:bg-blue-400'
+                                    : 'bg-primary'
                               }`}
                             />
-                            <span className="font-mono text-sm font-bold text-black dark:text-white tabular-nums tracking-tight whitespace-nowrap">
+                            <span className="font-mono text-sm font-bold text-black tabular-nums tracking-tight whitespace-nowrap">
                               <bdi dir="ltr">#{highlightMatch(String(doc.serialNumber), searchQuery)} / {doc.year}</bdi>
                             </span>
                             <CopyReferenceButton value={serialLabel} />
                           </div>
                           {doc.correspondenceNumber && (
-                            <div className="flex items-center gap-1 ps-3.5 text-xs font-medium text-black dark:text-slate-300 font-mono tabular-nums">
+                            <div className="flex items-center gap-1 ps-3.5 text-xs font-medium text-black font-mono tabular-nums">
                               <span>
                                 <bdi dir="ltr">{doc.correspondenceNumber}</bdi>
                               </span>
@@ -1177,9 +1177,9 @@ const IncomingDocumentsPage: React.FC = () => {
                       </td>
 
                       {/* Arrival Date */}
-                      <td className="py-3.5 px-4 whitespace-nowrap text-[13px] text-black dark:text-slate-100 font-semibold tabular-nums">
+                      <td className="py-3.5 px-4 whitespace-nowrap text-[13px] text-black font-semibold tabular-nums">
                         <div className="flex items-center gap-1.5">
-                          <Clock className="h-3.5 w-3.5 text-black dark:text-slate-300 flex-shrink-0" />
+                          <Clock className="h-3.5 w-3.5 text-black flex-shrink-0" />
                           <bdi dir={isFr ? 'ltr' : 'rtl'}>{formatLongDate(doc.arrivalDate, isFr ? 'fr' : 'ar')}</bdi>
                         </div>
                       </td>
@@ -1191,7 +1191,7 @@ const IncomingDocumentsPage: React.FC = () => {
                             <button
                               type="button"
                               onClick={() => handleView(doc._id)}
-                              className="text-start font-bold text-base text-black dark:text-white hover:text-[#2c5282] dark:hover:text-blue-300 cursor-pointer leading-relaxed transition-colors duration-200 rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2c5282]"
+                              className="text-start font-bold text-base text-black hover:text-primary cursor-pointer leading-relaxed transition-colors duration-200 rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
                               title={doc.subject}
                             >
                               {highlightMatch(doc.subject, searchQuery)}
@@ -1213,13 +1213,13 @@ const IncomingDocumentsPage: React.FC = () => {
                             </span>
 
                             {doc.typeDocument && (
-                              <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-slate-100/90 dark:bg-slate-800 text-black dark:text-slate-200 border border-slate-300 dark:border-slate-700">
+                              <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-slate-100 text-black border border-slate-300">
                                 {doc.typeDocument}
                               </span>
                             )}
 
                             {doc.activity && (
-                              <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-blue-50/90 dark:bg-blue-950/50 text-[#2c5282] dark:text-blue-200 border border-blue-200/80 dark:border-blue-800/70">
+                              <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-blue-50 text-primary border border-blue-300">
                                 <Bookmark className="h-3 w-3" />
                                 {doc.activity}
                               </span>
@@ -1230,7 +1230,7 @@ const IncomingDocumentsPage: React.FC = () => {
                                 className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold tabular-nums ${
                                   urgency
                                     ? urgency.badgeColor
-                                    : 'bg-slate-100/90 text-slate-600 border border-slate-200/80 dark:bg-slate-800 dark:text-slate-300 dark:border-slate-700'
+                                    : 'bg-slate-100 text-slate-600 border border-slate-300'
                                 }`}
                               >
                                 <Clock className="h-3 w-3 shrink-0" />
@@ -1246,8 +1246,8 @@ const IncomingDocumentsPage: React.FC = () => {
 
                       {/* Source */}
                       <td className="py-3.5 px-4">
-                        <div className="flex items-center gap-1.5 text-sm font-semibold text-black dark:text-slate-100">
-                          <Building2 className="h-4 w-4 text-black dark:text-slate-300 flex-shrink-0" />
+                        <div className="flex items-center gap-1.5 text-sm font-semibold text-black">
+                          <Building2 className="h-4 w-4 text-black flex-shrink-0" />
                           <span className="line-clamp-1" title={doc.source || t('incoming.source.unspecified')}>
                             {highlightMatch(doc.source || t('incoming.source.unspecified'), searchQuery)}
                           </span>
@@ -1258,25 +1258,25 @@ const IncomingDocumentsPage: React.FC = () => {
                       <td className="py-3.5 px-4 whitespace-nowrap">
                         <div className="flex flex-col gap-1">
                           {isAnswerDeleted(doc) ? (
-                            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-amber-50/90 dark:bg-amber-950/50 text-amber-900 dark:text-amber-200 border border-amber-200/80 dark:border-amber-800/70 w-fit">
-                              <AlertTriangle className="h-3.5 w-3.5 text-amber-600 dark:text-amber-400" />
+                            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-amber-50 text-amber-900 border border-amber-300 w-fit">
+                              <AlertTriangle className="h-3.5 w-3.5 text-amber-600" />
                               {t('incoming.status.answerInTrash')}
                             </span>
                           ) : doc.answer ? (
-                            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-50/90 dark:bg-emerald-950/50 text-emerald-800 dark:text-emerald-200 border border-emerald-200/80 dark:border-emerald-800/70 w-fit">
-                              <CheckCircle2 className="h-3.5 w-3.5 text-emerald-600 dark:text-emerald-400" />
+                            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-800 border border-emerald-300 w-fit">
+                              <CheckCircle2 className="h-3.5 w-3.5 text-emerald-600" />
                               {t('incoming.status.answered')}
                             </span>
                           ) : (
-                            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold bg-amber-50/90 dark:bg-amber-950/50 text-amber-900 dark:text-amber-200 border border-amber-300/80 dark:border-amber-700/70 w-fit">
-                              <Clock className="h-3.5 w-3.5 text-[#d69e2e] dark:text-amber-400" />
+                            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold bg-amber-50 text-amber-900 border border-amber-300 w-fit">
+                              <Clock className="h-3.5 w-3.5 text-amber-700" />
                               {t('incoming.status.pending')}
                             </span>
                           )}
 
                           {doc.responsibleUser && typeof doc.responsibleUser === 'object' && (
-                            <span className="text-xs font-medium text-black dark:text-slate-300 flex items-center gap-1">
-                              <Users className="h-3 w-3 text-black dark:text-slate-300" />
+                            <span className="text-xs font-medium text-black flex items-center gap-1">
+                              <Users className="h-3 w-3 text-black" />
                               {t('incoming.responsible.label', { name: doc.responsibleUser.username })}
                             </span>
                           )}
@@ -1299,7 +1299,7 @@ const IncomingDocumentsPage: React.FC = () => {
                             size="sm"
                             onClick={() => handleView(doc._id)}
                             title={t('incoming.actions.viewTooltip')}
-                            className="h-8 px-2.5 text-xs font-semibold rounded-md text-[#2c5282] dark:text-blue-200 border-blue-200/80 dark:border-blue-800/70 bg-blue-50/70 dark:bg-blue-950/40 hover:bg-blue-100 dark:hover:bg-blue-900/60 transition-colors duration-200 whitespace-nowrap shrink-0"
+                            className="h-8 px-2.5 text-xs font-semibold rounded-md text-primary border-blue-300 bg-blue-50 hover:bg-blue-100 transition-colors duration-200 whitespace-nowrap shrink-0"
                           >
                             <Eye className="h-3.5 w-3.5 me-1 shrink-0" />
                             {t('incoming.actions.view')}
@@ -1313,9 +1313,9 @@ const IncomingDocumentsPage: React.FC = () => {
                               size="sm"
                               onClick={() => setResponseDoc(doc)}
                               title={t('incoming.actions.processTooltip')}
-                              className="h-8 px-2.5 text-xs font-bold rounded-md text-[#1a202c] dark:text-amber-200 border-[#FFD758] dark:border-amber-700/80 bg-amber-50 dark:bg-amber-950/50 hover:bg-[#FFCB56] dark:hover:bg-amber-900/70 transition-colors duration-200 whitespace-nowrap shrink-0"
+                              className="h-8 px-2.5 text-xs font-bold rounded-md text-foreground border-gold bg-amber-50 hover:bg-gold transition-colors duration-200 whitespace-nowrap shrink-0"
                             >
-                              <MessageSquare className="h-3.5 w-3.5 me-1 text-[#1a202c] dark:text-amber-300 shrink-0" />
+                              <MessageSquare className="h-3.5 w-3.5 me-1 text-foreground shrink-0" />
                               {t('incoming.actions.process')}
                             </Button>
                           ) : (
@@ -1325,7 +1325,7 @@ const IncomingDocumentsPage: React.FC = () => {
                               size="sm"
                               onClick={() => setPreviewDoc(doc)}
                               title={t('incoming.actions.previewTooltip')}
-                              className="h-8 px-2.5 text-xs font-semibold rounded-md text-amber-800 dark:text-amber-200 border-amber-300/80 dark:border-amber-800/70 bg-amber-50/70 dark:bg-amber-950/40 hover:bg-amber-100 dark:hover:bg-amber-900/60 transition-colors duration-200 whitespace-nowrap shrink-0"
+                              className="h-8 px-2.5 text-xs font-semibold rounded-md text-amber-800 border-amber-300 bg-amber-50 hover:bg-amber-100 transition-colors duration-200 whitespace-nowrap shrink-0"
                             >
                               <FileText className="h-3.5 w-3.5 me-1 shrink-0" />
                               {t('incoming.actions.preview')}
@@ -1341,13 +1341,13 @@ const IncomingDocumentsPage: React.FC = () => {
                                   variant="ghost"
                                   size="sm"
                                   aria-label={t('incoming.actions.more')}
-                                  className="h-8 w-8 p-0 text-slate-700 dark:text-slate-300 hover:text-[#1a202c] dark:hover:text-slate-100 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-md shrink-0"
+                                  className="h-8 w-8 p-0 text-slate-700 hover:text-foreground hover:bg-slate-100 rounded-md shrink-0"
                                   title={t('incoming.actions.more')}
                                 >
                                   <MoreHorizontal className="h-4 w-4" />
                                 </Button>
                               </DropdownMenuTrigger>
-                              <DropdownMenuContent align="end" className="w-52 bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-lg shadow-sm">
+                              <DropdownMenuContent align="end" className="w-52 bg-white border border-slate-300 rounded-lg shadow-sm">
                                 {canAssignOrRespond && (
                                   <DropdownMenuItem
                                     onClick={() => setPreviewDoc(doc)}
@@ -1363,7 +1363,7 @@ const IncomingDocumentsPage: React.FC = () => {
                                     onClick={() => setFolderDoc(doc)}
                                     className="text-sm py-2.5 cursor-pointer"
                                   >
-                                    <FolderOpen className="me-2 h-4 w-4 text-slate-700 dark:text-slate-300" />
+                                    <FolderOpen className="me-2 h-4 w-4 text-slate-700" />
                                     {t('incoming.actions.archive')}
                                   </DropdownMenuItem>
                                 )}
@@ -1385,9 +1385,9 @@ const IncomingDocumentsPage: React.FC = () => {
                                     className="text-sm py-2.5 cursor-pointer"
                                   >
                                     {downloadingDocId === doc._id ? (
-                                      <Loader2 className="me-2 h-4 w-4 text-[#2c5282] animate-spin" />
+                                      <Loader2 className="me-2 h-4 w-4 text-primary animate-spin" />
                                     ) : (
-                                      <Download className="me-2 h-4 w-4 text-[#2c5282]" />
+                                      <Download className="me-2 h-4 w-4 text-primary" />
                                     )}
                                     {downloadingDocId === doc._id ? t('incoming.actions.downloading') : t('incoming.actions.downloadPdf')}
                                   </DropdownMenuItem>
@@ -1398,7 +1398,7 @@ const IncomingDocumentsPage: React.FC = () => {
                                     onClick={() => handleEdit(doc._id)}
                                     className="text-sm py-2.5 cursor-pointer"
                                   >
-                                    <Edit className="me-2 h-4 w-4 text-[#2c5282]" />
+                                    <Edit className="me-2 h-4 w-4 text-primary" />
                                     {t('incoming.actions.editDoc')}
                                   </DropdownMenuItem>
                                 )}
@@ -1438,7 +1438,7 @@ const IncomingDocumentsPage: React.FC = () => {
               return (
                 <div
                   key={doc._id}
-                  className={`bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 hover:border-slate-300 dark:hover:border-slate-700 rounded-lg p-5 space-y-4 shadow-sm transition-all duration-200 flex flex-col justify-between ${priority.cardAccentClasses}`}
+                  className={`bg-white border border-slate-300 hover:border-slate-300 rounded-lg p-5 space-y-4 shadow-sm transition-all duration-200 flex flex-col justify-between ${priority.cardAccentClasses}`}
                 >
                   <div className="space-y-3">
                     {/* Card Top: Selection + Serial + Copy and Status */}
@@ -1452,25 +1452,25 @@ const IncomingDocumentsPage: React.FC = () => {
                             className="me-1"
                           />
                         )}
-                        <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-sm font-bold bg-blue-50/90 dark:bg-blue-950/50 text-[#2c5282] dark:text-blue-200 border border-blue-200/80 dark:border-blue-800/70 tabular-nums">
+                        <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-sm font-bold bg-blue-50 text-primary border border-blue-300 tabular-nums">
                           <bdi dir="ltr">{serialLabel}</bdi>
                         </span>
                         <CopyReferenceButton value={serialLabel} />
                       </div>
 
                       {isAnswerDeleted(doc) ? (
-                        <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-amber-50/90 dark:bg-amber-950/50 text-amber-900 dark:text-amber-200 border border-amber-200/80 dark:border-amber-800/70">
-                          <AlertTriangle className="h-3 w-3 text-amber-600 dark:text-amber-400" />
+                        <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-amber-50 text-amber-900 border border-amber-300">
+                          <AlertTriangle className="h-3 w-3 text-amber-600" />
                           {t('incoming.status.answerInTrash')}
                         </span>
                       ) : doc.answer ? (
-                        <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-50/90 dark:bg-emerald-950/50 text-emerald-800 dark:text-emerald-200 border border-emerald-200/80 dark:border-emerald-800/70">
-                          <CheckCircle2 className="h-3 w-3 text-emerald-600 dark:text-emerald-400" />
+                        <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-800 border border-emerald-300">
+                          <CheckCircle2 className="h-3 w-3 text-emerald-600" />
                           {t('incoming.status.answeredBadge')}
                         </span>
                       ) : (
-                        <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-bold bg-amber-50/90 dark:bg-amber-950/50 text-amber-900 dark:text-amber-200 border border-amber-300/80 dark:border-amber-700/70">
-                          <Clock className="h-3 w-3 text-[#d69e2e] dark:text-amber-400" />
+                        <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-bold bg-amber-50 text-amber-900 border border-amber-300">
+                          <Clock className="h-3 w-3 text-amber-700" />
                           {t('incoming.status.pending')}
                         </span>
                       )}
@@ -1481,7 +1481,7 @@ const IncomingDocumentsPage: React.FC = () => {
                       <button
                         type="button"
                         onClick={() => handleView(doc._id)}
-                        className="text-start font-bold text-slate-950 dark:text-white hover:text-[#2c5282] dark:hover:text-blue-300 cursor-pointer line-clamp-2 w-full rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2c5282]"
+                        className="text-start font-bold text-slate-950 hover:text-primary cursor-pointer line-clamp-2 w-full rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
                         title={doc.subject}
                       >
                         {highlightMatch(doc.subject, searchQuery)}
@@ -1495,12 +1495,12 @@ const IncomingDocumentsPage: React.FC = () => {
                         {priority.label}
                       </span>
                       {doc.typeDocument && (
-                        <span className="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-slate-100/90 dark:bg-slate-800 text-[#2d3748] dark:text-slate-200 border border-slate-200/80 dark:border-slate-700">
+                        <span className="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-700 border border-slate-300">
                           {doc.typeDocument}
                         </span>
                       )}
                       {doc.activity && (
-                        <span className="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-blue-50/90 dark:bg-blue-950/50 text-[#2c5282] dark:text-blue-200 border border-blue-200/80 dark:border-blue-800/70">
+                        <span className="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-blue-50 text-primary border border-blue-300">
                           {doc.activity}
                         </span>
                       )}
@@ -1509,7 +1509,7 @@ const IncomingDocumentsPage: React.FC = () => {
                           className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold tabular-nums ${
                             urgency
                               ? urgency.badgeColor
-                              : 'bg-slate-100/90 text-slate-600 border border-slate-200/80 dark:bg-slate-800 dark:text-slate-300 dark:border-slate-700'
+                              : 'bg-slate-100 text-slate-600 border border-slate-300'
                           }`}
                         >
                           <Clock className="h-3 w-3 shrink-0" />
@@ -1528,9 +1528,9 @@ const IncomingDocumentsPage: React.FC = () => {
                     </div>
 
                     {/* Source, External Ref & Date Info */}
-                    <div className="space-y-1.5 text-xs text-slate-700 dark:text-slate-300 pt-2 border-t border-slate-100 dark:border-slate-800">
+                    <div className="space-y-1.5 text-xs text-slate-700 pt-2 border-t border-slate-100">
                       <div className="flex items-center gap-1.5">
-                        <Building2 className="h-3.5 w-3.5 text-slate-700 dark:text-slate-300" />
+                        <Building2 className="h-3.5 w-3.5 text-slate-700" />
                         <span className="truncate">{doc.source || t('incoming.source.unspecifiedSource')}</span>
                       </div>
                       {doc.correspondenceNumber && (
@@ -1543,12 +1543,12 @@ const IncomingDocumentsPage: React.FC = () => {
                         </div>
                       )}
                       <div className="flex items-center gap-1.5 tabular-nums">
-                        <Calendar className="h-3.5 w-3.5 text-slate-700 dark:text-slate-300" />
+                        <Calendar className="h-3.5 w-3.5 text-slate-700" />
                         <bdi dir={isFr ? 'ltr' : 'rtl'}>{formatLongDate(doc.arrivalDate, isFr ? 'fr' : 'ar')}</bdi>
                       </div>
                       {doc.responsibleUser && typeof doc.responsibleUser === 'object' && (
                         <div className="flex items-center gap-1.5">
-                          <Users className="h-3.5 w-3.5 text-slate-700 dark:text-slate-300" />
+                          <Users className="h-3.5 w-3.5 text-slate-700" />
                           <span>{t('incoming.responsible.label', { name: doc.responsibleUser.username })}</span>
                         </div>
                       )}
@@ -1556,13 +1556,13 @@ const IncomingDocumentsPage: React.FC = () => {
                   </div>
 
                   {/* Card Action Buttons (2 primary actions + ... menu) */}
-                  <div className="flex items-center gap-1.5 pt-3 border-t border-slate-100 dark:border-slate-800">
+                  <div className="flex items-center gap-1.5 pt-3 border-t border-slate-100">
                     <Button
                       type="button"
                       variant="outline"
                       size="sm"
                       onClick={() => handleView(doc._id)}
-                      className="flex-1 h-11 min-h-[44px] text-xs font-semibold text-[#2c5282] dark:text-blue-200 border-blue-200/80 dark:border-blue-800/70 bg-blue-50/70 dark:bg-blue-950/40 hover:bg-blue-100 dark:hover:bg-blue-900/60 rounded-lg"
+                      className="flex-1 h-11 min-h-[44px] text-xs font-semibold text-primary border-blue-300 bg-blue-50 hover:bg-blue-100 rounded-lg"
                     >
                       <Eye className="h-3.5 w-3.5 me-1" />
                       {t('incoming.actions.view')}
@@ -1574,9 +1574,9 @@ const IncomingDocumentsPage: React.FC = () => {
                         variant="outline"
                         size="sm"
                         onClick={() => setResponseDoc(doc)}
-                        className="flex-1 h-11 min-h-[44px] text-xs font-bold text-[#1a202c] border-[#e5b836] bg-amber-50 hover:bg-[#FFCB56] rounded-lg"
+                        className="flex-1 h-11 min-h-[44px] text-xs font-bold text-foreground border-amber-400 bg-amber-50 hover:bg-gold rounded-lg"
                       >
-                        <MessageSquare className="h-3.5 w-3.5 me-1 text-[#1a202c]" />
+                        <MessageSquare className="h-3.5 w-3.5 me-1 text-foreground" />
                         {t('incoming.actions.process')}
                       </Button>
                     ) : (
@@ -1585,7 +1585,7 @@ const IncomingDocumentsPage: React.FC = () => {
                         variant="outline"
                         size="sm"
                         onClick={() => setPreviewDoc(doc)}
-                        className="flex-1 h-11 min-h-[44px] text-xs font-semibold text-amber-800 dark:text-amber-200 border-amber-300/80 dark:border-amber-800/70 bg-amber-50/70 dark:bg-amber-950/40 hover:bg-amber-100 dark:hover:bg-amber-900/60 rounded-lg"
+                        className="flex-1 h-11 min-h-[44px] text-xs font-semibold text-amber-800 border-amber-300 bg-amber-50 hover:bg-amber-100 rounded-lg"
                       >
                         <FileText className="h-3.5 w-3.5 me-1" />
                         {t('incoming.actions.preview')}
@@ -1601,12 +1601,12 @@ const IncomingDocumentsPage: React.FC = () => {
                             size="sm"
                             aria-label={t('incoming.actions.more')}
                             title={t('incoming.actions.more')}
-                            className="h-11 w-11 min-w-[44px] min-h-[44px] p-0 text-slate-700 dark:text-slate-300 hover:text-[#1a202c] dark:hover:text-slate-100 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-lg shrink-0"
+                            className="h-11 w-11 min-w-[44px] min-h-[44px] p-0 text-slate-700 hover:text-foreground hover:bg-slate-100 rounded-lg shrink-0"
                           >
                             <MoreHorizontal className="h-4 w-4" />
                           </Button>
                         </DropdownMenuTrigger>
-                        <DropdownMenuContent align="end" className="w-52 bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-lg shadow-sm">
+                        <DropdownMenuContent align="end" className="w-52 bg-white border border-slate-300 rounded-lg shadow-sm">
                           {canAssignOrRespond && (
                             <DropdownMenuItem
                               onClick={() => setPreviewDoc(doc)}
@@ -1621,7 +1621,7 @@ const IncomingDocumentsPage: React.FC = () => {
                               onClick={() => setFolderDoc(doc)}
                               className="text-sm py-2.5 cursor-pointer"
                             >
-                              <FolderOpen className="me-2 h-4 w-4 text-slate-700 dark:text-slate-300" />
+                              <FolderOpen className="me-2 h-4 w-4 text-slate-700" />
                               {t('incoming.actions.archive')}
                             </DropdownMenuItem>
                           )}
@@ -1640,7 +1640,7 @@ const IncomingDocumentsPage: React.FC = () => {
                               disabled={downloadingDocId === doc._id}
                               className="text-sm py-2.5 cursor-pointer"
                             >
-                              <Download className="me-2 h-4 w-4 text-[#2c5282]" />
+                              <Download className="me-2 h-4 w-4 text-primary" />
                               {t('incoming.actions.downloadPdf')}
                             </DropdownMenuItem>
                           )}
@@ -1649,7 +1649,7 @@ const IncomingDocumentsPage: React.FC = () => {
                               onClick={() => handleEdit(doc._id)}
                               className="text-sm py-2.5 cursor-pointer"
                             >
-                              <Edit className="me-2 h-4 w-4 text-[#2c5282]" />
+                              <Edit className="me-2 h-4 w-4 text-primary" />
                               {t('incoming.actions.editDoc')}
                             </DropdownMenuItem>
                           )}
@@ -1677,8 +1677,8 @@ const IncomingDocumentsPage: React.FC = () => {
 
         {/* 4. Pagination Section (En-tête → filtres/tri → tableau → pagination) */}
         {totalFiltered > 0 && (
-          <div className="rounded-xl border border-slate-200 dark:border-slate-800 border-t border-t-slate-200 bg-slate-50/60 dark:bg-slate-900/60 px-4 py-3 flex flex-col sm:flex-row items-center justify-between gap-4">
-            <div className="text-base text-slate-700 dark:text-slate-300 tabular-nums">
+          <div className="rounded-xl border border-slate-200 border-t border-t-slate-200 bg-slate-100 px-4 py-3 flex flex-col sm:flex-row items-center justify-between gap-4">
+            <div className="text-base text-slate-700 tabular-nums">
               {t('incoming.pagination.info', {
                 from: totalCount === 0 ? 0 : startIndex + 1,
                 to: endIndex,
@@ -1688,7 +1688,7 @@ const IncomingDocumentsPage: React.FC = () => {
 
             <div className="flex items-center gap-3 flex-wrap">
               {/* Page Size Selector */}
-              <div className="flex items-center gap-2 text-sm text-slate-700 dark:text-slate-300">
+              <div className="flex items-center gap-2 text-sm text-slate-700">
                 <span>{t('incoming.pagination.perPage')}</span>
                 <Select 
                   value={pageSize.toString()} 
@@ -1697,7 +1697,7 @@ const IncomingDocumentsPage: React.FC = () => {
                     setCurrentPage(1);
                   }}
                 >
-                  <SelectTrigger className="h-9 w-20 text-sm text-start border-slate-300 dark:border-slate-700 rounded-lg bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 tabular-nums">
+                  <SelectTrigger className="h-9 w-20 text-sm text-start border-slate-300 rounded-lg bg-white text-slate-900 tabular-nums">
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
@@ -1716,13 +1716,13 @@ const IncomingDocumentsPage: React.FC = () => {
                   size="sm"
                   onClick={() => setCurrentPage((p) => Math.max(p - 1, 1))}
                   disabled={clampedPage <= 1 || isFetching}
-                  className="h-11 px-3 text-sm font-medium border-slate-300 dark:border-slate-700 rounded-lg hover:bg-slate-50 dark:hover:bg-slate-800 disabled:opacity-50"
+                  className="h-11 px-3 text-sm font-medium border-slate-300 rounded-lg hover:bg-slate-50 disabled:opacity-50"
                 >
                   <ChevronRight className="h-4 w-4 me-1 rtl:rotate-0 ltr:rotate-180" />
                   {t('common.previous')}
                 </Button>
 
-                <span className="text-sm font-semibold text-[#1a202c] dark:text-slate-100 px-2 tabular-nums">
+                <span className="text-sm font-semibold text-foreground px-2 tabular-nums">
                   <bdi dir="ltr">{clampedPage} / {totalPages}</bdi>
                 </span>
 
@@ -1732,7 +1732,7 @@ const IncomingDocumentsPage: React.FC = () => {
                   size="sm"
                   onClick={() => setCurrentPage((p) => Math.min(p + 1, totalPages))}
                   disabled={clampedPage >= totalPages || isFetching}
-                  className="h-11 px-3 text-sm font-medium border-slate-300 dark:border-slate-700 rounded-lg hover:bg-slate-50 dark:hover:bg-slate-800 disabled:opacity-50"
+                  className="h-11 px-3 text-sm font-medium border-slate-300 rounded-lg hover:bg-slate-50 disabled:opacity-50"
                 >
                   {t('common.next')}
                   <ChevronLeft className="h-4 w-4 ms-1 rtl:rotate-0 ltr:rotate-180" />
@@ -1792,22 +1792,22 @@ const IncomingDocumentsPage: React.FC = () => {
 
       {/* 8. Delete Confirmation Dialog */}
       <AlertDialog open={Boolean(deleteDoc)} onOpenChange={(open) => { if (!open) setDeleteDoc(null); }}>
-        <AlertDialogContent className="w-[95vw] sm:w-[90vw] sm:max-w-[720px] bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-xl p-6 sm:p-8 shadow-lg">
+        <AlertDialogContent className="w-[95vw] sm:w-[90vw] sm:max-w-[720px] bg-white border border-slate-300 rounded-xl p-6 sm:p-8 shadow-lg">
           <AlertDialogHeader>
-            <div className="w-12 h-12 rounded-lg bg-red-50 dark:bg-red-950/50 border border-red-200/80 dark:border-red-800/70 text-red-600 dark:text-red-400 flex items-center justify-center mb-2">
+            <div className="w-12 h-12 rounded-lg bg-red-50 border border-red-300 text-red-600 flex items-center justify-center mb-2">
               <Trash2 className="h-6 w-6" />
             </div>
-            <AlertDialogTitle className="text-xl sm:text-2xl font-bold text-slate-900 dark:text-slate-100">
+            <AlertDialogTitle className="text-xl sm:text-2xl font-bold text-slate-900">
               {t('incoming.delete.dialogTitle')}
             </AlertDialogTitle>
-            <AlertDialogDescription className="text-base text-slate-600 dark:text-slate-300 leading-relaxed mt-2">
+            <AlertDialogDescription className="text-base text-slate-600 leading-relaxed mt-2">
               {t('incoming.delete.confirmMessage', {
                 serialNumber: deleteDoc?.serialNumber,
                 year: deleteDoc?.year
               })}
             </AlertDialogDescription>
           </AlertDialogHeader>
-          <AlertDialogFooter className="flex flex-col-reverse sm:flex-row gap-3 mt-6 pt-4 border-t border-slate-200/80 dark:border-slate-800">
+          <AlertDialogFooter className="flex flex-col-reverse sm:flex-row gap-3 mt-6 pt-4 border-t border-slate-300">
             <AlertDialogAction
               onClick={() => {
                 if (deleteDoc) {
@@ -1828,7 +1828,7 @@ const IncomingDocumentsPage: React.FC = () => {
             </AlertDialogAction>
             <AlertDialogCancel
               disabled={deleteMutation.isPending}
-              className="border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 font-medium text-base h-11 px-6 rounded-lg"
+              className="border-slate-300 text-slate-700 hover:bg-slate-100 font-medium text-base h-11 px-6 rounded-lg"
             >
               {t('common.cancel')}
             </AlertDialogCancel>

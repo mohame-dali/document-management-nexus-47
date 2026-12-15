@@ -178,14 +178,44 @@ async function handleChat(requestId, payload) {
     systemPrompt: systemPrompt || undefined,
   });
 
+  let grammar;
+  if (
+    options.jsonSchema &&
+    llamaInstance &&
+    typeof llamaInstance.createGrammarForJsonSchema === 'function'
+  ) {
+    try {
+      grammar = await llamaInstance.createGrammarForJsonSchema(options.jsonSchema);
+    } catch (grammarErr) {
+      console.warn(`[AI Worker:${process.pid}] JSON Schema grammar fallback:`, grammarErr.message);
+      grammar = undefined;
+    }
+  }
+
   const timeoutMs = Number(options.timeoutMs) || 120000;
   let timer = null;
 
   try {
-    const promptPromise = session.prompt(prompt, {
+    const promptOptions = {
       temperature: options.temperature ?? 0.2,
       maxTokens: options.maxTokens ?? 1024,
-    });
+      ...(grammar ? { grammar } : {}),
+      ...(options.stream
+        ? {
+            onTextChunk: (chunk) => {
+              if (
+                !cancelledRequestIds.has(requestId) &&
+                typeof chunk === 'string' &&
+                chunk.length > 0
+              ) {
+                sendResponse({ id: requestId, type: 'chunk', chunk });
+              }
+            },
+          }
+        : {}),
+    };
+
+    const promptPromise = session.prompt(prompt, promptOptions);
 
     const timeoutPromise = new Promise((_, reject) => {
       timer = setTimeout(() => {

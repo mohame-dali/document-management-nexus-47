@@ -353,16 +353,45 @@ const getDocumentTimeline = asyncHandler(async (req, res) => {
 // @desc    Create audit log entry
 // @route   POST /api/audit-logs
 // @access  Private (all authenticated users for internal logging)
+const ALLOWED_AUDIT_ACTIONS = new Set(AuditLog.schema.path('action')?.enumValues || []);
+const ALLOWED_AUDIT_ENTITY_TYPES = new Set(AuditLog.schema.path('entityType')?.enumValues || []);
+
 const createAuditLog = asyncHandler(async (req, res) => {
-  const { action, entityType, entityId, details, ipAddress } = req.body;
+  const rawAction = typeof req.body?.action === 'string' ? req.body.action.trim() : '';
+  const rawEntityType = typeof req.body?.entityType === 'string' ? req.body.entityType.trim() : '';
+  const rawEntityId = req.body?.entityId !== undefined && req.body?.entityId !== null
+    ? String(req.body.entityId).trim().slice(0, 128)
+    : 'none';
+  const rawDetails = req.body?.details;
+
+  if (!rawAction || (ALLOWED_AUDIT_ACTIONS.size > 0 && !ALLOWED_AUDIT_ACTIONS.has(rawAction))) {
+    return res.status(400).json({
+      success: false,
+      message: 'نوع العملية غير صالح'
+    });
+  }
+
+  if (!rawEntityType || (ALLOWED_AUDIT_ENTITY_TYPES.size > 0 && !ALLOWED_AUDIT_ENTITY_TYPES.has(rawEntityType))) {
+    return res.status(400).json({
+      success: false,
+      message: 'نوع الكيان غير صالح'
+    });
+  }
+
+  const safeDetails =
+    rawDetails && typeof rawDetails === 'object' && !Array.isArray(rawDetails)
+      ? rawDetails
+      : {};
+  const actorUserId = req.user?._id || req.user?.id;
+  const serverIp = req.ip || req.socket?.remoteAddress || 'unknown';
 
   try {
-    if (action === 'document_view') {
+    if (rawAction === 'document_view') {
       const recentView = await findRecentDocumentView({
-        action,
-        entityType: entityType || 'document',
-        entityId,
-        userId: req.user.id
+        action: rawAction,
+        entityType: rawEntityType || 'document',
+        entityId: rawEntityId,
+        userId: actorUserId
       });
       if (recentView) {
         return res.status(200).json({
@@ -374,16 +403,16 @@ const createAuditLog = asyncHandler(async (req, res) => {
     }
 
     const auditLog = await AuditLog.create({
-      action,
-      entityType,
-      entityId,
-      userId: req.user.id,
+      action: rawAction,
+      entityType: rawEntityType,
+      entityId: rawEntityId || 'none',
+      userId: actorUserId,
       userDetails: {
         username: req.user.username,
         role: req.user.role
       },
-      details: details || {},
-      ipAddress: ipAddress || req.ip || req.connection.remoteAddress
+      details: safeDetails,
+      ipAddress: serverIp
     });
 
     res.status(201).json({

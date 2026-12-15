@@ -1,6 +1,10 @@
 
+const mongoose = require('mongoose');
 const ResponsibleNotification = require('../models/ResponsibleNotification');
+const IncomingDocument = require('../models/IncomingDocument');
+const User = require('../models/User');
 const ErrorResponse = require('../utils/errorResponse');
+const { canUserAccessIncomingDocument } = require('../utils/incomingVisibilityHelper');
 
 // @desc    Get unread responsible notifications for current user
 // @route   GET /api/responsible-notifications/unread
@@ -70,10 +74,13 @@ exports.markAsRead = async (req, res, next) => {
 // @access  Private
 exports.dismissNotification = async (req, res, next) => {
   try {
-    const { dismissMinutes = 60 } = req.body;
+    const rawMinutes = Number(req.body?.dismissMinutes);
+    const safeMinutes = Number.isFinite(rawMinutes)
+      ? Math.min(Math.max(1, Math.round(rawMinutes)), 1440 * 30)
+      : 60;
     
     const dismissedUntil = new Date();
-    dismissedUntil.setMinutes(dismissedUntil.getMinutes() + dismissMinutes);
+    dismissedUntil.setMinutes(dismissedUntil.getMinutes() + safeMinutes);
 
     const notification = await ResponsibleNotification.findOneAndUpdate(
       { 
@@ -102,12 +109,38 @@ exports.dismissNotification = async (req, res, next) => {
   }
 };
 
-// @desc    Create responsible notification (internal use)
+// @desc    Create responsible notification (internal/authorized assignment only)
 // @route   POST /api/responsible-notifications
-// @access  Private
+// @access  Private (Admin, Director, AdminDepartment, AdminTuningDesk)
 exports.createNotification = async (req, res, next) => {
   try {
-    const { documentId, assignedUserId, assignedBy } = req.body;
+    if (!['Admin', 'Director', 'Directeur', 'AdminDepartment', 'AdminTuningDesk'].includes(req.user?.role)) {
+      return next(new ErrorResponse('Not authorized to assign responsible notifications', 403));
+    }
+
+    const { documentId, assignedUserId } = req.body || {};
+    if (!mongoose.Types.ObjectId.isValid(documentId) || !mongoose.Types.ObjectId.isValid(assignedUserId)) {
+      return next(new ErrorResponse('Invalid documentId or assignedUserId', 400));
+    }
+
+    const doc = await IncomingDocument.findOne({ _id: documentId, isDeleted: { $ne: true } }).lean();
+    if (!doc) {
+      return next(new ErrorResponse('Document not found', 404));
+    }
+
+    const access = await canUserAccessIncomingDocument(req.user, doc, { useAllUserDepts: true });
+    if (!access.allowed) {
+      return next(new ErrorResponse('Not authorized to access this document', 403));
+    }
+
+    const targetUser = await User.findOne({ _id: assignedUserId, isActive: true, isDeleted: { $ne: true } })
+      .select('_id')
+      .lean();
+    if (!targetUser) {
+      return next(new ErrorResponse('Assigned user not found or inactive', 404));
+    }
+
+    const assignedBy = req.user._id || req.user.id;
 
     // Check if notification already exists for this document and user
     const existingNotification = await ResponsibleNotification.findOne({

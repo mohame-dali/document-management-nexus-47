@@ -50,24 +50,24 @@ export const MyDocumentsList: React.FC<MyDocumentsListProps> = ({
 
   if (isLoading) {
     return (
-      <div className="bg-white dark:bg-slate-900 border border-[#e2e8f0] dark:border-slate-800 rounded-lg p-8 text-center flex flex-col items-center justify-center gap-3" dir={dir}>
-        <RefreshCw className="w-7 h-7 animate-spin text-[#2c5282] dark:text-blue-400" />
-        <span className="text-base text-slate-600 dark:text-slate-300">جاري تحميل الوثائق المرتبطة...</span>
+      <div className="bg-white border border-border rounded-lg p-8 text-center flex flex-col items-center justify-center gap-3" dir={dir}>
+        <RefreshCw className="w-7 h-7 animate-spin text-primary" />
+        <span className="text-base text-slate-600">جاري تحميل الوثائق المرتبطة...</span>
       </div>
     );
   }
 
   if (isError && propDocuments === undefined) {
     return (
-      <div className="bg-white dark:bg-slate-900 border border-red-200 dark:border-red-900/60 rounded-lg p-6 text-center" dir={dir}>
+      <div className="bg-white border border-red-200 rounded-lg p-6 text-center" dir={dir}>
         <AlertCircle className="w-8 h-8 text-red-500 mx-auto mb-2" />
-        <p className="text-base font-medium text-slate-900 dark:text-slate-100 mb-3">
+        <p className="text-base font-medium text-slate-900 mb-3">
           {error instanceof Error ? error.message : 'تعذر تحميل الوثائق المرتبطة'}
         </p>
         <Button
           variant="outline"
           onClick={() => refetch()}
-          className="h-10 px-4 text-sm font-medium border-[#cbd5e1] dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 rounded-lg"
+          className="h-10 px-4 text-sm font-medium border-border rounded-lg"
         >
           إعادة المحاولة
         </Button>
@@ -76,23 +76,23 @@ export const MyDocumentsList: React.FC<MyDocumentsListProps> = ({
   }
 
   return (
-    <div className="bg-white dark:bg-slate-900 border border-[#e2e8f0] dark:border-slate-800 rounded-lg p-6 shadow-sm space-y-4" dir={dir}>
+    <div className="bg-white border border-border rounded-lg p-6 shadow-sm space-y-4" dir={dir}>
       {/* Header section */}
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#e2e8f0] dark:border-slate-800 pb-4">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border pb-4">
         <div className="flex items-center gap-3">
-          <div className="p-2.5 rounded-lg bg-[#ebf4ff] dark:bg-blue-950/60 text-[#2c5282] dark:text-blue-300">
+          <div className="p-2.5 rounded-lg bg-primary-light text-primary">
             <FolderOpen className="w-6 h-6" />
           </div>
           <div>
             <div className="flex items-center gap-2">
-              <h2 className="text-xl font-bold text-[#1a202c] dark:text-slate-100">
+              <h2 className="text-xl font-bold text-foreground">
                 الوثائق الإدارية والتدريبية (Formation et Stage)
               </h2>
-              <span className="px-2.5 py-0.5 rounded-full text-xs font-bold bg-[#f1f5f9] dark:bg-slate-800 text-slate-700 dark:text-slate-200 tabular-nums">
+              <span className="px-2.5 py-0.5 rounded-full text-xs font-bold bg-secondary text-slate-700 tabular-nums">
                 {documents.length}
               </span>
             </div>
-            <p className="text-sm text-slate-700 dark:text-slate-300 mt-0.5">
+            <p className="text-sm text-slate-700 mt-0.5">
               قائمة الوثائق والمراسلات الإدارية والتكوينية المرتبطة بملفك الشخصي
             </p>
           </div>
@@ -101,17 +101,17 @@ export const MyDocumentsList: React.FC<MyDocumentsListProps> = ({
 
       {/* Content section */}
       {documents.length === 0 ? (
-        <div className="py-12 px-4 text-center border border-dashed border-[#cbd5e1] dark:border-slate-700 rounded-lg bg-[#f8fafc] dark:bg-slate-950/40">
-          <FileText className="w-12 h-12 text-slate-700 dark:text-slate-300 mx-auto mb-3" />
-          <h3 className="text-base font-bold text-slate-800 dark:text-slate-100 mb-1">
+        <div className="py-12 px-4 text-center border border-dashed border-border rounded-lg bg-slate-50">
+          <FileText className="w-12 h-12 text-slate-700 mx-auto mb-3" />
+          <h3 className="text-base font-bold text-slate-800 mb-1">
             {isRTL ? 'لا توجد وثائق مرتبطة' : 'Aucun document associé'}
           </h3>
-          <p className="text-sm text-slate-700 dark:text-slate-300 max-w-md mx-auto">
+          <p className="text-sm text-slate-700 max-w-md mx-auto">
             لا توجد أي وثائق تدريبية أو إدارية أو شواهد مرتبطة بملفك المهني في الوقت الحالي.
           </p>
         </div>
       ) : (
-        <div className="divide-y divide-[#e2e8f0] dark:divide-slate-800 border border-[#e2e8f0] dark:border-slate-800 rounded-lg overflow-hidden">
+        <div className="divide-y divide-border border border-border rounded-lg overflow-hidden">
           {documents.map((assoc) => {
             const doc = assoc.document;
             const isIncoming = assoc.documentType === 'IncomingDocument';
@@ -129,7 +129,7 @@ export const MyDocumentsList: React.FC<MyDocumentsListProps> = ({
               <div
                 key={assoc._id}
                 onClick={() => navigate(targetUrl)}
-                className="p-4 sm:p-5 hover:bg-[#f8fafc] dark:hover:bg-slate-800/60 transition-colors duration-200 flex flex-col sm:flex-row sm:items-center justify-between gap-4 min-h-[64px] cursor-pointer group"
+                className="p-4 sm:p-5 hover:bg-slate-50 transition-colors duration-200 flex flex-col sm:flex-row sm:items-center justify-between gap-4 min-h-[64px] cursor-pointer group"
               >
                 {/* Right side in RTL: Details */}
                 <div className="space-y-1.5 flex-1 min-w-0">
@@ -138,8 +138,8 @@ export const MyDocumentsList: React.FC<MyDocumentsListProps> = ({
                     <span
                       className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-md text-xs font-bold ${
                         isIncoming
-                          ? 'bg-[#ebf4ff] text-[#2c5282] border border-[#bee3f8] dark:bg-blue-950/60 dark:text-blue-200 dark:border-blue-800/70'
-                          : 'bg-emerald-50 text-emerald-800 border border-emerald-200 dark:bg-emerald-950/60 dark:text-emerald-200 dark:border-emerald-800/70'
+                          ? 'bg-primary-light text-primary border border-blue-200'
+                          : 'bg-emerald-50 text-emerald-800 border border-emerald-200'
                       }`}
                     >
                       {isIncoming ? <FileInput className="w-3.5 h-3.5" /> : <FileOutput className="w-3.5 h-3.5" />}
@@ -147,9 +147,9 @@ export const MyDocumentsList: React.FC<MyDocumentsListProps> = ({
                     </span>
 
                     {/* Serial & Year */}
-                    <span className="font-bold text-base text-[#1a202c] dark:text-slate-100 group-hover:text-[#2c5282] dark:group-hover:text-blue-300 flex items-center gap-1 font-mono tabular-nums">
+                    <span className="font-bold text-base text-foreground group-hover:text-primary flex items-center gap-1 font-mono tabular-nums">
                       <span>#{serialDisplay}</span>
-                      <span className="text-slate-700 dark:text-slate-300">/</span>
+                      <span className="text-slate-700">/</span>
                       <span>{yearDisplay}</span>
                     </span>
 
@@ -158,27 +158,27 @@ export const MyDocumentsList: React.FC<MyDocumentsListProps> = ({
                   </div>
 
                   {/* Subject / Title */}
-                  <div className="text-base font-semibold text-slate-800 dark:text-slate-200 group-hover:text-[#2c5282] dark:group-hover:text-blue-300 transition-colors line-clamp-1">
+                  <div className="text-base font-semibold text-slate-800 group-hover:text-primary transition-colors line-clamp-1">
                     {doc?.subject || doc?.title || 'بدون موضوع'}
                   </div>
 
                   {/* Comment if exists */}
                   {assoc.commentaire && (
-                    <div className="flex items-start gap-1.5 text-xs text-slate-600 dark:text-slate-300 bg-slate-50 dark:bg-slate-800/80 border border-slate-100 dark:border-slate-700 rounded-md px-2.5 py-1 max-w-2xl">
-                      <MessageSquare className="w-3.5 h-3.5 text-slate-700 dark:text-slate-300 shrink-0 mt-0.5" />
+                    <div className="flex items-start gap-1.5 text-xs text-slate-600 bg-slate-50 border border-slate-100 rounded-md px-2.5 py-1 max-w-2xl">
+                      <MessageSquare className="w-3.5 h-3.5 text-slate-700 shrink-0 mt-0.5" />
                       <span>{assoc.commentaire}</span>
                     </div>
                   )}
 
                   {/* Association Date */}
-                  <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-slate-700 dark:text-slate-300 pt-0.5 tabular-nums">
+                  <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-slate-700 pt-0.5 tabular-nums">
                     <span className="flex items-center gap-1">
-                      <Calendar className="w-3.5 h-3.5 text-slate-700 dark:text-slate-300" />
+                      <Calendar className="w-3.5 h-3.5 text-slate-700" />
                       <span>تاريخ الربط: <bdi dir={isRTL ? 'rtl' : 'ltr'} className="tabular-nums">{formatLongDate(assoc.dateAssociation || assoc.createdAt || '', isRTL ? 'ar' : 'fr')}</bdi></span>
                     </span>
 
                     {(doc?.entryDate || doc?.issueDate) && (
-                      <span className="text-slate-700 dark:text-slate-300">
+                      <span className="text-slate-700">
                         • تاريخ الوثيقة: <bdi dir={isRTL ? 'rtl' : 'ltr'} className="tabular-nums">{formatLongDate(doc.entryDate || doc.issueDate, isRTL ? 'ar' : 'fr')}</bdi>
                       </span>
                     )}
@@ -190,7 +190,7 @@ export const MyDocumentsList: React.FC<MyDocumentsListProps> = ({
                   <Button
                     variant="outline"
                     size="sm"
-                    className="h-11 px-3.5 text-xs font-semibold text-[#2c5282] dark:text-blue-300 border-[#cbd5e1] dark:border-slate-700 dark:bg-slate-800 rounded-lg hover:bg-[#ebf4ff] dark:hover:bg-slate-700 hover:border-[#2c5282] flex items-center gap-1.5"
+                    className="h-11 px-3.5 text-xs font-semibold text-primary border-border rounded-lg hover:bg-primary-light hover:border-primary flex items-center gap-1.5"
                     onClick={(e) => {
                       e.stopPropagation();
                       navigate(targetUrl);

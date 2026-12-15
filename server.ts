@@ -241,18 +241,30 @@ app.use(cors((req, callback) => {
 
 // Global & auth rate limiting
 const rateLimit = require('express-rate-limit');
+const jwt = require('jsonwebtoken');
 const globalLimiter = rateLimit({
   windowMs: 60 * 1000,
   max: 500,
   standardHeaders: true,
   legacyHeaders: false,
   skip: (req: express.Request) => {
-    const isAuth = Boolean(
-      (req as express.Request & { user?: unknown }).user ||
-      (req.headers.authorization && req.headers.authorization.startsWith('Bearer')) ||
-      (req.cookies && req.cookies.token)
-    );
-    return req.method === 'GET' && isAuth;
+    if (req.method !== 'GET') return false;
+    if ((req as express.Request & { user?: unknown }).user) return true;
+
+    let token: string | null = null;
+    if (req.headers.authorization && req.headers.authorization.startsWith('Bearer ')) {
+      token = req.headers.authorization.split(' ')[1];
+    } else if (req.cookies && req.cookies.token) {
+      token = req.cookies.token;
+    }
+
+    if (!token || !process.env.JWT_SECRET) return false;
+    try {
+      const decoded = jwt.verify(token, process.env.JWT_SECRET) as { id?: string } | null;
+      return Boolean(decoded && decoded.id);
+    } catch {
+      return false;
+    }
   },
   message: {
     success: false,

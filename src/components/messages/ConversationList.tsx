@@ -125,12 +125,12 @@ export const ConversationList: React.FC<ConversationListProps> = ({
   ];
 
   return (
-    <div className="h-full flex flex-col bg-white dark:bg-slate-900 overflow-hidden select-none">
+    <div className="h-full flex flex-col bg-white overflow-hidden select-none">
       {/* Compact Sidebar Top Bar */}
-      <div className="px-3.5 pt-3.5 pb-2.5 border-b border-slate-200/80 dark:border-slate-800 space-y-2.5 shrink-0">
+      <div className="px-3.5 pt-3.5 pb-2.5 border-b border-slate-300 space-y-2.5 shrink-0">
         <div className="flex items-center justify-between gap-2">
           <div className="flex items-center gap-2 min-w-0">
-            <h1 className="text-base font-bold text-slate-900 dark:text-slate-100 truncate">
+            <h1 className="text-base font-bold text-slate-900 truncate">
               {t('messages.messengerTitle')}
             </h1>
             {totalUnreadMessagesCount > 0 && (
@@ -148,7 +148,7 @@ export const ConversationList: React.FC<ConversationListProps> = ({
                 disabled={isMarkingAllRead}
                 aria-label={t('messages.markAllAsRead')}
                 title={t('messages.markAllAsRead')}
-                className="h-8 w-8 inline-flex items-center justify-center rounded-lg text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-blue-600 dark:hover:text-blue-400 transition-colors disabled:opacity-40"
+                className="h-8 w-8 inline-flex items-center justify-center rounded-lg text-slate-600 hover:bg-slate-100 hover:text-blue-600 transition-colors disabled:opacity-40"
               >
                 <MailCheck className="w-4 h-4" />
               </button>
@@ -161,7 +161,7 @@ export const ConversationList: React.FC<ConversationListProps> = ({
                 disabled={loading || isRefreshing}
                 aria-label={t('messages.refresh')}
                 title={t('messages.refresh')}
-                className="h-8 w-8 inline-flex items-center justify-center rounded-lg text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-slate-900 dark:hover:text-white transition-colors disabled:opacity-40"
+                className="h-8 w-8 inline-flex items-center justify-center rounded-lg text-slate-600 hover:bg-slate-100 hover:text-slate-900 transition-colors disabled:opacity-40"
               >
                 <RefreshCw className={`w-4 h-4 ${loading || isRefreshing ? 'animate-spin' : ''}`} />
               </button>
@@ -182,19 +182,19 @@ export const ConversationList: React.FC<ConversationListProps> = ({
 
         {/* Inline Search Input */}
         <div className="relative">
-          <Search className="absolute start-3 top-2.5 h-4 w-4 text-slate-400 dark:text-slate-500 pointer-events-none" />
+          <Search className="absolute start-3 top-2.5 h-4 w-4 text-slate-400 pointer-events-none" />
           <Input
             placeholder={t('messages.searchByNameOrDept')}
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
-            className="h-9 text-xs text-start ps-9 pe-8 border-slate-200 dark:border-slate-800 focus:border-blue-500 dark:focus:border-blue-500 focus:ring-1 focus:ring-blue-500/20 rounded-lg bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500"
+            className="h-9 text-xs text-start ps-9 pe-8 border-slate-200 focus:border-blue-500 focus:ring-1 focus:ring-blue-500/20 rounded-lg bg-slate-50 text-slate-900 placeholder:text-slate-600"
           />
           {searchTerm && (
             <button
               type="button"
               onClick={() => setSearchTerm('')}
               aria-label={t('common.close')}
-              className="absolute end-2 top-2 h-5 w-5 inline-flex items-center justify-center rounded text-slate-400 hover:text-slate-700 dark:hover:text-slate-200"
+              className="absolute end-2 top-2 h-5 w-5 inline-flex items-center justify-center rounded text-slate-400 hover:text-slate-700"
             >
               <X className="h-3.5 w-3.5" />
             </button>
@@ -218,8 +218,8 @@ export const ConversationList: React.FC<ConversationListProps> = ({
                   aria-pressed={isActive}
                   className={`flex-1 h-8 px-2.5 rounded-lg text-xs font-medium transition-colors duration-150 inline-flex items-center justify-center gap-1.5 whitespace-nowrap border ${
                     isActive
-                      ? 'bg-slate-900 text-white border-slate-900 dark:bg-slate-100 dark:text-slate-900 dark:border-slate-100'
-                      : 'bg-slate-50 text-slate-700 border-slate-200/80 hover:bg-slate-100 dark:bg-slate-950 dark:text-slate-300 dark:border-slate-800 dark:hover:bg-slate-800'
+                      ? 'bg-slate-900 text-white border-slate-900'
+                      : 'bg-slate-50 text-slate-700 border-slate-300 hover:bg-slate-100'
                   }`}
                 >
                   <span>{pill.label}</span>
@@ -228,8 +228,8 @@ export const ConversationList: React.FC<ConversationListProps> = ({
                       pill.isUnread && pill.count > 0 && !isActive
                         ? 'bg-blue-600 text-white'
                         : isActive
-                          ? 'bg-white/20 text-white dark:bg-slate-900/15 dark:text-slate-900'
-                          : 'bg-slate-200/80 text-slate-700 dark:bg-slate-800 dark:text-slate-300'
+                          ? 'bg-white/20 text-white'
+                          : 'bg-slate-200 text-slate-700'
                     }`}
                   >
                     {pill.count}
@@ -261,14 +261,14 @@ export const ConversationList: React.FC<ConversationListProps> = ({
         ) : filteredConversations.length === 0 ? (
           hasAnyConversations || searchTerm.trim() ? (
             <EmptyState
-              icon={<MessageSquare className="h-5 w-5 text-slate-400 dark:text-slate-500" />}
+              icon={<MessageSquare className="h-5 w-5 text-slate-400" />}
               title={t('messages.noMatchingResults')}
               description={t('messages.tryOtherSearch')}
               className="border-0 bg-transparent py-10 px-4"
             />
           ) : (
             <div className="py-10 px-4 text-center">
-              <p className="text-xs text-slate-500 dark:text-slate-400">
+              <p className="text-xs text-slate-500">
                 {t('messages.noConversationsYet')}
               </p>
             </div>
@@ -294,10 +294,10 @@ export const ConversationList: React.FC<ConversationListProps> = ({
                 onClick={() => onSelect(conv.interlocutorId)}
                 className={`w-full text-start p-2.5 flex items-start gap-3 rounded-xl border transition-colors duration-150 ${
                   isSelected
-                    ? 'bg-blue-50/80 dark:bg-blue-950/35 border-blue-200 dark:border-blue-800/70'
+                    ? 'bg-blue-50 border-blue-200'
                     : hasUnread
-                      ? 'bg-slate-50/80 dark:bg-slate-800/40 border-transparent hover:bg-slate-100/70 dark:hover:bg-slate-800/70'
-                      : 'border-transparent hover:bg-slate-50 dark:hover:bg-slate-800/60'
+                      ? 'bg-slate-100 border-transparent hover:bg-slate-200'
+                      : 'border-transparent hover:bg-slate-50'
                 }`}
               >
                 {/* Color-coded Department Avatar + Crisp Status Dot */}
@@ -325,8 +325,8 @@ export const ConversationList: React.FC<ConversationListProps> = ({
 
                   {!isGroup && (
                     <span
-                      className={`absolute bottom-0 end-0 w-2.5 h-2.5 rounded-full ring-2 ring-white dark:ring-slate-900 ${
-                        isOnline ? 'bg-emerald-500' : 'bg-slate-300 dark:bg-slate-600'
+                      className={`absolute bottom-0 end-0 w-2.5 h-2.5 rounded-full ring-2 ring-white ${
+                        isOnline ? 'bg-emerald-500' : 'bg-slate-300'
                       }`}
                     />
                   )}
@@ -338,8 +338,8 @@ export const ConversationList: React.FC<ConversationListProps> = ({
                     <h3
                       className={`text-sm truncate leading-snug ${
                         hasUnread
-                          ? 'font-bold text-slate-900 dark:text-white'
-                          : 'font-semibold text-slate-800 dark:text-slate-100'
+                          ? 'font-bold text-slate-900'
+                          : 'font-semibold text-slate-800'
                       }`}
                     >
                       {conv.interlocutorName}
@@ -347,8 +347,8 @@ export const ConversationList: React.FC<ConversationListProps> = ({
                     <span
                       className={`text-[11px] shrink-0 tabular-nums ${
                         hasUnread
-                          ? 'font-bold text-blue-600 dark:text-blue-400'
-                          : 'font-medium text-slate-500 dark:text-slate-400'
+                          ? 'font-bold text-blue-600'
+                          : 'font-medium text-slate-500'
                       }`}
                     >
                       <bdi dir="ltr">{formatConversationTime(conv.lastMessageTime)}</bdi>
@@ -366,7 +366,7 @@ export const ConversationList: React.FC<ConversationListProps> = ({
                         </span>
                       )}
                       {isGroup && (
-                        <span className="text-[11px] text-slate-500 dark:text-slate-400 tabular-nums whitespace-nowrap">
+                        <span className="text-[11px] text-slate-500 tabular-nums whitespace-nowrap">
                           {t('messages.groupMembersCount', {
                             count: (conv.participantIds?.length || 0) + 1,
                           })}
@@ -380,12 +380,12 @@ export const ConversationList: React.FC<ConversationListProps> = ({
                     <p
                       className={`text-xs truncate flex items-center gap-1 min-w-0 ${
                         hasUnread
-                          ? 'text-slate-900 dark:text-slate-100 font-semibold'
-                          : 'text-slate-500 dark:text-slate-400'
+                          ? 'text-slate-900 font-semibold'
+                          : 'text-slate-500'
                       }`}
                     >
                       {conv.lastMessageHasAttachment && (
-                        <Paperclip className="w-3 h-3 text-slate-400 dark:text-slate-500 shrink-0" />
+                        <Paperclip className="w-3 h-3 text-slate-400 shrink-0" />
                       )}
                       <span className="truncate">
                         {conv.lastMessage || t('messages.attachmentOrDoc')}

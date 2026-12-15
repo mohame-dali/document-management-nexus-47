@@ -17,11 +17,33 @@ const semanticIndexSchema = new mongoose.Schema({
     required: true,
     index: true,
   },
+  chunkIndex: {
+    type: Number,
+    default: 0,
+    min: 0,
+  },
   
   // ─── Contenu indexé ───
+  chunkText: {
+    type: String,
+    default: '',
+  },
   sourceText: {
     type: String,
     required: true,
+  },
+
+  // ─── Sécurité & rattachement ───
+  isConfidential: {
+    type: Boolean,
+    default: false,
+    index: true,
+  },
+  department: {
+    type: mongoose.Schema.Types.ObjectId,
+    ref: 'Department',
+    default: null,
+    index: true,
   },
   
   // ─── Vecteur d'embedding (dimensions dynamiques selon le modèle actif) ───
@@ -72,15 +94,22 @@ const semanticIndexSchema = new mongoose.Schema({
   timestamps: true,
 });
 
-// ─── Index unique : 1 seul vecteur par document ───
+// ─── Index unique composé : multi-chunks par document ───
 semanticIndexSchema.index(
-  { documentType: 1, documentId: 1 }, 
-  { unique: true, name: 'unique_doc_idx' }
+  { documentId: 1, documentType: 1, chunkIndex: 1 },
+  { unique: true, name: 'unique_doc_chunk_idx' }
 );
 
-// ─── Index pour filtrage par année et compatibilité vectorielle ───
+// ─── Index non-unique pour lookup rapide par document ───
+semanticIndexSchema.index(
+  { documentType: 1, documentId: 1 },
+  { name: 'doc_ref_idx' }
+);
+
+// ─── Index pour filtrage par année, confidentialité et compatibilité vectorielle ───
 semanticIndexSchema.index({ 'metadata.year': 1 });
 semanticIndexSchema.index({ embeddingDimension: 1, embeddingModel: 1 });
+semanticIndexSchema.index({ isConfidential: 1, indexedAt: -1 });
 
 // Index composé pour accélérer les requêtes filtrées
 semanticIndexSchema.index({ 

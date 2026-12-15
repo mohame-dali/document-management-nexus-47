@@ -119,9 +119,9 @@ export const MyProfilePage: React.FC = () => {
   if (isProfileLoading) {
     return (
       <div className="max-w-[1400px] mx-auto p-8 text-center" dir={dir}>
-        <div className="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-lg p-12 flex flex-col items-center justify-center gap-3 shadow-sm">
-          <RefreshCw className="w-8 h-8 animate-spin text-[#2c5282] dark:text-blue-400" />
-          <span className="text-base text-slate-600 dark:text-slate-300 font-medium">
+        <div className="bg-white border border-slate-300 rounded-lg p-12 flex flex-col items-center justify-center gap-3 shadow-sm">
+          <RefreshCw className="w-8 h-8 animate-spin text-primary" />
+          <span className="text-base text-slate-600 font-medium">
             {isRTL ? 'جاري تحميل ملفك الشخصي...' : 'Chargement de votre profil...'}
           </span>
         </div>
@@ -136,28 +136,28 @@ export const MyProfilePage: React.FC = () => {
       <div className="max-w-[1400px] mx-auto p-4 sm:p-6 space-y-6 text-start" dir={dir}>
         <PersonalAccountSecurityCard openPasswordOnMount={openPasswordOnMount} />
 
-        <div className="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-lg p-5 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div className="bg-white border border-slate-300 rounded-lg p-5 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div className="flex items-start gap-3">
-            <div className="w-10 h-10 rounded-lg bg-blue-50 dark:bg-blue-950/60 border border-blue-200 dark:border-blue-800 text-[#2c5282] dark:text-blue-300 flex items-center justify-center shrink-0">
+            <div className="w-10 h-10 rounded-lg bg-blue-50 border border-blue-200 text-primary flex items-center justify-center shrink-0">
               <Info className="w-5 h-5" />
             </div>
             <div>
-              <p className="text-sm font-bold text-slate-900 dark:text-slate-100">
+              <p className="text-sm font-bold text-slate-900">
                 {isRTL
                   ? 'لا توجد بطاقة موظف مرتبطة بحسابك الحالي.'
-                  : "Aucune fiche Personnel n'est associée à votre compte."}
+                  :"Aucune fiche Personnel n'est associée à votre compte."}
               </p>
-              <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300 mt-0.5">
+              <p className="text-xs sm:text-sm text-slate-600 mt-0.5">
                 {isRTL
                   ? 'هذا الحساب مخصص لإدارة النظام أو لم يتم ربطه بملف الموارد البشرية بعد.'
-                  : "Ce compte est un compte système ou n'est pas encore lié à une fiche RH."}
+                  :"Ce compte est un compte système ou n'est pas encore lié à une fiche RH."}
               </p>
             </div>
           </div>
           <Button
             variant="outline"
             onClick={() => refetchProfile()}
-            className="h-10 px-4 text-sm font-medium border-slate-300 dark:border-slate-700 rounded-lg text-[#2c5282] dark:text-blue-300 hover:bg-slate-50 dark:hover:bg-slate-800 inline-flex items-center gap-2 shrink-0 self-start sm:self-center"
+            className="h-10 px-4 text-sm font-medium border-slate-300 rounded-lg text-primary hover:bg-slate-50 inline-flex items-center gap-2 shrink-0 self-start sm:self-center"
           >
             <RefreshCw className="w-4 h-4" />
             <span>{isRTL ? 'تحديث' : 'Actualiser'}</span>
@@ -180,7 +180,7 @@ export const MyProfilePage: React.FC = () => {
   return (
     <div className="max-w-[1400px] mx-auto p-4 sm:p-6 space-y-6 text-start" dir={dir}>
       {/* 1. En-tête : Nom + Prénom + badge de statut (lecture seule) */}
-      <div className="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-lg p-6 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-4">
+      <div className="bg-white border border-slate-300 rounded-lg p-6 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div className="flex items-center gap-4">
           <PersonnelAvatar
             photo={currentUser?.photo || personnel.photo}
@@ -191,31 +191,31 @@ export const MyProfilePage: React.FC = () => {
           />
           <div>
             <div className="flex flex-wrap items-center gap-3">
-              <h1 className="text-2xl font-bold text-slate-900 dark:text-slate-100">
+              <h1 className="text-2xl font-bold text-slate-900">
                 {personnel.nom} {personnel.prenom}
               </h1>
               <PersonnelStatusBadge statut={personnel.statut} />
-              <span className="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700">
+              <span className="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-600 border border-slate-200">
                 {isRTL ? 'وضع القراءة فقط' : 'Lecture seule'}
               </span>
             </div>
-            <div className="flex flex-wrap items-center gap-4 text-sm text-slate-600 dark:text-slate-300 mt-2 font-medium">
+            <div className="flex flex-wrap items-center gap-4 text-sm text-slate-600 mt-2 font-medium">
               {personnel.cin && (
                 <span>
                   {isRTL ? 'رقم ب.ت.و:' : 'CIN :'}{' '}
-                  <strong className="text-slate-900 dark:text-slate-100 font-mono tabular-nums">{personnel.cin}</strong>
+                  <strong className="text-slate-900 font-mono tabular-nums">{personnel.cin}</strong>
                 </span>
               )}
               {personnel.poste && (
                 <span>
                   {isRTL ? 'الوظيفة:' : 'Poste :'}{' '}
-                  <strong className="text-slate-900 dark:text-slate-100">{personnel.poste}</strong>
+                  <strong className="text-slate-900">{personnel.poste}</strong>
                 </span>
               )}
               {departmentDisplayName && departmentDisplayName !== '—' && (
                 <span>
                   {isRTL ? 'المصلحة:' : 'Département :'}{' '}
-                  <strong className="text-slate-900 dark:text-slate-100">{departmentDisplayName}</strong>
+                  <strong className="text-slate-900">{departmentDisplayName}</strong>
                 </span>
               )}
             </div>
@@ -227,20 +227,20 @@ export const MyProfilePage: React.FC = () => {
             variant="outline"
             onClick={handleGenerateCarteInstruction}
             disabled={isGeneratingPdf}
-            className="h-11 px-4 text-xs font-bold border-[#2c5282] dark:border-blue-700 bg-blue-50/50 dark:bg-blue-950/40 text-[#2c5282] dark:text-blue-200 hover:bg-blue-100/70 dark:hover:bg-blue-900/50 flex items-center gap-2 rounded-lg shadow-sm transition-colors"
+            className="h-11 px-4 text-xs font-bold border-primary bg-blue-50 text-primary hover:bg-blue-100 flex items-center gap-2 rounded-lg shadow-sm transition-colors"
           >
             {isGeneratingPdf ? (
               <RefreshCw className="h-4 w-4 animate-spin" />
             ) : (
               <Printer className="h-4 w-4" />
             )}
-            <span>{isRTL ? 'بطاقة إرشادات' : "Fiche d'instruction"}</span>
+            <span>{isRTL ? 'بطاقة إرشادات' :"Fiche d'instruction"}</span>
           </Button>
 
           <Link to="/dashboard/hr/my-attendance">
             <Button
               variant="outline"
-              className="h-11 px-4 text-xs font-bold border-[#2c5282] dark:border-blue-700 text-[#2c5282] dark:text-blue-200 hover:bg-blue-50 dark:hover:bg-blue-950/40 flex items-center gap-2 rounded-lg"
+              className="h-11 px-4 text-xs font-bold border-primary text-primary hover:bg-blue-50 flex items-center gap-2 rounded-lg"
             >
               <CalendarCheck className="h-4 w-4" />
               <span>{isRTL ? 'عرض تقويم حضوري' : 'Mon calendrier de présence'}</span>
@@ -252,32 +252,32 @@ export const MyProfilePage: React.FC = () => {
       {/* 2. Grille des informations (Personnelles & Professionnelles) */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         {/* A. Informations personnelles */}
-        <div className="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-lg p-6 shadow-sm space-y-4">
-          <div className="flex items-center gap-2 text-lg font-bold text-slate-900 dark:text-slate-100 border-b border-slate-200/80 dark:border-slate-800 pb-3">
-            <UserIcon className="w-5 h-5 text-[#2c5282] dark:text-blue-400" />
+        <div className="bg-white border border-slate-300 rounded-lg p-6 shadow-sm space-y-4">
+          <div className="flex items-center gap-2 text-lg font-bold text-slate-900 border-b border-slate-300 pb-3">
+            <UserIcon className="w-5 h-5 text-primary" />
             <h2>{isRTL ? 'المعلومات الشخصية' : 'Informations personnelles'}</h2>
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-base">
             <div>
-              <span className="text-sm font-semibold text-slate-700 dark:text-slate-300 block">
+              <span className="text-sm font-semibold text-slate-700 block">
                 {isRTL ? 'اللقب' : 'Nom'}
               </span>
-              <span className="font-bold text-slate-900 dark:text-slate-100">{personnel.nom}</span>
+              <span className="font-bold text-slate-900">{personnel.nom}</span>
             </div>
 
             <div>
-              <span className="text-sm font-semibold text-slate-700 dark:text-slate-300 block">
+              <span className="text-sm font-semibold text-slate-700 block">
                 {isRTL ? 'الاسم' : 'Prénom'}
               </span>
-              <span className="font-bold text-slate-900 dark:text-slate-100">{personnel.prenom}</span>
+              <span className="font-bold text-slate-900">{personnel.prenom}</span>
             </div>
 
             <div>
-              <span className="text-sm font-semibold text-slate-700 dark:text-slate-300 block">
+              <span className="text-sm font-semibold text-slate-700 block">
                 {isRTL ? 'الجنس' : 'Sexe'}
               </span>
-              <span className="text-slate-800 dark:text-slate-200">
+              <span className="text-slate-800">
                 {personnel.sexe === 'Homme'
                   ? isRTL ? 'ذكر' : 'Homme'
                   : personnel.sexe === 'Femme'
@@ -287,17 +287,17 @@ export const MyProfilePage: React.FC = () => {
             </div>
 
             <div>
-              <span className="text-sm font-semibold text-slate-700 dark:text-slate-300 block">
+              <span className="text-sm font-semibold text-slate-700 block">
                 {isRTL ? 'رقم ب.ت.و (CIN)' : 'CIN'}
               </span>
-              <span className="font-mono tabular-nums text-slate-800 dark:text-slate-200">{personnel.cin || '—'}</span>
+              <span className="font-mono tabular-nums text-slate-800">{personnel.cin || '—'}</span>
             </div>
 
             <div>
-              <span className="text-sm font-semibold text-slate-700 dark:text-slate-300 block">
+              <span className="text-sm font-semibold text-slate-700 block">
                 {isRTL ? 'تاريخ الازدياد' : 'Date de naissance'}
               </span>
-              <span className="text-slate-800 dark:text-slate-200 tabular-nums">
+              <span className="text-slate-800 tabular-nums">
                 {personnel.dateNaissance ? (
                   <bdi dir={dir} className="tabular-nums">{formatLongDate(personnel.dateNaissance, isRTL ? 'ar' : 'fr')}</bdi>
                 ) : '—'}
@@ -305,38 +305,38 @@ export const MyProfilePage: React.FC = () => {
             </div>
 
             <div>
-              <span className="text-sm font-semibold text-slate-700 dark:text-slate-300 block">
+              <span className="text-sm font-semibold text-slate-700 block">
                 {isRTL ? 'مكان الازدياد' : 'Lieu de naissance'}
               </span>
-              <span className="text-slate-800 dark:text-slate-200">{personnel.lieuNaissance || '—'}</span>
+              <span className="text-slate-800">{personnel.lieuNaissance || '—'}</span>
             </div>
 
             <div className="sm:col-span-2">
-              <span className="text-sm font-semibold text-slate-700 dark:text-slate-300 block">
+              <span className="text-sm font-semibold text-slate-700 block">
                 {isRTL ? 'العنوان الشخصي' : 'Adresse'}
               </span>
-              <span className="text-slate-800 dark:text-slate-200 flex items-center gap-1.5 mt-0.5">
-                <MapPin className="w-4 h-4 text-slate-700 dark:text-slate-300 shrink-0" />
+              <span className="text-slate-800 flex items-center gap-1.5 mt-0.5">
+                <MapPin className="w-4 h-4 text-slate-700 shrink-0" />
                 <span>{personnel.adresse || '—'}</span>
               </span>
             </div>
 
             <div>
-              <span className="text-sm font-semibold text-slate-700 dark:text-slate-300 block">
+              <span className="text-sm font-semibold text-slate-700 block">
                 {isRTL ? 'رقم الهاتف' : 'Téléphone'}
               </span>
-              <span className="text-slate-800 dark:text-slate-200 flex items-center gap-1.5 mt-0.5 tabular-nums" dir="ltr">
-                <Phone className="w-4 h-4 text-slate-700 dark:text-slate-300 shrink-0" />
+              <span className="text-slate-800 flex items-center gap-1.5 mt-0.5 tabular-nums" dir="ltr">
+                <Phone className="w-4 h-4 text-slate-700 shrink-0" />
                 <span>{personnel.telephone || '—'}</span>
               </span>
             </div>
 
             <div>
-              <span className="text-sm font-semibold text-slate-700 dark:text-slate-300 block">
+              <span className="text-sm font-semibold text-slate-700 block">
                 {isRTL ? 'البريد الإلكتروني الشخصي' : 'Email personnel'}
               </span>
-              <span className="text-slate-800 dark:text-slate-200 flex items-center gap-1.5 mt-0.5" dir="ltr">
-                <Mail className="w-4 h-4 text-slate-700 dark:text-slate-300 shrink-0" />
+              <span className="text-slate-800 flex items-center gap-1.5 mt-0.5" dir="ltr">
+                <Mail className="w-4 h-4 text-slate-700 shrink-0" />
                 <span className="truncate">{personnel.emailPersonnel || '—'}</span>
               </span>
             </div>
@@ -344,36 +344,36 @@ export const MyProfilePage: React.FC = () => {
         </div>
 
         {/* B. Informations professionnelles */}
-        <div className="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-lg p-6 shadow-sm space-y-4">
-          <div className="flex items-center gap-2 text-lg font-bold text-slate-900 dark:text-slate-100 border-b border-slate-200/80 dark:border-slate-800 pb-3">
-            <Briefcase className="w-5 h-5 text-[#2c5282] dark:text-blue-400" />
+        <div className="bg-white border border-slate-300 rounded-lg p-6 shadow-sm space-y-4">
+          <div className="flex items-center gap-2 text-lg font-bold text-slate-900 border-b border-slate-300 pb-3">
+            <Briefcase className="w-5 h-5 text-primary" />
             <h2>{isRTL ? 'المعلومات المهنية والإدارية' : 'Informations professionnelles'}</h2>
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-base">
             <div>
-              <span className="text-sm font-semibold text-slate-700 dark:text-slate-300 block">
+              <span className="text-sm font-semibold text-slate-700 block">
                 {isRTL ? 'الوظيفة / المنصب' : 'Poste / Fonction'}
               </span>
-              <span className="font-bold text-slate-900 dark:text-slate-100">{personnel.poste || '—'}</span>
+              <span className="font-bold text-slate-900">{personnel.poste || '—'}</span>
             </div>
 
             <div>
-              <span className="text-sm font-semibold text-slate-700 dark:text-slate-300 block">
+              <span className="text-sm font-semibold text-slate-700 block">
                 {isRTL ? 'المصلحة الرئيسية' : 'Département'}
               </span>
-              <span className="text-slate-800 dark:text-slate-200 flex items-center gap-1.5 mt-0.5">
-                <Building2 className="w-4 h-4 text-slate-700 dark:text-slate-300 shrink-0" />
+              <span className="text-slate-800 flex items-center gap-1.5 mt-0.5">
+                <Building2 className="w-4 h-4 text-slate-700 shrink-0" />
                 <span>{departmentDisplayName}</span>
               </span>
             </div>
 
             <div>
-              <span className="text-sm font-semibold text-slate-700 dark:text-slate-300 block">
-                {isRTL ? 'تاريخ التعيين أو الالتحاق' : "Date d'embauche"}
+              <span className="text-sm font-semibold text-slate-700 block">
+                {isRTL ? 'تاريخ التعيين أو الالتحاق' :"Date d'embauche"}
               </span>
-              <span className="text-slate-800 dark:text-slate-200 flex items-center gap-1.5 mt-0.5 tabular-nums">
-                <Calendar className="w-4 h-4 text-slate-700 dark:text-slate-300 shrink-0" />
+              <span className="text-slate-800 flex items-center gap-1.5 mt-0.5 tabular-nums">
+                <Calendar className="w-4 h-4 text-slate-700 shrink-0" />
                 {personnel.dateEmbauche ? (
                   <bdi dir={dir} className="tabular-nums">{formatLongDate(personnel.dateEmbauche, isRTL ? 'ar' : 'fr')}</bdi>
                 ) : <span>—</span>}
@@ -381,10 +381,10 @@ export const MyProfilePage: React.FC = () => {
             </div>
 
             <div>
-              <span className="text-sm font-semibold text-slate-700 dark:text-slate-300 block">
+              <span className="text-sm font-semibold text-slate-700 block">
                 {isRTL ? 'تاريخ إنشاء البطاقة' : 'Date de création'}
               </span>
-              <span className="text-slate-800 dark:text-slate-200 tabular-nums">
+              <span className="text-slate-800 tabular-nums">
                 {personnel.createdAt ? (
                   <bdi dir={dir} className="tabular-nums">{formatLongDate(personnel.createdAt, isRTL ? 'ar' : 'fr')}</bdi>
                 ) : '—'}
@@ -393,11 +393,11 @@ export const MyProfilePage: React.FC = () => {
 
             {/* Notes */}
             {personnel.notes && (
-              <div className="sm:col-span-2 border-t border-slate-100 dark:border-slate-800 pt-3">
-                <span className="text-sm font-semibold text-slate-700 dark:text-slate-300 block mb-1">
+              <div className="sm:col-span-2 border-t border-slate-100 pt-3">
+                <span className="text-sm font-semibold text-slate-700 block mb-1">
                   {isRTL ? 'ملاحظات إدارية' : 'Notes administratives'}
                 </span>
-                <p className="text-sm text-slate-700 dark:text-slate-300 bg-slate-50 dark:bg-slate-800/60 border border-slate-200/80 dark:border-slate-700 rounded-lg p-3 whitespace-pre-wrap">
+                <p className="text-sm text-slate-700 bg-slate-50 border border-slate-300 rounded-lg p-3 whitespace-pre-wrap">
                   {personnel.notes}
                 </p>
               </div>
@@ -406,7 +406,7 @@ export const MyProfilePage: React.FC = () => {
         </div>
       </div>
 
-      {/* 3. Section "الوثائق الإدارية والتدريبية" (Formation et Stage) */}
+      {/* 3. Section"الوثائق الإدارية والتدريبية" (Formation et Stage) */}
       <MyDocumentsList documents={documents} isLoading={isDocsLoading} />
 
       {/* 4. Compte utilisateur & sécurité personnelle (Photo + mot de passe) */}

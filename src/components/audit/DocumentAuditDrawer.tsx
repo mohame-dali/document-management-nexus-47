@@ -69,8 +69,8 @@ const ACTION_META_MAP: Record<string, ActionMeta> = {
     fallbackFr: 'Création du courrier',
     icon: FilePlus2,
     badgeClass:
-      'bg-emerald-50 text-emerald-800 border-emerald-200/80 dark:bg-emerald-950/50 dark:text-emerald-300 dark:border-emerald-800/70',
-    dotClass: 'bg-emerald-600 dark:bg-emerald-400',
+      'bg-emerald-50 text-emerald-800 border-emerald-300',
+    dotClass: 'bg-emerald-600',
     isViewOnly: false,
   },
   document_update: {
@@ -79,8 +79,8 @@ const ACTION_META_MAP: Record<string, ActionMeta> = {
     fallbackFr: 'Mise à jour des données',
     icon: Edit3,
     badgeClass:
-      'bg-blue-50 text-[#2c5282] border-blue-200/80 dark:bg-blue-950/50 dark:text-blue-300 dark:border-blue-800/70',
-    dotClass: 'bg-[#2c5282] dark:bg-blue-400',
+      'bg-blue-50 text-primary border-blue-300',
+    dotClass: 'bg-primary',
     isViewOnly: false,
   },
   document_assign: {
@@ -89,8 +89,8 @@ const ACTION_META_MAP: Record<string, ActionMeta> = {
     fallbackFr: 'Affectation / Orientation',
     icon: UserCheck,
     badgeClass:
-      'bg-purple-50 text-purple-800 border-purple-200/80 dark:bg-purple-950/50 dark:text-purple-300 dark:border-purple-800/70',
-    dotClass: 'bg-purple-600 dark:bg-purple-400',
+      'bg-purple-50 text-purple-800 border-purple-200/80',
+    dotClass: 'bg-purple-600',
     isViewOnly: false,
   },
   document_archive: {
@@ -99,8 +99,8 @@ const ACTION_META_MAP: Record<string, ActionMeta> = {
     fallbackFr: 'Archivage du courrier',
     icon: Archive,
     badgeClass:
-      'bg-amber-50 text-amber-900 border-amber-200/80 dark:bg-amber-950/50 dark:text-amber-300 dark:border-amber-800/70',
-    dotClass: 'bg-amber-600 dark:bg-amber-400',
+      'bg-amber-50 text-amber-900 border-amber-300',
+    dotClass: 'bg-amber-600',
     isViewOnly: false,
   },
   document_moved_to_folder: {
@@ -109,8 +109,8 @@ const ACTION_META_MAP: Record<string, ActionMeta> = {
     fallbackFr: 'Classé dans un dossier',
     icon: FolderInput,
     badgeClass:
-      'bg-indigo-50 text-indigo-800 border-indigo-200/80 dark:bg-indigo-950/50 dark:text-indigo-300 dark:border-indigo-800/70',
-    dotClass: 'bg-indigo-600 dark:bg-indigo-400',
+      'bg-indigo-50 text-indigo-800 border-indigo-300',
+    dotClass: 'bg-indigo-600',
     isViewOnly: false,
   },
   document_removed_from_folder: {
@@ -119,8 +119,8 @@ const ACTION_META_MAP: Record<string, ActionMeta> = {
     fallbackFr: 'Retiré du dossier',
     icon: FolderOutput,
     badgeClass:
-      'bg-orange-50 text-orange-800 border-orange-200/80 dark:bg-orange-950/50 dark:text-orange-300 dark:border-orange-800/70',
-    dotClass: 'bg-orange-600 dark:bg-orange-400',
+      'bg-orange-50 text-orange-800 border-orange-200/80',
+    dotClass: 'bg-orange-600',
     isViewOnly: false,
   },
   document_answer_linked: {
@@ -129,8 +129,8 @@ const ACTION_META_MAP: Record<string, ActionMeta> = {
     fallbackFr: 'Réponse officielle associée',
     icon: Link2,
     badgeClass:
-      'bg-teal-50 text-teal-800 border-teal-200/80 dark:bg-teal-950/50 dark:text-teal-300 dark:border-teal-800/70',
-    dotClass: 'bg-teal-600 dark:bg-teal-400',
+      'bg-teal-50 text-teal-800 border-teal-300',
+    dotClass: 'bg-teal-600',
     isViewOnly: false,
   },
   document_scan: {
@@ -139,8 +139,8 @@ const ACTION_META_MAP: Record<string, ActionMeta> = {
     fallbackFr: 'Numérisation et pièce jointe',
     icon: ScanLine,
     badgeClass:
-      'bg-sky-50 text-sky-800 border-sky-200/80 dark:bg-sky-950/50 dark:text-sky-300 dark:border-sky-800/70',
-    dotClass: 'bg-sky-600 dark:bg-sky-400',
+      'bg-sky-50 text-sky-800 border-sky-200/80',
+    dotClass: 'bg-sky-600',
     isViewOnly: false,
   },
   document_delete: {
@@ -149,8 +149,8 @@ const ACTION_META_MAP: Record<string, ActionMeta> = {
     fallbackFr: 'Mise à la corbeille',
     icon: Trash2,
     badgeClass:
-      'bg-red-50 text-red-700 border-red-200/80 dark:bg-red-950/50 dark:text-red-300 dark:border-red-800/70',
-    dotClass: 'bg-red-600 dark:bg-red-400',
+      'bg-red-50 text-red-700 border-red-300',
+    dotClass: 'bg-red-600',
     isViewOnly: false,
   },
   document_restore: {
@@ -159,8 +159,8 @@ const ACTION_META_MAP: Record<string, ActionMeta> = {
     fallbackFr: 'Restauré depuis la corbeille',
     icon: RotateCcw,
     badgeClass:
-      'bg-emerald-50 text-emerald-800 border-emerald-200/80 dark:bg-emerald-950/50 dark:text-emerald-300 dark:border-emerald-800/70',
-    dotClass: 'bg-emerald-600 dark:bg-emerald-400',
+      'bg-emerald-50 text-emerald-800 border-emerald-300',
+    dotClass: 'bg-emerald-600',
     isViewOnly: false,
   },
   PERMANENT_DELETE: {
@@ -169,8 +169,8 @@ const ACTION_META_MAP: Record<string, ActionMeta> = {
     fallbackFr: 'Suppression définitive',
     icon: Trash2,
     badgeClass:
-      'bg-red-100 text-red-800 border-red-300/80 dark:bg-red-950/70 dark:text-red-300 dark:border-red-800/80',
-    dotClass: 'bg-red-700 dark:bg-red-400',
+      'bg-red-100 text-red-800 border-red-300',
+    dotClass: 'bg-red-700',
     isViewOnly: false,
   },
   document_download: {
@@ -179,8 +179,8 @@ const ACTION_META_MAP: Record<string, ActionMeta> = {
     fallbackFr: 'Téléchargement du PDF',
     icon: Download,
     badgeClass:
-      'bg-slate-100 text-slate-700 border-slate-200/80 dark:bg-slate-800 dark:text-slate-300 dark:border-slate-700',
-    dotClass: 'bg-slate-500 dark:bg-slate-400',
+      'bg-slate-100 text-slate-700 border-slate-300',
+    dotClass: 'bg-slate-500',
     isViewOnly: false,
   },
   document_view: {
@@ -189,8 +189,8 @@ const ACTION_META_MAP: Record<string, ActionMeta> = {
     fallbackFr: 'Consultation du courrier',
     icon: Eye,
     badgeClass:
-      'bg-slate-100/90 text-slate-600 border-slate-200/80 dark:bg-slate-800/80 dark:text-slate-300 dark:border-slate-700',
-    dotClass: 'bg-slate-400 dark:bg-slate-500',
+      'bg-slate-100 text-slate-600 border-slate-300',
+    dotClass: 'bg-slate-400',
     isViewOnly: true,
   },
 };
@@ -312,8 +312,8 @@ export const DocumentAuditDrawer: React.FC<DocumentAuditDrawerProps> = ({
       label: action ? action.replace(/_/g, ' ') : t('documents.auditDrawer.fallbackAction'),
       icon: ShieldCheck,
       badgeClass:
-        'bg-slate-100 text-slate-700 border-slate-200/80 dark:bg-slate-800 dark:text-slate-200 dark:border-slate-700',
-      dotClass: 'bg-[#2c5282] dark:bg-blue-400',
+        'bg-slate-100 text-slate-700 border-slate-300',
+      dotClass: 'bg-primary',
       isViewOnly: false,
     };
   };
@@ -339,7 +339,7 @@ export const DocumentAuditDrawer: React.FC<DocumentAuditDrawerProps> = ({
     if (parts.length === 0) return null;
 
     return (
-      <p className="text-xs text-slate-600 dark:text-slate-300 mt-1 truncate">
+      <p className="text-xs text-slate-600 mt-1 truncate">
         {parts.join(' · ')}
       </p>
     );
@@ -350,20 +350,20 @@ export const DocumentAuditDrawer: React.FC<DocumentAuditDrawerProps> = ({
       <SheetContent
         side={isRTL ? 'left' : 'right'}
         dir={dir}
-        className="w-[95vw] sm:max-w-lg p-0 flex flex-col bg-white dark:bg-slate-900 border-slate-200/80 dark:border-slate-800 shadow-xl"
+        className="w-[95vw] sm:max-w-lg p-0 flex flex-col bg-white border-slate-300 shadow-xl"
       >
         {/* Header */}
-        <SheetHeader className="px-5 py-4 border-b border-slate-200/80 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-900/90 text-start shrink-0 space-y-2">
+        <SheetHeader className="px-5 py-4 border-b border-slate-300 bg-slate-100 text-start shrink-0 space-y-2">
           <div className="flex items-center gap-2.5 pe-8">
-            <div className="w-9 h-9 rounded-lg bg-blue-50/90 dark:bg-blue-950/60 border border-blue-200/80 dark:border-blue-800/60 text-[#2c5282] dark:text-blue-300 flex items-center justify-center shrink-0">
+            <div className="w-9 h-9 rounded-lg bg-blue-50 border border-blue-300 text-primary flex items-center justify-center shrink-0">
               <History className="h-4 w-4" />
             </div>
             <div className="min-w-0">
-              <SheetTitle className="text-lg font-bold text-slate-900 dark:text-slate-100 leading-tight">
+              <SheetTitle className="text-lg font-bold text-slate-900 leading-tight">
                 {t('documents.auditDrawer.title')}
               </SheetTitle>
-              <SheetDescription className="text-xs sm:text-sm text-slate-600 dark:text-slate-300 mt-0.5 flex items-center gap-2 flex-wrap">
-                <span className="font-bold text-[#2c5282] dark:text-blue-300 tabular-nums">
+              <SheetDescription className="text-xs sm:text-sm text-slate-600 mt-0.5 flex items-center gap-2 flex-wrap">
+                <span className="font-bold text-primary tabular-nums">
                   <bdi dir="ltr">{documentReference}</bdi>
                 </span>
                 {documentSubject && (
@@ -379,7 +379,7 @@ export const DocumentAuditDrawer: React.FC<DocumentAuditDrawerProps> = ({
           <div
             role="tablist"
             aria-label={t('documents.auditDrawer.filterAria')}
-            className="grid grid-cols-2 p-1 rounded-lg bg-slate-200/70 dark:bg-slate-800 border border-slate-200/80 dark:border-slate-700/80 gap-1"
+            className="grid grid-cols-2 p-1 rounded-lg bg-slate-200 border border-slate-300 gap-1"
           >
             <button
               type="button"
@@ -389,12 +389,12 @@ export const DocumentAuditDrawer: React.FC<DocumentAuditDrawerProps> = ({
               className={cn(
                 'h-8 px-2.5 rounded-md text-xs font-semibold transition-colors flex items-center justify-center gap-1.5 whitespace-nowrap',
                 filterMode === 'admin'
-                  ? 'bg-white dark:bg-slate-900 text-[#2c5282] dark:text-blue-300 shadow-xs'
-                  : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white'
+                  ? 'bg-white text-primary shadow-xs'
+                  : 'text-slate-600 hover:text-slate-900'
               )}
             >
               <span>{t('documents.auditDrawer.filterAdminOnly')}</span>
-              <span className="px-1.5 py-0.5 rounded-full text-[11px] font-bold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 tabular-nums">
+              <span className="px-1.5 py-0.5 rounded-full text-[11px] font-bold bg-slate-100 text-slate-700 tabular-nums">
                 {adminLogs.length}
               </span>
             </button>
@@ -406,12 +406,12 @@ export const DocumentAuditDrawer: React.FC<DocumentAuditDrawerProps> = ({
               className={cn(
                 'h-8 px-2.5 rounded-md text-xs font-semibold transition-colors flex items-center justify-center gap-1.5 whitespace-nowrap',
                 filterMode === 'all'
-                  ? 'bg-white dark:bg-slate-900 text-[#2c5282] dark:text-blue-300 shadow-xs'
-                  : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white'
+                  ? 'bg-white text-primary shadow-xs'
+                  : 'text-slate-600 hover:text-slate-900'
               )}
             >
               <span>{t('documents.auditDrawer.filterAll')}</span>
-              <span className="px-1.5 py-0.5 rounded-full text-[11px] font-bold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 tabular-nums">
+              <span className="px-1.5 py-0.5 rounded-full text-[11px] font-bold bg-slate-100 text-slate-700 tabular-nums">
                 {auditTimeline.length}
               </span>
             </button>
@@ -425,7 +425,7 @@ export const DocumentAuditDrawer: React.FC<DocumentAuditDrawerProps> = ({
               {Array.from({ length: 5 }).map((_, idx) => (
                 <div
                   key={idx}
-                  className="p-3 rounded-lg border border-slate-200/80 dark:border-slate-800 space-y-2"
+                  className="p-3 rounded-lg border border-slate-300 space-y-2"
                 >
                   <div className="flex items-center justify-between gap-2">
                     <Skeleton className="h-5 w-28 rounded-full" />
@@ -436,7 +436,7 @@ export const DocumentAuditDrawer: React.FC<DocumentAuditDrawerProps> = ({
               ))}
             </div>
           ) : visibleGroups.length > 0 ? (
-            <div className="relative border-s border-slate-200 dark:border-slate-700 ps-5 ms-2.5 space-y-2.5 pb-4">
+            <div className="relative border-s border-slate-200 ps-5 ms-2.5 space-y-2.5 pb-4">
               {visibleGroups.map((group, index) => {
                 const { item, count, latestCreatedAt } = group;
                 const meta = getActionMeta(item.action);
@@ -447,7 +447,7 @@ export const DocumentAuditDrawer: React.FC<DocumentAuditDrawerProps> = ({
                   <div key={item._id || index} className="relative">
                     <span
                       className={cn(
-                        'absolute -start-[25px] top-3.5 w-2.5 h-2.5 rounded-full ring-4 ring-white dark:ring-slate-900',
+                        'absolute -start-[25px] top-3.5 w-2.5 h-2.5 rounded-full ring-4 ring-white',
                         meta.dotClass
                       )}
                     />
@@ -455,8 +455,8 @@ export const DocumentAuditDrawer: React.FC<DocumentAuditDrawerProps> = ({
                       className={cn(
                         'rounded-lg border py-2.5 px-3 transition-colors',
                         meta.isViewOnly
-                          ? 'bg-slate-50/60 dark:bg-slate-800/30 border-slate-200/70 dark:border-slate-800'
-                          : 'bg-white dark:bg-slate-800/60 border-slate-200/80 dark:border-slate-700/80 shadow-2xs'
+                          ? 'bg-slate-100 border-slate-300'
+                          : 'bg-white border-slate-300 shadow-2xs'
                       )}
                     >
                       <div className="flex items-center justify-between gap-2 flex-wrap">
@@ -471,7 +471,7 @@ export const DocumentAuditDrawer: React.FC<DocumentAuditDrawerProps> = ({
                             <span>{meta.label}</span>
                           </span>
                           {showViewCount && (
-                            <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-bold bg-slate-200/80 dark:bg-slate-700/80 text-slate-700 dark:text-slate-200 border border-slate-300/70 dark:border-slate-600/70 tabular-nums">
+                            <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-bold bg-slate-200 text-slate-700 border border-slate-300 tabular-nums">
                               <bdi dir={isFr ? 'ltr' : 'rtl'}>
                                 ({t('documents.auditDrawer.actions.document_view_count', { count })})
                               </bdi>
@@ -479,15 +479,15 @@ export const DocumentAuditDrawer: React.FC<DocumentAuditDrawerProps> = ({
                           )}
                         </div>
 
-                        <span className="text-xs text-slate-600 dark:text-slate-300 font-medium tabular-nums flex items-center gap-1">
+                        <span className="text-xs text-slate-600 font-medium tabular-nums flex items-center gap-1">
                           <Clock className="h-3 w-3 shrink-0 opacity-75" />
                           <bdi dir={dateDir}>{formatDateTime(latestCreatedAt, dateLang)}</bdi>
                         </span>
                       </div>
 
-                      <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300 mt-1.5">
+                      <p className="text-xs sm:text-sm text-slate-600 mt-1.5">
                         {t('documents.auditDrawer.performedBy')}{' '}
-                        <span className="font-semibold text-slate-900 dark:text-slate-100">
+                        <span className="font-semibold text-slate-900">
                           {item.userDetails?.username || t('documents.auditDrawer.systemUser')}
                         </span>
                       </p>
@@ -499,66 +499,66 @@ export const DocumentAuditDrawer: React.FC<DocumentAuditDrawerProps> = ({
               })}
             </div>
           ) : filterMode === 'admin' && auditTimeline.length > 0 ? (
-            <div className="rounded-xl border border-dashed border-slate-300 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-800/30 p-6 text-center space-y-3 my-4">
-              <div className="w-11 h-11 rounded-lg bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-700 flex items-center justify-center mx-auto text-slate-600 dark:text-slate-300">
+            <div className="rounded-xl border border-dashed border-slate-300 bg-slate-100 p-6 text-center space-y-3 my-4">
+              <div className="w-11 h-11 rounded-lg bg-white border border-slate-300 flex items-center justify-center mx-auto text-slate-600">
                 <Eye className="h-5 w-5" />
               </div>
               <div className="space-y-1">
-                <p className="text-sm font-bold text-slate-900 dark:text-slate-100">
+                <p className="text-sm font-bold text-slate-900">
                   {t('documents.auditDrawer.onlyViewsTitle')}
                 </p>
-                <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
+                <p className="text-xs text-slate-600 leading-relaxed">
                   {t('documents.auditDrawer.onlyViewsDesc', { count: auditTimeline.length })}
                 </p>
               </div>
               <button
                 type="button"
                 onClick={() => setFilterMode('all')}
-                className="inline-flex items-center justify-center h-9 px-3.5 rounded-lg text-xs font-semibold bg-[#2c5282] hover:bg-[#234269] text-white transition-colors"
+                className="inline-flex items-center justify-center h-9 px-3.5 rounded-lg text-xs font-semibold bg-primary hover:bg-primary-dark text-white transition-colors"
               >
                 {t('documents.auditDrawer.showAllButton')}
               </button>
             </div>
           ) : lifecycleSteps.length > 0 ? (
             <div className="space-y-3 pb-4">
-              <p className="text-xs font-semibold text-slate-600 dark:text-slate-300">
+              <p className="text-xs font-semibold text-slate-600">
                 {t('documents.auditDrawer.lifecycleFallbackHeading')}
               </p>
-              <div className="relative border-s border-slate-200 dark:border-slate-700 ps-5 ms-2.5 space-y-2.5">
+              <div className="relative border-s border-slate-200 ps-5 ms-2.5 space-y-2.5">
                 {lifecycleSteps.map((step) => (
                   <div key={step.id} className="relative">
                     <span
                       className={cn(
-                        'absolute -start-[25px] top-3.5 w-2.5 h-2.5 rounded-full ring-4 ring-white dark:ring-slate-900',
+                        'absolute -start-[25px] top-3.5 w-2.5 h-2.5 rounded-full ring-4 ring-white',
                         step.variant === 'success'
                           ? 'bg-emerald-600'
                           : step.variant === 'warning'
                             ? 'bg-amber-500'
-                            : 'bg-[#2c5282]'
+                            : 'bg-primary'
                       )}
                     />
                     <div
                       className={cn(
                         'rounded-lg border py-2.5 px-3 space-y-1',
                         step.variant === 'success'
-                          ? 'bg-emerald-50/50 dark:bg-emerald-950/30 border-emerald-200/80 dark:border-emerald-800/60'
+                          ? 'bg-emerald-50 border-emerald-300'
                           : step.variant === 'warning'
-                            ? 'bg-amber-50/50 dark:bg-amber-950/30 border-amber-200/80 dark:border-amber-800/60'
-                            : 'bg-slate-50/70 dark:bg-slate-800/50 border-slate-200/80 dark:border-slate-700/80'
+                            ? 'bg-amber-50 border-amber-300'
+                            : 'bg-slate-100 border-slate-300'
                       )}
                     >
                       <div className="flex items-center justify-between gap-2 flex-wrap">
-                        <span className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-bold text-slate-900 dark:text-slate-100">
-                          <CheckCircle2 className="h-3.5 w-3.5 text-[#2c5282] dark:text-blue-300 shrink-0" />
+                        <span className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-bold text-slate-900">
+                          <CheckCircle2 className="h-3.5 w-3.5 text-primary shrink-0" />
                           <span>{step.title}</span>
                         </span>
                         {step.timestamp && (
-                          <span className="text-xs text-slate-600 dark:text-slate-300 tabular-nums">
+                          <span className="text-xs text-slate-600 tabular-nums">
                             <bdi dir={dateDir}>{formatDateTime(step.timestamp, dateLang)}</bdi>
                           </span>
                         )}
                       </div>
-                      <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
+                      <p className="text-xs text-slate-600 leading-relaxed">
                         {step.description}
                       </p>
                     </div>
@@ -567,12 +567,12 @@ export const DocumentAuditDrawer: React.FC<DocumentAuditDrawerProps> = ({
               </div>
             </div>
           ) : (
-            <div className="rounded-xl border border-dashed border-slate-300 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-800/30 p-8 text-center space-y-2 my-4">
-              <History className="h-8 w-8 mx-auto text-slate-500 dark:text-slate-400" />
-              <p className="text-sm font-bold text-slate-900 dark:text-slate-100">
+            <div className="rounded-xl border border-dashed border-slate-300 bg-slate-100 p-8 text-center space-y-2 my-4">
+              <History className="h-8 w-8 mx-auto text-slate-500" />
+              <p className="text-sm font-bold text-slate-900">
                 {t('documents.auditDrawer.emptyTitle')}
               </p>
-              <p className="text-xs text-slate-600 dark:text-slate-300">
+              <p className="text-xs text-slate-600">
                 {t('documents.auditDrawer.emptyDesc')}
               </p>
             </div>

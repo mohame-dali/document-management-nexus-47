@@ -44,7 +44,7 @@ const ScannerSetup: React.FC<ScannerSetupProps> = ({
     <Card>
       <CardHeader>
         <CardTitle className="flex items-center">
-          <Scan className="w-5 h-5 mr-2" />
+          <Scan className="w-5 h-5 me-2" />
           {t.scannerSetup}
         </CardTitle>
       </CardHeader>
@@ -54,7 +54,7 @@ const ScannerSetup: React.FC<ScannerSetupProps> = ({
 
           {isScanning ? (
             <div className="space-y-3" role="status" aria-live="polite">
-              <div className="flex items-center gap-2 rounded-md border border-dashed px-3 py-2.5 text-sm text-muted-foreground bg-muted/30">
+              <div className="flex items-center gap-2 rounded-md border border-dashed px-3 py-2.5 text-sm text-muted-foreground bg-slate-100">
                 <Loader2 className="w-4 h-4 animate-spin text-primary shrink-0" />
                 <span>{t.searchingScanners || 'Recherche de scanners en cours...'}</span>
               </div>
@@ -82,8 +82,8 @@ const ScannerSetup: React.FC<ScannerSetupProps> = ({
                 </Select>
               ) : (
                 <div className="text-center py-4 bg-gray-50 rounded">
-                  <Laptop className="w-10 h-10 mx-auto text-slate-700 dark:text-slate-300" />
-                  <p className="mt-2 text-slate-700 dark:text-slate-300">{t.noScannersDetected}</p>
+                  <Laptop className="w-10 h-10 mx-auto text-slate-700" />
+                  <p className="mt-2 text-slate-700">{t.noScannersDetected}</p>
                 </div>
               )}
             </>
@@ -97,7 +97,7 @@ const ScannerSetup: React.FC<ScannerSetupProps> = ({
           disabled={isScanning}
           className="w-full"
         >
-          <RefreshCw className={`w-4 h-4 mr-2 ${isScanning ? 'animate-spin' : ''}`} />
+          <RefreshCw className={`w-4 h-4 me-2 ${isScanning ? 'animate-spin' : ''}`} />
           {isScanning
             ? (t.searchingScanners || 'Recherche de scanners en cours...')
             : t.refreshScanners}

@@ -39,7 +39,7 @@ const DocumentPreview: React.FC<DocumentPreviewProps> = ({
   if (!document) {
     return (
       <div
-        className="fixed z-50 pointer-events-none bg-white border border-[#e2e8f0] rounded shadow-sm overflow-hidden"
+        className="fixed z-50 pointer-events-none bg-white border border-border rounded shadow-sm overflow-hidden"
         style={{
           left: previewPosition.x,
           top: previewPosition.y,
@@ -47,9 +47,9 @@ const DocumentPreview: React.FC<DocumentPreviewProps> = ({
           height: '500px'
         }}
       >
-        <div className="flex flex-col items-center justify-center w-full h-full text-slate-700 dark:text-slate-300 p-4" dir={dir}>
+        <div className="flex flex-col items-center justify-center w-full h-full text-slate-700 p-4" dir={dir}>
           <FileInput className="h-8 w-8 mb-2" />
-          <p className="text-sm text-center text-slate-700 dark:text-slate-300">{translations.noPreview}</p>
+          <p className="text-sm text-center text-slate-700">{translations.noPreview}</p>
         </div>
       </div>
     );
@@ -60,7 +60,7 @@ const DocumentPreview: React.FC<DocumentPreviewProps> = ({
 
   return (
     <div
-      className="fixed z-50 pointer-events-none bg-white border border-[#e2e8f0] rounded shadow-sm overflow-hidden"
+      className="fixed z-50 pointer-events-none bg-white border border-border rounded shadow-sm overflow-hidden"
       style={{
         left: previewPosition.x,
         top: previewPosition.y,
@@ -69,32 +69,32 @@ const DocumentPreview: React.FC<DocumentPreviewProps> = ({
       }}
     >
       {/* Header with document title */}
-      <div className="bg-[#f7fafc] px-3.5 py-2.5 border-b border-[#e2e8f0]" dir={dir}>
-        <h3 className="text-xs font-semibold text-[#1a202c] truncate">{document.subject}</h3>
-        <p className="text-[13px] text-slate-700 dark:text-slate-300"><bdi dir="ltr">#{document.serialNumber} - {document.year}</bdi></p>
+      <div className="bg-slate-50 px-3.5 py-2.5 border-b border-border" dir={dir}>
+        <h3 className="text-xs font-semibold text-foreground truncate">{document.subject}</h3>
+        <p className="text-[13px] text-slate-700"><bdi dir="ltr">#{document.serialNumber} - {document.year}</bdi></p>
       </div>
 
       <div className="flex flex-col h-full">
         {/* Document Details Table */}
-        <div className="p-3 border-b border-[#e2e8f0] bg-[#f7fafc]/50 max-h-48 overflow-y-auto" dir={dir}>
+        <div className="p-3 border-b border-border bg-slate-100 max-h-48 overflow-y-auto" dir={dir}>
           <table className="w-full text-xs">
             <tbody className="space-y-1">
               {/* Serial Number and Year */}
               <tr>
-                <td className="font-medium text-slate-700 dark:text-slate-300 py-1 w-24">
-                  <Hash className="h-3 w-3 inline me-1 text-slate-700 dark:text-slate-300" />
+                <td className="font-medium text-slate-700 py-1 w-24">
+                  <Hash className="h-3 w-3 inline me-1 text-slate-700" />
                   الرقم:
                 </td>
-                <td className="text-[#1a202c] py-1 font-medium"><bdi dir="ltr">#{document.serialNumber}/{document.year}</bdi></td>
+                <td className="text-foreground py-1 font-medium"><bdi dir="ltr">#{document.serialNumber}/{document.year}</bdi></td>
               </tr>
 
               {/* Date */}
               <tr>
-                <td className="font-medium text-slate-700 dark:text-slate-300 py-1">
-                  <Calendar className="h-3 w-3 inline me-1 text-slate-700 dark:text-slate-300" />
+                <td className="font-medium text-slate-700 py-1">
+                  <Calendar className="h-3 w-3 inline me-1 text-slate-700" />
                   التاريخ:
                 </td>
-                <td className="text-[#2d3748] py-1 tabular-nums">
+                <td className="text-slate-700 py-1 tabular-nums">
                   <bdi dir="ltr">{formatDate(isIncomingDocument(document) ? document.arrivalDate : document.issueDate)}</bdi>
                 </td>
               </tr>
@@ -102,21 +102,21 @@ const DocumentPreview: React.FC<DocumentPreviewProps> = ({
               {/* Type Document */}
               {document.typeDocument && (
                 <tr>
-                  <td className="font-medium text-slate-700 dark:text-slate-300 py-1">
-                    <FileText className="h-3 w-3 inline me-1 text-slate-700 dark:text-slate-300" />
+                  <td className="font-medium text-slate-700 py-1">
+                    <FileText className="h-3 w-3 inline me-1 text-slate-700" />
                     النوع:
                   </td>
-                  <td className="text-[#2d3748] py-1">{document.typeDocument}</td>
+                  <td className="text-slate-700 py-1">{document.typeDocument}</td>
                 </tr>
               )}
 
               {/* Source */}
               <tr>
-                <td className="font-medium text-slate-700 dark:text-slate-300 py-1">
-                  <Building className="h-3 w-3 inline me-1 text-slate-700 dark:text-slate-300" />
+                <td className="font-medium text-slate-700 py-1">
+                  <Building className="h-3 w-3 inline me-1 text-slate-700" />
                   المصدر:
                 </td>
-                <td className="text-[#2d3748] py-1">
+                <td className="text-slate-700 py-1">
                   {isIncomingDocument(document) 
                     ? document.source || 'غير معروف'
                     : (document as OutgoingDocument).source?.name || 'غير معروف'
@@ -127,11 +127,11 @@ const DocumentPreview: React.FC<DocumentPreviewProps> = ({
               {/* Activity (for incoming documents) */}
               {isIncomingDocument(document) && document.activity && (
                 <tr>
-                  <td className="font-medium text-slate-700 dark:text-slate-300 py-1">
-                    <MapPin className="h-3 w-3 inline me-1 text-slate-700 dark:text-slate-300" />
+                  <td className="font-medium text-slate-700 py-1">
+                    <MapPin className="h-3 w-3 inline me-1 text-slate-700" />
                     النشاط:
                   </td>
-                  <td className="text-[#2d3748] py-1">{document.activity}</td>
+                  <td className="text-slate-700 py-1">{document.activity}</td>
                 </tr>
               )}
 
@@ -140,20 +140,20 @@ const DocumentPreview: React.FC<DocumentPreviewProps> = ({
                 <>
                   {document.correspondenceNumber && (
                     <tr>
-                      <td className="font-medium text-slate-700 dark:text-slate-300 py-1">
-                        <Mail className="h-3 w-3 inline me-1 text-slate-700 dark:text-slate-300" />
+                      <td className="font-medium text-slate-700 py-1">
+                        <Mail className="h-3 w-3 inline me-1 text-slate-700" />
                         رقم المراسلة:
                       </td>
-                      <td className="text-[#2d3748] py-1"><bdi dir="ltr">{document.correspondenceNumber}</bdi></td>
+                      <td className="text-slate-700 py-1"><bdi dir="ltr">{document.correspondenceNumber}</bdi></td>
                     </tr>
                   )}
                   {document.correspondenceDate && (
                     <tr>
-                      <td className="font-medium text-slate-700 dark:text-slate-300 py-1">
-                        <Calendar className="h-3 w-3 inline me-1 text-slate-700 dark:text-slate-300" />
+                      <td className="font-medium text-slate-700 py-1">
+                        <Calendar className="h-3 w-3 inline me-1 text-slate-700" />
                         تاريخ المراسلة:
                       </td>
-                      <td className="text-[#2d3748] py-1 tabular-nums"><bdi dir="ltr">{formatDate(document.correspondenceDate)}</bdi></td>
+                      <td className="text-slate-700 py-1 tabular-nums"><bdi dir="ltr">{formatDate(document.correspondenceDate)}</bdi></td>
                     </tr>
                   )}
                 </>
@@ -162,11 +162,11 @@ const DocumentPreview: React.FC<DocumentPreviewProps> = ({
               {/* Assigned To details for outgoing documents */}
               {!isIncomingDocument(document) && (document as OutgoingDocument).assignedTo && (document as OutgoingDocument).assignedTo.length > 0 && (
                 <tr>
-                  <td className="font-medium text-slate-700 dark:text-slate-300 py-1 align-top">
-                    <User className="h-3 w-3 inline me-1 text-slate-700 dark:text-slate-300" />
+                  <td className="font-medium text-slate-700 py-1 align-top">
+                    <User className="h-3 w-3 inline me-1 text-slate-700" />
                     مُوجه إلى:
                   </td>
-                  <td className="text-[#2d3748] py-1">
+                  <td className="text-slate-700 py-1">
                     {(document as OutgoingDocument).assignedTo.join(', ')}
                   </td>
                 </tr>
@@ -175,11 +175,11 @@ const DocumentPreview: React.FC<DocumentPreviewProps> = ({
               {/* Pour Info for outgoing documents */}
               {!isIncomingDocument(document) && (document as OutgoingDocument).pourInfo && (document as OutgoingDocument).pourInfo.length > 0 && (
                 <tr>
-                  <td className="font-medium text-slate-700 dark:text-slate-300 py-1 align-top">
-                    <User className="h-3 w-3 inline me-1 text-slate-700 dark:text-slate-300" />
+                  <td className="font-medium text-slate-700 py-1 align-top">
+                    <User className="h-3 w-3 inline me-1 text-slate-700" />
                     للعلم:
                   </td>
-                  <td className="text-[#2d3748] py-1">
+                  <td className="text-slate-700 py-1">
                     {(document as OutgoingDocument).pourInfo.join(', ')}
                   </td>
                 </tr>
@@ -188,11 +188,11 @@ const DocumentPreview: React.FC<DocumentPreviewProps> = ({
               {/* Assigned To for incoming documents */}
               {isIncomingDocument(document) && document.assignedTo && document.assignedTo.length > 0 && (
                 <tr>
-                  <td className="font-medium text-slate-700 dark:text-slate-300 py-1 align-top">
-                    <User className="h-3 w-3 inline me-1 text-slate-700 dark:text-slate-300" />
+                  <td className="font-medium text-slate-700 py-1 align-top">
+                    <User className="h-3 w-3 inline me-1 text-slate-700" />
                     مُعيّن إلى:
                   </td>
-                  <td className="text-[#2d3748] py-1">
+                  <td className="text-slate-700 py-1">
                     {document.assignedTo.map(dept => dept.name).join(', ')}
                   </td>
                 </tr>
@@ -201,11 +201,11 @@ const DocumentPreview: React.FC<DocumentPreviewProps> = ({
               {/* Responsible User for incoming documents */}
               {isIncomingDocument(document) && document.responsibleUser && typeof document.responsibleUser === 'object' && (
                 <tr>
-                  <td className="font-medium text-slate-700 dark:text-slate-300 py-1">
-                    <User className="h-3 w-3 inline me-1 text-slate-700 dark:text-slate-300" />
+                  <td className="font-medium text-slate-700 py-1">
+                    <User className="h-3 w-3 inline me-1 text-slate-700" />
                     المسؤول:
                   </td>
-                  <td className="text-[#2d3748] py-1">{document.responsibleUser.username}</td>
+                  <td className="text-slate-700 py-1">{document.responsibleUser.username}</td>
                 </tr>
               )}
             </tbody>
@@ -217,9 +217,9 @@ const DocumentPreview: React.FC<DocumentPreviewProps> = ({
           {hasValidPDF ? (
             <>
               {loadError ? (
-                <div className="flex flex-col items-center justify-center w-full h-full text-slate-700 dark:text-slate-300 p-4" dir={dir}>
-                  <AlertCircle className="h-6 w-6 mb-2 text-[#e53e3e]" />
-                  <p className="text-xs text-center text-[#e53e3e]">فشل في تحميل المعاينة</p>
+                <div className="flex flex-col items-center justify-center w-full h-full text-slate-700 p-4" dir={dir}>
+                  <AlertCircle className="h-6 w-6 mb-2 text-destructive" />
+                  <p className="text-xs text-center text-destructive">فشل في تحميل المعاينة</p>
                 </div>
               ) : (
                 <div className="relative w-full h-full">
@@ -236,16 +236,16 @@ const DocumentPreview: React.FC<DocumentPreviewProps> = ({
                       height: '111%'
                     }}
                   />
-                  <div className="absolute bottom-2 end-2 bg-[#1a202c]/80 text-white text-xs px-2 py-1 rounded shadow-xs" dir={dir}>
+                  <div className="absolute bottom-2 end-2 bg-slate-900/80 text-white text-xs px-2 py-1 rounded shadow-xs" dir={dir}>
                     معاينة سريعة
                   </div>
                 </div>
               )}
             </>
           ) : (
-            <div className="flex flex-col items-center justify-center w-full h-full text-slate-700 dark:text-slate-300 p-4" dir={dir}>
+            <div className="flex flex-col items-center justify-center w-full h-full text-slate-700 p-4" dir={dir}>
               <FileInput className="h-6 w-6 mb-2" />
-              <p className="text-xs text-center text-slate-700 dark:text-slate-300">{translations.noPreview}</p>
+              <p className="text-xs text-center text-slate-700">{translations.noPreview}</p>
             </div>
           )}
         </div>

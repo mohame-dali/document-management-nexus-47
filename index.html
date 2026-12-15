@@ -18,6 +18,9 @@
           if (lang !== 'ar' && lang !== 'fr') lang = 'ar';
           document.documentElement.setAttribute('lang', lang);
           document.documentElement.setAttribute('dir', lang === 'ar' ? 'rtl' : 'ltr');
+          if (localStorage.getItem('dms_high_contrast') === 'true') {
+            document.documentElement.classList.add('high-contrast');
+          }
         } catch (e) {
           document.documentElement.setAttribute('lang', 'ar');
           document.documentElement.setAttribute('dir', 'rtl');

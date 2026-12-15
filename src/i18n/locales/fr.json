@@ -724,6 +724,7 @@
   "header.userMenu": "Menu utilisateur",
   "header.myProfile": "Mon profil",
   "header.organizationChart": "Organigramme",
+  "header.highContrast": "Contraste élevé",
   "login.usernameRequired": "Le nom d'utilisateur est requis",
   "login.passwordRequired": "Le mot de passe est requis",
   "login.authFailed": "Échec de l'authentification",

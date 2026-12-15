@@ -267,7 +267,7 @@ const ViewOutgoingDocument: React.FC = () => {
   // Loading state (Split-View Skeleton)
   if (isDocLoading) {
     return (
-      <div className="min-h-[calc(100vh-4rem)] bg-slate-50/70 dark:bg-slate-950 p-4 sm:p-6 lg:p-8 space-y-5">
+      <div className="min-h-[calc(100vh-4rem)] bg-background p-4 sm:p-6 lg:p-8 space-y-5">
         <div className="flex items-center gap-2">
           <Skeleton className="h-4 w-20" />
           <Skeleton className="h-4 w-4" />
@@ -276,7 +276,7 @@ const ViewOutgoingDocument: React.FC = () => {
           <Skeleton className="h-4 w-24" />
         </div>
 
-        <div className="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-xl shadow-xs p-5 sm:p-6 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+        <div className="bg-white border border-slate-300 rounded-xl shadow-xs p-5 sm:p-6 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
           <div className="flex items-center gap-3.5">
             <Skeleton className="h-10 w-24 rounded-lg" />
             <div className="space-y-2">
@@ -290,7 +290,7 @@ const ViewOutgoingDocument: React.FC = () => {
           </div>
         </div>
 
-        <div className="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-xl shadow-xs p-4">
+        <div className="bg-white border border-slate-300 rounded-xl shadow-xs p-4">
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
             {Array.from({ length: 4 }).map((_, idx) => (
               <Skeleton key={idx} className="h-12 w-full rounded-lg" />
@@ -299,7 +299,7 @@ const ViewOutgoingDocument: React.FC = () => {
         </div>
 
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-          <div className="lg:col-span-7 bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-xl shadow-xs p-5 space-y-4">
+          <div className="lg:col-span-7 bg-white border border-slate-300 rounded-xl shadow-xs p-5 space-y-4">
             <div className="flex items-center justify-between">
               <Skeleton className="h-6 w-48" />
               <Skeleton className="h-9 w-36 rounded-lg" />
@@ -307,7 +307,7 @@ const ViewOutgoingDocument: React.FC = () => {
             <Skeleton className="h-[580px] w-full rounded-lg" />
           </div>
           <div className="lg:col-span-5 space-y-5">
-            <div className="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-xl shadow-xs p-5 space-y-4">
+            <div className="bg-white border border-slate-300 rounded-xl shadow-xs p-5 space-y-4">
               <div className="flex gap-2">
                 <Skeleton className="h-7 w-28 rounded-full" />
                 <Skeleton className="h-7 w-32 rounded-full" />
@@ -320,7 +320,7 @@ const ViewOutgoingDocument: React.FC = () => {
                 <Skeleton className="h-20 rounded-lg" />
               </div>
             </div>
-            <div className="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-xl shadow-xs p-5 space-y-3">
+            <div className="bg-white border border-slate-300 rounded-xl shadow-xs p-5 space-y-3">
               <Skeleton className="h-6 w-40" />
               <Skeleton className="h-28 w-full rounded-lg" />
             </div>
@@ -333,16 +333,16 @@ const ViewOutgoingDocument: React.FC = () => {
   // Error / Not Found state
   if (isDocError || !document) {
     return (
-      <div className="min-h-[calc(100vh-4rem)] bg-slate-50/70 dark:bg-slate-950 p-6 sm:p-8 flex items-center justify-center">
+      <div className="min-h-[calc(100vh-4rem)] bg-background p-6 sm:p-8 flex items-center justify-center">
         <EmptyState
           className="max-w-xl w-full rounded-xl shadow-xs"
-          icon={<AlertCircle className="h-6 w-6 text-red-600 dark:text-red-400" />}
+          icon={<AlertCircle className="h-6 w-6 text-red-600" />}
           title={t('documents.viewOutgoing.notFound.title')}
           description={t('documents.viewOutgoing.notFound.description')}
           action={
             <Button
               onClick={() => navigate('/dashboard/mail/outgoing')}
-              className="h-10 px-5 text-sm sm:text-base font-semibold bg-[#2c5282] hover:bg-[#234269] text-white rounded-lg transition-colors duration-200"
+              className="h-10 px-5 text-sm sm:text-base font-semibold bg-primary hover:bg-primary-dark text-white rounded-lg transition-colors duration-200"
             >
               {t('documents.viewOutgoing.notFound.backButton')}
             </Button>
@@ -433,8 +433,8 @@ const ViewOutgoingDocument: React.FC = () => {
               id: 'outgoing-step-5',
               title: isFr ? 'Réponse officielle à un courrier entrant' : 'الربط كإجابة ورد رسمي على مراسلة واردة',
               description: isFr
-                ? `Réponse officielle au courrier entrant #${referenceDocument.serialNumber} / ${referenceDocument.year} : "${referenceDocument.subject}".`
-                : `تشكل هذه الوثيقة الصادرة رداً رسمياً على المراسلة الواردة (#${referenceDocument.serialNumber} / ${referenceDocument.year}) موضوع: "${referenceDocument.subject}".`,
+                ? `Réponse officielle au courrier entrant #${referenceDocument.serialNumber} / ${referenceDocument.year} :"${referenceDocument.subject}".`
+                : `تشكل هذه الوثيقة الصادرة رداً رسمياً على المراسلة الواردة (#${referenceDocument.serialNumber} / ${referenceDocument.year}) موضوع:"${referenceDocument.subject}".`,
               variant: 'success' as const,
             },
           ]
@@ -442,7 +442,7 @@ const ViewOutgoingDocument: React.FC = () => {
   ];
 
   return (
-    <div className="min-h-[calc(100vh-4rem)] bg-slate-50/70 dark:bg-slate-950 p-4 sm:p-6 lg:p-8 space-y-5">
+    <div className="min-h-[calc(100vh-4rem)] bg-background p-4 sm:p-6 lg:p-8 space-y-5">
       
       {/* Fil d'Ariane (Breadcrumbs) */}
       <PageBreadcrumb
@@ -498,17 +498,17 @@ const ViewOutgoingDocument: React.FC = () => {
         <div className="mt-12 flex justify-between text-center pt-8 border-t">
           <div className="w-1/3">
             <p className="font-bold mb-12">{t('documents.viewOutgoing.print.visa.issuingService')}</p>
-            <p className="text-xs text-slate-700 dark:text-slate-300">{t('documents.viewOutgoing.print.visa.stampAndSignature')}</p>
+            <p className="text-xs text-slate-700">{t('documents.viewOutgoing.print.visa.stampAndSignature')}</p>
           </div>
           <div className="w-1/3">
             <p className="font-bold mb-12">{t('documents.viewOutgoing.print.visa.registryOffice')}</p>
-            <p className="text-xs text-slate-700 dark:text-slate-300">{t('documents.viewOutgoing.print.visa.visaAndDate')}</p>
+            <p className="text-xs text-slate-700">{t('documents.viewOutgoing.print.visa.visaAndDate')}</p>
           </div>
         </div>
       </div>
 
       {/* 1. EN-TÊTE DE PAGE (Header with Navigation & Key Actions) */}
-      <div className="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-xl shadow-xs p-5 sm:p-6 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4 print:hidden">
+      <div className="bg-white border border-slate-300 rounded-xl shadow-xs p-5 sm:p-6 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4 print:hidden">
         {/* Left in RTL: Back button + Title */}
         <div className="flex items-start sm:items-center gap-3.5 min-w-0">
           <Button
@@ -516,24 +516,24 @@ const ViewOutgoingDocument: React.FC = () => {
             variant="outline"
             size="sm"
             onClick={() => navigate('/dashboard/outgoing-documents')}
-            className="h-10 px-4 text-sm sm:text-base font-semibold text-[#2c5282] dark:text-blue-300 border-slate-300 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 rounded-lg flex items-center gap-2 transition-colors duration-200 whitespace-nowrap shrink-0"
+            className="h-10 px-4 text-sm sm:text-base font-semibold text-primary border-slate-300 hover:bg-slate-50 rounded-lg flex items-center gap-2 transition-colors duration-200 whitespace-nowrap shrink-0"
           >
             <ArrowRight className="h-4 w-4 rtl:rotate-0 ltr:rotate-180" />
             <span>{t('documents.viewOutgoing.button.backToList')}</span>
           </Button>
 
-          <div className="h-6 w-px bg-slate-200 dark:bg-slate-700 hidden sm:block shrink-0" />
+          <div className="h-6 w-px bg-slate-200 hidden sm:block shrink-0" />
 
           <div className="min-w-0">
             <div className="flex items-center gap-2.5 flex-wrap">
-              <h1 className="text-xl sm:text-2xl lg:text-3xl font-bold text-[#2c5282] dark:text-blue-300 leading-tight tabular-nums">
+              <h1 className="text-xl sm:text-2xl lg:text-3xl font-bold text-primary leading-tight tabular-nums">
                 {t('documents.viewOutgoing.title.outgoingNumber', { serialNumber: document.serialNumber })}
               </h1>
-              <span className="text-sm sm:text-base font-bold text-slate-700 dark:text-slate-300 tabular-nums">
+              <span className="text-sm sm:text-base font-bold text-slate-700 tabular-nums">
                 {t('documents.viewOutgoing.title.yearSuffix', { year: document.year })}
               </span>
             </div>
-            <p className="text-sm sm:text-base text-slate-600 dark:text-slate-300 mt-0.5 leading-relaxed truncate">
+            <p className="text-sm sm:text-base text-slate-600 mt-0.5 leading-relaxed truncate">
               {t('documents.viewOutgoing.subtitle')}
             </p>
           </div>
@@ -545,11 +545,11 @@ const ViewOutgoingDocument: React.FC = () => {
             type="button"
             variant="outline"
             onClick={() => setIsAuditDrawerOpen(true)}
-            className="h-10 px-3.5 text-sm font-semibold text-slate-700 dark:text-slate-200 border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-lg flex items-center gap-2 transition-colors duration-200 whitespace-nowrap shrink-0"
+            className="h-10 px-3.5 text-sm font-semibold text-slate-700 border-slate-300 bg-white hover:bg-slate-100 rounded-lg flex items-center gap-2 transition-colors duration-200 whitespace-nowrap shrink-0"
           >
-            <History className="h-4 w-4 text-[#2c5282] dark:text-blue-300 shrink-0" />
+            <History className="h-4 w-4 text-primary shrink-0" />
             <span>{t('documents.viewOutgoing.button.auditLog')}</span>
-            <span className="px-1.5 py-0.5 rounded-full text-xs font-bold bg-slate-100 dark:bg-slate-800 text-[#2c5282] dark:text-blue-300 border border-slate-200/80 dark:border-slate-700 tabular-nums">
+            <span className="px-1.5 py-0.5 rounded-full text-xs font-bold bg-slate-100 text-primary border border-slate-300 tabular-nums">
               {auditTimeline.length}
             </span>
           </Button>
@@ -559,9 +559,9 @@ const ViewOutgoingDocument: React.FC = () => {
               type="button"
               variant="outline"
               onClick={handleScrollToPDF}
-              className="h-10 px-3.5 text-sm font-semibold text-[#2c5282] dark:text-blue-300 border-blue-200/80 dark:border-blue-800/60 bg-blue-50/70 dark:bg-blue-950/40 hover:bg-blue-100 dark:hover:bg-blue-900/50 rounded-lg flex items-center gap-2 transition-colors duration-200 whitespace-nowrap shrink-0"
+              className="h-10 px-3.5 text-sm font-semibold text-primary border-blue-300 bg-blue-50 hover:bg-blue-100 rounded-lg flex items-center gap-2 transition-colors duration-200 whitespace-nowrap shrink-0"
             >
-              <Eye className="h-4 w-4 text-[#2c5282] dark:text-blue-300" />
+              <Eye className="h-4 w-4 text-primary" />
               <span>{t('documents.viewOutgoing.button.previewPdf')}</span>
             </Button>
           )}
@@ -570,7 +570,7 @@ const ViewOutgoingDocument: React.FC = () => {
             type="button"
             variant="outline"
             onClick={handlePrintFiche}
-            className="h-10 px-3.5 text-sm font-semibold text-slate-700 dark:text-slate-200 border-slate-300 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 rounded-lg flex items-center gap-2 transition-colors duration-200 whitespace-nowrap shrink-0"
+            className="h-10 px-3.5 text-sm font-semibold text-slate-700 border-slate-300 hover:bg-slate-50 rounded-lg flex items-center gap-2 transition-colors duration-200 whitespace-nowrap shrink-0"
           >
             <Printer className="h-4 w-4" />
             <span>{t('documents.viewOutgoing.button.printCard')}</span>
@@ -580,7 +580,7 @@ const ViewOutgoingDocument: React.FC = () => {
             <Button
               type="button"
               onClick={() => navigate(`/dashboard/outgoing-documents/${id}/edit`)}
-              className="h-10 px-4 text-sm sm:text-base font-semibold bg-[#2c5282] hover:bg-[#234269] text-white rounded-lg flex items-center gap-2 transition-colors duration-200 whitespace-nowrap shrink-0"
+              className="h-10 px-4 text-sm sm:text-base font-semibold bg-primary hover:bg-primary-dark text-white rounded-lg flex items-center gap-2 transition-colors duration-200 whitespace-nowrap shrink-0"
             >
               <Edit className="h-4 w-4" />
               <span>{t('documents.viewOutgoing.button.editDocument')}</span>
@@ -615,34 +615,34 @@ const ViewOutgoingDocument: React.FC = () => {
             ref={pdfSectionRef}
             className={
               isPdfExpanded
-                ? 'fixed inset-3 sm:inset-5 z-50 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl shadow-2xl p-4 sm:p-6 space-y-4 overflow-y-auto'
-                : 'bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-xl shadow-xs p-5 sm:p-6 space-y-5'
+                ? 'fixed inset-3 sm:inset-5 z-50 bg-white border border-slate-200 rounded-xl shadow-2xl p-4 sm:p-6 space-y-4 overflow-y-auto'
+                : 'bg-white border border-slate-300 rounded-xl shadow-xs p-5 sm:p-6 space-y-5'
             }
           >
-            <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 pb-4 border-b border-slate-200/80 dark:border-slate-800">
+            <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 pb-4 border-b border-slate-300">
               <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-lg bg-blue-50/90 dark:bg-blue-950/50 border border-blue-200/80 dark:border-blue-800/60 text-[#2c5282] dark:text-blue-300 flex items-center justify-center shrink-0">
+                <div className="w-10 h-10 rounded-lg bg-blue-50 border border-blue-300 text-primary flex items-center justify-center shrink-0">
                   <Paperclip className="h-5 w-5" />
                 </div>
                 <div>
-                  <h2 className="text-lg sm:text-xl font-bold text-slate-900 dark:text-slate-100">
+                  <h2 className="text-lg sm:text-xl font-bold text-slate-900">
                     الوثائق المرفقة والممسوحة ضوئياً
                   </h2>
-                  <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300">
+                  <p className="text-xs sm:text-sm text-slate-600">
                     معاينة مستندات PDF المرفقة مع إمكانية التحميل والطباعة المباشرة
                   </p>
                 </div>
               </div>
 
               {document.scannedDocument && referenceDocument?.scannedDocument && (
-                <div className="inline-flex items-center border border-slate-200/80 dark:border-slate-700 rounded-lg bg-slate-50 dark:bg-slate-800/70 p-0.5 overflow-hidden">
+                <div className="inline-flex items-center border border-slate-300 rounded-lg bg-slate-50 p-0.5 overflow-hidden">
                   <button
                     type="button"
                     onClick={() => setPreviewTab('outgoing')}
                     className={`h-8 px-2.5 text-xs sm:text-sm font-semibold rounded-md transition-colors duration-200 whitespace-nowrap ${
                       previewTab === 'outgoing'
-                        ? 'bg-[#2c5282] text-white shadow-2xs'
-                        : 'text-slate-700 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white'
+                        ? 'bg-primary text-white shadow-2xs'
+                        : 'text-slate-700 hover:text-slate-900'
                     }`}
                   >
                     الوثيقة الصادرة
@@ -652,8 +652,8 @@ const ViewOutgoingDocument: React.FC = () => {
                     onClick={() => setPreviewTab('reference')}
                     className={`h-8 px-2.5 text-xs sm:text-sm font-semibold rounded-md transition-colors duration-200 whitespace-nowrap ${
                       previewTab === 'reference'
-                        ? 'bg-[#2c5282] text-white shadow-2xs'
-                        : 'text-slate-700 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white'
+                        ? 'bg-primary text-white shadow-2xs'
+                        : 'text-slate-700 hover:text-slate-900'
                     }`}
                   >
                     الوارد المرجعي
@@ -663,8 +663,8 @@ const ViewOutgoingDocument: React.FC = () => {
                     onClick={() => setPreviewTab('split')}
                     className={`h-8 px-2.5 text-xs sm:text-sm font-semibold rounded-md transition-colors duration-200 whitespace-nowrap ${
                       previewTab === 'split'
-                        ? 'bg-[#2c5282] text-white shadow-2xs'
-                        : 'text-slate-700 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white'
+                        ? 'bg-primary text-white shadow-2xs'
+                        : 'text-slate-700 hover:text-slate-900'
                     }`}
                   >
                     عرض مقارن جنباً إلى جنب
@@ -682,9 +682,9 @@ const ViewOutgoingDocument: React.FC = () => {
                       : document.scannedDocument || referenceDocument?.scannedDocument || '';
 
                   return (
-                    <div className="flex flex-wrap items-center justify-between gap-2.5 px-3.5 py-2.5 rounded-lg border border-slate-200/80 dark:border-slate-700 bg-slate-50/90 dark:bg-slate-800/60">
-                      <div className="flex items-center gap-2 text-xs sm:text-sm font-semibold text-slate-700 dark:text-slate-200">
-                        <Eye className="h-4 w-4 text-[#2c5282] dark:text-blue-300" />
+                    <div className="flex flex-wrap items-center justify-between gap-2.5 px-3.5 py-2.5 rounded-lg border border-slate-300 bg-slate-100">
+                      <div className="flex items-center gap-2 text-xs sm:text-sm font-semibold text-slate-700">
+                        <Eye className="h-4 w-4 text-primary" />
                         <span>
                           {isFr
                             ? previewTab === 'split'
@@ -706,17 +706,17 @@ const ViewOutgoingDocument: React.FC = () => {
                           variant="outline"
                           size="sm"
                           onClick={() => setIsPdfExpanded((prev) => !prev)}
-                          className="h-9 px-3 text-xs sm:text-sm font-semibold border-slate-300 dark:border-slate-600 text-[#2c5282] dark:text-blue-200 bg-white dark:bg-slate-900 hover:bg-blue-50 dark:hover:bg-slate-800 rounded-lg flex items-center gap-1.5"
+                          className="h-9 px-3 text-xs sm:text-sm font-semibold border-slate-300 text-primary bg-white hover:bg-blue-50 rounded-lg flex items-center gap-1.5"
                         >
                           {isPdfExpanded ? (
                             <>
                               <Minimize2 className="h-4 w-4" />
-                              <span>{isFr ? "Réduire l'aperçu" : 'تصغير المعاينة'}</span>
+                              <span>{isFr ?"Réduire l'aperçu" : 'تصغير المعاينة'}</span>
                             </>
                           ) : (
                             <>
                               <Maximize2 className="h-4 w-4" />
-                              <span>{isFr ? "Agrandir l'aperçu" : 'توسيع المعاينة'}</span>
+                              <span>{isFr ?"Agrandir l'aperçu" : 'توسيع المعاينة'}</span>
                             </>
                           )}
                         </Button>
@@ -726,7 +726,7 @@ const ViewOutgoingDocument: React.FC = () => {
                             asChild
                             variant="outline"
                             size="sm"
-                            className="h-9 px-3 text-xs sm:text-sm font-semibold border-slate-300 dark:border-slate-600 text-slate-700 dark:text-slate-200 bg-white dark:bg-slate-900 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-lg"
+                            className="h-9 px-3 text-xs sm:text-sm font-semibold border-slate-300 text-slate-700 bg-white hover:bg-slate-100 rounded-lg"
                           >
                             <a
                               href={getDocumentUrl(activePdfPath)}
@@ -747,23 +747,23 @@ const ViewOutgoingDocument: React.FC = () => {
                 {previewTab === 'split' && document.scannedDocument && referenceDocument?.scannedDocument ? (
                   <div className="grid grid-cols-1 xl:grid-cols-2 gap-4">
                     <div className="space-y-2.5">
-                      <div className="flex items-center justify-between p-2.5 bg-slate-50/90 dark:bg-slate-800/50 border border-slate-200/80 dark:border-slate-700 rounded-lg">
+                      <div className="flex items-center justify-between p-2.5 bg-slate-100 border border-slate-300 rounded-lg">
                         <div className="flex items-center gap-2 min-w-0">
-                          <FileOutput className="h-4 w-4 text-[#2c5282] dark:text-blue-300 shrink-0" />
-                          <span className="text-sm font-bold text-slate-900 dark:text-slate-100 truncate">الوثيقة الصادرة الحالية</span>
+                          <FileOutput className="h-4 w-4 text-primary shrink-0" />
+                          <span className="text-sm font-bold text-slate-900 truncate">الوثيقة الصادرة الحالية</span>
                         </div>
                         <Button
                           type="button"
                           variant="outline"
                           size="sm"
                           onClick={handleDownloadPDF}
-                          className="h-9 px-2.5 text-xs font-semibold text-[#2c5282] dark:text-blue-200 border-slate-300 dark:border-slate-700 shrink-0"
+                          className="h-9 px-2.5 text-xs font-semibold text-primary border-slate-300 shrink-0"
                         >
                           <Download className="h-3.5 w-3.5 me-1" />
                           تحميل
                         </Button>
                       </div>
-                      <div className="border border-slate-200/80 dark:border-slate-800 rounded-lg bg-slate-50 dark:bg-slate-950 min-h-[540px] overflow-hidden">
+                      <div className="border border-slate-300 rounded-lg bg-slate-50 min-h-[540px] overflow-hidden">
                         <PDFViewer
                           documentPath={document.scannedDocument}
                           documentId={document._id}
@@ -776,10 +776,10 @@ const ViewOutgoingDocument: React.FC = () => {
                     </div>
 
                     <div className="space-y-2.5">
-                      <div className="flex items-center justify-between p-2.5 bg-slate-50/90 dark:bg-slate-800/50 border border-slate-200/80 dark:border-slate-700 rounded-lg">
+                      <div className="flex items-center justify-between p-2.5 bg-slate-100 border border-slate-300 rounded-lg">
                         <div className="flex items-center gap-2 min-w-0">
-                          <FileInput className="h-4 w-4 text-emerald-700 dark:text-emerald-400 shrink-0" />
-                          <span className="text-sm font-bold text-slate-900 dark:text-slate-100 truncate">
+                          <FileInput className="h-4 w-4 text-emerald-700 shrink-0" />
+                          <span className="text-sm font-bold text-slate-900 truncate">
                             الوارد المرجعي (<bdi dir="ltr">#{referenceDocument.serialNumber}</bdi>)
                           </span>
                         </div>
@@ -788,13 +788,13 @@ const ViewOutgoingDocument: React.FC = () => {
                           variant="outline"
                           size="sm"
                           onClick={() => referenceDocument.scannedDocument && downloadDocument(referenceDocument.scannedDocument, `ref-incoming-${referenceDocument.serialNumber}.pdf`)}
-                          className="h-9 px-2.5 text-xs font-semibold text-emerald-700 dark:text-emerald-300 border-slate-300 dark:border-slate-700 hover:bg-emerald-50 dark:hover:bg-emerald-950/40 rounded-lg flex items-center gap-1 shrink-0"
+                          className="h-9 px-2.5 text-xs font-semibold text-emerald-700 border-slate-300 hover:bg-emerald-50 rounded-lg flex items-center gap-1 shrink-0"
                         >
                           <Download className="h-3.5 w-3.5" />
                           <span>تحميل</span>
                         </Button>
                       </div>
-                      <div className="border border-slate-200/80 dark:border-slate-800 rounded-lg bg-slate-50 dark:bg-slate-950 min-h-[540px] overflow-hidden">
+                      <div className="border border-slate-300 rounded-lg bg-slate-50 min-h-[540px] overflow-hidden">
                         <PDFViewer
                           documentPath={referenceDocument.scannedDocument}
                           documentId={referenceDocument._id}
@@ -808,10 +808,10 @@ const ViewOutgoingDocument: React.FC = () => {
                   </div>
                 ) : previewTab === 'reference' && referenceDocument?.scannedDocument ? (
                   <div className="space-y-3">
-                    <div className="flex items-center justify-between p-3 bg-slate-50/90 dark:bg-slate-800/50 border border-slate-200/80 dark:border-slate-700 rounded-lg">
+                    <div className="flex items-center justify-between p-3 bg-slate-100 border border-slate-300 rounded-lg">
                       <div className="flex items-center gap-2">
-                        <FileInput className="h-4 w-4 text-emerald-700 dark:text-emerald-400" />
-                        <span className="text-sm sm:text-base font-bold text-slate-900 dark:text-slate-100">
+                        <FileInput className="h-4 w-4 text-emerald-700" />
+                        <span className="text-sm sm:text-base font-bold text-slate-900">
                           ملف الوثيقة الواردة المرجعية (<bdi dir="ltr">#{referenceDocument.serialNumber}/{referenceDocument.year}</bdi>)
                         </span>
                       </div>
@@ -820,13 +820,13 @@ const ViewOutgoingDocument: React.FC = () => {
                         variant="outline"
                         size="sm"
                         onClick={() => downloadDocument(referenceDocument.scannedDocument!, `ref-incoming-${referenceDocument.serialNumber}.pdf`)}
-                        className="h-9 px-3 text-xs sm:text-sm font-semibold text-emerald-700 dark:text-emerald-300 border-slate-300 dark:border-slate-700 hover:bg-emerald-50 dark:hover:bg-emerald-950/40 rounded-lg flex items-center gap-1.5"
+                        className="h-9 px-3 text-xs sm:text-sm font-semibold text-emerald-700 border-slate-300 hover:bg-emerald-50 rounded-lg flex items-center gap-1.5"
                       >
                         <Download className="h-4 w-4" />
                         <span>تحميل الوارد</span>
                       </Button>
                     </div>
-                    <div className="border border-slate-200/80 dark:border-slate-800 rounded-lg bg-slate-50 dark:bg-slate-950 min-h-[600px] overflow-hidden">
+                    <div className="border border-slate-300 rounded-lg bg-slate-50 min-h-[600px] overflow-hidden">
                       <PDFViewer
                         documentPath={referenceDocument.scannedDocument}
                         documentId={referenceDocument._id}
@@ -839,10 +839,10 @@ const ViewOutgoingDocument: React.FC = () => {
                   </div>
                 ) : document.scannedDocument ? (
                   <div className="space-y-3">
-                    <div className="flex items-center justify-between p-3 bg-slate-50/90 dark:bg-slate-800/50 border border-slate-200/80 dark:border-slate-700 rounded-lg">
+                    <div className="flex items-center justify-between p-3 bg-slate-100 border border-slate-300 rounded-lg">
                       <div className="flex items-center gap-2">
-                        <FileOutput className="h-4 w-4 text-[#2c5282] dark:text-blue-300" />
-                        <span className="text-sm sm:text-base font-bold text-slate-900 dark:text-slate-100">
+                        <FileOutput className="h-4 w-4 text-primary" />
+                        <span className="text-sm sm:text-base font-bold text-slate-900">
                           ملف الوثيقة الصادرة (<bdi dir="ltr">#{document.serialNumber}/{document.year}</bdi>)
                         </span>
                       </div>
@@ -851,13 +851,13 @@ const ViewOutgoingDocument: React.FC = () => {
                         variant="outline"
                         size="sm"
                         onClick={handleDownloadPDF}
-                        className="h-9 px-3 text-xs sm:text-sm font-semibold text-[#2c5282] dark:text-blue-200 border-slate-300 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-lg flex items-center gap-1.5"
+                        className="h-9 px-3 text-xs sm:text-sm font-semibold text-primary border-slate-300 hover:bg-slate-100 rounded-lg flex items-center gap-1.5"
                       >
                         <Download className="h-3.5 w-3.5" />
                         <span>تحميل ملف PDF</span>
                       </Button>
                     </div>
-                    <div className="border border-slate-200/80 dark:border-slate-800 rounded-lg bg-slate-50 dark:bg-slate-950 min-h-[600px] overflow-hidden">
+                    <div className="border border-slate-300 rounded-lg bg-slate-50 min-h-[600px] overflow-hidden">
                       <PDFViewer
                         documentPath={document.scannedDocument}
                         documentId={document._id}
@@ -870,16 +870,16 @@ const ViewOutgoingDocument: React.FC = () => {
                   </div>
                 ) : (
                   <EmptyState
-                    className="border-dashed bg-slate-50/70 dark:bg-slate-800/30 py-12"
-                    icon={<Paperclip className="h-6 w-6 text-slate-600 dark:text-slate-300" />}
+                    className="border-dashed bg-slate-100 py-12"
+                    icon={<Paperclip className="h-6 w-6 text-slate-600" />}
                     title={isFr ? 'Aucun fichier PDF disponible' : 'لا يوجد ملف PDF ممسوح ضوئياً لهذه الوثيقة'}
                   />
                 )}
               </div>
             ) : (
               <EmptyState
-                className="border-dashed bg-slate-50/70 dark:bg-slate-800/30 py-14"
-                icon={<Paperclip className="h-6 w-6 text-slate-600 dark:text-slate-300" />}
+                className="border-dashed bg-slate-100 py-14"
+                icon={<Paperclip className="h-6 w-6 text-slate-600" />}
                 title="لا توجد وثائق ممسوحة ضوئياً مرفقة"
                 description="لم يتم تحميل أي ملف PDF ممسوح ضوئياً لهذه المراسلة الصادرة حتى الآن."
                 action={
@@ -887,7 +887,7 @@ const ViewOutgoingDocument: React.FC = () => {
                     <Button
                       type="button"
                       onClick={() => navigate(`/dashboard/outgoing-documents/${id}/edit`)}
-                      className="h-10 px-5 text-sm sm:text-base font-semibold bg-[#2c5282] hover:bg-[#234269] text-white rounded-lg transition-colors duration-200"
+                      className="h-10 px-5 text-sm sm:text-base font-semibold bg-primary hover:bg-primary-dark text-white rounded-lg transition-colors duration-200"
                     >
                       إرفاق وثيقة ممسوحة ضوئياً
                     </Button>
@@ -901,49 +901,49 @@ const ViewOutgoingDocument: React.FC = () => {
         {/* COMPACT ADMINISTRATIVE METADATA & WORKFLOW COLUMN (5 cols on lg+) */}
         <div className="lg:col-span-5 order-1 lg:order-2 space-y-5">
           {/* Card 1: Executive Summary & 2x2 Key Metrics */}
-          <div className="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-xl shadow-xs p-5 sm:p-6 space-y-5">
-            <div className="space-y-3 pb-4 border-b border-slate-200/80 dark:border-slate-800">
+          <div className="bg-white border border-slate-300 rounded-xl shadow-xs p-5 sm:p-6 space-y-5">
+            <div className="space-y-3 pb-4 border-b border-slate-300">
               <div className="flex items-center gap-2 flex-wrap">
-                <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs sm:text-sm font-bold bg-blue-50/90 dark:bg-blue-950/50 text-[#2c5282] dark:text-blue-300 border border-blue-200/80 dark:border-blue-800/60 tabular-nums">
+                <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs sm:text-sm font-bold bg-blue-50 text-primary border border-blue-300 tabular-nums">
                   <FileOutput className="h-3.5 w-3.5" />
                   <span>{t('documents.viewOutgoing.badge.outgoingNumber', { serialNumber: document.serialNumber, year: document.year })}</span>
                   <CopyReferenceButton value={`#${document.serialNumber} / ${document.year}`} />
                 </div>
 
                 {isDirector && (
-                  <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs sm:text-sm font-bold bg-[#FFD758] text-[#1a202c] border border-[#FFCB56]">
-                    <Building2 className="h-3.5 w-3.5 text-[#1a202c]" />
+                  <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs sm:text-sm font-bold bg-gold text-foreground border border-gold">
+                    <Building2 className="h-3.5 w-3.5 text-foreground" />
                     {t('documents.viewOutgoing.badge.director')}
                   </span>
                 )}
 
                 {document.typeDocument && (
-                  <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs sm:text-sm font-bold bg-[#FFCB56] text-[#1a202c] border border-[#FFD758]">
-                    <Bookmark className="h-3.5 w-3.5 text-[#1a202c]" />
+                  <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs sm:text-sm font-bold bg-gold text-foreground border border-gold">
+                    <Bookmark className="h-3.5 w-3.5 text-foreground" />
                     {document.typeDocument}
                   </span>
                 )}
 
                 {isReferenceDeleted && populatedReference ? (
-                  <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs sm:text-sm font-semibold bg-amber-50/90 dark:bg-amber-950/50 text-amber-900 dark:text-amber-300 border border-amber-300/80 dark:border-amber-800/60">
-                    <AlertTriangle className="h-3.5 w-3.5 text-amber-600 dark:text-amber-400" />
+                  <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs sm:text-sm font-semibold bg-amber-50 text-amber-900 border border-amber-300">
+                    <AlertTriangle className="h-3.5 w-3.5 text-amber-600" />
                     {t('documents.viewOutgoing.badge.referenceInTrash', { serialNumber: populatedReference.serialNumber, year: populatedReference.year })}
                   </span>
                 ) : referenceDocument ? (
-                  <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs sm:text-sm font-semibold bg-emerald-50/90 dark:bg-emerald-950/50 text-emerald-800 dark:text-emerald-300 border border-emerald-200/80 dark:border-emerald-800/60">
-                    <CheckCircle2 className="h-3.5 w-3.5 text-emerald-600 dark:text-emerald-400" />
+                  <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs sm:text-sm font-semibold bg-emerald-50 text-emerald-800 border border-emerald-300">
+                    <CheckCircle2 className="h-3.5 w-3.5 text-emerald-600" />
                     {t('documents.viewOutgoing.badge.replyToIncoming', { serialNumber: referenceDocument.serialNumber, year: referenceDocument.year })}
                   </span>
                 ) : (
-                  <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs sm:text-sm font-semibold bg-slate-100/90 dark:bg-slate-800 text-slate-700 dark:text-slate-200 border border-slate-200/80 dark:border-slate-700">
-                    <FileOutput className="h-3.5 w-3.5 text-slate-700 dark:text-slate-300" />
+                  <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs sm:text-sm font-semibold bg-slate-100 text-slate-700 border border-slate-300">
+                    <FileOutput className="h-3.5 w-3.5 text-slate-700" />
                     {t('documents.viewOutgoing.badge.initialOutgoing')}
                   </span>
                 )}
               </div>
 
-              <div className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-medium text-slate-600 dark:text-slate-300 tabular-nums">
-                <Calendar className="h-3.5 w-3.5 text-[#2c5282] dark:text-blue-300 shrink-0" />
+              <div className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-medium text-slate-600 tabular-nums">
+                <Calendar className="h-3.5 w-3.5 text-primary shrink-0" />
                 <span>{t('documents.viewOutgoing.badge.issueDate')} <bdi dir={dateDir}>{formatLongDate(document.issueDate, dateLang)}</bdi></span>
               </div>
 
@@ -956,9 +956,9 @@ const ViewOutgoingDocument: React.FC = () => {
             </div>
 
             {/* Subject Callout */}
-            <div className="bg-slate-50/80 dark:bg-slate-800/60 border-s-4 border-[#2c5282] dark:border-s-blue-500 border-y border-e border-slate-200/80 dark:border-slate-700/80 rounded-lg p-4 space-y-2">
+            <div className="bg-slate-100 border-s-4 border-primary border-y border-e border-slate-300 rounded-lg p-4 space-y-2">
               <div className="flex items-center justify-between gap-2 flex-wrap">
-                <span className="text-xs font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wide">
+                <span className="text-xs font-bold text-slate-700 uppercase tracking-wide">
                   {t('documents.viewOutgoing.subject.title')}
                 </span>
                 <div className="flex items-center gap-1">
@@ -967,17 +967,17 @@ const ViewOutgoingDocument: React.FC = () => {
                     variant="ghost"
                     size="sm"
                     onClick={handleCopySerial}
-                    className="h-8 px-2.5 text-xs font-semibold text-[#2c5282] dark:text-blue-300 hover:bg-blue-50 dark:hover:bg-slate-700 rounded-md flex items-center gap-1"
+                    className="h-8 px-2.5 text-xs font-semibold text-primary hover:bg-blue-50 rounded-md flex items-center gap-1"
                     title={t('documents.viewOutgoing.tooltip.copyReference')}
                   >
                     {isCopiedSerial ? (
                       <>
-                        <Check className="h-3.5 w-3.5 text-emerald-600 dark:text-emerald-400" />
-                        <span className="text-emerald-700 dark:text-emerald-300">{t('documents.viewOutgoing.button.copied')}</span>
+                        <Check className="h-3.5 w-3.5 text-emerald-600" />
+                        <span className="text-emerald-700">{t('documents.viewOutgoing.button.copied')}</span>
                       </>
                     ) : (
                       <>
-                        <Copy className="h-3.5 w-3.5 text-[#2c5282] dark:text-blue-300" />
+                        <Copy className="h-3.5 w-3.5 text-primary" />
                         <span>{t('documents.viewOutgoing.button.copyReference')}</span>
                       </>
                     )}
@@ -988,66 +988,66 @@ const ViewOutgoingDocument: React.FC = () => {
                     variant="ghost"
                     size="sm"
                     onClick={handleCopySubject}
-                    className="h-8 px-2.5 text-xs font-semibold text-[#2c5282] dark:text-blue-300 hover:bg-blue-50 dark:hover:bg-slate-700 rounded-md flex items-center gap-1"
+                    className="h-8 px-2.5 text-xs font-semibold text-primary hover:bg-blue-50 rounded-md flex items-center gap-1"
                     title={t('documents.viewOutgoing.tooltip.copySubject')}
                   >
                     {isCopiedSubject ? (
                       <>
-                        <Check className="h-3.5 w-3.5 text-emerald-600 dark:text-emerald-400" />
-                        <span className="text-emerald-700 dark:text-emerald-300">{t('documents.viewOutgoing.button.subjectCopied')}</span>
+                        <Check className="h-3.5 w-3.5 text-emerald-600" />
+                        <span className="text-emerald-700">{t('documents.viewOutgoing.button.subjectCopied')}</span>
                       </>
                     ) : (
                       <>
-                        <Copy className="h-3.5 w-3.5 text-[#2c5282] dark:text-blue-300" />
+                        <Copy className="h-3.5 w-3.5 text-primary" />
                         <span>{t('documents.viewOutgoing.button.copySubject')}</span>
                       </>
                     )}
                   </Button>
                 </div>
               </div>
-              <p className="text-lg sm:text-xl font-bold text-slate-900 dark:text-slate-100 leading-relaxed">
+              <p className="text-lg sm:text-xl font-bold text-slate-900 leading-relaxed">
                 {document.subject}
               </p>
             </div>
 
             {/* 2x2 Key Metrics Grid */}
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <div className="p-3.5 bg-slate-50/80 dark:bg-slate-800/60 border border-slate-200/80 dark:border-slate-700/80 rounded-lg space-y-1">
-                <div className="flex items-center gap-1.5 text-xs text-slate-600 dark:text-slate-300">
-                  <Building2 className="h-3.5 w-3.5 text-[#2c5282] dark:text-blue-400 shrink-0" />
+              <div className="p-3.5 bg-slate-100 border border-slate-300 rounded-lg space-y-1">
+                <div className="flex items-center gap-1.5 text-xs text-slate-600">
+                  <Building2 className="h-3.5 w-3.5 text-primary shrink-0" />
                   <span className="font-semibold">{t('documents.viewOutgoing.metric.issuingService')}</span>
                 </div>
-                <span className="text-sm sm:text-base font-bold text-slate-900 dark:text-slate-100 truncate block" title={sourceName}>
+                <span className="text-sm sm:text-base font-bold text-slate-900 truncate block" title={sourceName}>
                   {sourceName}
                 </span>
               </div>
 
-              <div className="p-3.5 bg-slate-50/80 dark:bg-slate-800/60 border border-slate-200/80 dark:border-slate-700/80 rounded-lg space-y-1">
-                <div className="flex items-center gap-1.5 text-xs text-slate-600 dark:text-slate-300">
-                  <Calendar className="h-3.5 w-3.5 text-amber-700 dark:text-amber-400 shrink-0" />
+              <div className="p-3.5 bg-slate-100 border border-slate-300 rounded-lg space-y-1">
+                <div className="flex items-center gap-1.5 text-xs text-slate-600">
+                  <Calendar className="h-3.5 w-3.5 text-amber-700 shrink-0" />
                   <span className="font-semibold">{t('documents.viewOutgoing.metric.actualIssueDate')}</span>
                 </div>
-                <span className="text-sm sm:text-base font-bold text-slate-900 dark:text-slate-100 tabular-nums block">
+                <span className="text-sm sm:text-base font-bold text-slate-900 tabular-nums block">
                   <bdi dir={dateDir}>{formatLongDate(document.issueDate, dateLang)}</bdi>
                 </span>
               </div>
 
-              <div className="p-3.5 bg-slate-50/80 dark:bg-slate-800/60 border border-slate-200/80 dark:border-slate-700/80 rounded-lg space-y-1">
-                <div className="flex items-center gap-1.5 text-xs text-slate-600 dark:text-slate-300">
-                  <Users className="h-3.5 w-3.5 text-emerald-700 dark:text-emerald-400 shrink-0" />
+              <div className="p-3.5 bg-slate-100 border border-slate-300 rounded-lg space-y-1">
+                <div className="flex items-center gap-1.5 text-xs text-slate-600">
+                  <Users className="h-3.5 w-3.5 text-emerald-700 shrink-0" />
                   <span className="font-semibold">{t('documents.viewOutgoing.metric.recipients')}</span>
                 </div>
-                <span className="text-sm sm:text-base font-bold text-slate-900 dark:text-slate-100 tabular-nums block">
+                <span className="text-sm sm:text-base font-bold text-slate-900 tabular-nums block">
                   {assignedCount > 0 ? t('documents.viewOutgoing.metric.recipientsCount', { count: assignedCount }) : t('documents.viewOutgoing.fallback.unspecified')}
                 </span>
               </div>
 
-              <div className="p-3.5 bg-slate-50/80 dark:bg-slate-800/60 border border-slate-200/80 dark:border-slate-700/80 rounded-lg space-y-1">
-                <div className="flex items-center gap-1.5 text-xs text-slate-600 dark:text-slate-300">
-                  <Eye className="h-3.5 w-3.5 text-purple-700 dark:text-purple-400 shrink-0" />
+              <div className="p-3.5 bg-slate-100 border border-slate-300 rounded-lg space-y-1">
+                <div className="flex items-center gap-1.5 text-xs text-slate-600">
+                  <Eye className="h-3.5 w-3.5 text-purple-700 shrink-0" />
                   <span className="font-semibold">{t('documents.viewOutgoing.metric.pourInfo')}</span>
                 </div>
-                <span className="text-sm sm:text-base font-bold text-slate-900 dark:text-slate-100 tabular-nums block">
+                <span className="text-sm sm:text-base font-bold text-slate-900 tabular-nums block">
                   {pourInfoCount > 0 ? t('documents.viewOutgoing.metric.pourInfoCount', { count: pourInfoCount }) : t('documents.viewOutgoing.metric.noCopies')}
                 </span>
               </div>
@@ -1055,12 +1055,12 @@ const ViewOutgoingDocument: React.FC = () => {
           </div>
 
           {/* Card 2: Quick Administrative Actions Bar */}
-          <div ref={actionsSectionRef} className="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-xl shadow-xs p-5 space-y-3.5">
+          <div ref={actionsSectionRef} className="bg-white border border-slate-300 rounded-xl shadow-xs p-5 space-y-3.5">
             <div>
-              <h3 className="text-base sm:text-lg font-bold text-slate-900 dark:text-slate-100">
+              <h3 className="text-base sm:text-lg font-bold text-slate-900">
                 الإجراءات الإدارية المتاحة
               </h3>
-              <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300">
+              <p className="text-xs sm:text-sm text-slate-600">
                 العمليات الإدارية المباشرة المتاحة على هذه المراسلة الصادرة
               </p>
             </div>
@@ -1070,9 +1070,9 @@ const ViewOutgoingDocument: React.FC = () => {
                 <Button
                   type="button"
                   onClick={() => setIsFolderDialogOpen(true)}
-                  className="h-10 px-4 text-sm font-bold bg-[#FFCB56] hover:bg-[#FFD758] text-[#1a202c] border border-[#FFD758] rounded-lg flex items-center gap-2 transition-colors duration-200"
+                  className="h-10 px-4 text-sm font-bold bg-gold hover:bg-gold text-foreground border border-gold rounded-lg flex items-center gap-2 transition-colors duration-200"
                 >
-                  <FolderOpen className="h-4 w-4 text-[#1a202c]" />
+                  <FolderOpen className="h-4 w-4 text-foreground" />
                   <span>أرشفة وتنظيم في مجلد</span>
                 </Button>
               )}
@@ -1082,9 +1082,9 @@ const ViewOutgoingDocument: React.FC = () => {
                   type="button"
                   variant="outline"
                   onClick={handleDownloadPDF}
-                  className="h-10 px-3.5 text-sm font-semibold text-slate-700 dark:text-slate-200 border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 rounded-lg flex items-center gap-2 transition-colors duration-200"
+                  className="h-10 px-3.5 text-sm font-semibold text-slate-700 border-slate-300 bg-slate-50 hover:bg-slate-100 rounded-lg flex items-center gap-2 transition-colors duration-200"
                 >
-                  <Download className="h-4 w-4 text-slate-600 dark:text-slate-300" />
+                  <Download className="h-4 w-4 text-slate-600" />
                   <span>تحميل نسخة PDF</span>
                 </Button>
               )}
@@ -1093,9 +1093,9 @@ const ViewOutgoingDocument: React.FC = () => {
                 type="button"
                 variant="outline"
                 onClick={handlePrintFiche}
-                className="h-10 px-3.5 text-sm font-semibold text-slate-700 dark:text-slate-200 border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 rounded-lg flex items-center gap-2 transition-colors duration-200"
+                className="h-10 px-3.5 text-sm font-semibold text-slate-700 border-slate-300 bg-slate-50 hover:bg-slate-100 rounded-lg flex items-center gap-2 transition-colors duration-200"
               >
-                <Printer className="h-4 w-4 text-slate-600 dark:text-slate-300" />
+                <Printer className="h-4 w-4 text-slate-600" />
                 <span>طباعة بطاقة الوثيقة</span>
               </Button>
 
@@ -1104,9 +1104,9 @@ const ViewOutgoingDocument: React.FC = () => {
                   type="button"
                   variant="outline"
                   onClick={() => setIsDeleteDialogOpen(true)}
-                  className="h-10 px-3.5 text-sm font-semibold text-red-600 dark:text-red-400 border-red-200/80 dark:border-red-800/60 bg-red-50/70 dark:bg-red-950/40 hover:bg-red-100 dark:hover:bg-red-900/50 rounded-lg flex items-center gap-2 transition-colors duration-200"
+                  className="h-10 px-3.5 text-sm font-semibold text-red-600 border-red-300 bg-red-50 hover:bg-red-100 rounded-lg flex items-center gap-2 transition-colors duration-200"
                 >
-                  <Trash2 className="h-4 w-4 text-red-600 dark:text-red-400" />
+                  <Trash2 className="h-4 w-4 text-red-600" />
                   <span>حذف الوثيقة</span>
                 </Button>
               )}
@@ -1114,20 +1114,20 @@ const ViewOutgoingDocument: React.FC = () => {
           </div>
 
           {/* Card 3: Core Administrative & Dispatch Details */}
-          <div className="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-xl shadow-xs p-5 sm:p-6 space-y-5">
-            <div className="flex items-center gap-2.5 pb-3 border-b border-slate-200/80 dark:border-slate-800">
-              <div className="w-8 h-8 rounded-lg bg-blue-50/90 dark:bg-blue-950/50 border border-blue-200/70 dark:border-blue-800/60 text-[#2c5282] dark:text-blue-300 flex items-center justify-center shrink-0">
+          <div className="bg-white border border-slate-300 rounded-xl shadow-xs p-5 sm:p-6 space-y-5">
+            <div className="flex items-center gap-2.5 pb-3 border-b border-slate-300">
+              <div className="w-8 h-8 rounded-lg bg-blue-50 border border-blue-300 text-primary flex items-center justify-center shrink-0">
                 <Hash className="h-4 w-4" />
               </div>
-              <h2 className="text-lg font-bold text-slate-900 dark:text-slate-100">
+              <h2 className="text-lg font-bold text-slate-900">
                 بيانات الإصدار والتوثيق الإداري
               </h2>
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm sm:text-base">
               <div>
-                <span className="text-xs sm:text-sm font-semibold text-slate-600 dark:text-slate-300 block mb-0.5">رقم القيد الصادر:</span>
-                <div className="inline-flex items-center gap-1.5 font-bold text-[#2c5282] dark:text-blue-300 tabular-nums">
+                <span className="text-xs sm:text-sm font-semibold text-slate-600 block mb-0.5">رقم القيد الصادر:</span>
+                <div className="inline-flex items-center gap-1.5 font-bold text-primary tabular-nums">
                   <span>
                     <bdi dir="ltr">#{document.serialNumber}</bdi> لسنة <bdi dir="ltr">{document.year}</bdi>
                   </span>
@@ -1136,48 +1136,48 @@ const ViewOutgoingDocument: React.FC = () => {
               </div>
 
               <div>
-                <span className="text-xs sm:text-sm font-semibold text-slate-600 dark:text-slate-300 block mb-0.5">تاريخ الإصدار / الإرسال:</span>
-                <span className="font-medium text-slate-900 dark:text-slate-100 tabular-nums">
+                <span className="text-xs sm:text-sm font-semibold text-slate-600 block mb-0.5">تاريخ الإصدار / الإرسال:</span>
+                <span className="font-medium text-slate-900 tabular-nums">
                   <bdi dir={dateDir}>{formatLongDate(document.issueDate, dateLang)}</bdi>
                 </span>
               </div>
 
               <div>
-                <span className="text-xs sm:text-sm font-semibold text-slate-600 dark:text-slate-300 block mb-0.5">نوع الوثيقة:</span>
-                <span className="font-medium text-slate-900 dark:text-slate-100">
+                <span className="text-xs sm:text-sm font-semibold text-slate-600 block mb-0.5">نوع الوثيقة:</span>
+                <span className="font-medium text-slate-900">
                   {document.typeDocument || 'غير مصنف'}
                 </span>
               </div>
 
               <div>
-                <span className="text-xs sm:text-sm font-semibold text-slate-600 dark:text-slate-300 block mb-0.5">تاريخ التسجيل:</span>
-                <span className="font-medium text-slate-900 dark:text-slate-100 tabular-nums">
+                <span className="text-xs sm:text-sm font-semibold text-slate-600 block mb-0.5">تاريخ التسجيل:</span>
+                <span className="font-medium text-slate-900 tabular-nums">
                   <bdi dir={dateDir}>{formatDateTime(document.createdAt, dateLang)}</bdi>
                 </span>
               </div>
 
               <div className="sm:col-span-2">
-                <span className="text-xs sm:text-sm font-semibold text-slate-600 dark:text-slate-300 block mb-1">المصلحة المصدر:</span>
-                <div className="p-3 bg-slate-50/80 dark:bg-slate-800/60 border border-slate-200/80 dark:border-slate-700/80 rounded-lg flex items-center justify-between gap-2 flex-wrap">
-                  <span className="text-sm sm:text-base font-bold text-slate-900 dark:text-slate-100">{sourceName}</span>
+                <span className="text-xs sm:text-sm font-semibold text-slate-600 block mb-1">المصلحة المصدر:</span>
+                <div className="p-3 bg-slate-100 border border-slate-300 rounded-lg flex items-center justify-between gap-2 flex-wrap">
+                  <span className="text-sm sm:text-base font-bold text-slate-900">{sourceName}</span>
                   {sourceId && (
-                    <span className="text-xs text-slate-600 dark:text-slate-300 tabular-nums">معرّف المصلحة: <bdi dir="ltr">{String(sourceId)}</bdi></span>
+                    <span className="text-xs text-slate-600 tabular-nums">معرّف المصلحة: <bdi dir="ltr">{String(sourceId)}</bdi></span>
                   )}
                 </div>
               </div>
             </div>
 
-            <Separator className="dark:bg-slate-800" />
+            <Separator className="" />
 
             {/* Destinations & Pour Info */}
             <div className="space-y-4">
               <div>
                 <div className="flex items-center justify-between mb-2">
-                  <span className="text-xs sm:text-sm font-bold text-slate-900 dark:text-slate-100 flex items-center gap-1.5">
-                    <Share2 className="h-4 w-4 text-[#2c5282] dark:text-blue-300" />
+                  <span className="text-xs sm:text-sm font-bold text-slate-900 flex items-center gap-1.5">
+                    <Share2 className="h-4 w-4 text-primary" />
                     الجهات الموجه إليها (المستلمون الأساسيون):
                   </span>
-                  <span className="text-xs text-slate-600 dark:text-slate-300 font-semibold tabular-nums">
+                  <span className="text-xs text-slate-600 font-semibold tabular-nums">
                     <bdi dir="ltr">{assignedCount}</bdi> جهة
                   </span>
                 </div>
@@ -1187,25 +1187,25 @@ const ViewOutgoingDocument: React.FC = () => {
                     {document.assignedTo.map((dept, index) => (
                       <span 
                         key={index} 
-                        className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs sm:text-sm font-semibold bg-blue-50/90 dark:bg-blue-950/50 text-[#2c5282] dark:text-blue-300 border border-blue-200/80 dark:border-blue-800/60"
+                        className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs sm:text-sm font-semibold bg-blue-50 text-primary border border-blue-300"
                       >
-                        <Building2 className="h-3.5 w-3.5 text-[#2c5282] dark:text-blue-300" />
+                        <Building2 className="h-3.5 w-3.5 text-primary" />
                         {dept}
                       </span>
                     ))}
                   </div>
                 ) : (
-                  <p className="text-sm text-slate-600 dark:text-slate-300">لم يتم تحديد جهات توجيه أساسية لهذه الوثيقة</p>
+                  <p className="text-sm text-slate-600">لم يتم تحديد جهات توجيه أساسية لهذه الوثيقة</p>
                 )}
               </div>
 
               <div>
                 <div className="flex items-center justify-between mb-2">
-                  <span className="text-xs sm:text-sm font-bold text-slate-900 dark:text-slate-100 flex items-center gap-1.5">
-                    <Eye className="h-4 w-4 text-amber-600 dark:text-amber-400" />
+                  <span className="text-xs sm:text-sm font-bold text-slate-900 flex items-center gap-1.5">
+                    <Eye className="h-4 w-4 text-amber-600" />
                     نسخ للإعلام والإطلاع (Pour Information):
                   </span>
-                  <span className="text-xs text-slate-600 dark:text-slate-300 font-semibold tabular-nums">
+                  <span className="text-xs text-slate-600 font-semibold tabular-nums">
                     <bdi dir="ltr">{pourInfoCount}</bdi> جهة
                   </span>
                 </div>
@@ -1215,26 +1215,26 @@ const ViewOutgoingDocument: React.FC = () => {
                     {document.pourInfo.map((info, index) => (
                       <span 
                         key={index} 
-                        className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs sm:text-sm font-semibold bg-amber-50/90 dark:bg-amber-950/50 text-amber-900 dark:text-amber-200 border border-amber-300/80 dark:border-amber-800/60"
+                        className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs sm:text-sm font-semibold bg-amber-50 text-amber-900 border border-amber-300"
                       >
-                        <Eye className="h-3.5 w-3.5 text-amber-600 dark:text-amber-400" />
+                        <Eye className="h-3.5 w-3.5 text-amber-600" />
                         {info}
                       </span>
                     ))}
                   </div>
                 ) : (
-                  <p className="text-sm text-slate-600 dark:text-slate-300">لا توجد نسخ محددة للإعلام مع هذه المراسلة</p>
+                  <p className="text-sm text-slate-600">لا توجد نسخ محددة للإعلام مع هذه المراسلة</p>
                 )}
               </div>
             </div>
           </div>
 
           {/* Card 4: Reference Incoming Document & Folder Classification */}
-          <div className="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-xl shadow-xs p-5 space-y-4">
-            <div className="flex items-center justify-between pb-2.5 border-b border-slate-200/80 dark:border-slate-800">
+          <div className="bg-white border border-slate-300 rounded-xl shadow-xs p-5 space-y-4">
+            <div className="flex items-center justify-between pb-2.5 border-b border-slate-300">
               <div className="flex items-center gap-2">
-                <FolderOpen className="h-4 w-4 text-[#2c5282] dark:text-blue-300" />
-                <h3 className="text-base font-bold text-slate-900 dark:text-slate-100">التصنيف الأرشيفي</h3>
+                <FolderOpen className="h-4 w-4 text-primary" />
+                <h3 className="text-base font-bold text-slate-900">التصنيف الأرشيفي</h3>
               </div>
               {canOrganizeDocuments && (
                 <Button
@@ -1242,74 +1242,74 @@ const ViewOutgoingDocument: React.FC = () => {
                   variant="ghost"
                   size="sm"
                   onClick={() => setIsFolderDialogOpen(true)}
-                  className="h-8 px-2.5 text-xs font-semibold text-[#2c5282] dark:text-blue-300 hover:bg-blue-50 dark:hover:bg-slate-800 rounded-lg"
+                  className="h-8 px-2.5 text-xs font-semibold text-primary hover:bg-blue-50 rounded-lg"
                 >
                   تعديل
                 </Button>
               )}
             </div>
 
-            <div className="p-3 bg-slate-50/80 dark:bg-slate-800/60 border border-slate-200/80 dark:border-slate-700/80 rounded-lg flex items-center gap-3">
-              <FolderTree className="h-5 w-5 text-slate-700 dark:text-slate-300 shrink-0" />
+            <div className="p-3 bg-slate-100 border border-slate-300 rounded-lg flex items-center gap-3">
+              <FolderTree className="h-5 w-5 text-slate-700 shrink-0" />
               <div>
-                <span className="text-xs text-slate-600 dark:text-slate-300 block">المجلد الحالي:</span>
-                <span className="text-sm sm:text-base font-bold text-slate-900 dark:text-slate-100">{folderName}</span>
+                <span className="text-xs text-slate-600 block">المجلد الحالي:</span>
+                <span className="text-sm sm:text-base font-bold text-slate-900">{folderName}</span>
               </div>
             </div>
           </div>
 
           {/* Card 5: Linked Reference Document (الوارد المرجعي) */}
-          <div className="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-xl shadow-xs p-5 space-y-3.5">
-            <div className="flex items-center justify-between pb-2.5 border-b border-slate-200/80 dark:border-slate-800">
+          <div className="bg-white border border-slate-300 rounded-xl shadow-xs p-5 space-y-3.5">
+            <div className="flex items-center justify-between pb-2.5 border-b border-slate-300">
               <div className="flex items-center gap-2">
-                <FileInput className="h-4 w-4 text-[#2c5282] dark:text-blue-300" />
-                <h3 className="text-base font-bold text-slate-900 dark:text-slate-100">الوثيقة الواردة المرجعية</h3>
+                <FileInput className="h-4 w-4 text-primary" />
+                <h3 className="text-base font-bold text-slate-900">الوثيقة الواردة المرجعية</h3>
               </div>
               {isReferenceDeleted ? (
-                <span className="text-xs font-bold text-amber-800 dark:text-amber-300 bg-amber-50/90 dark:bg-amber-950/50 px-2.5 py-0.5 rounded-full border border-amber-300/80 dark:border-amber-800/60">
+                <span className="text-xs font-bold text-amber-800 bg-amber-50 px-2.5 py-0.5 rounded-full border border-amber-300">
                   {t('documents.viewOutgoing.referenceCard.inTrashBadge')}
                 </span>
               ) : referenceDocument && (
-                <span className="text-xs font-bold text-emerald-700 dark:text-emerald-300 bg-emerald-50/90 dark:bg-emerald-950/50 px-2.5 py-0.5 rounded-full border border-emerald-200/80 dark:border-emerald-800/60">
+                <span className="text-xs font-bold text-emerald-700 bg-emerald-50 px-2.5 py-0.5 rounded-full border border-emerald-300">
                   مرتبط
                 </span>
               )}
             </div>
 
             {isReferenceDeleted && populatedReference ? (
-              <div className="p-3.5 bg-amber-50/50 dark:bg-amber-950/30 border border-amber-300/80 dark:border-amber-800/60 rounded-lg space-y-2">
-                <div className="flex items-center gap-2 text-amber-900 dark:text-amber-200 font-bold text-sm">
-                  <AlertTriangle className="h-4 w-4 text-amber-600 dark:text-amber-400 shrink-0" />
+              <div className="p-3.5 bg-amber-50 border border-amber-300 rounded-lg space-y-2">
+                <div className="flex items-center gap-2 text-amber-900 font-bold text-sm">
+                  <AlertTriangle className="h-4 w-4 text-amber-600 shrink-0" />
                   <span>{t('documents.viewOutgoing.referenceCard.inTrashTitle')}</span>
                 </div>
                 <div className="flex items-center justify-between pt-1">
-                  <span className="text-xs text-slate-700 dark:text-slate-300 font-semibold">رقم القيد الوارد:</span>
-                  <div className="inline-flex items-center gap-1.5 text-sm font-bold text-slate-900 dark:text-slate-100 tabular-nums">
+                  <span className="text-xs text-slate-700 font-semibold">رقم القيد الوارد:</span>
+                  <div className="inline-flex items-center gap-1.5 text-sm font-bold text-slate-900 tabular-nums">
                     <bdi dir="ltr">#{populatedReference.serialNumber} / {populatedReference.year}</bdi>
                     <CopyReferenceButton value={`#${populatedReference.serialNumber} / ${populatedReference.year}`} />
                   </div>
                 </div>
                 {populatedReference.subject && (
-                  <p className="text-sm font-medium text-slate-900 dark:text-slate-100 line-clamp-2">{populatedReference.subject}</p>
+                  <p className="text-sm font-medium text-slate-900 line-clamp-2">{populatedReference.subject}</p>
                 )}
-                <p className="text-xs text-amber-800 dark:text-amber-300 leading-relaxed pt-1 border-t border-amber-200/80 dark:border-amber-800/60">
+                <p className="text-xs text-amber-800 leading-relaxed pt-1 border-t border-amber-300">
                   {t('documents.viewOutgoing.referenceCard.inTrashMessage')}
                 </p>
               </div>
             ) : referenceDocument ? (
               <div className="space-y-3">
-                <div className="p-3.5 bg-slate-50/80 dark:bg-slate-800/60 border border-slate-200/80 dark:border-slate-700/80 rounded-lg space-y-2">
+                <div className="p-3.5 bg-slate-100 border border-slate-300 rounded-lg space-y-2">
                   <div className="flex items-center justify-between">
-                    <span className="text-xs text-slate-700 dark:text-slate-300 font-semibold">رقم القيد الوارد:</span>
-                    <div className="inline-flex items-center gap-1.5 text-sm font-bold text-[#2c5282] dark:text-blue-300 tabular-nums">
+                    <span className="text-xs text-slate-700 font-semibold">رقم القيد الوارد:</span>
+                    <div className="inline-flex items-center gap-1.5 text-sm font-bold text-primary tabular-nums">
                       <bdi dir="ltr">#{referenceDocument.serialNumber} / {referenceDocument.year}</bdi>
                       <CopyReferenceButton value={`#${referenceDocument.serialNumber} / ${referenceDocument.year}`} />
                     </div>
                   </div>
-                  <p className="text-sm font-bold text-slate-900 dark:text-slate-100 line-clamp-2">{referenceDocument.subject}</p>
-                  <div className="flex items-center justify-between text-xs text-slate-700 dark:text-slate-300 pt-1 border-t border-slate-200/80 dark:border-slate-700/80 tabular-nums">
+                  <p className="text-sm font-bold text-slate-900 line-clamp-2">{referenceDocument.subject}</p>
+                  <div className="flex items-center justify-between text-xs text-slate-700 pt-1 border-t border-slate-300 tabular-nums">
                     <span>تاريخ الوصول:</span>
-                    <span className="font-semibold text-slate-900 dark:text-slate-100"><bdi dir={dateDir}>{formatLongDate(referenceDocument.arrivalDate, dateLang)}</bdi></span>
+                    <span className="font-semibold text-slate-900"><bdi dir={dateDir}>{formatLongDate(referenceDocument.arrivalDate, dateLang)}</bdi></span>
                   </div>
                 </div>
 
@@ -1317,17 +1317,17 @@ const ViewOutgoingDocument: React.FC = () => {
                   type="button"
                   variant="outline"
                   onClick={() => navigate(`/dashboard/incoming-documents/${referenceDocument._id}`)}
-                  className="w-full h-10 text-sm sm:text-base font-semibold text-[#2c5282] dark:text-blue-300 border-blue-200/80 dark:border-blue-800/60 bg-blue-50/70 dark:bg-blue-950/40 hover:bg-blue-100 dark:hover:bg-blue-900/50 rounded-lg flex items-center justify-center gap-2 transition-colors duration-200"
+                  className="w-full h-10 text-sm sm:text-base font-semibold text-primary border-blue-300 bg-blue-50 hover:bg-blue-100 rounded-lg flex items-center justify-center gap-2 transition-colors duration-200"
                 >
                   <span>عرض بطاقة الوثيقة الواردة</span>
                   <ExternalLink className="h-4 w-4" />
                 </Button>
               </div>
             ) : (
-              <div className="p-3.5 bg-slate-50/80 dark:bg-slate-800/40 border border-dashed border-slate-300 dark:border-slate-700 rounded-lg text-center space-y-1.5">
-                <FileOutput className="h-6 w-6 text-slate-600 dark:text-slate-300 mx-auto opacity-80" />
-                <p className="text-sm font-semibold text-slate-700 dark:text-slate-200">مراسلة صادرة ابتدائية</p>
-                <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
+              <div className="p-3.5 bg-slate-100 border border-dashed border-slate-300 rounded-lg text-center space-y-1.5">
+                <FileOutput className="h-6 w-6 text-slate-600 mx-auto opacity-80" />
+                <p className="text-sm font-semibold text-slate-700">مراسلة صادرة ابتدائية</p>
+                <p className="text-xs text-slate-600 leading-relaxed">
                   هذه الوثيقة غير مرتبطة بوارد سابق، وصدرت مباشرة بمبادرة إدارية من المصلحة المصدرة.
                 </p>
               </div>
@@ -1337,13 +1337,13 @@ const ViewOutgoingDocument: React.FC = () => {
           {/* Card 6: OCR Extracted Text & Assistant IA (or live background extraction status) */}
           {!document.ocrText &&
             (document.ocrStatus === 'pending' || document.ocrStatus === 'processing') && (
-              <div className="bg-amber-50/70 dark:bg-amber-950/30 border border-amber-200/80 dark:border-amber-800/60 rounded-xl shadow-xs p-4 flex items-center gap-3">
-                <Loader2 className="h-5 w-5 text-amber-600 dark:text-amber-400 animate-spin shrink-0" />
+              <div className="bg-amber-50 border border-amber-300 rounded-xl shadow-xs p-4 flex items-center gap-3">
+                <Loader2 className="h-5 w-5 text-amber-600 animate-spin shrink-0" />
                 <div className="space-y-0.5">
-                  <p className="text-sm font-bold text-amber-900 dark:text-amber-200">
+                  <p className="text-sm font-bold text-amber-900">
                     {isFr ? 'Extraction et indexation en cours...' : 'قيد الاستخراج والفهرسة'}
                   </p>
-                  <p className="text-xs text-amber-800/80 dark:text-amber-300/80">
+                  <p className="text-xs text-amber-800/80">
                     {isFr
                       ? 'Le texte OCR apparaîtra automatiquement dès la fin du traitement en arrière-plan.'
                       : 'يتم استخراج النص وفهرسة الوثيقة تلقائياً في الخلفية وسيتم تحديث الصفحة فور الانتهاء.'}
@@ -1353,17 +1353,17 @@ const ViewOutgoingDocument: React.FC = () => {
             )}
 
           {document.ocrText && (
-            <div className="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-xl shadow-xs p-5 space-y-3.5">
-              <div className="flex items-center justify-between gap-2 pb-3 border-b border-slate-200/80 dark:border-slate-800">
+            <div className="bg-white border border-slate-300 rounded-xl shadow-xs p-5 space-y-3.5">
+              <div className="flex items-center justify-between gap-2 pb-3 border-b border-slate-300">
                 <div className="flex items-center gap-2.5">
-                  <div className="w-8 h-8 rounded-lg bg-amber-50/90 dark:bg-amber-950/50 border border-amber-200/80 dark:border-amber-800/60 text-amber-700 dark:text-amber-300 flex items-center justify-center shrink-0">
+                  <div className="w-8 h-8 rounded-lg bg-amber-50 border border-amber-300 text-amber-700 flex items-center justify-center shrink-0">
                     <FileSearch className="h-4 w-4" />
                   </div>
                   <div>
-                    <h3 className="text-base font-bold text-slate-900 dark:text-slate-100">
+                    <h3 className="text-base font-bold text-slate-900">
                       النص المستخرج آلياً (OCR)
                     </h3>
-                    <p className="text-xs text-slate-600 dark:text-slate-300">تم التعرف على النص عبر خوارزميات المسح الضوئي</p>
+                    <p className="text-xs text-slate-600">تم التعرف على النص عبر خوارزميات المسح الضوئي</p>
                   </div>
                 </div>
 
@@ -1372,16 +1372,16 @@ const ViewOutgoingDocument: React.FC = () => {
                   variant="outline"
                   size="sm"
                   onClick={handleCopyOcr}
-                  className="h-9 px-3 text-xs sm:text-sm font-semibold border-slate-300 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 rounded-lg flex items-center gap-1.5 shrink-0"
+                  className="h-9 px-3 text-xs sm:text-sm font-semibold border-slate-300 hover:bg-slate-50 rounded-lg flex items-center gap-1.5 shrink-0"
                 >
                   {isCopiedOcr ? (
                     <>
-                      <Check className="h-3.5 w-3.5 text-emerald-600 dark:text-emerald-400" />
-                      <span className="text-emerald-700 dark:text-emerald-300">تم النسخ</span>
+                      <Check className="h-3.5 w-3.5 text-emerald-600" />
+                      <span className="text-emerald-700">تم النسخ</span>
                     </>
                   ) : (
                     <>
-                      <Copy className="h-3.5 w-3.5 text-[#2c5282] dark:text-blue-300" />
+                      <Copy className="h-3.5 w-3.5 text-primary" />
                       <span>نسخ النص</span>
                     </>
                   )}
@@ -1394,27 +1394,27 @@ const ViewOutgoingDocument: React.FC = () => {
                   value={ocrSearchQuery}
                   onChange={(e) => setOcrSearchQuery(e.target.value)}
                   placeholder="بحث داخل النص المستخرج..."
-                  className="w-full h-9 px-3 ps-9 text-sm border border-slate-300 dark:border-slate-700 focus:border-[#2c5282] rounded-lg bg-slate-50/80 dark:bg-slate-800/60 text-slate-900 dark:text-slate-100 outline-none"
+                  className="w-full h-9 px-3 ps-9 text-sm border border-slate-300 focus:border-primary rounded-lg bg-slate-100 text-slate-900 outline-none"
                 />
-                <FileSearch className="h-4 w-4 text-slate-600 dark:text-slate-300 absolute top-2.5 start-3" />
+                <FileSearch className="h-4 w-4 text-slate-600 absolute top-2.5 start-3" />
                 {ocrSearchQuery && (
                   <button
                     type="button"
                     onClick={() => setOcrSearchQuery('')}
-                    className="text-xs text-slate-700 dark:text-slate-300 hover:text-slate-900 dark:hover:text-slate-100 absolute top-2.5 end-3 font-semibold"
+                    className="text-xs text-slate-700 hover:text-slate-900 absolute top-2.5 end-3 font-semibold"
                   >
                     مسح
                   </button>
                 )}
               </div>
 
-              <div className="bg-slate-50/80 dark:bg-slate-800/60 border border-slate-200/80 dark:border-slate-700/80 rounded-lg p-3.5 max-h-60 overflow-y-auto">
-                <p className="text-sm text-slate-800 dark:text-slate-200 whitespace-pre-wrap leading-relaxed font-mono">
+              <div className="bg-slate-100 border border-slate-300 rounded-lg p-3.5 max-h-60 overflow-y-auto">
+                <p className="text-sm text-slate-800 whitespace-pre-wrap leading-relaxed font-mono">
                   {document.ocrText}
                 </p>
               </div>
 
-              <div className="flex items-center justify-between text-xs text-slate-600 dark:text-slate-300 tabular-nums">
+              <div className="flex items-center justify-between text-xs text-slate-600 tabular-nums">
                 <span>عدد الكلمات التقريبي: <bdi dir="ltr">{document.ocrText.trim().split(/\s+/).length}</bdi> كلمة</span>
                 <span>الحروف: <bdi dir="ltr">{document.ocrText.length}</bdi> حرف</span>
               </div>
@@ -1465,19 +1465,19 @@ const ViewOutgoingDocument: React.FC = () => {
 
       {/* 2. Delete Confirmation Dialog */}
       <AlertDialog open={isDeleteDialogOpen} onOpenChange={setIsDeleteDialogOpen}>
-        <AlertDialogContent className="w-[95vw] sm:w-[90vw] sm:max-w-[720px] p-6 sm:p-8 rounded-xl bg-white dark:bg-slate-900 text-start border border-slate-200/80 dark:border-slate-800 shadow-lg" dir={dir}>
+        <AlertDialogContent className="w-[95vw] sm:w-[90vw] sm:max-w-[720px] p-6 sm:p-8 rounded-xl bg-white text-start border border-slate-300 shadow-lg" dir={dir}>
           <AlertDialogHeader>
-            <AlertDialogTitle className="text-xl font-bold text-red-600 dark:text-red-400 flex items-center gap-2">
-              <AlertTriangle className="h-5 w-5 text-red-600 dark:text-red-400" />
+            <AlertDialogTitle className="text-xl font-bold text-red-600 flex items-center gap-2">
+              <AlertTriangle className="h-5 w-5 text-red-600" />
               تأكيد حذف الوثيقة الصادرة
             </AlertDialogTitle>
-            <AlertDialogDescription className="text-base text-slate-600 dark:text-slate-300 leading-relaxed pt-2">
+            <AlertDialogDescription className="text-base text-slate-600 leading-relaxed pt-2">
               هل أنت متأكد من رغبتك في حذف الوثيقة الصادرة رقم{' '}
-              <span className="font-bold text-slate-900 dark:text-slate-100 tabular-nums"><bdi dir="ltr">#{document.serialNumber}</bdi></span> لسنة{' '}
-              <span className="font-bold text-slate-900 dark:text-slate-100 tabular-nums"><bdi dir="ltr">{document.year}</bdi></span>؟ هذا الإجراء نهائي ولا يمكن التراجع عنه.
+              <span className="font-bold text-slate-900 tabular-nums"><bdi dir="ltr">#{document.serialNumber}</bdi></span> لسنة{' '}
+              <span className="font-bold text-slate-900 tabular-nums"><bdi dir="ltr">{document.year}</bdi></span>؟ هذا الإجراء نهائي ولا يمكن التراجع عنه.
             </AlertDialogDescription>
           </AlertDialogHeader>
-          <AlertDialogFooter className="flex-row-reverse gap-2 sm:justify-start pt-4 border-t border-slate-200/80 dark:border-slate-800">
+          <AlertDialogFooter className="flex-row-reverse gap-2 sm:justify-start pt-4 border-t border-slate-300">
             <AlertDialogAction
               onClick={() => deleteMutation.mutate(document._id)}
               disabled={deleteMutation.isPending}
@@ -1487,7 +1487,7 @@ const ViewOutgoingDocument: React.FC = () => {
             </AlertDialogAction>
             <AlertDialogCancel
               disabled={deleteMutation.isPending}
-              className="border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 font-semibold text-base px-5 h-11 rounded-lg"
+              className="border-slate-300 text-slate-700 hover:bg-slate-100 font-semibold text-base px-5 h-11 rounded-lg"
             >
               إلغاء
             </AlertDialogCancel>

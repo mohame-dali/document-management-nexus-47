@@ -236,10 +236,10 @@ const SecurityPrivacyPage = () => {
 
   if (loading && !securitySettings) {
     return (
-      <div className="w-full min-h-[60vh] flex items-center justify-center bg-[#f7fafc]">
+      <div className="w-full min-h-[60vh] flex items-center justify-center bg-slate-50">
         <div className="text-center space-y-4">
-          <RefreshCw className="h-10 w-10 mx-auto animate-spin text-[#2c5282]" />
-          <p className="text-base text-slate-700 dark:text-slate-300">جاري تحميل إعدادات الأمان...</p>
+          <RefreshCw className="h-10 w-10 mx-auto animate-spin text-primary" />
+          <p className="text-base text-slate-700">جاري تحميل إعدادات الأمان...</p>
         </div>
       </div>
     );
@@ -248,28 +248,28 @@ const SecurityPrivacyPage = () => {
   return (
     <div className="w-full max-w-[1200px] mx-auto p-4 sm:p-6 lg:p-8 space-y-6" dir="rtl">
       {/* 1. Header Section */}
-      <div className="bg-white border border-[#e2e8f0] rounded p-6 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div className="bg-white border border-border rounded p-6 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div className="flex items-center gap-4">
           <Button
             variant="outline"
             size="sm"
             onClick={() => navigate('/dashboard/settings')}
-            className="h-11 w-11 p-0 rounded border-[#cbd5e1] text-[#2c5282] hover:bg-blue-50 shrink-0"
+            className="h-11 w-11 p-0 rounded border-border text-primary hover:bg-blue-50 shrink-0"
             title="العودة للإعدادات"
           >
             <ChevronLeft className="h-6 w-6 rtl-mirror" />
           </Button>
-          <div className="w-12 h-12 rounded bg-[#2c5282]/10 border border-[#2c5282]/20 flex items-center justify-center text-[#2c5282] shrink-0">
-            <Shield className="h-6 w-6 text-[#2c5282]" />
+          <div className="w-12 h-12 rounded bg-primary/10 border border-primary/20 flex items-center justify-center text-primary shrink-0">
+            <Shield className="h-6 w-6 text-primary" />
           </div>
           <div>
             <div className="flex items-center gap-3 flex-wrap">
-              <h1 className="text-2xl sm:text-3xl font-bold text-[#1a202c]">الأمان والخصوصية</h1>
-              <span className="inline-flex items-center px-3 py-1 rounded text-sm font-bold bg-[#FFCB56] text-[#1a202c]">
+              <h1 className="text-2xl sm:text-3xl font-bold text-foreground">الأمان والخصوصية</h1>
+              <span className="inline-flex items-center px-3 py-1 rounded text-sm font-bold bg-gold text-foreground">
                 الحماية وسياسة الدخول
               </span>
             </div>
-            <p className="text-base text-slate-700 dark:text-slate-300 mt-1 leading-relaxed">
+            <p className="text-base text-slate-700 mt-1 leading-relaxed">
               إدارة سياسات الدخول، تعقيد كلمات المرور، والتحكم بالجلسات النشطة
             </p>
           </div>
@@ -278,7 +278,7 @@ const SecurityPrivacyPage = () => {
         <Button
           onClick={saveSettings}
           disabled={loading}
-          className="h-11 px-8 text-base font-semibold bg-[#2c5282] hover:bg-[#234269] text-white rounded shadow-none gap-2 self-start sm:self-center"
+          className="h-11 px-8 text-base font-semibold bg-primary hover:bg-primary-dark text-white rounded shadow-none gap-2 self-start sm:self-center"
         >
           {loading ? <RefreshCw className="h-5 w-5 animate-spin" /> : <Settings className="h-5 w-5" />}
           <span>{loading ? 'جاري الحفظ...' : 'حفظ الإعدادات'}</span>
@@ -287,10 +287,10 @@ const SecurityPrivacyPage = () => {
 
       {/* 2. Main Tabs */}
       <Tabs defaultValue="security" className="w-full space-y-6">
-        <TabsList className="w-full flex flex-wrap h-auto p-1.5 bg-[#edf2f7] border border-[#e2e8f0] rounded gap-1.5">
+        <TabsList className="w-full flex flex-wrap h-auto p-1.5 bg-secondary border border-border rounded gap-1.5">
           <TabsTrigger
             value="security"
-            className="flex-1 min-w-[140px] py-3 text-base font-semibold rounded data-[state=active]:bg-white data-[state=active]:text-[#2c5282] data-[state=active]:shadow-sm text-slate-700 dark:text-slate-300 flex items-center justify-center gap-2"
+            className="flex-1 min-w-[140px] py-3 text-base font-semibold rounded data-[state=active]:bg-white data-[state=active]:text-primary data-[state=active]:shadow-sm text-slate-700 flex items-center justify-center gap-2"
           >
             <Lock className="h-5 w-5" />
             <span>سياسات الأمان</span>
@@ -298,7 +298,7 @@ const SecurityPrivacyPage = () => {
 
           <TabsTrigger
             value="privacy"
-            className="flex-1 min-w-[140px] py-3 text-base font-semibold rounded data-[state=active]:bg-white data-[state=active]:text-[#2c5282] data-[state=active]:shadow-sm text-slate-700 dark:text-slate-300 flex items-center justify-center gap-2"
+            className="flex-1 min-w-[140px] py-3 text-base font-semibold rounded data-[state=active]:bg-white data-[state=active]:text-primary data-[state=active]:shadow-sm text-slate-700 flex items-center justify-center gap-2"
           >
             <Eye className="h-5 w-5" />
             <span>الخصوصية وتصدير البيانات</span>
@@ -306,7 +306,7 @@ const SecurityPrivacyPage = () => {
 
           <TabsTrigger
             value="sessions"
-            className="flex-1 min-w-[140px] py-3 text-base font-semibold rounded data-[state=active]:bg-white data-[state=active]:text-[#2c5282] data-[state=active]:shadow-sm text-slate-700 dark:text-slate-300 flex items-center justify-center gap-2"
+            className="flex-1 min-w-[140px] py-3 text-base font-semibold rounded data-[state=active]:bg-white data-[state=active]:text-primary data-[state=active]:shadow-sm text-slate-700 flex items-center justify-center gap-2"
           >
             <Monitor className="h-5 w-5" />
             <span>الجلسات النشطة</span>
@@ -316,15 +316,15 @@ const SecurityPrivacyPage = () => {
         {/* TAB 1: Security Policies */}
         <TabsContent value="security" className="space-y-6 mt-0">
           {/* Password Policy Card */}
-          <Card className="bg-white border border-[#e2e8f0] rounded shadow-sm">
-            <CardHeader className="p-6 border-b border-[#e2e8f0]">
+          <Card className="bg-white border border-border rounded shadow-sm">
+            <CardHeader className="p-6 border-b border-border">
               <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded bg-[#2c5282]/10 flex items-center justify-center text-[#2c5282]">
+                <div className="w-10 h-10 rounded bg-primary/10 flex items-center justify-center text-primary">
                   <Key className="h-5 w-5" />
                 </div>
                 <div>
-                  <CardTitle className="text-xl font-bold text-[#1a202c]">سياسة تعقيد كلمات المرور</CardTitle>
-                  <CardDescription className="text-base text-slate-700 dark:text-slate-300">
+                  <CardTitle className="text-xl font-bold text-foreground">سياسة تعقيد كلمات المرور</CardTitle>
+                  <CardDescription className="text-base text-slate-700">
                     تكوين شروط كلمة المرور الإلزامية للمستخدمين في النظام
                   </CardDescription>
                 </div>
@@ -333,35 +333,35 @@ const SecurityPrivacyPage = () => {
             <CardContent className="p-6 space-y-6">
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
                 <div className="space-y-2">
-                  <Label className="text-base font-bold text-[#1a202c]">الحد الأدنى لطول كلمة المرور</Label>
+                  <Label className="text-base font-bold text-foreground">الحد الأدنى لطول كلمة المرور</Label>
                   <Input
                     type="number"
                     value={securitySettings.passwordPolicy.minLength}
                     onChange={(e) => handlePasswordPolicyChange('minLength', parseInt(e.target.value) || 8)}
                     min={6}
                     max={64}
-                    className="h-11 text-base border-slate-300 dark:border-slate-700 rounded bg-white"
+                    className="h-11 text-base border-slate-300 rounded bg-white"
                   />
-                  <p className="text-sm text-slate-700 dark:text-slate-300">موصى به: 8 أحرف على الأقل</p>
+                  <p className="text-sm text-slate-700">موصى به: 8 أحرف على الأقل</p>
                 </div>
 
                 <div className="space-y-2">
-                  <Label className="text-base font-bold text-[#1a202c]">دورة صلاحية كلمة المرور (أيام)</Label>
+                  <Label className="text-base font-bold text-foreground">دورة صلاحية كلمة المرور (أيام)</Label>
                   <Input
                     type="number"
                     value={securitySettings.passwordPolicy.expirationDays}
                     onChange={(e) => handlePasswordPolicyChange('expirationDays', parseInt(e.target.value) || 90)}
                     min={30}
                     max={365}
-                    className="h-11 text-base border-slate-300 dark:border-slate-700 rounded bg-white"
+                    className="h-11 text-base border-slate-300 rounded bg-white"
                   />
-                  <p className="text-sm text-slate-700 dark:text-slate-300">إلزام المستخدمين بتغيير كلمة المرور كل 90 يوماً</p>
+                  <p className="text-sm text-slate-700">إلزام المستخدمين بتغيير كلمة المرور كل 90 يوماً</p>
                 </div>
               </div>
 
               <div className="space-y-4 pt-2">
-                <div className="flex items-center justify-between p-4 bg-[#f7fafc] border border-[#e2e8f0] rounded">
-                  <Label className="text-base font-bold text-[#1a202c] cursor-pointer">
+                <div className="flex items-center justify-between p-4 bg-slate-50 border border-border rounded">
+                  <Label className="text-base font-bold text-foreground cursor-pointer">
                     إلزام باحتواء أحرف كبيرة (A-Z)
                   </Label>
                   <Switch
@@ -370,8 +370,8 @@ const SecurityPrivacyPage = () => {
                   />
                 </div>
 
-                <div className="flex items-center justify-between p-4 bg-[#f7fafc] border border-[#e2e8f0] rounded">
-                  <Label className="text-base font-bold text-[#1a202c] cursor-pointer">
+                <div className="flex items-center justify-between p-4 bg-slate-50 border border-border rounded">
+                  <Label className="text-base font-bold text-foreground cursor-pointer">
                     إلزام باحتواء أرقام (0-9)
                   </Label>
                   <Switch
@@ -380,8 +380,8 @@ const SecurityPrivacyPage = () => {
                   />
                 </div>
 
-                <div className="flex items-center justify-between p-4 bg-[#f7fafc] border border-[#e2e8f0] rounded">
-                  <Label className="text-base font-bold text-[#1a202c] cursor-pointer">
+                <div className="flex items-center justify-between p-4 bg-slate-50 border border-border rounded">
+                  <Label className="text-base font-bold text-foreground cursor-pointer">
                     إلزام باحتواء رموز خاصة (@#$%...)
                   </Label>
                   <Switch
@@ -394,25 +394,25 @@ const SecurityPrivacyPage = () => {
           </Card>
 
           {/* Two-Factor Authentication Card */}
-          <Card className="bg-white border border-[#e2e8f0] rounded shadow-sm">
-            <CardHeader className="p-6 border-b border-[#e2e8f0]">
+          <Card className="bg-white border border-border rounded shadow-sm">
+            <CardHeader className="p-6 border-b border-border">
               <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded bg-[#2c5282]/10 flex items-center justify-center text-[#2c5282]">
+                <div className="w-10 h-10 rounded bg-primary/10 flex items-center justify-center text-primary">
                   <UserCheck className="h-5 w-5" />
                 </div>
                 <div>
-                  <CardTitle className="text-xl font-bold text-[#1a202c]">المصادقة الثنائية (2FA)</CardTitle>
-                  <CardDescription className="text-base text-slate-700 dark:text-slate-300">
+                  <CardTitle className="text-xl font-bold text-foreground">المصادقة الثنائية (2FA)</CardTitle>
+                  <CardDescription className="text-base text-slate-700">
                     طبقة حماية إضافية تمنع الوصول غير المصرح به حتى عند تسرب كلمة المرور
                   </CardDescription>
                 </div>
               </div>
             </CardHeader>
             <CardContent className="p-6 space-y-4">
-              <div className="flex items-center justify-between p-4 bg-[#f7fafc] border border-[#e2e8f0] rounded">
+              <div className="flex items-center justify-between p-4 bg-slate-50 border border-border rounded">
                 <div className="space-y-1">
-                  <p className="text-base font-bold text-[#1a202c]">تفعيل المصادقة الثنائية للمستخدمين الإداريين</p>
-                  <p className="text-sm text-slate-700 dark:text-slate-300">
+                  <p className="text-base font-bold text-foreground">تفعيل المصادقة الثنائية للمستخدمين الإداريين</p>
+                  <p className="text-sm text-slate-700">
                     إرسال رمز تحقق مؤقت للبريد الإلكتروني عند الدخول من عنوان IP أو متصفح جديد
                   </p>
                 </div>
@@ -424,8 +424,8 @@ const SecurityPrivacyPage = () => {
 
               {securitySettings.twoFactorAuth && (
                 <Alert className="border-blue-200 bg-blue-50 rounded">
-                  <CheckCircle className="h-5 w-5 text-[#2c5282]" />
-                  <AlertDescription className="text-base text-[#2c5282] font-medium mr-2">
+                  <CheckCircle className="h-5 w-5 text-primary" />
+                  <AlertDescription className="text-base text-primary font-medium ms-2">
                     المصادقة الثنائية مفعلة لجميع الحسابات الإدارية.
                   </AlertDescription>
                 </Alert>
@@ -436,15 +436,15 @@ const SecurityPrivacyPage = () => {
 
         {/* TAB 2: Privacy Settings */}
         <TabsContent value="privacy" className="space-y-6 mt-0">
-          <Card className="bg-white border border-[#e2e8f0] rounded shadow-sm">
-            <CardHeader className="p-6 border-b border-[#e2e8f0]">
+          <Card className="bg-white border border-border rounded shadow-sm">
+            <CardHeader className="p-6 border-b border-border">
               <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded bg-[#2c5282]/10 flex items-center justify-center text-[#2c5282]">
+                <div className="w-10 h-10 rounded bg-primary/10 flex items-center justify-center text-primary">
                   <Eye className="h-5 w-5" />
                 </div>
                 <div>
-                  <CardTitle className="text-xl font-bold text-[#1a202c]">الخصوصية وتصدير البيانات</CardTitle>
-                  <CardDescription className="text-base text-slate-700 dark:text-slate-300">
+                  <CardTitle className="text-xl font-bold text-foreground">الخصوصية وتصدير البيانات</CardTitle>
+                  <CardDescription className="text-base text-slate-700">
                     خيارات الاحتفاظ بسجلات الأمان وتصدير البيانات الإدارية
                   </CardDescription>
                 </div>
@@ -452,12 +452,12 @@ const SecurityPrivacyPage = () => {
             </CardHeader>
             <CardContent className="p-6 space-y-6">
               <div className="space-y-4">
-                <div className="flex items-center justify-between p-4 bg-[#f7fafc] border border-[#e2e8f0] rounded">
+                <div className="flex items-center justify-between p-4 bg-slate-50 border border-border rounded">
                   <div className="space-y-1">
-                    <Label className="text-base font-bold text-[#1a202c] cursor-pointer">
+                    <Label className="text-base font-bold text-foreground cursor-pointer">
                       تفعيل تصدير سجلات الأمان
                     </Label>
-                    <p className="text-sm text-slate-700 dark:text-slate-300">
+                    <p className="text-sm text-slate-700">
                       السماح لمدير النظام بتنزيل تقرير بصيغة CSV لكافة عمليات الدخول
                     </p>
                   </div>
@@ -467,12 +467,12 @@ const SecurityPrivacyPage = () => {
                   />
                 </div>
 
-                <div className="flex items-center justify-between p-4 bg-[#f7fafc] border border-[#e2e8f0] rounded">
+                <div className="flex items-center justify-between p-4 bg-slate-50 border border-border rounded">
                   <div className="space-y-1">
-                    <Label className="text-base font-bold text-[#1a202c] cursor-pointer">
+                    <Label className="text-base font-bold text-foreground cursor-pointer">
                       إظهار حالة الاتصال (متصل الآن)
                     </Label>
-                    <p className="text-sm text-slate-700 dark:text-slate-300">
+                    <p className="text-sm text-slate-700">
                       إظهار شارة الاتصال في قائمة المستخدمين لزملائك في الإدارة
                     </p>
                   </div>
@@ -483,11 +483,11 @@ const SecurityPrivacyPage = () => {
                 </div>
               </div>
 
-              <div className="flex flex-col sm:flex-row gap-4 pt-4 border-t border-[#e2e8f0]">
+              <div className="flex flex-col sm:flex-row gap-4 pt-4 border-t border-border">
                 <Button 
                   onClick={exportData}
                   disabled={loading}
-                  className="h-11 px-6 text-base font-bold bg-[#FFCB56] hover:bg-[#FFD758] text-[#1a202c] rounded flex items-center justify-center gap-2 shadow-none"
+                  className="h-11 px-6 text-base font-bold bg-gold hover:bg-gold text-foreground rounded flex items-center justify-center gap-2 shadow-none"
                 >
                   <Download className="h-5 w-5" />
                   <span>تصدير سجلات الأمان</span>
@@ -507,15 +507,15 @@ const SecurityPrivacyPage = () => {
 
         {/* TAB 3: Active Sessions */}
         <TabsContent value="sessions" className="space-y-6 mt-0">
-          <Card className="bg-white border border-[#e2e8f0] rounded shadow-sm">
-            <CardHeader className="p-6 border-b border-[#e2e8f0]">
+          <Card className="bg-white border border-border rounded shadow-sm">
+            <CardHeader className="p-6 border-b border-border">
               <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded bg-[#2c5282]/10 flex items-center justify-center text-[#2c5282]">
+                <div className="w-10 h-10 rounded bg-primary/10 flex items-center justify-center text-primary">
                   <Monitor className="h-5 w-5" />
                 </div>
                 <div>
-                  <CardTitle className="text-xl font-bold text-[#1a202c]">الجلسات النشطة حالياً</CardTitle>
-                  <CardDescription className="text-base text-slate-700 dark:text-slate-300">
+                  <CardTitle className="text-xl font-bold text-foreground">الجلسات النشطة حالياً</CardTitle>
+                  <CardDescription className="text-base text-slate-700">
                     الأجهزة والمتصفحات المسجل الدخول إليها بحسابك في الوقت الراهن
                   </CardDescription>
                 </div>
@@ -523,25 +523,25 @@ const SecurityPrivacyPage = () => {
             </CardHeader>
             <CardContent className="p-6 space-y-4">
               {loginSessions.map((session) => (
-                <div key={session.id} className="p-4 bg-[#f7fafc] border border-[#e2e8f0] rounded flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div key={session.id} className="p-4 bg-slate-50 border border-border rounded flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                   <div className="flex items-center gap-4">
-                    <div className="w-12 h-12 rounded bg-[#2c5282]/10 flex items-center justify-center text-[#2c5282] shrink-0">
+                    <div className="w-12 h-12 rounded bg-primary/10 flex items-center justify-center text-primary shrink-0">
                       {session.device.includes('محمول') ? 
-                        <Smartphone className="h-6 w-6 text-[#2c5282]" /> : 
-                        <Monitor className="h-6 w-6 text-[#2c5282]" />
+                        <Smartphone className="h-6 w-6 text-primary" /> : 
+                        <Monitor className="h-6 w-6 text-primary" />
                       }
                     </div>
                     <div>
                       <div className="flex items-center gap-2 flex-wrap">
-                        <p className="font-bold text-base text-[#1a202c]">{session.device}</p>
+                        <p className="font-bold text-base text-foreground">{session.device}</p>
                         {session.current && (
-                          <span className="inline-flex items-center px-2.5 py-0.5 rounded text-xs font-bold bg-[#FFCB56] text-[#1a202c]">
+                          <span className="inline-flex items-center px-2.5 py-0.5 rounded text-xs font-bold bg-gold text-foreground">
                             الجلسة الحالية
                           </span>
                         )}
                       </div>
-                      <p className="text-sm text-slate-700 dark:text-slate-300 mt-0.5">{session.browser} — {session.ip}</p>
-                      <p className="text-xs text-slate-700 dark:text-slate-300 mt-0.5">الموقع: {session.location} | آخر نشاط: {session.lastActivity}</p>
+                      <p className="text-sm text-slate-700 mt-0.5">{session.browser} — {session.ip}</p>
+                      <p className="text-xs text-slate-700 mt-0.5">الموقع: {session.location} | آخر نشاط: {session.lastActivity}</p>
                     </div>
                   </div>
 
@@ -564,7 +564,7 @@ const SecurityPrivacyPage = () => {
       {/* Confirmation Modal for Account Deletion / Deactivation (≥ 700px on desktop) */}
       <AlertDialog open={isDeleteAccountModalOpen} onOpenChange={setIsDeleteAccountModalOpen}>
         <AlertDialogContent
-          className="w-[95vw] sm:w-[90vw] sm:max-w-[720px] bg-white border border-[#e2e8f0] rounded p-6 sm:p-8 shadow-xl"
+          className="w-[95vw] sm:w-[90vw] sm:max-w-[720px] bg-white border border-border rounded p-6 sm:p-8 shadow-xl"
           dir="rtl"
         >
           <AlertDialogHeader>
@@ -574,19 +574,19 @@ const SecurityPrivacyPage = () => {
             <AlertDialogTitle className="text-xl sm:text-2xl font-bold text-red-700">
               تأكيد إلغاء تنشيط الحساب
             </AlertDialogTitle>
-            <AlertDialogDescription className="text-base text-slate-700 dark:text-slate-300 leading-relaxed mt-2">
+            <AlertDialogDescription className="text-base text-slate-700 leading-relaxed mt-2">
               هل أنت متأكد من رغبتك في إلغاء تنشيط هذا الحساب؟ لن تتمكن من تسجيل الدخول إلى المنظومة بعد تأكيد هذا الإجراء، وسيتم إخطار مدير النظام الرئيسي.
             </AlertDialogDescription>
           </AlertDialogHeader>
 
-          <AlertDialogFooter className="flex flex-col-reverse sm:flex-row gap-3 mt-6 pt-4 border-t border-[#e2e8f0]">
+          <AlertDialogFooter className="flex flex-col-reverse sm:flex-row gap-3 mt-6 pt-4 border-t border-border">
             <AlertDialogAction
               onClick={confirmDeleteAccount}
               className="bg-red-600 hover:bg-red-700 text-white font-semibold text-base h-11 px-7 rounded shadow-none"
             >
               تأكيد الإلغاء
             </AlertDialogAction>
-            <AlertDialogCancel className="border-[#cbd5e1] text-[#2d3748] hover:bg-gray-100 font-medium text-base h-11 px-6 rounded">
+            <AlertDialogCancel className="border-border text-slate-700 hover:bg-gray-100 font-medium text-base h-11 px-6 rounded">
               تراجع
             </AlertDialogCancel>
           </AlertDialogFooter>

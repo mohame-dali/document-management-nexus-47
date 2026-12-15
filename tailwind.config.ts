@@ -37,8 +37,8 @@ export default {
         primary: {
           DEFAULT: 'hsl(var(--primary))',
           foreground: 'hsl(var(--primary-foreground))',
-          dark: '#1e3a5f',
-          light: '#ebf4ff',
+          dark: '#172554',
+          light: '#dbeafe',
         },
         gold: {
           DEFAULT: 'hsl(var(--gold))',

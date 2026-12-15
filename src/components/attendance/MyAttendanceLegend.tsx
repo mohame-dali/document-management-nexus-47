@@ -95,23 +95,23 @@ export const MyAttendanceLegend: React.FC<MyAttendanceLegendProps> = ({ leaveRea
 
   return (
     <div
-      className="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-xl px-5 py-3.5 shadow-sm flex flex-col lg:flex-row lg:items-center justify-between gap-3"
+      className="bg-white border border-slate-300 rounded-xl px-5 py-3.5 shadow-sm flex flex-col lg:flex-row lg:items-center justify-between gap-3"
       dir={dir}
     >
-      <span className="text-xs font-semibold text-slate-500 dark:text-slate-400 whitespace-nowrap shrink-0">
+      <span className="text-xs font-semibold text-slate-500 whitespace-nowrap shrink-0">
         {isRTL ? 'دليل الحالات:' : 'Légende :'}
       </span>
 
       <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-xs">
         {/* Présent */}
-        <div className="inline-flex items-center gap-2 text-slate-700 dark:text-slate-200">
-          <span className="w-2.5 h-2.5 rounded-full bg-emerald-600 dark:bg-emerald-400 shrink-0" />
+        <div className="inline-flex items-center gap-2 text-slate-700">
+          <span className="w-2.5 h-2.5 rounded-full bg-emerald-600 shrink-0" />
           <span className="font-medium">{isRTL ? 'حاضر' : 'Présent'}</span>
         </div>
 
         {/* Jour ouvré passé non saisi */}
-        <div className="inline-flex items-center gap-2 text-slate-500 dark:text-slate-400">
-          <span className="w-1.5 h-1.5 rounded-full bg-slate-300 dark:bg-slate-600 shrink-0" />
+        <div className="inline-flex items-center gap-2 text-slate-500">
+          <span className="w-1.5 h-1.5 rounded-full bg-slate-300 shrink-0" />
           <span>{isRTL ? 'غير مسجل (سابق)' : 'Non saisi (passé)'}</span>
         </div>
 
@@ -122,7 +122,7 @@ export const MyAttendanceLegend: React.FC<MyAttendanceLegendProps> = ({ leaveRea
           return (
             <div
               key={reason._id}
-              className="inline-flex items-center gap-1.5 text-slate-700 dark:text-slate-200"
+              className="inline-flex items-center gap-1.5 text-slate-700"
               title={reason.description || undefined}
             >
               <span
@@ -130,7 +130,7 @@ export const MyAttendanceLegend: React.FC<MyAttendanceLegendProps> = ({ leaveRea
                 style={{ backgroundColor: color }}
               />
               <span className="font-medium">{reasonLabel}</span>
-              <span className="text-slate-400 dark:text-slate-500 text-[11px]">
+              <span className="text-slate-400 text-[11px]">
                 {reason.impacteSolde
                   ? isRTL
                     ? '· مخصوم'

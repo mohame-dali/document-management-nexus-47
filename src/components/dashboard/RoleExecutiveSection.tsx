@@ -199,11 +199,11 @@ const RoleExecutiveSection: React.FC<RoleExecutiveSectionProps> = ({
 
   if (isLoading) {
     return (
-      <div className="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-lg shadow-sm p-5 space-y-4">
-        <Skeleton className="h-6 w-56 bg-slate-200 dark:bg-slate-800" />
+      <div className="bg-white border border-slate-300 rounded-lg shadow-sm p-5 space-y-4">
+        <Skeleton className="h-6 w-56 bg-slate-200" />
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
           {[1, 2, 3, 4].map((idx) => (
-            <Skeleton key={idx} className="h-20 w-full bg-slate-100 dark:bg-slate-800/70" />
+            <Skeleton key={idx} className="h-20 w-full bg-slate-100" />
           ))}
         </div>
       </div>
@@ -212,8 +212,8 @@ const RoleExecutiveSection: React.FC<RoleExecutiveSectionProps> = ({
 
   if (isError || !summary) {
     return (
-      <div className="bg-white dark:bg-slate-900 border border-red-200 dark:border-red-900/60 rounded p-4 flex items-center justify-between gap-4">
-        <div className="flex items-center gap-2.5 text-sm text-red-700 dark:text-red-300">
+      <div className="bg-white border border-red-200 rounded p-4 flex items-center justify-between gap-4">
+        <div className="flex items-center gap-2.5 text-sm text-red-700">
           <AlertTriangle className="h-4 w-4 shrink-0" />
           <span>{t('dashboard.error.serverConnection')}</span>
         </div>
@@ -222,7 +222,7 @@ const RoleExecutiveSection: React.FC<RoleExecutiveSectionProps> = ({
           size="sm"
           variant="outline"
           onClick={() => refetch()}
-          className="whitespace-nowrap shrink-0 border-red-200 dark:border-red-800 text-red-700 dark:text-red-300"
+          className="whitespace-nowrap shrink-0 border-red-200 text-red-700"
         >
           <RefreshCw className="h-3.5 w-3.5 me-1.5" />
           {t('common.retry')}
@@ -242,11 +242,11 @@ const RoleExecutiveSection: React.FC<RoleExecutiveSectionProps> = ({
     return (
       <section className="space-y-5">
         {/* System & AI Health Strip */}
-        <div className="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-lg shadow-sm">
-          <div className="px-5 py-3.5 border-b border-slate-200 dark:border-slate-800 flex flex-wrap items-center justify-between gap-3">
+        <div className="bg-white border border-slate-300 rounded-lg shadow-sm">
+          <div className="px-5 py-3.5 border-b border-slate-200 flex flex-wrap items-center justify-between gap-3">
             <div className="flex items-center gap-2.5">
-              <Activity className="h-4 w-4 text-[#2c5282] dark:text-blue-400" />
-              <h2 className="text-sm font-bold text-slate-900 dark:text-slate-100">
+              <Activity className="h-4 w-4 text-primary" />
+              <h2 className="text-sm font-bold text-slate-900">
                 {t('dashboard.exec.systemHealthTitle')}
               </h2>
             </div>
@@ -256,7 +256,7 @@ const RoleExecutiveSection: React.FC<RoleExecutiveSectionProps> = ({
                 size="sm"
                 onClick={() => reindexMutation.mutate()}
                 disabled={reindexMutation.isPending}
-                className="h-8 px-3 bg-[#2c5282] hover:bg-[#1e3a5f] text-white text-xs font-medium whitespace-nowrap shrink-0"
+                className="h-8 px-3 bg-primary hover:bg-primary-dark text-white text-xs font-medium whitespace-nowrap shrink-0"
               >
                 <RefreshCw
                   className={`h-3.5 w-3.5 me-1.5 ${reindexMutation.isPending ? 'animate-spin' : ''}`}
@@ -268,20 +268,20 @@ const RoleExecutiveSection: React.FC<RoleExecutiveSectionProps> = ({
             )}
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 divide-y md:divide-y-0 md:divide-x rtl:md:divide-x-reverse divide-slate-200 dark:divide-slate-800">
+          <div className="grid grid-cols-1 md:grid-cols-3 divide-y md:divide-y-0 md:divide-x rtl:md:divide-x-reverse divide-slate-200">
             {/* MongoDB */}
             <div className="p-4 flex items-center justify-between gap-3">
               <div className="flex items-center gap-2.5 min-w-0">
-                <Database className="h-4 w-4 text-slate-700 dark:text-slate-300 shrink-0" />
-                <span className="text-xs font-medium text-slate-600 dark:text-slate-300 truncate">
+                <Database className="h-4 w-4 text-slate-700 shrink-0" />
+                <span className="text-xs font-medium text-slate-600 truncate">
                   {t('dashboard.exec.mongodbLabel')}
                 </span>
               </div>
               <span
                 className={`inline-flex items-center gap-1.5 text-xs font-semibold tabular-nums whitespace-nowrap shrink-0 ${
                   dbConnected
-                    ? 'text-emerald-700 dark:text-emerald-400'
-                    : 'text-red-700 dark:text-red-400'
+                    ? 'text-emerald-700'
+                    : 'text-red-700'
                 }`}
               >
                 {dbConnected ? (
@@ -296,18 +296,18 @@ const RoleExecutiveSection: React.FC<RoleExecutiveSectionProps> = ({
             {/* Isolated AI Worker */}
             <div className="p-4 flex items-center justify-between gap-3">
               <div className="flex items-center gap-2.5 min-w-0">
-                <Cpu className="h-4 w-4 text-slate-700 dark:text-slate-300 shrink-0" />
-                <span className="text-xs font-medium text-slate-600 dark:text-slate-300 truncate">
+                <Cpu className="h-4 w-4 text-slate-700 shrink-0" />
+                <span className="text-xs font-medium text-slate-600 truncate">
                   {t('dashboard.exec.aiWorkerLabel')}
                 </span>
               </div>
               <span
                 className={`inline-flex items-center gap-1.5 text-xs font-semibold tabular-nums whitespace-nowrap shrink-0 ${
                   workerAlive
-                    ? 'text-emerald-700 dark:text-emerald-400'
+                    ? 'text-emerald-700'
                     : modelsReady
-                      ? 'text-amber-700 dark:text-amber-400'
-                      : 'text-red-700 dark:text-red-400'
+                      ? 'text-amber-700'
+                      : 'text-red-700'
                 }`}
               >
                 {workerAlive ? (
@@ -329,21 +329,21 @@ const RoleExecutiveSection: React.FC<RoleExecutiveSectionProps> = ({
             {/* Semantic Index */}
             <div className="p-4 flex items-center justify-between gap-3">
               <div className="flex items-center gap-2.5 min-w-0">
-                <Database className="h-4 w-4 text-slate-700 dark:text-slate-300 shrink-0" />
-                <span className="text-xs font-medium text-slate-600 dark:text-slate-300 truncate">
+                <Database className="h-4 w-4 text-slate-700 shrink-0" />
+                <span className="text-xs font-medium text-slate-600 truncate">
                   {t('dashboard.exec.ragIndexLabel')}
                 </span>
               </div>
               <div className="flex items-center gap-2 text-xs tabular-nums whitespace-nowrap shrink-0">
-                <span className="font-semibold text-slate-900 dark:text-slate-100">
+                <span className="font-semibold text-slate-900">
                   {system.semanticIndex.indexedDocs} {t('dashboard.exec.indexedUnit')}
                 </span>
-                <span aria-hidden="true" className="text-slate-700 dark:text-slate-300">·</span>
+                <span aria-hidden="true" className="text-slate-700">·</span>
                 <span
                   className={
                     failedDocs > 0
-                      ? 'font-semibold text-red-700 dark:text-red-400'
-                      : 'text-slate-700 dark:text-slate-300'
+                      ? 'font-semibold text-red-700'
+                      : 'text-slate-700'
                   }
                 >
                   {failedDocs} {t('dashboard.exec.failedUnit')}
@@ -356,30 +356,30 @@ const RoleExecutiveSection: React.FC<RoleExecutiveSectionProps> = ({
         {/* Account Provisioning + Critical Audit 2-Column Split */}
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-5 items-stretch">
           {/* Pending Account Provisioning */}
-          <div className="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-lg shadow-sm p-5 flex flex-col justify-between gap-4">
+          <div className="bg-white border border-slate-300 rounded-lg shadow-sm p-5 flex flex-col justify-between gap-4">
             <div className="space-y-2">
               <div className="flex items-center justify-between gap-2">
-                <span className="text-xs font-semibold text-slate-600 dark:text-slate-300">
+                <span className="text-xs font-semibold text-slate-600">
                   {t('dashboard.exec.pendingAccountsTitle')}
                 </span>
-                <UserPlus className="h-4 w-4 text-[#2c5282] dark:text-blue-400 shrink-0" />
+                <UserPlus className="h-4 w-4 text-primary shrink-0" />
               </div>
-              <div className="text-3xl font-bold text-slate-900 dark:text-slate-100 tabular-nums">
+              <div className="text-3xl font-bold text-slate-900 tabular-nums">
                 {pendingPersonnelCount}
               </div>
-              <p className="text-xs text-slate-700 dark:text-slate-300 leading-relaxed">
+              <p className="text-xs text-slate-700 leading-relaxed">
                 {pendingPersonnelCount > 0
                   ? t('dashboard.exec.pendingAccountsDesc')
                   : t('dashboard.exec.pendingAccountsEmpty')}
               </p>
             </div>
 
-            <div className="flex flex-wrap items-center gap-2 pt-3 border-t border-slate-200 dark:border-slate-800">
+            <div className="flex flex-wrap items-center gap-2 pt-3 border-t border-slate-200">
               <Button
                 type="button"
                 size="sm"
                 onClick={() => navigate('/dashboard/admin/users/create')}
-                className="flex-1 h-9 bg-[#2c5282] hover:bg-[#1e3a5f] text-white text-xs font-medium whitespace-nowrap"
+                className="flex-1 h-9 bg-primary hover:bg-primary-dark text-white text-xs font-medium whitespace-nowrap"
               >
                 <UserPlus className="h-3.5 w-3.5 me-1.5" />
                 {t('dashboard.exec.createAccountAction')}
@@ -389,7 +389,7 @@ const RoleExecutiveSection: React.FC<RoleExecutiveSectionProps> = ({
                 size="sm"
                 variant="outline"
                 onClick={() => navigate('/dashboard/hr/personnel')}
-                className="h-9 border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 text-xs font-medium whitespace-nowrap"
+                className="h-9 border-slate-200 text-slate-700 hover:bg-slate-50 text-xs font-medium whitespace-nowrap"
               >
                 {t('dashboard.exec.viewPersonnelAction')}
               </Button>
@@ -397,18 +397,18 @@ const RoleExecutiveSection: React.FC<RoleExecutiveSectionProps> = ({
           </div>
 
           {/* Latest 5 Critical Audit Entries */}
-          <div className="lg:col-span-2 bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-lg shadow-sm flex flex-col">
-            <div className="px-5 py-3.5 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between gap-3">
+          <div className="lg:col-span-2 bg-white border border-slate-300 rounded-lg shadow-sm flex flex-col">
+            <div className="px-5 py-3.5 border-b border-slate-200 flex items-center justify-between gap-3">
               <div className="flex items-center gap-2">
-                <ShieldAlert className="h-4 w-4 text-[#2c5282] dark:text-blue-400" />
-                <h3 className="text-sm font-bold text-slate-900 dark:text-slate-100">
+                <ShieldAlert className="h-4 w-4 text-primary" />
+                <h3 className="text-sm font-bold text-slate-900">
                   {t('dashboard.exec.criticalAuditTitle')}
                 </h3>
               </div>
               <button
                 type="button"
                 onClick={() => navigate('/dashboard/admin/audit-trail')}
-                className="inline-flex items-center gap-1 text-xs font-semibold text-[#2c5282] dark:text-blue-400 hover:underline whitespace-nowrap shrink-0"
+                className="inline-flex items-center gap-1 text-xs font-semibold text-primary hover:underline whitespace-nowrap shrink-0"
               >
                 <span>{t('dashboard.audit.viewAll')}</span>
                 <DirectionalArrow className="h-3.5 w-3.5" />
@@ -416,33 +416,33 @@ const RoleExecutiveSection: React.FC<RoleExecutiveSectionProps> = ({
             </div>
 
             {recentCriticalAudit.length > 0 ? (
-              <div className="divide-y divide-slate-200 dark:divide-slate-800">
+              <div className="divide-y divide-slate-200">
                 {recentCriticalAudit.map((item) => (
                   <div
                     key={item._id}
-                    className="px-5 py-2.5 flex items-center justify-between gap-3 text-xs hover:bg-slate-50 dark:hover:bg-slate-800/50 transition-colors"
+                    className="px-5 py-2.5 flex items-center justify-between gap-3 text-xs hover:bg-slate-50 transition-colors"
                   >
                     <div className="min-w-0 flex items-center gap-2">
-                      <span className="font-semibold text-slate-900 dark:text-slate-100 truncate">
+                      <span className="font-semibold text-slate-900 truncate">
                         {getAuditActionLabel(item.action)}
                       </span>
-                      <span aria-hidden="true" className="text-slate-700 dark:text-slate-300">·</span>
-                      <span className="text-slate-600 dark:text-slate-300 truncate">
+                      <span aria-hidden="true" className="text-slate-700">·</span>
+                      <span className="text-slate-600 truncate">
                         {item.username}
                       </span>
-                      <span aria-hidden="true" className="text-slate-700 dark:text-slate-300 hidden sm:inline">·</span>
-                      <span className="text-slate-700 dark:text-slate-300 hidden sm:inline">
+                      <span aria-hidden="true" className="text-slate-700 hidden sm:inline">·</span>
+                      <span className="text-slate-700 hidden sm:inline">
                         {item.entityType}
                       </span>
                     </div>
-                    <span className="text-slate-700 dark:text-slate-300 tabular-nums whitespace-nowrap shrink-0">
+                    <span className="text-slate-700 tabular-nums whitespace-nowrap shrink-0">
                       <bdi dir={isRTL ? 'rtl' : 'ltr'}>{formatDateTime(item.createdAt)}</bdi>
                     </span>
                   </div>
                 ))}
               </div>
             ) : (
-              <div className="p-6 text-center text-xs text-slate-700 dark:text-slate-300">
+              <div className="p-6 text-center text-xs text-slate-700">
                 {t('dashboard.exec.criticalAuditEmpty')}
               </div>
             )}
@@ -450,16 +450,16 @@ const RoleExecutiveSection: React.FC<RoleExecutiveSectionProps> = ({
         </div>
 
         {/* Detailed Database & Ubuntu/Linux System Health Panel (Admin only) */}
-        <div className="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-lg shadow-sm overflow-hidden">
-          <div className="px-5 py-3.5 border-b border-slate-200 dark:border-slate-800 flex flex-wrap items-center justify-between gap-3">
+        <div className="bg-white border border-slate-300 rounded-lg shadow-sm overflow-hidden">
+          <div className="px-5 py-3.5 border-b border-slate-200 flex flex-wrap items-center justify-between gap-3">
             <div className="min-w-0">
               <div className="flex items-center gap-2.5 flex-wrap">
-                <HardDrive className="h-4 w-4 text-[#2c5282] dark:text-blue-400 shrink-0" />
-                <h2 className="text-sm font-bold text-slate-900 dark:text-slate-100">
+                <HardDrive className="h-4 w-4 text-primary shrink-0" />
+                <h2 className="text-sm font-bold text-slate-900">
                   {t('dashboard.dbHealth.title')}
                 </h2>
                 {adminSystemHealth && (
-                  <div className="flex items-center gap-1.5 text-xs text-slate-500 dark:text-slate-400 tabular-nums">
+                  <div className="flex items-center gap-1.5 text-xs text-slate-500 tabular-nums">
                     <span aria-hidden="true">·</span>
                     <span className="font-mono">{adminSystemHealth.mongodb.dbName}</span>
                     {adminSystemHealth.mongodb.serverVersion && (
@@ -479,7 +479,7 @@ const RoleExecutiveSection: React.FC<RoleExecutiveSectionProps> = ({
               variant="outline"
               onClick={() => refetchAdminHealth()}
               disabled={isAdminHealthFetching}
-              className="h-8 px-3 border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 text-xs font-medium whitespace-nowrap shrink-0"
+              className="h-8 px-3 border-slate-200 text-slate-700 hover:bg-slate-50 text-xs font-medium whitespace-nowrap shrink-0"
             >
               <RefreshCw className={`h-3.5 w-3.5 me-1.5 ${isAdminHealthFetching ? 'animate-spin' : ''}`} />
               {t('dashboard.dbHealth.refresh')}
@@ -489,13 +489,13 @@ const RoleExecutiveSection: React.FC<RoleExecutiveSectionProps> = ({
           {isAdminHealthLoading ? (
             <div className="p-5 space-y-4">
               <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-                <Skeleton className="h-32 w-full bg-slate-100 dark:bg-slate-800/70" />
-                <Skeleton className="h-32 w-full bg-slate-100 dark:bg-slate-800/70" />
+                <Skeleton className="h-32 w-full bg-slate-100" />
+                <Skeleton className="h-32 w-full bg-slate-100" />
               </div>
-              <Skeleton className="h-44 w-full bg-slate-100 dark:bg-slate-800/70" />
+              <Skeleton className="h-44 w-full bg-slate-100" />
             </div>
           ) : isAdminHealthError || !adminSystemHealth ? (
-            <div className="p-5 flex items-center justify-between gap-4 text-xs text-red-700 dark:text-red-300">
+            <div className="p-5 flex items-center justify-between gap-4 text-xs text-red-700">
               <div className="flex items-center gap-2">
                 <AlertTriangle className="h-4 w-4 shrink-0" />
                 <span>{t('dashboard.dbHealth.loadError')}</span>
@@ -505,27 +505,27 @@ const RoleExecutiveSection: React.FC<RoleExecutiveSectionProps> = ({
                 size="sm"
                 variant="outline"
                 onClick={() => refetchAdminHealth()}
-                className="h-8 border-red-200 dark:border-red-800 text-red-700 dark:text-red-300 whitespace-nowrap shrink-0"
+                className="h-8 border-red-200 text-red-700 whitespace-nowrap shrink-0"
               >
                 {t('common.retry')}
               </Button>
             </div>
           ) : (
-            <div className="divide-y divide-slate-200 dark:divide-slate-800">
+            <div className="divide-y divide-slate-200">
               {/* Top 2-Column Strip: MongoDB Stats + Server Disk Space */}
-              <div className="grid grid-cols-1 lg:grid-cols-2 divide-y lg:divide-y-0 lg:divide-x rtl:lg:divide-x-reverse divide-slate-200 dark:divide-slate-800">
+              <div className="grid grid-cols-1 lg:grid-cols-2 divide-y lg:divide-y-0 lg:divide-x rtl:lg:divide-x-reverse divide-slate-200">
                 {/* MongoDB Instance & Storage Stats */}
                 <div className="p-5 space-y-3.5">
                   <div className="flex items-center justify-between gap-2">
-                    <h3 className="text-xs font-semibold text-slate-700 dark:text-slate-300 flex items-center gap-2">
-                      <Database className="h-3.5 w-3.5 text-[#2c5282] dark:text-blue-400" />
+                    <h3 className="text-xs font-semibold text-slate-700 flex items-center gap-2">
+                      <Database className="h-3.5 w-3.5 text-primary" />
                       {t('dashboard.dbHealth.mongodbSection')}
                     </h3>
                     <span
                       className={`inline-flex items-center gap-1.5 text-xs font-semibold tabular-nums whitespace-nowrap ${
                         adminSystemHealth.mongodb.connected
-                          ? 'text-emerald-700 dark:text-emerald-400'
-                          : 'text-red-700 dark:text-red-400'
+                          ? 'text-emerald-700'
+                          : 'text-red-700'
                       }`}
                     >
                       {adminSystemHealth.mongodb.connected ? (
@@ -536,7 +536,7 @@ const RoleExecutiveSection: React.FC<RoleExecutiveSectionProps> = ({
                       {adminSystemHealth.mongodb.connected
                         ? t('dashboard.exec.connected')
                         : t('dashboard.exec.disconnected')}
-                      <span className="font-mono text-[11px] text-slate-500 dark:text-slate-400">
+                      <span className="font-mono text-[11px] text-slate-500">
                         ({adminSystemHealth.mongodb.readyState})
                       </span>
                     </span>
@@ -544,42 +544,42 @@ const RoleExecutiveSection: React.FC<RoleExecutiveSectionProps> = ({
 
                   <dl className="grid grid-cols-2 gap-x-4 gap-y-2.5 text-xs">
                     <div className="space-y-0.5">
-                      <dt className="text-slate-500 dark:text-slate-400">
+                      <dt className="text-slate-500">
                         {t('dashboard.dbHealth.databaseName')}
                       </dt>
-                      <dd className="font-mono font-semibold text-slate-900 dark:text-slate-100 truncate">
+                      <dd className="font-mono font-semibold text-slate-900 truncate">
                         {adminSystemHealth.mongodb.dbName}
                       </dd>
                     </div>
                     <div className="space-y-0.5">
-                      <dt className="text-slate-500 dark:text-slate-400">
+                      <dt className="text-slate-500">
                         {t('dashboard.dbHealth.serverVersion')}
                       </dt>
-                      <dd className="font-mono font-semibold text-slate-900 dark:text-slate-100 tabular-nums">
+                      <dd className="font-mono font-semibold text-slate-900 tabular-nums">
                         {adminSystemHealth.mongodb.serverVersion || '—'}
                       </dd>
                     </div>
                     <div className="space-y-0.5">
-                      <dt className="text-slate-500 dark:text-slate-400">
+                      <dt className="text-slate-500">
                         {t('dashboard.dbHealth.dataSize')}
                       </dt>
-                      <dd className="font-semibold text-slate-900 dark:text-slate-100 tabular-nums">
+                      <dd className="font-semibold text-slate-900 tabular-nums">
                         {formatBytes(adminSystemHealth.mongodb.stats.dataSizeBytes)}
                       </dd>
                     </div>
                     <div className="space-y-0.5">
-                      <dt className="text-slate-500 dark:text-slate-400">
+                      <dt className="text-slate-500">
                         {t('dashboard.dbHealth.indexSize')}
                       </dt>
-                      <dd className="font-semibold text-slate-900 dark:text-slate-100 tabular-nums">
+                      <dd className="font-semibold text-slate-900 tabular-nums">
                         {formatBytes(adminSystemHealth.mongodb.stats.indexSizeBytes)}
                       </dd>
                     </div>
-                    <div className="col-span-2 pt-2 border-t border-slate-100 dark:border-slate-800/80 flex items-center justify-between gap-2">
-                      <dt className="text-slate-600 dark:text-slate-300 font-medium">
+                    <div className="col-span-2 pt-2 border-t border-slate-100 flex items-center justify-between gap-2">
+                      <dt className="text-slate-600 font-medium">
                         {t('dashboard.dbHealth.totalSize')}
                       </dt>
-                      <dd className="font-bold text-slate-900 dark:text-slate-100 tabular-nums">
+                      <dd className="font-bold text-slate-900 tabular-nums">
                         {formatBytes(adminSystemHealth.mongodb.stats.totalSizeBytes)}
                       </dd>
                     </div>
@@ -589,14 +589,14 @@ const RoleExecutiveSection: React.FC<RoleExecutiveSectionProps> = ({
                 {/* Server Disk Space (Courrier & Backup) */}
                 <div className="p-5 space-y-3.5">
                   <div className="flex items-center justify-between gap-2">
-                    <h3 className="text-xs font-semibold text-slate-700 dark:text-slate-300 flex items-center gap-2">
-                      <HardDrive className="h-3.5 w-3.5 text-[#2c5282] dark:text-blue-400" />
+                    <h3 className="text-xs font-semibold text-slate-700 flex items-center gap-2">
+                      <HardDrive className="h-3.5 w-3.5 text-primary" />
                       {t('dashboard.dbHealth.diskSection')}
                     </h3>
                   </div>
 
                   {adminSystemHealth.lowDiskSpaceAlert && (
-                    <div className="p-2.5 rounded-md border border-red-200 dark:border-red-900/70 bg-red-50/70 dark:bg-red-950/30 flex items-center gap-2 text-xs text-red-700 dark:text-red-300 font-medium">
+                    <div className="p-2.5 rounded-md border border-red-200 bg-red-50 flex items-center gap-2 text-xs text-red-700 font-medium">
                       <AlertTriangle className="h-4 w-4 shrink-0" />
                       <span>{t('dashboard.dbHealth.lowDiskAlert')}</span>
                     </div>
@@ -611,13 +611,13 @@ const RoleExecutiveSection: React.FC<RoleExecutiveSectionProps> = ({
                       return (
                         <div key={disk.id} className="space-y-1.5">
                           <div className="flex items-center justify-between gap-3 text-xs">
-                            <span className="font-semibold text-slate-800 dark:text-slate-200 shrink-0">
+                            <span className="font-semibold text-slate-800 shrink-0">
                               {label}
                             </span>
                             <span
                               dir="ltr"
                               title={disk.path}
-                              className="font-mono text-[11px] text-slate-500 dark:text-slate-400 truncate max-w-[240px]"
+                              className="font-mono text-[11px] text-slate-500 truncate max-w-[240px]"
                             >
                               {disk.path}
                             </span>
@@ -625,12 +625,12 @@ const RoleExecutiveSection: React.FC<RoleExecutiveSectionProps> = ({
 
                           {disk.available ? (
                             <>
-                              <div className="w-full h-2 rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden">
+                              <div className="w-full h-2 rounded-full bg-slate-100 overflow-hidden">
                                 <div
                                   className={`h-full transition-all duration-200 ${
                                     disk.lowSpaceAlert
-                                      ? 'bg-red-600 dark:bg-red-500'
-                                      : 'bg-[#2c5282] dark:bg-blue-500'
+                                      ? 'bg-red-600'
+                                      : 'bg-primary'
                                   }`}
                                   style={{ width: `${Math.min(100, Math.max(0, disk.usedPercent))}%` }}
                                 />
@@ -639,8 +639,8 @@ const RoleExecutiveSection: React.FC<RoleExecutiveSectionProps> = ({
                                 <span
                                   className={
                                     disk.lowSpaceAlert
-                                      ? 'font-semibold text-red-700 dark:text-red-400 inline-flex items-center gap-1'
-                                      : 'font-medium text-emerald-700 dark:text-emerald-400'
+                                      ? 'font-semibold text-red-700 inline-flex items-center gap-1'
+                                      : 'font-medium text-emerald-700'
                                   }
                                 >
                                   {disk.lowSpaceAlert && <AlertTriangle className="h-3 w-3 shrink-0" />}
@@ -649,7 +649,7 @@ const RoleExecutiveSection: React.FC<RoleExecutiveSectionProps> = ({
                                     percent: disk.freePercent,
                                   })}
                                 </span>
-                                <span className="text-slate-600 dark:text-slate-400">
+                                <span className="text-slate-600">
                                   {t('dashboard.dbHealth.usedOfTotal', {
                                     used: disk.usedGb,
                                     total: disk.totalGb,
@@ -658,7 +658,7 @@ const RoleExecutiveSection: React.FC<RoleExecutiveSectionProps> = ({
                               </div>
                             </>
                           ) : (
-                            <p className="text-[11px] text-amber-700 dark:text-amber-400">
+                            <p className="text-[11px] text-amber-700">
                               {t('dashboard.dbHealth.diskUnavailable')}
                               {disk.error ? ` (${disk.error})` : ''}
                             </p>
@@ -672,11 +672,11 @@ const RoleExecutiveSection: React.FC<RoleExecutiveSectionProps> = ({
 
               {/* Main Collections Table with Export JSON */}
               <div>
-                <div className="px-5 py-3 bg-slate-50/70 dark:bg-slate-800/40 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between gap-2">
-                  <h3 className="text-xs font-semibold text-slate-700 dark:text-slate-200">
+                <div className="px-5 py-3 bg-slate-100 border-b border-slate-200 flex items-center justify-between gap-2">
+                  <h3 className="text-xs font-semibold text-slate-700">
                     {t('dashboard.dbHealth.collectionsTitle')}
                   </h3>
-                  <span className="text-[11px] font-mono text-slate-500 dark:text-slate-400 tabular-nums">
+                  <span className="text-[11px] font-mono text-slate-500 tabular-nums">
                     {adminSystemHealth.collections.length}
                   </span>
                 </div>
@@ -684,7 +684,7 @@ const RoleExecutiveSection: React.FC<RoleExecutiveSectionProps> = ({
                 <div className="overflow-x-auto">
                   <table className="w-full text-xs">
                     <thead>
-                      <tr className="border-b border-slate-200 dark:border-slate-800 text-slate-500 dark:text-slate-400">
+                      <tr className="border-b border-slate-200 text-slate-500">
                         <th className="py-2.5 px-5 text-start font-semibold">
                           {t('dashboard.dbHealth.colCollection')}
                         </th>
@@ -696,26 +696,26 @@ const RoleExecutiveSection: React.FC<RoleExecutiveSectionProps> = ({
                         </th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-slate-200 dark:divide-slate-800">
+                    <tbody className="divide-y divide-slate-200">
                       {adminSystemHealth.collections.map((col) => {
                         const isExporting = exportingCollection === col.name;
                         return (
                           <tr
                             key={col.name}
-                            className="hover:bg-slate-50 dark:hover:bg-slate-800/40 transition-colors"
+                            className="hover:bg-slate-50 transition-colors"
                           >
                             <td className="py-2.5 px-5">
                               <div className="flex items-center gap-2 flex-wrap">
-                                <span className="font-semibold text-slate-900 dark:text-slate-100">
+                                <span className="font-semibold text-slate-900">
                                   {t(`dashboard.dbHealth.collection.${col.name}`)}
                                 </span>
                                 <span aria-hidden="true" className="text-slate-400">·</span>
-                                <span className="font-mono text-[11px] text-slate-500 dark:text-slate-400">
+                                <span className="font-mono text-[11px] text-slate-500">
                                   {col.name}
                                 </span>
                               </div>
                             </td>
-                            <td className="py-2.5 px-4 text-end font-mono font-semibold text-slate-900 dark:text-slate-100 tabular-nums">
+                            <td className="py-2.5 px-4 text-end font-mono font-semibold text-slate-900 tabular-nums">
                               {col.count.toLocaleString(language === 'fr' ? 'fr-FR' : 'ar-DZ')}
                             </td>
                             <td className="py-2.5 px-5 text-end">
@@ -725,7 +725,7 @@ const RoleExecutiveSection: React.FC<RoleExecutiveSectionProps> = ({
                                 variant="outline"
                                 onClick={() => handleExportCollection(col.name)}
                                 disabled={Boolean(exportingCollection)}
-                                className="h-7 px-2.5 text-[11px] font-medium border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 whitespace-nowrap shrink-0"
+                                className="h-7 px-2.5 text-[11px] font-medium border-slate-200 text-slate-700 hover:bg-slate-100 whitespace-nowrap shrink-0"
                               >
                                 {isExporting ? (
                                   <RefreshCw className="h-3 w-3 me-1.5 animate-spin" />
@@ -755,11 +755,11 @@ const RoleExecutiveSection: React.FC<RoleExecutiveSectionProps> = ({
   if (summary.role === 'AdminTuningDesk' && summary.bureauOrdre) {
     const bo = summary.bureauOrdre;
     return (
-      <section className="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-lg shadow-sm">
-        <div className="px-5 py-3.5 border-b border-slate-200 dark:border-slate-800 flex flex-wrap items-center justify-between gap-3">
+      <section className="bg-white border border-slate-300 rounded-lg shadow-sm">
+        <div className="px-5 py-3.5 border-b border-slate-200 flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-2">
-            <FileInput className="h-4 w-4 text-[#2c5282] dark:text-blue-400" />
-            <h2 className="text-sm font-bold text-slate-900 dark:text-slate-100">
+            <FileInput className="h-4 w-4 text-primary" />
+            <h2 className="text-sm font-bold text-slate-900">
               {t('dashboard.exec.boPulseTitle')}
             </h2>
           </div>
@@ -769,7 +769,7 @@ const RoleExecutiveSection: React.FC<RoleExecutiveSectionProps> = ({
               type="button"
               size="sm"
               onClick={() => navigate('/dashboard/mail/incoming/create')}
-              className="h-9 px-3 bg-[#2c5282] hover:bg-[#1e3a5f] text-white text-xs font-medium whitespace-nowrap shrink-0"
+              className="h-9 px-3 bg-primary hover:bg-primary-dark text-white text-xs font-medium whitespace-nowrap shrink-0"
             >
               <FileInput className="h-3.5 w-3.5 me-1.5" />
               {t('dashboard.exec.newIncoming')}
@@ -779,7 +779,7 @@ const RoleExecutiveSection: React.FC<RoleExecutiveSectionProps> = ({
               size="sm"
               variant="outline"
               onClick={() => navigate('/dashboard/mail/outgoing/create')}
-              className="h-9 px-3 border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-100 hover:bg-slate-50 dark:hover:bg-slate-800 text-xs font-medium whitespace-nowrap shrink-0"
+              className="h-9 px-3 border-slate-200 text-slate-800 hover:bg-slate-50 text-xs font-medium whitespace-nowrap shrink-0"
             >
               <FileOutput className="h-3.5 w-3.5 me-1.5" />
               {t('dashboard.exec.newOutgoing')}
@@ -789,7 +789,7 @@ const RoleExecutiveSection: React.FC<RoleExecutiveSectionProps> = ({
               size="sm"
               variant="outline"
               onClick={() => navigate('/dashboard/scan')}
-              className="h-9 px-3 border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-100 hover:bg-slate-50 dark:hover:bg-slate-800 text-xs font-medium whitespace-nowrap shrink-0"
+              className="h-9 px-3 border-slate-200 text-slate-800 hover:bg-slate-50 text-xs font-medium whitespace-nowrap shrink-0"
             >
               <ScanLine className="h-3.5 w-3.5 me-1.5" />
               {t('dashboard.exec.scanDocument')}
@@ -797,25 +797,25 @@ const RoleExecutiveSection: React.FC<RoleExecutiveSectionProps> = ({
           </div>
         </div>
 
-        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 divide-y sm:divide-y-0 sm:divide-x rtl:sm:divide-x-reverse divide-slate-200 dark:divide-slate-800">
+        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 divide-y sm:divide-y-0 sm:divide-x rtl:sm:divide-x-reverse divide-slate-200">
           <div className="p-4">
-            <p className="text-xs text-slate-700 dark:text-slate-300">
+            <p className="text-xs text-slate-700">
               {t('dashboard.exec.todayIncoming')}
             </p>
-            <p className="text-2xl font-bold text-slate-900 dark:text-slate-100 tabular-nums mt-1">
+            <p className="text-2xl font-bold text-slate-900 tabular-nums mt-1">
               {bo.todayIncoming}
             </p>
           </div>
           <div className="p-4">
-            <p className="text-xs text-slate-700 dark:text-slate-300">
+            <p className="text-xs text-slate-700">
               {t('dashboard.exec.todayOutgoing')}
             </p>
-            <p className="text-2xl font-bold text-slate-900 dark:text-slate-100 tabular-nums mt-1">
+            <p className="text-2xl font-bold text-slate-900 tabular-nums mt-1">
               {bo.todayOutgoing}
             </p>
           </div>
           <div className="p-4">
-            <p className="text-xs text-slate-700 dark:text-slate-300">
+            <p className="text-xs text-slate-700">
               {t('dashboard.exec.unroutedIncoming')}
             </p>
             <button
@@ -823,8 +823,8 @@ const RoleExecutiveSection: React.FC<RoleExecutiveSectionProps> = ({
               onClick={() => navigate('/dashboard/mail/incoming')}
               className={`mt-1 inline-flex items-baseline gap-1.5 text-2xl font-bold hover:underline tabular-nums ${
                 bo.unroutedIncoming > 0
-                  ? 'text-amber-700 dark:text-amber-400'
-                  : 'text-slate-900 dark:text-slate-100'
+                  ? 'text-amber-700'
+                  : 'text-slate-900'
               }`}
             >
               <span>{bo.unroutedIncoming}</span>
@@ -832,7 +832,7 @@ const RoleExecutiveSection: React.FC<RoleExecutiveSectionProps> = ({
             </button>
           </div>
           <div className="p-4">
-            <p className="text-xs text-slate-700 dark:text-slate-300">
+            <p className="text-xs text-slate-700">
               {t('dashboard.exec.unansweredIncoming')}
             </p>
             <button
@@ -840,8 +840,8 @@ const RoleExecutiveSection: React.FC<RoleExecutiveSectionProps> = ({
               onClick={() => navigate('/dashboard/mail/incoming?status=pending')}
               className={`mt-1 inline-flex items-baseline gap-1.5 text-2xl font-bold hover:underline tabular-nums ${
                 (boDocStats?.pending ?? 0) > 0
-                  ? 'text-[#2c5282] dark:text-blue-400'
-                  : 'text-slate-900 dark:text-slate-100'
+                  ? 'text-primary'
+                  : 'text-slate-900'
               }`}
             >
               <span>{boDocStats?.pending ?? 0}</span>
@@ -849,10 +849,10 @@ const RoleExecutiveSection: React.FC<RoleExecutiveSectionProps> = ({
             </button>
           </div>
           <div className="p-4">
-            <p className="text-xs text-slate-700 dark:text-slate-300">
+            <p className="text-xs text-slate-700">
               {t('dashboard.exec.activeOcrJobs')}
             </p>
-            <p className="text-2xl font-bold text-slate-900 dark:text-slate-100 tabular-nums mt-1">
+            <p className="text-2xl font-bold text-slate-900 tabular-nums mt-1">
               {bo.activeOcrJobs}
             </p>
           </div>
@@ -865,11 +865,11 @@ const RoleExecutiveSection: React.FC<RoleExecutiveSectionProps> = ({
   if (summary.isRHAdmin && summary.hr) {
     const hr = summary.hr;
     return (
-      <section className="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-lg shadow-sm">
-        <div className="px-5 py-3.5 border-b border-slate-200 dark:border-slate-800 flex flex-wrap items-center justify-between gap-3">
+      <section className="bg-white border border-slate-300 rounded-lg shadow-sm">
+        <div className="px-5 py-3.5 border-b border-slate-200 flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-2">
-            <Users className="h-4 w-4 text-[#2c5282] dark:text-blue-400" />
-            <h2 className="text-sm font-bold text-slate-900 dark:text-slate-100">
+            <Users className="h-4 w-4 text-primary" />
+            <h2 className="text-sm font-bold text-slate-900">
               {t('dashboard.exec.hrOverviewTitle')}
             </h2>
           </div>
@@ -879,7 +879,7 @@ const RoleExecutiveSection: React.FC<RoleExecutiveSectionProps> = ({
               type="button"
               size="sm"
               onClick={() => navigate('/dashboard/hr/personnel/new')}
-              className="h-9 px-3 bg-[#2c5282] hover:bg-[#1e3a5f] text-white text-xs font-medium whitespace-nowrap shrink-0"
+              className="h-9 px-3 bg-primary hover:bg-primary-dark text-white text-xs font-medium whitespace-nowrap shrink-0"
             >
               <UserPlus className="h-3.5 w-3.5 me-1.5" />
               {t('dashboard.exec.addPersonnel')}
@@ -889,7 +889,7 @@ const RoleExecutiveSection: React.FC<RoleExecutiveSectionProps> = ({
               size="sm"
               variant="outline"
               onClick={() => navigate('/dashboard/hr/attendance/report')}
-              className="h-9 px-3 border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-100 hover:bg-slate-50 dark:hover:bg-slate-800 text-xs font-medium whitespace-nowrap shrink-0"
+              className="h-9 px-3 border-slate-200 text-slate-800 hover:bg-slate-50 text-xs font-medium whitespace-nowrap shrink-0"
             >
               <CalendarCheck className="h-3.5 w-3.5 me-1.5" />
               {t('dashboard.exec.monthlyAttendance')}
@@ -897,48 +897,48 @@ const RoleExecutiveSection: React.FC<RoleExecutiveSectionProps> = ({
           </div>
         </div>
 
-        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 divide-y sm:divide-y-0 sm:divide-x rtl:sm:divide-x-reverse divide-slate-200 dark:divide-slate-800">
+        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 divide-y sm:divide-y-0 sm:divide-x rtl:sm:divide-x-reverse divide-slate-200">
           <div className="p-4">
-            <p className="text-xs text-slate-700 dark:text-slate-300">
+            <p className="text-xs text-slate-700">
               {t('dashboard.exec.activePersonnel')}
             </p>
-            <p className="text-2xl font-bold text-slate-900 dark:text-slate-100 tabular-nums mt-1">
+            <p className="text-2xl font-bold text-slate-900 tabular-nums mt-1">
               {hr.activePersonnel}
             </p>
           </div>
           <div className="p-4">
-            <p className="text-xs text-slate-700 dark:text-slate-300">
+            <p className="text-xs text-slate-700">
               {t('dashboard.exec.awaitingAccounts')}
             </p>
             <p
               className={`text-2xl font-bold tabular-nums mt-1 ${
                 hr.pendingAccounts > 0
-                  ? 'text-amber-700 dark:text-amber-400'
-                  : 'text-slate-900 dark:text-slate-100'
+                  ? 'text-amber-700'
+                  : 'text-slate-900'
               }`}
             >
               {hr.pendingAccounts}
             </p>
           </div>
           <div className="p-4">
-            <p className="text-xs text-slate-700 dark:text-slate-300">
+            <p className="text-xs text-slate-700">
               {t('dashboard.exec.todayAttendance')}
             </p>
             <div className="flex items-baseline gap-2 mt-1 tabular-nums">
-              <span className="text-2xl font-bold text-emerald-700 dark:text-emerald-400">
+              <span className="text-2xl font-bold text-emerald-700">
                 {hr.todayAttendance.present}
               </span>
-              <span className="text-xs text-slate-700 dark:text-slate-300">
+              <span className="text-xs text-slate-700">
                 {t('dashboard.exec.presentUnit')}
               </span>
-              <span aria-hidden="true" className="text-slate-700 dark:text-slate-300">·</span>
-              <span className="text-sm font-semibold text-red-700 dark:text-red-400">
+              <span aria-hidden="true" className="text-slate-700">·</span>
+              <span className="text-sm font-semibold text-red-700">
                 {hr.todayAttendance.absent} {t('dashboard.exec.absentUnit')}
               </span>
             </div>
           </div>
           <div className="p-4">
-            <p className="text-xs text-slate-700 dark:text-slate-300">
+            <p className="text-xs text-slate-700">
               {t('dashboard.exec.pendingDeclarations')}
             </p>
             <button
@@ -946,8 +946,8 @@ const RoleExecutiveSection: React.FC<RoleExecutiveSectionProps> = ({
               onClick={() => navigate('/dashboard/hr/attendance-declarations')}
               className={`mt-1 inline-flex items-baseline gap-1.5 text-2xl font-bold hover:underline tabular-nums ${
                 hr.pendingDeclarations > 0
-                  ? 'text-amber-700 dark:text-amber-400'
-                  : 'text-[#2c5282] dark:text-blue-400'
+                  ? 'text-amber-700'
+                  : 'text-primary'
               }`}
             >
               <span>{hr.pendingDeclarations}</span>
@@ -955,8 +955,8 @@ const RoleExecutiveSection: React.FC<RoleExecutiveSectionProps> = ({
             </button>
           </div>
           <div className="p-4">
-            <p className="text-xs text-slate-700 dark:text-slate-300 flex items-center gap-1">
-              <GraduationCap className="h-3.5 w-3.5 text-slate-700 dark:text-slate-300 shrink-0" />
+            <p className="text-xs text-slate-700 flex items-center gap-1">
+              <GraduationCap className="h-3.5 w-3.5 text-slate-700 shrink-0" />
               <span className="truncate">{t('dashboard.exec.expiringInternships')}</span>
             </p>
             <button
@@ -964,8 +964,8 @@ const RoleExecutiveSection: React.FC<RoleExecutiveSectionProps> = ({
               onClick={() => navigate('/dashboard/hr/stages')}
               className={`mt-1 inline-flex items-baseline gap-1.5 text-2xl font-bold hover:underline tabular-nums ${
                 expiringStagesCount > 0
-                  ? 'text-amber-700 dark:text-amber-400'
-                  : 'text-slate-900 dark:text-slate-100'
+                  ? 'text-amber-700'
+                  : 'text-slate-900'
               }`}
             >
               <span>{expiringStagesCount}</span>
@@ -981,11 +981,11 @@ const RoleExecutiveSection: React.FC<RoleExecutiveSectionProps> = ({
   if (summary.role === 'Director' && summary.director) {
     const dir = summary.director;
     return (
-      <section className="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-lg shadow-sm">
-        <div className="px-5 py-3.5 border-b border-slate-200 dark:border-slate-800 flex flex-wrap items-center justify-between gap-3">
+      <section className="bg-white border border-slate-300 rounded-lg shadow-sm">
+        <div className="px-5 py-3.5 border-b border-slate-200 flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-2">
-            <Building2 className="h-4 w-4 text-[#2c5282] dark:text-blue-400" />
-            <h2 className="text-sm font-bold text-slate-900 dark:text-slate-100">
+            <Building2 className="h-4 w-4 text-primary" />
+            <h2 className="text-sm font-bold text-slate-900">
               {t('dashboard.exec.directorTitle')}
             </h2>
           </div>
@@ -995,7 +995,7 @@ const RoleExecutiveSection: React.FC<RoleExecutiveSectionProps> = ({
               type="button"
               size="sm"
               onClick={() => navigate('/dashboard/organization/chart')}
-              className="h-9 px-3 bg-[#2c5282] hover:bg-[#1e3a5f] text-white text-xs font-medium whitespace-nowrap shrink-0"
+              className="h-9 px-3 bg-primary hover:bg-primary-dark text-white text-xs font-medium whitespace-nowrap shrink-0"
             >
               <Network className="h-3.5 w-3.5 me-1.5" />
               {t('dashboard.exec.openOrgChart')}
@@ -1005,7 +1005,7 @@ const RoleExecutiveSection: React.FC<RoleExecutiveSectionProps> = ({
               size="sm"
               variant="outline"
               onClick={() => navigate('/dashboard/mail/incoming?status=urgent')}
-              className="h-9 px-3 border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-100 hover:bg-slate-50 dark:hover:bg-slate-800 text-xs font-medium whitespace-nowrap shrink-0"
+              className="h-9 px-3 border-slate-200 text-slate-800 hover:bg-slate-50 text-xs font-medium whitespace-nowrap shrink-0"
             >
               <AlertTriangle className="h-3.5 w-3.5 me-1.5" />
               {t('dashboard.exec.viewUrgentMail')}
@@ -1013,25 +1013,25 @@ const RoleExecutiveSection: React.FC<RoleExecutiveSectionProps> = ({
           </div>
         </div>
 
-        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 divide-y sm:divide-y-0 sm:divide-x rtl:sm:divide-x-reverse divide-slate-200 dark:divide-slate-800">
+        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 divide-y sm:divide-y-0 sm:divide-x rtl:sm:divide-x-reverse divide-slate-200">
           <div className="p-4">
-            <p className="text-xs text-slate-700 dark:text-slate-300">
+            <p className="text-xs text-slate-700">
               {t('dashboard.exec.totalIncomingYear')}
             </p>
-            <p className="text-2xl font-bold text-slate-900 dark:text-slate-100 tabular-nums mt-1">
+            <p className="text-2xl font-bold text-slate-900 tabular-nums mt-1">
               {dir.incomingTotal}
             </p>
           </div>
           <div className="p-4">
-            <p className="text-xs text-slate-700 dark:text-slate-300">
+            <p className="text-xs text-slate-700">
               {t('dashboard.exec.totalOutgoingYear')}
             </p>
-            <p className="text-2xl font-bold text-slate-900 dark:text-slate-100 tabular-nums mt-1">
+            <p className="text-2xl font-bold text-slate-900 tabular-nums mt-1">
               {dir.outgoingTotal}
             </p>
           </div>
           <div className="p-4">
-            <p className="text-xs text-slate-700 dark:text-slate-300">
+            <p className="text-xs text-slate-700">
               {t('dashboard.exec.unansweredIncoming')}
             </p>
             <button
@@ -1039,8 +1039,8 @@ const RoleExecutiveSection: React.FC<RoleExecutiveSectionProps> = ({
               onClick={() => navigate('/dashboard/mail/incoming?status=pending')}
               className={`mt-1 inline-flex items-baseline gap-1.5 text-2xl font-bold hover:underline tabular-nums ${
                 dir.unansweredIncoming > 0
-                  ? 'text-amber-700 dark:text-amber-400'
-                  : 'text-slate-900 dark:text-slate-100'
+                  ? 'text-amber-700'
+                  : 'text-slate-900'
               }`}
             >
               <span>{dir.unansweredIncoming}</span>
@@ -1048,7 +1048,7 @@ const RoleExecutiveSection: React.FC<RoleExecutiveSectionProps> = ({
             </button>
           </div>
           <div className="p-4">
-            <p className="text-xs text-slate-700 dark:text-slate-300">
+            <p className="text-xs text-slate-700">
               {t('dashboard.exec.unansweredUrgent')}
             </p>
             <button
@@ -1056,8 +1056,8 @@ const RoleExecutiveSection: React.FC<RoleExecutiveSectionProps> = ({
               onClick={() => navigate('/dashboard/mail/incoming?status=urgent')}
               className={`mt-1 inline-flex items-baseline gap-1.5 text-2xl font-bold hover:underline tabular-nums ${
                 dir.unansweredUrgentIncoming > 0
-                  ? 'text-red-700 dark:text-red-400'
-                  : 'text-slate-900 dark:text-slate-100'
+                  ? 'text-red-700'
+                  : 'text-slate-900'
               }`}
             >
               <span>{dir.unansweredUrgentIncoming}</span>
@@ -1065,10 +1065,10 @@ const RoleExecutiveSection: React.FC<RoleExecutiveSectionProps> = ({
             </button>
           </div>
           <div className="p-4">
-            <p className="text-xs text-slate-700 dark:text-slate-300">
+            <p className="text-xs text-slate-700">
               {t('dashboard.exec.activeDepartmentsCount')}
             </p>
-            <p className="text-2xl font-bold text-slate-900 dark:text-slate-100 tabular-nums mt-1">
+            <p className="text-2xl font-bold text-slate-900 tabular-nums mt-1">
               {dir.activeDepartments}
             </p>
           </div>
@@ -1082,11 +1082,11 @@ const RoleExecutiveSection: React.FC<RoleExecutiveSectionProps> = ({
     const dept = summary.department;
     return (
       <section className="space-y-5">
-        <div className="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-lg shadow-sm">
-          <div className="px-5 py-3.5 border-b border-slate-200 dark:border-slate-800 flex flex-wrap items-center justify-between gap-3">
+        <div className="bg-white border border-slate-300 rounded-lg shadow-sm">
+          <div className="px-5 py-3.5 border-b border-slate-200 flex flex-wrap items-center justify-between gap-3">
             <div className="flex items-center gap-2 min-w-0">
-              <Mail className="h-4 w-4 text-[#2c5282] dark:text-blue-400 shrink-0" />
-              <h2 className="text-sm font-bold text-slate-900 dark:text-slate-100 truncate">
+              <Mail className="h-4 w-4 text-primary shrink-0" />
+              <h2 className="text-sm font-bold text-slate-900 truncate">
                 {t('dashboard.exec.deptPulseTitle')}
                 {dept.departmentName ? ` · ${dept.departmentName}` : ''}
               </h2>
@@ -1097,7 +1097,7 @@ const RoleExecutiveSection: React.FC<RoleExecutiveSectionProps> = ({
                 type="button"
                 size="sm"
                 onClick={() => navigate('/dashboard/messages')}
-                className="h-9 px-3 bg-[#2c5282] hover:bg-[#1e3a5f] text-white text-xs font-medium whitespace-nowrap shrink-0"
+                className="h-9 px-3 bg-primary hover:bg-primary-dark text-white text-xs font-medium whitespace-nowrap shrink-0"
               >
                 <Mail className="h-3.5 w-3.5 me-1.5" />
                 {t('dashboard.exec.openMessages')}
@@ -1107,7 +1107,7 @@ const RoleExecutiveSection: React.FC<RoleExecutiveSectionProps> = ({
                 size="sm"
                 variant="outline"
                 onClick={() => navigate('/dashboard/profile/my-attendance')}
-                className="h-9 px-3 border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-100 hover:bg-slate-50 dark:hover:bg-slate-800 text-xs font-medium whitespace-nowrap shrink-0"
+                className="h-9 px-3 border-slate-200 text-slate-800 hover:bg-slate-50 text-xs font-medium whitespace-nowrap shrink-0"
               >
                 <CalendarCheck className="h-3.5 w-3.5 me-1.5" />
                 {t('dashboard.exec.openMyAttendance')}
@@ -1115,15 +1115,15 @@ const RoleExecutiveSection: React.FC<RoleExecutiveSectionProps> = ({
             </div>
           </div>
 
-          <div className="grid grid-cols-2 lg:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x rtl:sm:divide-x-reverse divide-slate-200 dark:divide-slate-800">
+          <div className="grid grid-cols-2 lg:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x rtl:sm:divide-x-reverse divide-slate-200">
             <div className="p-4">
-              <p className="text-xs text-slate-700 dark:text-slate-300">
+              <p className="text-xs text-slate-700">
                 {t('dashboard.exec.deptUnansweredIncoming')}
               </p>
               <button
                 type="button"
                 onClick={() => navigate('/dashboard/mail/incoming?status=pending')}
-                className="mt-1 inline-flex items-baseline gap-1.5 text-2xl font-bold text-slate-900 dark:text-slate-100 hover:text-[#2c5282] dark:hover:text-blue-400 tabular-nums"
+                className="mt-1 inline-flex items-baseline gap-1.5 text-2xl font-bold text-slate-900 hover:text-primary tabular-nums"
               >
                 <span>{dept.unansweredIncoming}</span>
                 <DirectionalArrow className="h-4 w-4" />
@@ -1131,7 +1131,7 @@ const RoleExecutiveSection: React.FC<RoleExecutiveSectionProps> = ({
             </div>
 
             <div className="p-4">
-              <p className="text-xs text-slate-700 dark:text-slate-300">
+              <p className="text-xs text-slate-700">
                 {t('dashboard.exec.deptUrgentIncoming')}
               </p>
               <button
@@ -1139,8 +1139,8 @@ const RoleExecutiveSection: React.FC<RoleExecutiveSectionProps> = ({
                 onClick={() => navigate('/dashboard/mail/incoming?status=urgent')}
                 className={`mt-1 inline-flex items-baseline gap-1.5 text-2xl font-bold hover:underline tabular-nums ${
                   dept.urgentIncoming > 0
-                    ? 'text-red-700 dark:text-red-400'
-                    : 'text-slate-900 dark:text-slate-100'
+                    ? 'text-red-700'
+                    : 'text-slate-900'
                 }`}
               >
                 <span>{dept.urgentIncoming}</span>
@@ -1149,13 +1149,13 @@ const RoleExecutiveSection: React.FC<RoleExecutiveSectionProps> = ({
             </div>
 
             <div className="p-4">
-              <p className="text-xs text-slate-700 dark:text-slate-300">
+              <p className="text-xs text-slate-700">
                 {t('dashboard.exec.unreadMessages')}
               </p>
               <button
                 type="button"
                 onClick={() => navigate('/dashboard/messages')}
-                className="mt-1 inline-flex items-baseline gap-1.5 text-2xl font-bold text-[#2c5282] dark:text-blue-400 hover:underline tabular-nums"
+                className="mt-1 inline-flex items-baseline gap-1.5 text-2xl font-bold text-primary hover:underline tabular-nums"
               >
                 <span>{dept.unreadMessagesCount}</span>
                 <DirectionalArrow className="h-4 w-4" />
@@ -1163,13 +1163,13 @@ const RoleExecutiveSection: React.FC<RoleExecutiveSectionProps> = ({
             </div>
 
             <div className="p-4">
-              <p className="text-xs text-slate-700 dark:text-slate-300">
+              <p className="text-xs text-slate-700">
                 {t('dashboard.exec.myLeaveBalance')}
               </p>
               {myBalance?.data ? (
-                <p className="text-2xl font-bold text-emerald-700 dark:text-emerald-400 tabular-nums mt-1">
+                <p className="text-2xl font-bold text-emerald-700 tabular-nums mt-1">
                   {myBalance.data.soldeRestant}{' '}
-                  <span className="text-xs font-normal text-slate-700 dark:text-slate-300">
+                  <span className="text-xs font-normal text-slate-700">
                     {t('dashboard.exec.daysUnit')}
                   </span>
                 </p>
@@ -1177,7 +1177,7 @@ const RoleExecutiveSection: React.FC<RoleExecutiveSectionProps> = ({
                 <button
                   type="button"
                   onClick={() => navigate('/dashboard/profile/my-attendance')}
-                  className="mt-2 inline-flex items-center gap-1 text-xs font-semibold text-[#2c5282] dark:text-blue-400 hover:underline"
+                  className="mt-2 inline-flex items-center gap-1 text-xs font-semibold text-primary hover:underline"
                 >
                   <span>{t('dashboard.exec.openMyAttendance')}</span>
                   <DirectionalArrow className="h-3.5 w-3.5" />
@@ -1188,15 +1188,15 @@ const RoleExecutiveSection: React.FC<RoleExecutiveSectionProps> = ({
         </div>
 
         {/* Recent Internal Messages */}
-        <div className="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-lg shadow-sm">
-          <div className="px-5 py-3.5 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between gap-3">
-            <h3 className="text-sm font-bold text-slate-900 dark:text-slate-100">
+        <div className="bg-white border border-slate-300 rounded-lg shadow-sm">
+          <div className="px-5 py-3.5 border-b border-slate-200 flex items-center justify-between gap-3">
+            <h3 className="text-sm font-bold text-slate-900">
               {t('dashboard.exec.recentMessagesTitle')}
             </h3>
             <button
               type="button"
               onClick={() => navigate('/dashboard/messages')}
-              className="inline-flex items-center gap-1 text-xs font-semibold text-[#2c5282] dark:text-blue-400 hover:underline whitespace-nowrap shrink-0"
+              className="inline-flex items-center gap-1 text-xs font-semibold text-primary hover:underline whitespace-nowrap shrink-0"
             >
               <span>{t('dashboard.audit.viewAll')}</span>
               <DirectionalArrow className="h-3.5 w-3.5" />
@@ -1204,25 +1204,25 @@ const RoleExecutiveSection: React.FC<RoleExecutiveSectionProps> = ({
           </div>
 
           {dept.recentMessages.length > 0 ? (
-            <div className="divide-y divide-slate-200 dark:divide-slate-800">
+            <div className="divide-y divide-slate-200">
               {dept.recentMessages.map((msg) => (
                 <button
                   key={msg._id}
                   type="button"
                   onClick={() => navigate('/dashboard/messages')}
-                  className="w-full px-5 py-3 flex items-center justify-between gap-3 text-start hover:bg-slate-50 dark:hover:bg-slate-800/50 transition-colors"
+                  className="w-full px-5 py-3 flex items-center justify-between gap-3 text-start hover:bg-slate-50 transition-colors"
                 >
                   <div className="min-w-0">
                     <p
                       className={`text-sm truncate ${
                         msg.read
-                          ? 'font-medium text-slate-700 dark:text-slate-300'
-                          : 'font-bold text-slate-900 dark:text-slate-100'
+                          ? 'font-medium text-slate-700'
+                          : 'font-bold text-slate-900'
                       }`}
                     >
                       {msg.subject}
                     </p>
-                    <div className="flex items-center gap-2 text-xs text-slate-700 dark:text-slate-300 mt-0.5">
+                    <div className="flex items-center gap-2 text-xs text-slate-700 mt-0.5">
                       <span>{msg.senderUsername}</span>
                       <span aria-hidden="true">·</span>
                       <span>
@@ -1231,7 +1231,7 @@ const RoleExecutiveSection: React.FC<RoleExecutiveSectionProps> = ({
                       {msg.priority === 'urgent' && (
                         <>
                           <span aria-hidden="true">·</span>
-                          <span className="font-semibold text-red-700 dark:text-red-400">
+                          <span className="font-semibold text-red-700">
                             {t('dashboard.exec.urgentPriority')}
                           </span>
                         </>
@@ -1239,21 +1239,21 @@ const RoleExecutiveSection: React.FC<RoleExecutiveSectionProps> = ({
                       {msg.priority === 'high' && (
                         <>
                           <span aria-hidden="true">·</span>
-                          <span className="font-semibold text-amber-700 dark:text-amber-400">
+                          <span className="font-semibold text-amber-700">
                             {t('dashboard.exec.highPriority')}
                           </span>
                         </>
                       )}
                     </div>
                   </div>
-                  <span className="text-xs text-slate-700 dark:text-slate-300 tabular-nums whitespace-nowrap shrink-0">
+                  <span className="text-xs text-slate-700 tabular-nums whitespace-nowrap shrink-0">
                     <bdi dir={isRTL ? 'rtl' : 'ltr'}>{formatDateTime(msg.createdAt)}</bdi>
                   </span>
                 </button>
               ))}
             </div>
           ) : (
-            <div className="p-6 text-center text-xs text-slate-700 dark:text-slate-300">
+            <div className="p-6 text-center text-xs text-slate-700">
               {t('dashboard.exec.noRecentMessages')}
             </div>
           )}

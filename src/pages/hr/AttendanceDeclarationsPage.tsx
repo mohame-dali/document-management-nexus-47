@@ -341,29 +341,29 @@ export const AttendanceDeclarationsPage: React.FC = () => {
     switch (status) {
       case 'en_attente':
         return (
-          <Badge className="bg-amber-100 dark:bg-amber-950/60 text-amber-800 dark:text-amber-300 hover:bg-amber-100 dark:hover:bg-amber-950/60 border border-amber-300 dark:border-amber-800 font-medium px-2.5 py-0.5 gap-1">
-            <Clock className="w-3 h-3 text-amber-600 dark:text-amber-400" />
+          <Badge className="bg-amber-100 text-amber-800 hover:bg-amber-100 border border-amber-300 font-medium px-2.5 py-0.5 gap-1">
+            <Clock className="w-3 h-3 text-amber-600" />
             {isRTL ? 'قيد المراجعة' : 'En attente'}
           </Badge>
         );
       case 'approuvee':
         return (
-          <Badge className="bg-emerald-100 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-300 hover:bg-emerald-100 dark:hover:bg-emerald-950/60 border border-emerald-300 dark:border-emerald-800 font-medium px-2.5 py-0.5 gap-1">
-            <CheckCircle2 className="w-3 h-3 text-emerald-600 dark:text-emerald-400" />
+          <Badge className="bg-emerald-100 text-emerald-800 hover:bg-emerald-100 border border-emerald-300 font-medium px-2.5 py-0.5 gap-1">
+            <CheckCircle2 className="w-3 h-3 text-emerald-600" />
             {isRTL ? 'مقبول ومعتمد' : 'Approuvée'}
           </Badge>
         );
       case 'rejetee':
         return (
-          <Badge className="bg-red-100 dark:bg-red-950/60 text-red-800 dark:text-red-300 hover:bg-red-100 dark:hover:bg-red-950/60 border border-red-300 dark:border-red-800 font-medium px-2.5 py-0.5 gap-1">
-            <XCircle className="w-3 h-3 text-red-600 dark:text-red-400" />
+          <Badge className="bg-red-100 text-red-800 hover:bg-red-100 border border-red-300 font-medium px-2.5 py-0.5 gap-1">
+            <XCircle className="w-3 h-3 text-red-600" />
             {isRTL ? 'مرفوض' : 'Rejetée'}
           </Badge>
         );
       case 'modifiee':
         return (
-          <Badge className="bg-blue-100 dark:bg-blue-950/60 text-blue-800 dark:text-blue-300 hover:bg-blue-100 dark:hover:bg-blue-950/60 border border-blue-300 dark:border-blue-800 font-medium px-2.5 py-0.5 gap-1">
-            <Edit3 className="w-3 h-3 text-blue-600 dark:text-blue-400" />
+          <Badge className="bg-blue-100 text-blue-800 hover:bg-blue-100 border border-blue-300 font-medium px-2.5 py-0.5 gap-1">
+            <Edit3 className="w-3 h-3 text-blue-600" />
             {isRTL ? 'تم التعديل' : 'Modifiée'}
           </Badge>
         );
@@ -376,7 +376,7 @@ export const AttendanceDeclarationsPage: React.FC = () => {
   const getMotifLabel = (decl: AttendanceDeclaration) => {
     if (decl.statut === 'present') {
       return (
-        <span className="inline-flex items-center gap-1 text-emerald-700 dark:text-emerald-400 font-medium tabular-nums">
+        <span className="inline-flex items-center gap-1 text-emerald-700 font-medium tabular-nums">
           <UserCheck className="w-3.5 h-3.5" />
           {isRTL ? 'حاضر' : 'Présent'} {decl.heureArrivee ? `(${decl.heureArrivee})` : ''}
         </span>
@@ -390,8 +390,8 @@ export const AttendanceDeclarationsPage: React.FC = () => {
       isRTL ? 'ar' : 'fr'
     );
     return (
-      <span className="inline-flex items-center gap-1 text-amber-800 dark:text-amber-300 font-medium">
-        <UserX className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400" />
+      <span className="inline-flex items-center gap-1 text-amber-800 font-medium">
+        <UserX className="w-3.5 h-3.5 text-amber-600" />
         {label}
       </span>
     );
@@ -404,13 +404,13 @@ export const AttendanceDeclarationsPage: React.FC = () => {
   return (
     <div className="space-y-3.5 text-start" dir={dir}>
       {/* Compact Single-Row KPI Strip + Back & Refresh Actions */}
-      <div className="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-lg px-4 py-2.5 flex flex-wrap items-center justify-between gap-3 shadow-xs">
+      <div className="bg-white border border-slate-300 rounded-lg px-4 py-2.5 flex flex-wrap items-center justify-between gap-3 shadow-xs">
         <div className="flex flex-wrap items-center gap-1.5 text-xs tabular-nums">
-          <span className="inline-flex items-center gap-1.5 font-bold text-slate-800 dark:text-slate-100 me-1">
-            <ClipboardList className="w-4 h-4 text-[#2c5282] dark:text-sky-300 shrink-0" />
+          <span className="inline-flex items-center gap-1.5 font-bold text-slate-800 me-1">
+            <ClipboardList className="w-4 h-4 text-primary shrink-0" />
             <span>{isRTL ? 'الإعلانات المعلقة' : 'Déclarations'}</span>
           </span>
-          <span className="text-slate-300 dark:text-slate-700 me-1">|</span>
+          <span className="text-slate-300 me-1">|</span>
           <button
             type="button"
             onClick={() => {
@@ -420,7 +420,7 @@ export const AttendanceDeclarationsPage: React.FC = () => {
             className={`px-2.5 py-1 rounded-md font-semibold transition-colors whitespace-nowrap ${
               statusFilter === 'en_attente'
                 ? 'bg-amber-600 text-white'
-                : 'text-amber-700 dark:text-amber-400 hover:bg-amber-50 dark:hover:bg-amber-950/40'
+                : 'text-amber-700 hover:bg-amber-50'
             }`}
           >
             {isRTL ? 'قيد المراجعة' : 'En attente'} ({kpis.pending})
@@ -434,7 +434,7 @@ export const AttendanceDeclarationsPage: React.FC = () => {
             className={`px-2.5 py-1 rounded-md font-semibold transition-colors whitespace-nowrap ${
               statusFilter === 'approuvee'
                 ? 'bg-emerald-700 text-white'
-                : 'text-emerald-700 dark:text-emerald-400 hover:bg-emerald-50 dark:hover:bg-emerald-950/40'
+                : 'text-emerald-700 hover:bg-emerald-50'
             }`}
           >
             {isRTL ? 'مقبولة' : 'Approuvées'} ({kpis.approved})
@@ -448,7 +448,7 @@ export const AttendanceDeclarationsPage: React.FC = () => {
             className={`px-2.5 py-1 rounded-md font-semibold transition-colors whitespace-nowrap ${
               statusFilter === 'rejetee'
                 ? 'bg-red-700 text-white'
-                : 'text-red-700 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-950/40'
+                : 'text-red-700 hover:bg-red-50'
             }`}
           >
             {isRTL ? 'مرفوضة' : 'Rejetées'} ({kpis.rejected})
@@ -461,8 +461,8 @@ export const AttendanceDeclarationsPage: React.FC = () => {
             }}
             className={`px-2.5 py-1 rounded-md font-semibold transition-colors whitespace-nowrap ${
               statusFilter === 'all'
-                ? 'bg-[#2c5282] dark:bg-sky-700 text-white'
-                : 'text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800'
+                ? 'bg-primary text-white'
+                : 'text-slate-600 hover:bg-slate-100'
             }`}
           >
             {isRTL ? 'الكل' : 'Toutes'}
@@ -474,7 +474,7 @@ export const AttendanceDeclarationsPage: React.FC = () => {
             asChild
             variant="outline"
             size="sm"
-            className="h-9 px-3 border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 rounded-lg text-xs font-medium gap-1.5 whitespace-nowrap shrink-0"
+            className="h-9 px-3 border-slate-300 text-slate-700 hover:bg-slate-50 rounded-lg text-xs font-medium gap-1.5 whitespace-nowrap shrink-0"
           >
             <Link to="/dashboard/hr/attendance">
               <BackIcon className="w-3.5 h-3.5" />
@@ -487,7 +487,7 @@ export const AttendanceDeclarationsPage: React.FC = () => {
             size="sm"
             onClick={fetchDeclarations}
             disabled={loading}
-            className="h-9 px-3 border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-lg text-xs font-medium gap-1.5 whitespace-nowrap shrink-0"
+            className="h-9 px-3 border-slate-300 text-slate-700 hover:bg-slate-100 rounded-lg text-xs font-medium gap-1.5 whitespace-nowrap shrink-0"
           >
             <RotateCcw className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`} />
             <span>{isRTL ? 'تحديث' : 'Actualiser'}</span>
@@ -496,16 +496,16 @@ export const AttendanceDeclarationsPage: React.FC = () => {
       </div>
 
       {/* Barre des filtres */}
-      <div className="bg-white dark:bg-slate-900 p-3.5 rounded-lg border border-slate-200/80 dark:border-slate-800 shadow-xs space-y-3">
+      <div className="bg-white p-3.5 rounded-lg border border-slate-300 shadow-xs space-y-3">
         <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3">
           {/* Recherche */}
           <div className="relative">
-            <Search className="w-4 h-4 text-slate-700 dark:text-slate-300 absolute start-3 top-3" />
+            <Search className="w-4 h-4 text-slate-700 absolute start-3 top-3" />
             <Input
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="بحث بالاسم أو الرقم الوظيفي..."
-              className="h-10 ps-9 border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 dark:text-slate-100 rounded-lg text-sm"
+              className="h-10 ps-9 border-slate-300 bg-white rounded-lg text-sm"
             />
           </div>
 
@@ -518,7 +518,7 @@ export const AttendanceDeclarationsPage: React.FC = () => {
                 setPage(1);
               }}
             >
-              <SelectTrigger className="h-10 border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 dark:text-slate-100 rounded-lg text-sm">
+              <SelectTrigger className="h-10 border-slate-300 bg-white rounded-lg text-sm">
                 <SelectValue placeholder="تصفية حسب الحالة" />
               </SelectTrigger>
               <SelectContent dir={dir}>
@@ -540,7 +540,7 @@ export const AttendanceDeclarationsPage: React.FC = () => {
                 setPage(1);
               }}
             >
-              <SelectTrigger className="h-10 border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 dark:text-slate-100 rounded-lg text-sm">
+              <SelectTrigger className="h-10 border-slate-300 bg-white rounded-lg text-sm">
                 <SelectValue
                   placeholder={
                     allowAllOption
@@ -577,7 +577,7 @@ export const AttendanceDeclarationsPage: React.FC = () => {
                 setDateFilter(e.target.value);
                 setPage(1);
               }}
-              className="h-10 border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 dark:text-slate-100 rounded-lg text-sm tabular-nums"
+              className="h-10 border-slate-300 bg-white rounded-lg text-sm tabular-nums"
             />
             {dateFilter && (
               <Button
@@ -587,7 +587,7 @@ export const AttendanceDeclarationsPage: React.FC = () => {
                   setDateFilter('');
                   setPage(1);
                 }}
-                className="h-9 w-9 p-0 text-slate-700 dark:text-slate-300 hover:text-slate-700 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-lg shrink-0"
+                className="h-9 w-9 p-0 text-slate-700 hover:text-slate-700 hover:bg-slate-100 rounded-lg shrink-0"
                 aria-label={t('attendance.declarations.clearDateAria')}
                 title={t('attendance.declarations.clearDateAria')}
               >
@@ -599,7 +599,7 @@ export const AttendanceDeclarationsPage: React.FC = () => {
       </div>
 
       {/* Tableau des déclarations */}
-      <div className="rounded-xl border border-slate-300 dark:border-slate-800 bg-white dark:bg-slate-900 overflow-hidden shadow-xs">
+      <div className="rounded-xl border border-slate-300 bg-white overflow-hidden shadow-xs">
         {loading ? (
           <TableSkeleton rows={6} columns={6} />
         ) : filteredDeclarations.length === 0 ? (
@@ -612,9 +612,9 @@ export const AttendanceDeclarationsPage: React.FC = () => {
         ) : (
           <div className="overflow-x-auto max-h-[68vh]">
             <table className="w-full text-start text-sm border-collapse">
-              <thead className="sticky top-0 z-20 bg-slate-50 dark:bg-slate-800/95 border-b border-slate-200 dark:border-slate-700 text-xs font-bold text-slate-600 dark:text-slate-300">
+              <thead className="sticky top-0 z-20 bg-slate-50 border-b border-slate-200 text-xs font-bold text-slate-600">
                 <tr>
-                  <th className="py-3 px-4 sticky start-0 z-30 bg-slate-50 dark:bg-slate-800 whitespace-nowrap">الموظف</th>
+                  <th className="py-3 px-4 sticky start-0 z-30 bg-slate-50 whitespace-nowrap">الموظف</th>
                   <th className="py-3 px-4 whitespace-nowrap">التاريخ المعني</th>
                   <th className="py-3 px-4 whitespace-nowrap">الحالة</th>
                   <th className="py-3 px-4 whitespace-nowrap">نوع التصريح / السبب</th>
@@ -622,16 +622,16 @@ export const AttendanceDeclarationsPage: React.FC = () => {
                   <th className="py-3 px-4 text-center whitespace-nowrap">الإجراءات</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-200/80 dark:divide-slate-800">
+              <tbody className="divide-y divide-slate-300">
                 {filteredDeclarations.map((decl) => {
                   const pers = typeof decl.personnelId === 'object' && decl.personnelId !== null ? decl.personnelId : null;
                   const dept = typeof decl.departmentId === 'object' && decl.departmentId !== null ? decl.departmentId : null;
                   const formattedDate = formatDateWithWeekday(decl.date, isRTL ? 'ar' : 'fr');
 
                   return (
-                    <tr key={decl._id} className="group hover:bg-slate-50/90 dark:hover:bg-slate-800/60 transition-colors">
+                    <tr key={decl._id} className="group hover:bg-slate-100 transition-colors">
                       {/* الموظف */}
-                      <td className="py-3 px-4 sticky start-0 z-10 bg-white dark:bg-slate-900 group-hover:bg-slate-50 dark:group-hover:bg-slate-800/95 transition-colors">
+                      <td className="py-3 px-4 sticky start-0 z-10 bg-white group-hover:bg-slate-50 transition-colors">
                         <div className="flex items-center gap-3">
                           <PersonnelAvatar
                             photo={pers?.photo}
@@ -641,10 +641,10 @@ export const AttendanceDeclarationsPage: React.FC = () => {
                             className="h-9 w-9"
                           />
                           <div>
-                            <div className="font-semibold text-slate-900 dark:text-slate-100">
+                            <div className="font-semibold text-slate-900">
                               {pers ? `${pers.nom} ${pers.prenom}` : 'موظف غير معرف'}
                             </div>
-                            <div className="text-xs text-slate-700 dark:text-slate-300 flex items-center gap-2">
+                            <div className="text-xs text-slate-700 flex items-center gap-2">
                               {pers?.matricule && <span className="tabular-nums">{pers.matricule}</span>}
                               {dept?.name && <span>• {localizeDepartmentName(dept.name, isRTL ? 'ar' : 'fr')}</span>}
                             </div>
@@ -654,11 +654,11 @@ export const AttendanceDeclarationsPage: React.FC = () => {
 
                       {/* التاريخ */}
                       <td className="py-3 px-4 whitespace-nowrap">
-                        <div className="flex items-center gap-1.5 text-slate-800 dark:text-slate-200 font-medium tabular-nums">
-                          <Calendar className="w-3.5 h-3.5 text-[#2c5282] dark:text-sky-400" />
+                        <div className="flex items-center gap-1.5 text-slate-800 font-medium tabular-nums">
+                          <Calendar className="w-3.5 h-3.5 text-primary" />
                           <bdi dir={isRTL ? 'rtl' : 'ltr'} className="tabular-nums">{formattedDate}</bdi>
                         </div>
-                        <span className="text-[13px] text-slate-700 dark:text-slate-300 tabular-nums">
+                        <span className="text-[13px] text-slate-700 tabular-nums">
                           قُدم: <bdi dir="ltr" className="tabular-nums">{formatShortDate(decl.createdAt)}</bdi>
                         </span>
                       </td>
@@ -677,34 +677,34 @@ export const AttendanceDeclarationsPage: React.FC = () => {
                       <td className="py-3 px-4 max-w-xs">
                         <div className="space-y-1 text-xs">
                           {decl.detailsMotif?.nomService && (
-                            <div className="text-slate-700 dark:text-slate-300 font-medium">
+                            <div className="text-slate-700 font-medium">
                               المصلحة: {decl.detailsMotif.nomService}
                             </div>
                           )}
                           {decl.detailsMotif?.lieuMission && (
-                            <div className="text-slate-700 dark:text-slate-300 flex items-center gap-1">
-                              <MapPin className="w-3 h-3 text-slate-700 dark:text-slate-300 shrink-0" />
+                            <div className="text-slate-700 flex items-center gap-1">
+                              <MapPin className="w-3 h-3 text-slate-700 shrink-0" />
                               {decl.detailsMotif.lieuMission} {decl.detailsMotif.objetMission ? `(${decl.detailsMotif.objetMission})` : ''}
                             </div>
                           )}
                           {decl.detailsMotif?.intituleFormation && (
-                            <div className="text-slate-700 dark:text-slate-300 flex items-center gap-1">
-                              <GraduationCap className="w-3 h-3 text-slate-700 dark:text-slate-300 shrink-0" />
+                            <div className="text-slate-700 flex items-center gap-1">
+                              <GraduationCap className="w-3 h-3 text-slate-700 shrink-0" />
                               {decl.detailsMotif.intituleFormation}
                             </div>
                           )}
                           {decl.detailsMotif?.commentaire && (
-                            <p className="text-slate-700 dark:text-slate-300 italic truncate" title={decl.detailsMotif.commentaire}>
-                              "{decl.detailsMotif.commentaire}"
+                            <p className="text-slate-700 italic truncate" title={decl.detailsMotif.commentaire}>
+"{decl.detailsMotif.commentaire}"
                             </p>
                           )}
                           {decl.rejectionReason && (
-                            <p className="text-red-600 dark:text-red-400 text-[13px] font-semibold">
+                            <p className="text-red-600 text-[13px] font-semibold">
                               سبب الرفض: {decl.rejectionReason}
                             </p>
                           )}
                           {decl.adminComment && (
-                            <p className="text-blue-600 dark:text-sky-400 text-[13px]">
+                            <p className="text-blue-600 text-[13px]">
                               ملاحظة الإدارة: {decl.adminComment}
                             </p>
                           )}
@@ -730,7 +730,7 @@ export const AttendanceDeclarationsPage: React.FC = () => {
                                 size="sm"
                                 variant="outline"
                                 onClick={() => handleOpenReject(decl)}
-                                className="h-9 px-3 border-red-200 dark:border-red-800/80 text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-950/40 text-xs gap-1 rounded-lg"
+                                className="h-9 px-3 border-red-200 text-red-600 hover:bg-red-50 text-xs gap-1 rounded-lg"
                                 title="رفض التصريح"
                               >
                                 <XCircle className="w-3.5 h-3.5" />
@@ -741,7 +741,7 @@ export const AttendanceDeclarationsPage: React.FC = () => {
                                 size="sm"
                                 variant="ghost"
                                 onClick={() => handleOpenEdit(decl)}
-                                className="h-9 w-9 p-0 text-slate-700 dark:text-slate-300 hover:text-blue-600 dark:hover:text-sky-400 hover:bg-blue-50 dark:hover:bg-sky-950/40 rounded-lg"
+                                className="h-9 w-9 p-0 text-slate-700 hover:text-blue-600 hover:bg-blue-50 rounded-lg"
                                 title={t('attendance.declarations.editAria')}
                                 aria-label={t('attendance.declarations.editAria')}
                               >
@@ -753,7 +753,7 @@ export const AttendanceDeclarationsPage: React.FC = () => {
                               size="sm"
                               variant="outline"
                               onClick={() => handleOpenEdit(decl)}
-                              className="h-9 px-3 border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 text-xs gap-1 rounded-lg"
+                              className="h-9 px-3 border-slate-200 text-slate-600 hover:bg-slate-100 text-xs gap-1 rounded-lg"
                             >
                               <Edit3 className="w-3.5 h-3.5" />
                               <span>مراجعة / تعديل</span>
@@ -771,8 +771,8 @@ export const AttendanceDeclarationsPage: React.FC = () => {
 
         {/* Pagination */}
         {!loading && total > 0 && (
-          <div className="flex flex-col sm:flex-row items-center justify-between gap-3 px-4 py-3 border-t border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-900/80">
-            <div className="text-xs text-slate-700 dark:text-slate-300 tabular-nums">
+          <div className="flex flex-col sm:flex-row items-center justify-between gap-3 px-4 py-3 border-t border-slate-200 bg-slate-100">
+            <div className="text-xs text-slate-700 tabular-nums">
               عرض <strong>{declarations.length}</strong> من أصل <strong>{total}</strong> تصريح — صفحة{' '}
               <strong>{page}</strong> من <strong>{Math.max(totalPages, 1)}</strong>
             </div>
@@ -783,7 +783,7 @@ export const AttendanceDeclarationsPage: React.FC = () => {
                 size="sm"
                 onClick={() => setPage((p) => Math.max(1, p - 1))}
                 disabled={page <= 1 || loading}
-                className="h-9 px-3 border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-lg gap-1"
+                className="h-9 px-3 border-slate-200 text-slate-700 hover:bg-slate-100 rounded-lg gap-1"
               >
                 <PrevIcon className="w-4 h-4" />
                 <span>السابق</span>
@@ -794,7 +794,7 @@ export const AttendanceDeclarationsPage: React.FC = () => {
                 size="sm"
                 onClick={() => setPage((p) => (totalPages > 0 ? Math.min(totalPages, p + 1) : p + 1))}
                 disabled={page >= totalPages || loading}
-                className="h-9 px-3 border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-lg gap-1"
+                className="h-9 px-3 border-slate-200 text-slate-700 hover:bg-slate-100 rounded-lg gap-1"
               >
                 <span>التالي</span>
                 <NextIcon className="w-4 h-4" />
@@ -806,17 +806,17 @@ export const AttendanceDeclarationsPage: React.FC = () => {
 
       {/* Modal d'approbation avec commentaire optionnel */}
       <Dialog open={reviewModalOpen} onOpenChange={setReviewModalOpen}>
-        <DialogContent dir={dir} className="sm:max-w-[460px] text-start rounded-xl bg-white dark:bg-slate-900 border-slate-200/80 dark:border-slate-800 shadow-lg">
+        <DialogContent dir={dir} className="sm:max-w-[460px] text-start rounded-xl bg-white border-slate-300 shadow-lg">
           <DialogHeader>
-            <DialogTitle className="text-lg font-bold flex items-center gap-2 text-emerald-700 dark:text-emerald-400">
-              <CheckCircle2 className="w-5 h-5 text-emerald-600 dark:text-emerald-400" />
+            <DialogTitle className="text-lg font-bold flex items-center gap-2 text-emerald-700">
+              <CheckCircle2 className="w-5 h-5 text-emerald-600" />
               تأكيد اعتماد التصريح وترحيله للسجل
             </DialogTitle>
           </DialogHeader>
           <div className="space-y-4 py-2">
-            <p className="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+            <p className="text-sm text-slate-600 leading-relaxed">
               عند التأكيد، سيتم ترحيل هذه الوضعية مباشرة إلى سجل الحضور اليومي للمؤسسة ليوم{' '}
-              <strong className="text-slate-900 dark:text-slate-100 tabular-nums">
+              <strong className="text-slate-900 tabular-nums">
                 {activeDeclaration && (
                   <bdi dir="ltr" className="tabular-nums">{formatShortDate(activeDeclaration.date)}</bdi>
                 )}
@@ -825,7 +825,7 @@ export const AttendanceDeclarationsPage: React.FC = () => {
             </p>
 
             <div className="space-y-1.5">
-              <Label className="text-xs font-semibold text-slate-800 dark:text-slate-200">
+              <Label className="text-xs font-semibold text-slate-800">
                 ملاحظة الإدارة (اختياري)
               </Label>
               <Textarea
@@ -833,17 +833,17 @@ export const AttendanceDeclarationsPage: React.FC = () => {
                 value={adminComment}
                 onChange={(e) => setAdminComment(e.target.value)}
                 placeholder="أية ملاحظة تود توثيقها في سجل المراجعة..."
-                className="text-sm border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 dark:text-slate-100"
+                className="text-sm border-slate-300 bg-white"
               />
             </div>
           </div>
-          <DialogFooter className="flex items-center justify-between sm:justify-between gap-2 pt-2 border-t border-slate-200 dark:border-slate-800">
+          <DialogFooter className="flex items-center justify-between sm:justify-between gap-2 pt-2 border-t border-slate-200">
             <Button
               type="button"
               variant="outline"
               onClick={() => setReviewModalOpen(false)}
               disabled={isProcessing}
-              className="border-slate-200 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800"
+              className="border-slate-200"
             >
               تراجع
             </Button>
@@ -862,20 +862,20 @@ export const AttendanceDeclarationsPage: React.FC = () => {
 
       {/* Modal de Rejet avec motif obligatoire */}
       <Dialog open={rejectModalOpen} onOpenChange={setRejectModalOpen}>
-        <DialogContent dir={dir} className="sm:max-w-[460px] text-start rounded-xl bg-white dark:bg-slate-900 border-slate-200/80 dark:border-slate-800 shadow-lg">
+        <DialogContent dir={dir} className="sm:max-w-[460px] text-start rounded-xl bg-white border-slate-300 shadow-lg">
           <DialogHeader>
-            <DialogTitle className="text-lg font-bold text-red-600 dark:text-red-400 flex items-center gap-2">
-              <XCircle className="w-5 h-5 text-red-600 dark:text-red-400" />
+            <DialogTitle className="text-lg font-bold text-red-600 flex items-center gap-2">
+              <XCircle className="w-5 h-5 text-red-600" />
               رفض تصريح الحضور / الغياب
             </DialogTitle>
           </DialogHeader>
           <div className="space-y-4 py-2">
-            <p className="text-sm text-slate-600 dark:text-slate-300">
+            <p className="text-sm text-slate-600">
               يرجى إدخال سبب الرفض ليتمكن الموظف من الاطلاع عليه وتصحيح وضعيته إذا لزم الأمر:
             </p>
 
             <div className="space-y-1.5">
-              <Label className="text-xs font-semibold text-slate-800 dark:text-slate-200">
+              <Label className="text-xs font-semibold text-slate-800">
                 سبب الرفض <span className="text-red-500">*</span>
               </Label>
               <Textarea
@@ -883,27 +883,27 @@ export const AttendanceDeclarationsPage: React.FC = () => {
                 value={rejectionReason}
                 onChange={(e) => setRejectionReason(e.target.value)}
                 placeholder="مثال: تعارض مع مأمورية سابقة، عدم تقديم إذن مسبق، ضرورة الحضور للاجتماع..."
-                className="text-sm border-red-200 dark:border-red-800 focus:border-red-500 bg-white dark:bg-slate-950 dark:text-slate-100"
+                className="text-sm border-red-200 focus:border-red-500 bg-white"
               />
             </div>
 
             <div className="space-y-1.5">
-              <Label className="text-xs font-semibold text-slate-800 dark:text-slate-200">ملاحظة داخلية إضافية (اختياري)</Label>
+              <Label className="text-xs font-semibold text-slate-800">ملاحظة داخلية إضافية (اختياري)</Label>
               <Input
                 value={adminComment}
                 onChange={(e) => setAdminComment(e.target.value)}
                 placeholder="ملاحظة للإدارة..."
-                className="h-10 text-sm border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 dark:text-slate-100"
+                className="h-10 text-sm border-slate-300 bg-white"
               />
             </div>
           </div>
-          <DialogFooter className="flex items-center justify-between sm:justify-between gap-2 pt-2 border-t border-slate-200 dark:border-slate-800">
+          <DialogFooter className="flex items-center justify-between sm:justify-between gap-2 pt-2 border-t border-slate-200">
             <Button
               type="button"
               variant="outline"
               onClick={() => setRejectModalOpen(false)}
               disabled={isProcessing}
-              className="border-slate-200 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800"
+              className="border-slate-200"
             >
               إلغاء
             </Button>
@@ -922,22 +922,22 @@ export const AttendanceDeclarationsPage: React.FC = () => {
 
       {/* Modal d'Édition Admin */}
       <Dialog open={editModalOpen} onOpenChange={setEditModalOpen}>
-        <DialogContent dir={dir} className="sm:max-w-[520px] text-start rounded-xl bg-white dark:bg-slate-900 border-slate-200/80 dark:border-slate-800 shadow-lg">
+        <DialogContent dir={dir} className="sm:max-w-[520px] text-start rounded-xl bg-white border-slate-300 shadow-lg">
           <DialogHeader>
-            <DialogTitle className="text-lg font-bold text-slate-900 dark:text-slate-100 flex items-center gap-2">
-              <Edit3 className="w-5 h-5 text-[#2c5282] dark:text-sky-400" />
+            <DialogTitle className="text-lg font-bold text-slate-900 flex items-center gap-2">
+              <Edit3 className="w-5 h-5 text-primary" />
               تعديل بيانات التصريح (إدارة الموارد البشرية)
             </DialogTitle>
           </DialogHeader>
           <div className="space-y-4 py-2">
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div className="space-y-1.5">
-                <Label className="text-xs font-semibold text-slate-800 dark:text-slate-200">الوضعية</Label>
+                <Label className="text-xs font-semibold text-slate-800">الوضعية</Label>
                 <Select
                   value={editForm.statut}
                   onValueChange={(val: 'present' | 'absent') => setEditForm((prev) => ({ ...prev, statut: val }))}
                 >
-                  <SelectTrigger className="h-10 border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 dark:text-slate-100">
+                  <SelectTrigger className="h-10 border-slate-300 bg-white">
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent dir={dir}>
@@ -949,22 +949,22 @@ export const AttendanceDeclarationsPage: React.FC = () => {
 
               {editForm.statut === 'present' ? (
                 <div className="space-y-1.5">
-                  <Label className="text-xs font-semibold text-slate-800 dark:text-slate-200">ساعة الحضور</Label>
+                  <Label className="text-xs font-semibold text-slate-800">ساعة الحضور</Label>
                   <Input
                     type="time"
                     value={editForm.heureArrivee}
                     onChange={(e) => setEditForm((prev) => ({ ...prev, heureArrivee: e.target.value }))}
-                    className="h-10 border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 dark:text-slate-100 tabular-nums"
+                    className="h-10 border-slate-300 bg-white tabular-nums"
                   />
                 </div>
               ) : (
                 <div className="space-y-1.5">
-                  <Label className="text-xs font-semibold text-slate-800 dark:text-slate-200">سبب الغياب</Label>
+                  <Label className="text-xs font-semibold text-slate-800">سبب الغياب</Label>
                   <Select
                     value={editForm.motif}
                     onValueChange={(val) => setEditForm((prev) => ({ ...prev, motif: val }))}
                   >
-                    <SelectTrigger className="h-10 border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 dark:text-slate-100">
+                    <SelectTrigger className="h-10 border-slate-300 bg-white">
                       <SelectValue placeholder="اختر السبب" />
                     </SelectTrigger>
                     <SelectContent dir={dir}>
@@ -986,29 +986,29 @@ export const AttendanceDeclarationsPage: React.FC = () => {
             {editForm.statut === 'absent' && (
               <>
                 <div className="space-y-1.5">
-                  <Label className="text-xs font-semibold text-slate-800 dark:text-slate-200">اسم المصلحة / الإدارة</Label>
+                  <Label className="text-xs font-semibold text-slate-800">اسم المصلحة / الإدارة</Label>
                   <Input
                     value={editForm.nomService}
                     onChange={(e) => setEditForm((prev) => ({ ...prev, nomService: e.target.value }))}
                     placeholder="اسم المصلحة المستقبلة..."
-                    className="h-10 border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 dark:text-slate-100"
+                    className="h-10 border-slate-300 bg-white"
                   />
                 </div>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <div className="space-y-1.5">
-                    <Label className="text-xs font-semibold text-slate-800 dark:text-slate-200">مكان المأمورية</Label>
+                    <Label className="text-xs font-semibold text-slate-800">مكان المأمورية</Label>
                     <Input
                       value={editForm.lieuMission}
                       onChange={(e) => setEditForm((prev) => ({ ...prev, lieuMission: e.target.value }))}
-                      className="h-10 border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 dark:text-slate-100"
+                      className="h-10 border-slate-300 bg-white"
                     />
                   </div>
                   <div className="space-y-1.5">
-                    <Label className="text-xs font-semibold text-slate-800 dark:text-slate-200">موضوع المأمورية</Label>
+                    <Label className="text-xs font-semibold text-slate-800">موضوع المأمورية</Label>
                     <Input
                       value={editForm.objetMission}
                       onChange={(e) => setEditForm((prev) => ({ ...prev, objetMission: e.target.value }))}
-                      className="h-10 border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 dark:text-slate-100"
+                      className="h-10 border-slate-300 bg-white"
                     />
                   </div>
                 </div>
@@ -1016,23 +1016,23 @@ export const AttendanceDeclarationsPage: React.FC = () => {
             )}
 
             <div className="space-y-1.5">
-              <Label className="text-xs font-semibold text-slate-800 dark:text-slate-200">ملاحظة التعديل للملف</Label>
+              <Label className="text-xs font-semibold text-slate-800">ملاحظة التعديل للملف</Label>
               <Textarea
                 rows={2}
                 value={editForm.adminComment}
                 onChange={(e) => setEditForm((prev) => ({ ...prev, adminComment: e.target.value }))}
                 placeholder="سبب التعديل من طرف الإدارة..."
-                className="text-sm border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 dark:text-slate-100"
+                className="text-sm border-slate-300 bg-white"
               />
             </div>
           </div>
-          <DialogFooter className="flex items-center justify-between sm:justify-between gap-2 pt-2 border-t border-slate-200 dark:border-slate-800">
+          <DialogFooter className="flex items-center justify-between sm:justify-between gap-2 pt-2 border-t border-slate-200">
             <Button
               type="button"
               variant="outline"
               onClick={() => setEditModalOpen(false)}
               disabled={isProcessing}
-              className="border-slate-200 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800"
+              className="border-slate-200"
             >
               إلغاء
             </Button>
@@ -1040,7 +1040,7 @@ export const AttendanceDeclarationsPage: React.FC = () => {
               type="button"
               onClick={handleConfirmEdit}
               disabled={isProcessing}
-              className="bg-[#2c5282] hover:bg-[#1a365d] dark:bg-sky-700 dark:hover:bg-sky-600 text-white font-medium"
+              className="bg-primary hover:bg-primary-dark text-white font-medium"
             >
               {isProcessing ? <Loader2 className="w-4 h-4 animate-spin" /> : 'حفظ التعديلات'}
             </Button>

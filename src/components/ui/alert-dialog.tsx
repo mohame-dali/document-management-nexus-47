@@ -1,8 +1,8 @@
-import * as React from "react"
-import * as AlertDialogPrimitive from "@radix-ui/react-alert-dialog"
+import * as React from"react"
+import * as AlertDialogPrimitive from"@radix-ui/react-alert-dialog"
 
-import { cn } from "@/lib/utils"
-import { buttonVariants } from "@/components/ui/button"
+import { cn } from"@/lib/utils"
+import { buttonVariants } from"@/components/ui/button"
 
 const AlertDialog = AlertDialogPrimitive.Root
 
@@ -16,7 +16,7 @@ const AlertDialogOverlay = React.forwardRef<
 >(({ className, ...props }, ref) => (
   <AlertDialogPrimitive.Overlay
     className={cn(
-      "fixed inset-0 z-50 bg-slate-950/65 backdrop-blur-[2px] data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0",
+"fixed inset-0 z-50 bg-slate-950/65 backdrop-blur-[2px] data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0",
       className
     )}
     {...props}
@@ -34,7 +34,7 @@ const AlertDialogContent = React.forwardRef<
     <AlertDialogPrimitive.Content
       ref={ref}
       className={cn(
-        "fixed left-[50%] top-[50%] z-50 grid w-[95vw] sm:w-full sm:max-w-[540px] translate-x-[-50%] translate-y-[-50%] gap-6 border border-slate-300 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 sm:p-8 shadow-lg duration-200 data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95 data-[state=closed]:slide-out-to-left-1/2 data-[state=closed]:slide-out-to-top-[48%] data-[state=open]:slide-in-from-left-1/2 data-[state=open]:slide-in-from-top-[48%] rounded-xl",
+"fixed left-[50%] top-[50%] z-50 grid w-[95vw] sm:w-full sm:max-w-[540px] translate-x-[-50%] translate-y-[-50%] gap-6 border border-slate-300 bg-white p-6 sm:p-8 shadow-lg duration-200 data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95 data-[state=closed]:slide-out-to-left-1/2 data-[state=closed]:slide-out-to-top-[48%] data-[state=open]:slide-in-from-left-1/2 data-[state=open]:slide-in-from-top-[48%] rounded-xl",
         className
       )}
       {...props}
@@ -49,13 +49,13 @@ const AlertDialogHeader = ({
 }: React.HTMLAttributes<HTMLDivElement>) => (
   <div
     className={cn(
-      "flex flex-col space-y-2 text-center sm:text-start",
+"flex flex-col space-y-2 text-center sm:text-start",
       className
     )}
     {...props}
   />
 )
-AlertDialogHeader.displayName = "AlertDialogHeader"
+AlertDialogHeader.displayName ="AlertDialogHeader"
 
 const AlertDialogFooter = ({
   className,
@@ -63,13 +63,13 @@ const AlertDialogFooter = ({
 }: React.HTMLAttributes<HTMLDivElement>) => (
   <div
     className={cn(
-      "flex flex-col-reverse sm:flex-row sm:justify-end gap-3 pt-4 border-t border-slate-300/80 dark:border-slate-800",
+"flex flex-col-reverse sm:flex-row sm:justify-end gap-3 pt-4 border-t border-slate-300",
       className
     )}
     {...props}
   />
 )
-AlertDialogFooter.displayName = "AlertDialogFooter"
+AlertDialogFooter.displayName ="AlertDialogFooter"
 
 const AlertDialogTitle = React.forwardRef<
   React.ElementRef<typeof AlertDialogPrimitive.Title>,
@@ -77,7 +77,7 @@ const AlertDialogTitle = React.forwardRef<
 >(({ className, ...props }, ref) => (
   <AlertDialogPrimitive.Title
     ref={ref}
-    className={cn("text-xl font-bold leading-normal text-slate-950 dark:text-slate-100", className)}
+    className={cn("text-xl font-bold leading-normal text-slate-950", className)}
     {...props}
   />
 ))
@@ -89,7 +89,7 @@ const AlertDialogDescription = React.forwardRef<
 >(({ className, ...props }, ref) => (
   <AlertDialogPrimitive.Description
     ref={ref}
-    className={cn("text-[15px] text-slate-800 dark:text-slate-300 leading-relaxed", className)}
+    className={cn("text-[15px] text-slate-800 leading-relaxed", className)}
     {...props}
   />
 ))
@@ -102,7 +102,7 @@ const AlertDialogAction = React.forwardRef<
 >(({ className, ...props }, ref) => (
   <AlertDialogPrimitive.Action
     ref={ref}
-    className={cn(buttonVariants(), "h-11 px-6 text-base font-semibold rounded-lg", className)}
+    className={cn(buttonVariants(),"h-11 px-6 text-base font-semibold rounded-lg", className)}
     {...props}
   />
 ))
@@ -115,8 +115,8 @@ const AlertDialogCancel = React.forwardRef<
   <AlertDialogPrimitive.Cancel
     ref={ref}
     className={cn(
-      buttonVariants({ variant: "outline" }),
-      "h-11 px-6 text-base font-medium rounded-lg mt-2 sm:mt-0 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800",
+      buttonVariants({ variant:"outline" }),
+"h-11 px-6 text-base font-medium rounded-lg mt-2 sm:mt-0",
       className
     )}
     {...props}

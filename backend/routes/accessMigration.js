@@ -4,6 +4,8 @@ const https = require('https');
 const zlib = require('zlib');
 const express = require('express');
 const { protect, authorize } = require('../middleware/auth');
+const { logAuditAction } = require('../utils/auditLogger');
+const { retryFailedIndexes } = require('../services/indexRetryScheduler');
 
 const router = express.Router();
 
@@ -23,7 +25,7 @@ function getSigningSecret() {
 }
 
 function getUpstreamBaseUrl() {
-  const raw = process.env.ACCESS_CONVERTER_URL || 'http://127.0.0.1:5000';
+  const raw = process.env.ACCESS_CONVERTER_URL || 'http://127.0.0.1:5005';
   const parsed = new URL(raw);
   if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') {
     throw new Error('ACCESS_CONVERTER_URL must use http or https protocol');
@@ -361,6 +363,10 @@ router.use(async (req, res) => {
   if (!upstreamHeaders['x-forwarded-host'] && req.headers.host) {
     upstreamHeaders['x-forwarded-host'] = req.headers.host;
   }
+  const syncSecret = process.env.ACCESS_SYNC_SECRET ? String(process.env.ACCESS_SYNC_SECRET).trim() : '';
+  if (syncSecret) {
+    upstreamHeaders['x-internal-sync-token'] = syncSecret;
+  }
 
   // Handle cases where global express.json() / express.urlencoded() already consumed the stream;
   // multipart/form-data requests remain unconsumed streams and pipe directly below.
@@ -500,4 +506,314 @@ router.use(async (req, res) => {
   }
 });
 
+/**
+ * Admin-only scheduled Access <-> MongoDB sync endpoints.
+ * Mounted separately at /api/access-migration in server.js so these routes are
+ * never intercepted by the iframe reverse proxy above.
+ * All requests are forwarded to the local Flask converter (127.0.0.1:5005)
+ * with the shared X-Access-Sync-Secret header.
+ */
+const syncRouter = express.Router();
+
+const SYNC_UPSTREAM_TIMEOUT_MS = 15000;
+// Larger uploads (.mdb/.accdb) need a longer upstream timeout.
+const SYNC_UPLOAD_TIMEOUT_MS = 10 * 60 * 1000;
+// Delay before kicking off the semantic-indexer catch-up so the async Flask
+// sync cycle has time to write the freshly synced documents.
+const SYNC_INDEX_CATCHUP_DELAY_MS = 45 * 1000;
+
+function getSyncUpstreamUrl(pathname) {
+  const base = getUpstreamBaseUrl(); // ACCESS_CONVERTER_URL, default http://127.0.0.1:5005
+  const url = new URL(pathname, base.origin);
+  if (url.origin !== base.origin) {
+    throw new Error('Invalid sync upstream path');
+  }
+  return url;
+}
+
+function getSyncSecretHeader() {
+  const secret = process.env.ACCESS_SYNC_SECRET ? String(process.env.ACCESS_SYNC_SECRET).trim() : '';
+  return secret ? { 'x-access-sync-secret': secret } : {};
+}
+
+function proxySyncRequest({ req, res, method, pathname, body }) {
+  return new Promise((resolve) => {
+    let targetUrl;
+    try {
+      targetUrl = getSyncUpstreamUrl(pathname);
+    } catch (err) {
+      res.status(500).json({ success: false, message: err.message || 'Invalid sync upstream configuration' });
+      return resolve();
+    }
+
+    const client = targetUrl.protocol === 'https:' ? https : http;
+    const payload = body !== undefined ? JSON.stringify(body) : null;
+
+    const headers = {
+      accept: 'application/json',
+      host: targetUrl.host,
+      ...getSyncSecretHeader(),
+    };
+    if (payload !== null) {
+      headers['content-type'] = 'application/json';
+      headers['content-length'] = Buffer.byteLength(payload);
+    }
+
+    const proxyReq = client.request(
+      targetUrl,
+      { method, headers, timeout: SYNC_UPSTREAM_TIMEOUT_MS },
+      (proxyRes) => {
+        let data = '';
+        proxyRes.on('data', (chunk) => (data += chunk));
+        proxyRes.on('end', () => {
+          let jsonData;
+          try {
+            jsonData = JSON.parse(data);
+          } catch {
+            jsonData = { success: false, message: 'Invalid JSON response from converter' };
+          }
+          res.status(proxyRes.statusCode || 200).json(jsonData);
+          resolve({ statusCode: proxyRes.statusCode || 200, body: jsonData });
+        });
+      }
+    );
+
+    proxyReq.on('timeout', () => {
+      proxyReq.destroy(new Error('Sync upstream timeout'));
+    });
+
+    proxyReq.on('error', (err) => {
+      if (res.headersSent) return resolve();
+      res.status(502).json({
+        success: false,
+        code: 'ACCESS_CONVERTER_UNAVAILABLE',
+        message: 'Le service local de synchronisation Access (127.0.0.1:5005) est indisponible.',
+        error: err.message,
+      });
+      resolve();
+    });
+
+    if (payload !== null) proxyReq.write(payload);
+    proxyReq.end();
+  });
+}
+
+function scheduleSemanticIndexCatchUp() {
+  setTimeout(() => {
+    retryFailedIndexes({ limit: 250 })
+      .then((result) => {
+        console.log('[AccessSync] Semantic index catch-up finished:', result && result.status);
+      })
+      .catch((err) => {
+        console.error('[AccessSync] Semantic index catch-up failed:', err && err.message);
+      });
+  }, SYNC_INDEX_CATCHUP_DELAY_MS);
+}
+
+/**
+ * GET /api/access-migration/sync/status
+ */
+syncRouter.get('/sync/status', protect, authorize('Admin'), async (req, res) => {
+  try {
+    await proxySyncRequest({ req, res, method: 'GET', pathname: '/api/sync/status' });
+  } catch (err) {
+    res.status(500).json({ success: false, message: err.message || 'Internal server error' });
+  }
+});
+
+/**
+ * POST /api/access-migration/sync/config
+ * Body: { enabled: boolean, mdbPath: string, intervalSeconds: number >= 30 }
+ */
+syncRouter.post('/sync/config', protect, authorize('Admin'), async (req, res) => {
+  try {
+    const { enabled, mdbPath, intervalSeconds } = req.body || {};
+
+    if (typeof enabled !== 'boolean') {
+      return res.status(400).json({ success: false, message: 'enabled must be a boolean' });
+    }
+    if (typeof mdbPath !== 'string' || !mdbPath.trim()) {
+      return res.status(400).json({ success: false, message: 'mdbPath must be a non-empty string' });
+    }
+    if (mdbPath.includes('..')) {
+      return res.status(400).json({ success: false, message: 'mdbPath must not contain path traversal (..)' });
+    }
+    const interval = Number(intervalSeconds);
+    if (!Number.isFinite(interval) || interval < 30) {
+      return res.status(400).json({ success: false, message: 'intervalSeconds must be a number >= 30' });
+    }
+
+    const result = await proxySyncRequest({
+      req,
+      res,
+      method: 'POST',
+      pathname: '/api/sync/config',
+      body: { enabled, mdbPath: mdbPath.trim(), intervalSeconds: interval },
+    });
+
+    if (result && result.statusCode && result.statusCode < 300) {
+      const auditAction = enabled ? 'ACCESS_SYNC_ENABLED' : 'ACCESS_SYNC_DISABLED';
+      await logAuditAction(
+        auditAction,
+        'system',
+        'access-sync',
+        req.user._id,
+        { username: req.user.username, role: req.user.role },
+        { mdbPath: mdbPath.trim(), intervalSeconds: interval },
+        req.ip
+      ).catch(() => {});
+    }
+  } catch (err) {
+    if (!res.headersSent) {
+      res.status(500).json({ success: false, message: err.message || 'Internal server error' });
+    }
+  }
+});
+
+/**
+ * GET /api/access-migration/sync/browse?dir=...
+ * Proxies directory listing to the Flask converter's secure file browser.
+ */
+syncRouter.get('/sync/browse', protect, authorize('Admin'), async (req, res) => {
+  try {
+    const dir = typeof req.query.dir === 'string' ? req.query.dir : '';
+    const qs = dir ? `?dir=${encodeURIComponent(dir)}` : '';
+    await proxySyncRequest({ req, res, method: 'GET', pathname: `/api/sync/browse${qs}` });
+  } catch (err) {
+    if (!res.headersSent) {
+      res.status(500).json({ success: false, message: err.message || 'Internal server error' });
+    }
+  }
+});
+
+/**
+ * Streams a multipart .mdb/.accdb upload to the Flask converter.
+ * The upstream response (small JSON) is piped back to the client.
+ */
+function proxySyncUpload(req, res) {
+  return new Promise((resolve) => {
+    let targetUrl;
+    try {
+      targetUrl = getSyncUpstreamUrl('/api/sync/upload');
+    } catch (err) {
+      res.status(500).json({ success: false, message: err.message || 'Invalid sync upstream configuration' });
+      return resolve();
+    }
+
+    const contentType = String(req.headers['content-type'] || '');
+    if (!contentType.toLowerCase().includes('multipart/form-data')) {
+      res.status(400).json({ success: false, message: 'Expected a multipart/form-data file upload' });
+      return resolve();
+    }
+
+    const client = targetUrl.protocol === 'https:' ? https : http;
+    const headers = {
+      accept: 'application/json',
+      host: targetUrl.host,
+      'content-type': contentType,
+      ...getSyncSecretHeader(),
+    };
+    // Forward content-length when present; otherwise Node uses chunked encoding.
+    const contentLength = req.headers['content-length'];
+    if (contentLength) {
+      headers['content-length'] = contentLength;
+    }
+
+    const proxyReq = client.request(
+      targetUrl,
+      { method: 'POST', headers, timeout: SYNC_UPLOAD_TIMEOUT_MS },
+      (proxyRes) => {
+        const responseHeaders = {};
+        for (const [key, value] of Object.entries(proxyRes.headers)) {
+          const lower = key.toLowerCase();
+          if (lower === 'transfer-encoding' || lower === 'connection' || value === undefined) continue;
+          responseHeaders[lower] = value;
+        }
+        res.writeHead(proxyRes.statusCode || 200, responseHeaders);
+        proxyRes.pipe(res);
+        proxyRes.on('end', () => resolve({ statusCode: proxyRes.statusCode || 200 }));
+        proxyRes.on('error', () => {
+          if (!res.headersSent) {
+            res.status(502).json({
+              success: false,
+              code: 'ACCESS_CONVERTER_UNAVAILABLE',
+              message: 'Erreur lors de la lecture de la réponse du convertisseur Access.',
+            });
+          }
+          resolve();
+        });
+      }
+    );
+
+    proxyReq.on('timeout', () => {
+      proxyReq.destroy(new Error('Sync upload upstream timeout'));
+    });
+
+    proxyReq.on('error', (err) => {
+      if (res.headersSent) return resolve();
+      res.status(502).json({
+        success: false,
+        code: 'ACCESS_CONVERTER_UNAVAILABLE',
+        message: 'Le service local de synchronisation Access (127.0.0.1:5005) est indisponible.',
+        error: err.message,
+      });
+      resolve();
+    });
+
+    req.on('aborted', () => {
+      proxyReq.destroy();
+    });
+
+    req.pipe(proxyReq);
+  });
+}
+
+/**
+ * POST /api/access-migration/sync/upload
+ * Multipart file field: "file" (.mdb / .accdb)
+ */
+syncRouter.post('/sync/upload', protect, authorize('Admin'), async (req, res) => {
+  try {
+    await proxySyncUpload(req, res);
+  } catch (err) {
+    if (!res.headersSent) {
+      res.status(500).json({ success: false, message: err.message || 'Internal server error' });
+    }
+  }
+});
+
+/**
+ * POST /api/access-migration/sync/run-now
+ */
+syncRouter.post('/sync/run-now', protect, authorize('Admin'), async (req, res) => {
+  try {
+    const result = await proxySyncRequest({
+      req,
+      res,
+      method: 'POST',
+      pathname: '/api/sync/run-now',
+    });
+
+    if (result && result.statusCode && result.statusCode < 300) {
+      await logAuditAction(
+        'ACCESS_SYNC_MANUAL_RUN',
+        'system',
+        'access-sync',
+        req.user._id,
+        { username: req.user.username, role: req.user.role },
+        {},
+        req.ip
+      ).catch(() => {});
+
+      // Kick off the semantic-indexer catch-up so freshly synced records get embedded.
+      scheduleSemanticIndexCatchUp();
+    }
+  } catch (err) {
+    if (!res.headersSent) {
+      res.status(500).json({ success: false, message: err.message || 'Internal server error' });
+    }
+  }
+});
+
 module.exports = router;
+module.exports.syncRouter = syncRouter;

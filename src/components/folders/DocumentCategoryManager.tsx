@@ -140,19 +140,19 @@ const DocumentCategoryManager: React.FC<DocumentCategoryManagerProps> = ({
 
   return (
     <div
-      className="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-xl overflow-hidden shadow-xs"
+      className="bg-white border border-slate-300 rounded-xl overflow-hidden shadow-xs"
       dir={dir}
     >
       {/* Navigation Bar */}
-      <div className="p-4 bg-slate-50/90 dark:bg-slate-800/60 border-b border-slate-200/80 dark:border-slate-800 flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+      <div className="p-4 bg-slate-100 border-b border-slate-300 flex flex-col md:flex-row md:items-center md:justify-between gap-3">
         <div className="flex items-center gap-2 flex-wrap">
           <button
             type="button"
             onClick={() => setActiveTab('incoming')}
             className={`h-10 px-4 rounded-lg text-sm font-bold flex items-center gap-2 transition-colors duration-150 tabular-nums ${
               activeTab === 'incoming'
-                ? 'bg-[#2c5282] text-white shadow-xs'
-                : 'bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 border border-slate-200 dark:border-slate-700'
+                ? 'bg-primary text-white shadow-xs'
+                : 'bg-white text-slate-700 hover:bg-slate-100 border border-slate-200'
             }`}
           >
             <Inbox className="h-4 w-4" />
@@ -167,7 +167,7 @@ const DocumentCategoryManager: React.FC<DocumentCategoryManagerProps> = ({
             className={`h-10 px-4 rounded-lg text-sm font-bold flex items-center gap-2 transition-colors duration-150 tabular-nums ${
               activeTab === 'outgoing'
                 ? 'bg-emerald-700 text-white shadow-xs'
-                : 'bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 border border-slate-200 dark:border-slate-700'
+                : 'bg-white text-slate-700 hover:bg-slate-100 border border-slate-200'
             }`}
           >
             <Send className="h-4 w-4" />
@@ -178,23 +178,23 @@ const DocumentCategoryManager: React.FC<DocumentCategoryManagerProps> = ({
         </div>
 
         <div className="relative sm:w-64 w-full">
-          <Search className="absolute start-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-500 dark:text-slate-400" />
+          <Search className="absolute start-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-500" />
           <Input
             placeholder={
               isFr ? 'Rechercher un courrier...' : 'البحث في المراسلات غير المصنفة...'
             }
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
-            className="h-10 ps-9 pe-3 text-sm bg-white dark:bg-slate-950 border-slate-200 dark:border-slate-700 rounded-lg"
+            className="h-10 ps-9 pe-3 text-sm bg-white border-slate-200 rounded-lg"
           />
         </div>
       </div>
 
       {/* Quick Target Folder Selector */}
       {canManage && folders.length > 0 && (
-        <div className="p-3.5 sm:px-4 bg-amber-50/70 dark:bg-amber-950/30 border-b border-slate-200/80 dark:border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <div className="flex items-center gap-2 text-sm text-[#78350f] dark:text-amber-300">
-            <FolderPlus className="h-4 w-4 text-amber-600 dark:text-amber-400 shrink-0" />
+        <div className="p-3.5 sm:px-4 bg-amber-50 border-b border-slate-300 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div className="flex items-center gap-2 text-sm text-warning-text">
+            <FolderPlus className="h-4 w-4 text-amber-600 shrink-0" />
             <span className="font-bold">
               {isFr
                 ? 'Dossier cible pour classement rapide :'
@@ -205,7 +205,7 @@ const DocumentCategoryManager: React.FC<DocumentCategoryManagerProps> = ({
           <select
             value={selectedTargetFolderId}
             onChange={(e) => setSelectedTargetFolderId(e.target.value)}
-            className="h-9 px-3 text-sm bg-white dark:bg-slate-950 border border-amber-300 dark:border-amber-700/80 rounded-lg text-[#1a202c] dark:text-slate-100 font-medium sm:min-w-[260px] focus:outline-none focus:ring-2 focus:ring-[#2c5282]/30"
+            className="h-9 px-3 text-sm bg-white border border-amber-300 rounded-lg text-foreground font-medium sm:min-w-[260px] focus:outline-none focus:ring-2 focus:ring-primary/30"
           >
             <option value="">
               {isFr
@@ -225,8 +225,8 @@ const DocumentCategoryManager: React.FC<DocumentCategoryManagerProps> = ({
       {/* List of Unclassified Documents */}
       <div className="p-4">
         {isLoadingIncoming || isLoadingOutgoing ? (
-          <div className="text-center py-14 text-slate-700 dark:text-slate-300 space-y-3">
-            <div className="animate-spin rounded-full h-8 w-8 border-t-2 border-b-2 border-[#2c5282] dark:border-sky-400 mx-auto" />
+          <div className="text-center py-14 text-slate-700 space-y-3">
+            <div className="animate-spin rounded-full h-8 w-8 border-t-2 border-b-2 border-primary mx-auto" />
             <p className="text-sm font-medium">
               {isFr
                 ? 'Chargement des courriers non classés...'
@@ -234,9 +234,9 @@ const DocumentCategoryManager: React.FC<DocumentCategoryManagerProps> = ({
             </p>
           </div>
         ) : filteredDocuments.length === 0 ? (
-          <div className="text-center py-14 text-slate-700 dark:text-slate-300 space-y-2.5">
+          <div className="text-center py-14 text-slate-700 space-y-2.5">
             <CheckCircle2 className="h-12 w-12 mx-auto text-emerald-500 opacity-90" />
-            <p className="text-base font-bold text-slate-800 dark:text-slate-200">
+            <p className="text-base font-bold text-slate-800">
               {searchTerm
                 ? isFr
                   ? 'Aucun courrier correspondant'
@@ -259,15 +259,15 @@ const DocumentCategoryManager: React.FC<DocumentCategoryManagerProps> = ({
               return (
                 <div
                   key={doc._id}
-                  className="p-3.5 bg-white dark:bg-slate-900/90 hover:bg-slate-50/90 dark:hover:bg-slate-800/60 rounded-lg border border-slate-200/80 dark:border-slate-800 transition-colors duration-150 flex flex-col lg:flex-row lg:items-center justify-between gap-3"
+                  className="p-3.5 bg-white hover:bg-slate-100 rounded-lg border border-slate-300 transition-colors duration-150 flex flex-col lg:flex-row lg:items-center justify-between gap-3"
                 >
                   <div className="flex-1 min-w-0 space-y-1.5">
                     <div className="flex items-center gap-2 flex-wrap">
                       <span
                         className={`px-2 py-0.5 rounded-full text-xs font-bold border tabular-nums ${
                           isIncoming
-                            ? 'bg-blue-50 dark:bg-blue-950/60 text-[#2c5282] dark:text-blue-300 border-blue-200/80 dark:border-blue-800/70'
-                            : 'bg-emerald-50 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-300 border-emerald-200/80 dark:border-emerald-800/70'
+                            ? 'bg-blue-50 text-primary border-blue-300'
+                            : 'bg-emerald-50 text-emerald-800 border-emerald-300'
                         }`}
                       >
                         <bdi dir="ltr">#{refText}</bdi>
@@ -275,20 +275,20 @@ const DocumentCategoryManager: React.FC<DocumentCategoryManagerProps> = ({
 
                       <CopyReferenceButton value={refText} />
 
-                      <span className="text-xs text-slate-600 dark:text-slate-400 flex items-center gap-1 font-medium tabular-nums">
+                      <span className="text-xs text-slate-600 flex items-center gap-1 font-medium tabular-nums">
                         <Calendar className="h-3.5 w-3.5" />
                         <bdi dir={dir}>{formatLongDate(date, locale)}</bdi>
                       </span>
 
                       {'source' in doc && (doc as IncomingDocument).source && (
-                        <span className="text-xs text-slate-600 dark:text-slate-300 flex items-center gap-1 font-medium">
-                          <Building className="h-3.5 w-3.5 text-[#2c5282] dark:text-sky-400" />
+                        <span className="text-xs text-slate-600 flex items-center gap-1 font-medium">
+                          <Building className="h-3.5 w-3.5 text-primary" />
                           {(doc as IncomingDocument).source}
                         </span>
                       )}
                     </div>
 
-                    <h4 className="font-bold text-sm sm:text-base text-[#1a202c] dark:text-slate-100 line-clamp-1">
+                    <h4 className="font-bold text-sm sm:text-base text-foreground line-clamp-1">
                       {doc.subject}
                     </h4>
                   </div>
@@ -301,7 +301,7 @@ const DocumentCategoryManager: React.FC<DocumentCategoryManagerProps> = ({
                         size="sm"
                         onClick={() => onPreviewDocument(doc, activeTab)}
                         title={isFr ? 'Aperçu PDF' : 'معاينة PDF'}
-                        className="h-9 w-9 p-0 text-[#2c5282] dark:text-sky-300 hover:bg-blue-50 dark:hover:bg-blue-950/50"
+                        className="h-9 w-9 p-0 text-primary hover:bg-blue-50"
                       >
                         <Eye className="h-4 w-4" />
                       </Button>
@@ -315,7 +315,7 @@ const DocumentCategoryManager: React.FC<DocumentCategoryManagerProps> = ({
                         navigate(`/dashboard/mail/${activeTab}/${doc._id}`)
                       }
                       title={isFr ? 'Ouvrir les détails' : 'فتح التفاصيل'}
-                      className="h-9 w-9 p-0 text-slate-600 dark:text-slate-300"
+                      className="h-9 w-9 p-0 text-slate-600"
                     >
                       <ExternalLink className="h-4 w-4" />
                     </Button>
@@ -334,7 +334,7 @@ const DocumentCategoryManager: React.FC<DocumentCategoryManagerProps> = ({
                               )
                             }
                             disabled={assignMutation.isPending}
-                            className="h-9 px-3 text-xs rounded-lg border border-amber-300 dark:border-amber-700 bg-amber-50 dark:bg-amber-950/50 text-amber-800 dark:text-amber-300 hover:bg-amber-100 dark:hover:bg-amber-900/60 font-bold gap-1.5"
+                            className="h-9 px-3 text-xs rounded-lg border border-amber-300 bg-amber-50 text-amber-800 hover:bg-amber-100 font-bold gap-1.5"
                           >
                             <Check className="h-3.5 w-3.5" />
                             <span>{isFr ? 'Classer ici' : 'تصنيف في المحدد'}</span>
@@ -353,7 +353,7 @@ const DocumentCategoryManager: React.FC<DocumentCategoryManagerProps> = ({
                             }
                           }}
                           disabled={assignMutation.isPending}
-                          className="h-9 px-2.5 text-xs font-medium bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-700 rounded-lg text-slate-700 dark:text-slate-200 hover:border-[#2c5282] focus:outline-none"
+                          className="h-9 px-2.5 text-xs font-medium bg-white border border-slate-200 rounded-lg text-slate-700 hover:border-primary focus:outline-none"
                         >
                           <option value="">
                             {isFr ? 'Classer dans...' : 'نقل إلى مجلد...'}

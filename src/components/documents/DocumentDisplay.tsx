@@ -156,11 +156,11 @@ const DocumentDisplay: React.FC = () => {
           )}
           <Button 
             variant="outline" 
-            size={isMobile ? "sm" : "default"}
+            size={isMobile ?"sm" :"default"}
             className="w-full mt-3 touch-target-sm"
             onClick={() => navigate(`/dashboard/${type}-documents/${doc._id}`)}
           >
-            <Eye className="icon-responsive mr-2" />
+            <Eye className="icon-responsive me-2" />
             {isMobile ? 'عرض' : 'عرض التفاصيل'}
           </Button>
         </CardContent>
@@ -199,7 +199,7 @@ const DocumentDisplay: React.FC = () => {
       {/* Header Controls - Responsive */}
       <div className="flex-responsive-col gap-responsive items-start sm:items-center justify-between">
         <div className="space-y-1">
-          <h2 className="text-responsive-xl font-bold text-[#1a202c] dark:text-slate-100">إدارة الوثائق</h2>
+          <h2 className="text-responsive-xl font-bold text-foreground">إدارة الوثائق</h2>
           <p className="text-responsive-sm text-muted-foreground tabular-nums">
             العرض: {getRoleDisplayScope()} • السنة: {selectedYear}
           </p>
@@ -222,24 +222,24 @@ const DocumentDisplay: React.FC = () => {
             </SelectContent>
           </Select>
           
-          <div className="flex border border-slate-200/80 dark:border-slate-800 rounded-lg overflow-hidden">
+          <div className="flex border border-slate-300 rounded-lg overflow-hidden">
             <Button
               variant={viewMode === 'grid' ? 'default' : 'ghost'}
-              size={isMobile ? "sm" : "default"}
+              size={isMobile ?"sm" :"default"}
               onClick={() => setViewMode('grid')}
               className="rounded-none touch-target"
             >
               <Grid className="icon-responsive" />
-              {!isMobile && <span className="mr-2">شبكة</span>}
+              {!isMobile && <span className="ms-2">شبكة</span>}
             </Button>
             <Button
               variant={viewMode === 'list' ? 'default' : 'ghost'}
-              size={isMobile ? "sm" : "default"}
+              size={isMobile ?"sm" :"default"}
               onClick={() => setViewMode('list')}
               className="rounded-none touch-target"
             >
               <List className="icon-responsive" />
-              {!isMobile && <span className="mr-2">قائمة</span>}
+              {!isMobile && <span className="ms-2">قائمة</span>}
             </Button>
           </div>
         </div>

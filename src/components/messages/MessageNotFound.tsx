@@ -14,13 +14,13 @@ const MessageNotFound: React.FC<MessageNotFoundProps> = ({ onBack }) => {
   const { dir, isRTL } = useDirection();
 
   return (
-    <Card className="p-6 bg-white dark:bg-slate-900 border-slate-200/80 dark:border-slate-800 rounded-xl" dir={dir}>
-      <div className="text-center text-slate-700 dark:text-slate-300">
+    <Card className="p-6 bg-white border-slate-300 rounded-xl" dir={dir}>
+      <div className="text-center text-slate-700">
         <p>{t('messages.messageNotFound')}</p>
         <Button
           variant="outline"
           onClick={onBack}
-          className="mt-4 border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800"
+          className="mt-4 border-slate-200 text-slate-700 hover:bg-slate-100"
         >
           {isRTL ? <ArrowRight className="h-4 w-4 me-2" /> : <ArrowLeft className="h-4 w-4 me-2" />}
           {t('messages.backToMessages')}

@@ -122,20 +122,20 @@ export const PosteFormDialog: React.FC<PosteFormDialogProps> = ({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-xl max-h-[90vh] overflow-y-auto text-start bg-white dark:bg-slate-900 border border-[#e2e8f0] dark:border-slate-800" dir={dir}>
-        <DialogHeader className="border-b border-[#e2e8f0] dark:border-slate-800 pb-3 text-start">
-          <DialogTitle className="text-lg font-bold text-[#1a202c] dark:text-slate-100 flex items-center gap-2">
-            <Briefcase className="w-5 h-5 text-[#2c5282] dark:text-blue-400" />
+      <DialogContent className="max-w-xl max-h-[90vh] overflow-y-auto text-start bg-white border border-border" dir={dir}>
+        <DialogHeader className="border-b border-border pb-3 text-start">
+          <DialogTitle className="text-lg font-bold text-foreground flex items-center gap-2">
+            <Briefcase className="w-5 h-5 text-primary" />
             <span>{isEditing ? 'تعديل بيانات الخطة الوظيفية' : 'إضافة خطة وظيفية جديدة'}</span>
           </DialogTitle>
-          <DialogDescription className="text-xs text-slate-700 dark:text-slate-300">
+          <DialogDescription className="text-xs text-slate-700">
             سجل الخطط الوظيفية والتكليفات الإدارية الخاصة بالموظف
           </DialogDescription>
         </DialogHeader>
 
         <form onSubmit={handleSubmit} className="space-y-4 pt-3">
           <div>
-            <Label className="text-sm font-bold text-slate-800 dark:text-slate-200 block mb-1">
+            <Label className="text-sm font-bold text-slate-800 block mb-1">
               الخطة الوظيفية / التكليف <span className="text-red-500">*</span>
             </Label>
             <Input
@@ -145,12 +145,12 @@ export const PosteFormDialog: React.FC<PosteFormDialogProps> = ({
                 if (errors.poste) setErrors((prev) => ({ ...prev, poste: '' }));
               }}
               placeholder="مثال: رئيس مصلحة الموارد البشرية / كاتب تصرف"
-              className={`h-10 text-sm bg-white dark:bg-slate-800 dark:text-slate-100 rounded-lg ${
-                errors.poste ? 'border-red-500' : 'border-slate-300 dark:border-slate-700'
+              className={`h-10 text-sm bg-white rounded-lg ${
+                errors.poste ? 'border-red-500' : 'border-slate-300'
               }`}
             />
             {errors.poste && (
-              <p className="text-xs text-red-600 dark:text-red-400 flex items-center gap-1 mt-1">
+              <p className="text-xs text-red-600 flex items-center gap-1 mt-1">
                 <AlertCircle className="w-3.5 h-3.5" />
                 <span>{errors.poste}</span>
               </p>
@@ -159,7 +159,7 @@ export const PosteFormDialog: React.FC<PosteFormDialogProps> = ({
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
-              <Label className="text-sm font-bold text-slate-800 dark:text-slate-200 block mb-1">
+              <Label className="text-sm font-bold text-slate-800 block mb-1">
                 تاريخ المباشرة / البداية <span className="text-red-500">*</span>
               </Label>
               <Input
@@ -169,12 +169,12 @@ export const PosteFormDialog: React.FC<PosteFormDialogProps> = ({
                   setDateDebut(e.target.value);
                   if (errors.dateDebut) setErrors((prev) => ({ ...prev, dateDebut: '' }));
                 }}
-                className={`h-10 text-sm bg-white dark:bg-slate-800 dark:text-slate-100 rounded-lg tabular-nums ${
-                  errors.dateDebut ? 'border-red-500' : 'border-slate-300 dark:border-slate-700'
+                className={`h-10 text-sm bg-white rounded-lg tabular-nums ${
+                  errors.dateDebut ? 'border-red-500' : 'border-slate-300'
                 }`}
               />
               {errors.dateDebut && (
-                <p className="text-xs text-red-600 dark:text-red-400 flex items-center gap-1 mt-1">
+                <p className="text-xs text-red-600 flex items-center gap-1 mt-1">
                   <AlertCircle className="w-3.5 h-3.5" />
                   <span>{errors.dateDebut}</span>
                 </p>
@@ -182,7 +182,7 @@ export const PosteFormDialog: React.FC<PosteFormDialogProps> = ({
             </div>
 
             <div>
-              <Label className="text-sm font-bold text-slate-800 dark:text-slate-200 block mb-1">
+              <Label className="text-sm font-bold text-slate-800 block mb-1">
                 تاريخ الانتهاء (اختياري)
               </Label>
               <Input
@@ -192,12 +192,12 @@ export const PosteFormDialog: React.FC<PosteFormDialogProps> = ({
                   setDateFin(e.target.value);
                   if (errors.dateFin) setErrors((prev) => ({ ...prev, dateFin: '' }));
                 }}
-                className={`h-10 text-sm bg-white dark:bg-slate-800 dark:text-slate-100 rounded-lg tabular-nums ${
-                  errors.dateFin ? 'border-red-500' : 'border-slate-300 dark:border-slate-700'
+                className={`h-10 text-sm bg-white rounded-lg tabular-nums ${
+                  errors.dateFin ? 'border-red-500' : 'border-slate-300'
                 }`}
               />
               {errors.dateFin && (
-                <p className="text-xs text-red-600 dark:text-red-400 flex items-center gap-1 mt-1">
+                <p className="text-xs text-red-600 flex items-center gap-1 mt-1">
                   <AlertCircle className="w-3.5 h-3.5" />
                   <span>{errors.dateFin}</span>
                 </p>
@@ -207,32 +207,32 @@ export const PosteFormDialog: React.FC<PosteFormDialogProps> = ({
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
-              <Label className="text-sm font-bold text-slate-800 dark:text-slate-200 block mb-1">
+              <Label className="text-sm font-bold text-slate-800 block mb-1">
                 المرجع / التكليف
               </Label>
               <Input
                 value={reference}
                 onChange={(e) => setReference(e.target.value)}
                 placeholder="مثال: مذكرة تعيين عدد 12/2024"
-                className="h-10 text-sm bg-white dark:bg-slate-800 dark:text-slate-100 border-slate-300 dark:border-slate-700 rounded-lg"
+                className="h-10 text-sm bg-white border-slate-300 rounded-lg"
               />
             </div>
 
             <div>
-              <Label className="text-sm font-bold text-slate-800 dark:text-slate-200 block mb-1">
+              <Label className="text-sm font-bold text-slate-800 block mb-1">
                 مكان العمل / الإدارة
               </Label>
               <Input
                 value={lieu}
                 onChange={(e) => setLieu(e.target.value)}
                 placeholder="مثال: الإدارة العامة للشؤون الإدارية"
-                className="h-10 text-sm bg-white dark:bg-slate-800 dark:text-slate-100 border-slate-300 dark:border-slate-700 rounded-lg"
+                className="h-10 text-sm bg-white border-slate-300 rounded-lg"
               />
             </div>
           </div>
 
           <div>
-            <Label className="text-sm font-bold text-slate-800 dark:text-slate-200 block mb-1">
+            <Label className="text-sm font-bold text-slate-800 block mb-1">
               ملاحظات إضافية
             </Label>
             <Textarea
@@ -240,16 +240,16 @@ export const PosteFormDialog: React.FC<PosteFormDialogProps> = ({
               onChange={(e) => setObservations(e.target.value)}
               placeholder="أي تفاصيل أو ملاحظات حول الخطة الوظيفية..."
               rows={3}
-              className="text-sm bg-white dark:bg-slate-800 dark:text-slate-100 border-slate-300 dark:border-slate-700 rounded-lg resize-none"
+              className="text-sm bg-white border-slate-300 rounded-lg resize-none"
             />
           </div>
 
-          <DialogFooter className="flex flex-row justify-end gap-3 pt-3 border-t border-[#e2e8f0] dark:border-slate-800">
+          <DialogFooter className="flex flex-row justify-end gap-3 pt-3 border-t border-border">
             <Button
               type="button"
               variant="outline"
               onClick={() => onOpenChange(false)}
-              className="h-10 px-4 text-xs border-[#cbd5e1] dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-700"
+              className="h-10 px-4 text-xs border-border rounded-lg hover:bg-slate-100"
             >
               <X className="w-4 h-4 me-1" />
               <span>إلغاء</span>
@@ -257,7 +257,7 @@ export const PosteFormDialog: React.FC<PosteFormDialogProps> = ({
             <Button
               type="submit"
               disabled={mutation.isPending}
-              className="h-10 px-5 text-xs bg-[#2c5282] hover:bg-[#234269] text-white rounded-lg font-bold"
+              className="h-10 px-5 text-xs bg-primary hover:bg-primary-dark text-white rounded-lg font-bold"
             >
               <Save className="w-4 h-4 me-1" />
               <span>{mutation.isPending ? 'جاري الحفظ...' : 'حفظ الخطة'}</span>

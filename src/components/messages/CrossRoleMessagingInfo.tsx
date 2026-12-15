@@ -43,15 +43,15 @@ const CrossRoleMessagingInfo: React.FC = () => {
 
   return (
     <div
-      className="mb-2.5 bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-lg text-start shadow-xs overflow-hidden"
+      className="mb-2.5 bg-white border border-slate-300 rounded-lg text-start shadow-xs overflow-hidden"
       dir={dir}
     >
       <div className="px-3.5 py-2 flex items-center justify-between gap-3">
         <div className="flex items-center gap-2.5 min-w-0 flex-1">
-          <div className="w-8 h-8 bg-[#ebf4ff] dark:bg-sky-950/60 rounded-md border border-[#bee3f8] dark:border-sky-800/70 text-[#2c5282] dark:text-sky-300 flex items-center justify-center shrink-0">
+          <div className="w-8 h-8 bg-primary-light rounded-md border border-blue-200 text-primary flex items-center justify-center shrink-0">
             <Building2 className="h-4 w-4" />
           </div>
-          <p className="text-xs sm:text-sm font-semibold text-slate-800 dark:text-slate-100 truncate">
+          <p className="text-xs sm:text-sm font-semibold text-slate-800 truncate">
             {getUserRoleMessage()}
           </p>
         </div>
@@ -60,7 +60,7 @@ const CrossRoleMessagingInfo: React.FC = () => {
           variant="ghost"
           size="sm"
           onClick={() => setIsExpanded(!isExpanded)}
-          className="h-8 px-2.5 text-xs font-medium text-[#2c5282] dark:text-sky-300 hover:bg-[#ebf4ff] dark:hover:bg-slate-800 hover:text-[#234269] dark:hover:text-sky-200 rounded-md flex items-center gap-1.5 shrink-0 transition-colors"
+          className="h-8 px-2.5 text-xs font-medium text-primary hover:bg-primary-light hover:text-primary-dark rounded-md flex items-center gap-1.5 shrink-0 transition-colors"
         >
           <span>
             {isExpanded
@@ -72,58 +72,58 @@ const CrossRoleMessagingInfo: React.FC = () => {
       </div>
 
       {isExpanded && (
-        <div className="px-3.5 pb-3.5 pt-3 border-t border-slate-200/80 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-950/60">
+        <div className="px-3.5 pb-3.5 pt-3 border-t border-slate-300 bg-slate-100">
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
-            <div className="p-3 bg-white dark:bg-slate-900 rounded-lg border border-slate-200/80 dark:border-slate-800 shadow-2xs space-y-1">
+            <div className="p-3 bg-white rounded-lg border border-slate-300 shadow-2xs space-y-1">
               <div className="flex items-center gap-2">
-                <Shield className="h-4 w-4 text-[#9b2c2c] dark:text-red-400 shrink-0" />
-                <span className="text-xs font-bold text-[#9b2c2c] dark:text-red-400">
+                <Shield className="h-4 w-4 text-red-800 shrink-0" />
+                <span className="text-xs font-bold text-red-800">
                   {isRTL ? 'الإدارة العامة (Admin)' : 'Direction Générale (Admin)'}
                 </span>
               </div>
-              <p className="text-[13px] text-slate-700 dark:text-slate-300 leading-relaxed">
+              <p className="text-[13px] text-slate-700 leading-relaxed">
                 {isRTL
                   ? 'مراسلات مركزية، توجيهات عامة وإعلانات رسمية لكافة المكاتب والمصالح.'
                   : 'Correspondances centrales, directives et annonces officielles.'}
               </p>
             </div>
 
-            <div className="p-3 bg-white dark:bg-slate-900 rounded-lg border border-slate-200/80 dark:border-slate-800 shadow-2xs space-y-1">
+            <div className="p-3 bg-white rounded-lg border border-slate-300 shadow-2xs space-y-1">
               <div className="flex items-center gap-2">
-                <Building2 className="h-4 w-4 text-[#2c5282] dark:text-sky-400 shrink-0" />
-                <span className="text-xs font-bold text-[#2c5282] dark:text-sky-400">
+                <Building2 className="h-4 w-4 text-primary shrink-0" />
+                <span className="text-xs font-bold text-primary">
                   {isRTL ? 'آمرو المصالح (Department)' : 'Chefs de service'}
                 </span>
               </div>
-              <p className="text-[13px] text-slate-700 dark:text-slate-300 leading-relaxed">
+              <p className="text-[13px] text-slate-700 leading-relaxed">
                 {isRTL
                   ? 'مراسلات رسمية متبادلة وتنسيق مباشر بين الإدارات والمصالح المعتمدة.'
                   : 'Échanges officiels et coordination directe entre directions.'}
               </p>
             </div>
 
-            <div className="p-3 bg-white dark:bg-slate-900 rounded-lg border border-slate-200/80 dark:border-slate-800 shadow-2xs space-y-1">
+            <div className="p-3 bg-white rounded-lg border border-slate-300 shadow-2xs space-y-1">
               <div className="flex items-center gap-2">
-                <MessageSquare className="h-4 w-4 text-[#276749] dark:text-emerald-400 shrink-0" />
-                <span className="text-xs font-bold text-[#276749] dark:text-emerald-400">
+                <MessageSquare className="h-4 w-4 text-success-text shrink-0" />
+                <span className="text-xs font-bold text-success-text">
                   {isRTL ? 'مكتب الضبط (TuningDesk)' : 'Bureau de coordination'}
                 </span>
               </div>
-              <p className="text-[13px] text-slate-700 dark:text-slate-300 leading-relaxed">
+              <p className="text-[13px] text-slate-700 leading-relaxed">
                 {isRTL
                   ? 'متابعة سير المعاملات الإدارية وتبادل المذكرات التنسيقية المشتركة.'
                   : 'Suivi des dossiers administratifs et notes de coordination.'}
               </p>
             </div>
 
-            <div className="p-3 bg-white dark:bg-slate-900 rounded-lg border border-slate-200/80 dark:border-slate-800 shadow-2xs space-y-1">
+            <div className="p-3 bg-white rounded-lg border border-slate-300 shadow-2xs space-y-1">
               <div className="flex items-center gap-2">
-                <Users className="h-4 w-4 text-slate-600 dark:text-slate-300 shrink-0" />
-                <span className="text-xs font-bold text-slate-700 dark:text-slate-200">
+                <Users className="h-4 w-4 text-slate-600 shrink-0" />
+                <span className="text-xs font-bold text-slate-700">
                   {isRTL ? 'الموظفون (User)' : 'Collaborateurs (User)'}
                 </span>
               </div>
-              <p className="text-[13px] text-slate-700 dark:text-slate-300 leading-relaxed">
+              <p className="text-[13px] text-slate-700 leading-relaxed">
                 {isRTL
                   ? 'رفع التقارير الميدانية والمراسلة المباشرة مع المسؤولين والمصالح المعنية.'
                   : 'Remontée de rapports et échanges directs avec les responsables.'}

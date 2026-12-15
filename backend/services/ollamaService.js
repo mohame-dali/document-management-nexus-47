@@ -58,10 +58,22 @@ function handleWorkerMessage(msg) {
   if (!msg || typeof msg !== 'object') return;
   if (msg.type === 'ready') return;
 
-  const { id, ok, result, error } = msg;
+  const { id, type, ok, result, error, chunk } = msg;
   if (!id || !pendingRequests.has(id)) return;
 
   const pending = pendingRequests.get(id);
+
+  if (type === 'chunk') {
+    if (typeof pending.onChunk === 'function' && typeof chunk === 'string' && chunk.length > 0) {
+      try {
+        pending.onChunk(chunk);
+      } catch (cbErr) {
+        console.error('[AI] Erreur callback onChunk:', cbErr.message);
+      }
+    }
+    return;
+  }
+
   clearTimeout(pending.timer);
   pendingRequests.delete(id);
 
@@ -171,7 +183,7 @@ async function ensureWorker() {
   return spawnWorker();
 }
 
-async function sendWorkerRequest(type, payload = {}, timeoutMs = 120000) {
+async function sendWorkerRequest(type, payload = {}, timeoutMs = 120000, hooks = {}) {
   const child = await ensureWorker();
   if (!child || !child.connected) {
     const err = new Error('AI_SERVICE_DOWN');
@@ -197,7 +209,7 @@ async function sendWorkerRequest(type, payload = {}, timeoutMs = 120000) {
     }, timeoutMs);
     if (typeof timer.unref === 'function') timer.unref();
 
-    pendingRequests.set(id, { resolve, reject, timer });
+    pendingRequests.set(id, { resolve, reject, timer, onChunk: hooks.onChunk });
 
     try {
       child.send({ id, type, payload });
@@ -275,8 +287,18 @@ async function shutdownAIWorker() {
  * @returns {Promise<string>} - Réponse texte
  */
 async function chat(prompt, systemPrompt = '', options = {}) {
-  const timeoutMs = Number(options.timeoutMs) || 120000;
-  return sendWorkerRequest('chat', { prompt, systemPrompt, options }, timeoutMs + 5000);
+  const { onChunk, ...restOptions } = options || {};
+  const timeoutMs = Number(restOptions.timeoutMs) || 120000;
+  const workerOptions = {
+    ...restOptions,
+    ...(typeof onChunk === 'function' ? { stream: true } : {}),
+  };
+  return sendWorkerRequest(
+    'chat',
+    { prompt, systemPrompt, options: workerOptions },
+    timeoutMs + 5000,
+    { onChunk }
+  );
 }
 
 /**
@@ -390,6 +412,31 @@ function parseRobustJson(rawText) {
   return null;
 }
 
+const EXTRACTION_JSON_SCHEMA = {
+  type: 'object',
+  properties: {
+    subject: { type: ['string', 'null'] },
+    source: { type: ['string', 'null'] },
+    correspondenceNumber: { type: ['string', 'null'] },
+    correspondenceDate: { type: ['string', 'null'] },
+    typeDocument: { type: ['string', 'null'] },
+    confidence: { type: 'number' },
+  },
+};
+
+const SUMMARY_JSON_SCHEMA = {
+  type: 'object',
+  properties: {
+    summary: { type: 'string' },
+    keyPoints: {
+      type: 'array',
+      items: { type: 'string' },
+    },
+    language: { enum: ['ar', 'fr', 'mixed'] },
+    urgency: { enum: ['normal', 'urgent', 'very_urgent'] },
+  },
+};
+
 /**
  * Extrait les informations structurées d'un texte OCR
  * @param {string} ocrText
@@ -435,6 +482,7 @@ Réponds MAINTENANT avec UNIQUEMENT le JSON :`;
 
   const response = await module.exports.chat(userPrompt, systemPrompt, {
     format: 'json',
+    jsonSchema: EXTRACTION_JSON_SCHEMA,
     temperature: 0.1,
     maxTokens: 500,
   });
@@ -571,6 +619,7 @@ Réponds au format JSON strict :
 
   const response = await module.exports.chat(userPrompt, systemPrompt, {
     format: 'json',
+    jsonSchema: SUMMARY_JSON_SCHEMA,
     temperature: 0.2,
     maxTokens: 800,
     timeoutMs: options.timeoutMs || 120000,

@@ -581,7 +581,7 @@ exports.deleteUser = async (req, res, next) => {
     
     const updateResult = await User.updateOne(
       { _id: user._id, isDeleted: { $ne: true } },
-      { $set: { isDeleted: true, deletedAt: new Date(), deletedBy: req.user ? (req.user.id || req.user._id) : null, personnelId: null } }
+      { $set: { isDeleted: true, isActive: false, deletedAt: new Date(), deletedBy: req.user ? (req.user.id || req.user._id) : null, personnelId: null } }
     );
 
     if (updateResult.modifiedCount !== 1) {
@@ -641,7 +641,7 @@ exports.restoreUser = async (req, res, next) => {
 
     const updateResult = await User.updateOne(
       { _id: user._id, isDeleted: true },
-      { $set: { isDeleted: false, deletedAt: null, deletedBy: null } }
+      { $set: { isDeleted: false, isActive: true, deletedAt: null, deletedBy: null } }
     );
     if (updateResult.modifiedCount !== 1) {
       return next(new ErrorResponse('Échec de la restauration (aucune modification en base)', 500));

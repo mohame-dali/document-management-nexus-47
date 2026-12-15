@@ -122,21 +122,25 @@ exports.serveProtectedFile = async (req, res) => {
       return res.status(403).json({ success: false, message: 'Accès refusé' });
     }
 
+    if (filename.includes('..') || filename.includes('/') || filename.includes('\\')) {
+      return res.status(400).json({ success: false, message: 'Nom de fichier invalide' });
+    }
+
     const safeFilename = path.basename(filename);
     const ROOT = resolveCourrierRoot();
     const BACKEND_ROOT = path.resolve(__dirname, '..');
     const ALLOWED_ROOT = path.resolve(process.cwd());
+    const BACKEND_COURRIER_ROOT = path.resolve(BACKEND_ROOT, 'courrier');
+    const ALLOWED_COURRIER_ROOT = path.resolve(ALLOWED_ROOT, 'courrier');
 
     let requestedDocPath = doc.scannedDocument || null;
     const rawVersionParam = req.query?.version;
-    let isExplicitVersion = false;
 
     if (rawVersionParam !== undefined && rawVersionParam !== null && String(rawVersionParam).trim() !== '') {
       const requestedVer = Number(rawVersionParam);
       if (!Number.isInteger(requestedVer) || requestedVer < 1) {
         return res.status(400).json({ success: false, message: 'Numéro de version invalide' });
       }
-      isExplicitVersion = true;
       const matchedVersion = Array.isArray(doc.versions)
         ? doc.versions.find((v) => Number(v?.version) === requestedVer)
         : null;
@@ -150,40 +154,53 @@ exports.serveProtectedFile = async (req, res) => {
       }
     }
 
+    if (!requestedDocPath || typeof requestedDocPath !== 'string' || requestedDocPath.includes('\0')) {
+      return res.status(404).json({ success: false, message: 'Fichier introuvable' });
+    }
+
+    const expectedBasename = path.basename(requestedDocPath.replace(/\\/g, '/'));
+    if (safeFilename !== expectedBasename && safeFilename !== 'document.pdf') {
+      return res.status(404).json({ success: false, message: 'Fichier introuvable' });
+    }
+
     const resolveDocRelPaths = (relPath) => {
       if (!relPath || typeof relPath !== 'string') return [];
       const cleanRel = relPath.replace(/\\/g, '/').replace(/^\/+/, '');
-      const paths = [
-        path.resolve(BACKEND_ROOT, cleanRel),
-        path.resolve(ALLOWED_ROOT, 'backend', cleanRel),
-        path.resolve(ALLOWED_ROOT, cleanRel),
-      ];
+      if (!cleanRel || cleanRel.split('/').includes('..')) return [];
+      const paths = [];
       if (cleanRel.startsWith('courrier/')) {
-        paths.push(path.resolve(ROOT, cleanRel.slice('courrier/'.length)));
+        const subRel = cleanRel.slice('courrier/'.length);
+        paths.push(
+          path.resolve(ROOT, subRel),
+          path.resolve(BACKEND_COURRIER_ROOT, subRel),
+          path.resolve(ALLOWED_COURRIER_ROOT, subRel)
+        );
+      } else if (cleanRel.startsWith('backend/courrier/')) {
+        const subRel = cleanRel.slice('backend/courrier/'.length);
+        paths.push(
+          path.resolve(ROOT, subRel),
+          path.resolve(BACKEND_COURRIER_ROOT, subRel),
+          path.resolve(ALLOWED_COURRIER_ROOT, subRel)
+        );
+      } else {
+        paths.push(
+          path.resolve(ROOT, cleanRel),
+          path.resolve(BACKEND_COURRIER_ROOT, cleanRel)
+        );
       }
       return paths;
     };
 
-    const possiblePaths = isExplicitVersion
-      ? [
-          ...resolveDocRelPaths(requestedDocPath),
-          path.resolve(ROOT, path.basename(requestedDocPath)),
-          doc.year
-            ? path.resolve(ROOT, String(doc.year), type === 'incoming' ? 'Incoming-Doc' : 'Outgoing-Doc', path.basename(requestedDocPath))
-            : null,
-        ].filter(Boolean)
-      : [
-          ...resolveDocRelPaths(requestedDocPath),
-          path.resolve(ROOT, safeFilename),
-          doc.year ? path.resolve(ROOT, String(doc.year), safeFilename) : null,
-          doc.year ? path.resolve(ROOT, String(doc.year), type === 'incoming' ? 'Incoming-Doc' : 'Outgoing-Doc', safeFilename) : null,
-          path.resolve(BACKEND_ROOT, 'uploads', safeFilename),
-          path.resolve(ALLOWED_ROOT, 'uploads', safeFilename),
-        ].filter(Boolean);
+    const possiblePaths = resolveDocRelPaths(requestedDocPath);
 
     const targetFile = possiblePaths.find((p) => {
       try {
-        return fs.existsSync(p) && fs.statSync(p).isFile();
+        const resolved = path.resolve(p);
+        const insideAllowedCourrier =
+          resolved.startsWith(ROOT + path.sep) ||
+          resolved.startsWith(BACKEND_COURRIER_ROOT + path.sep) ||
+          resolved.startsWith(ALLOWED_COURRIER_ROOT + path.sep);
+        return insideAllowedCourrier && fs.existsSync(resolved) && fs.statSync(resolved).isFile();
       } catch (_) {
         return false;
       }
@@ -195,9 +212,9 @@ exports.serveProtectedFile = async (req, res) => {
 
     const resolvedTarget = path.resolve(targetFile);
     if (
-      !resolvedTarget.startsWith(ALLOWED_ROOT + path.sep) &&
-      !resolvedTarget.startsWith(BACKEND_ROOT + path.sep) &&
-      !resolvedTarget.startsWith(ROOT + path.sep)
+      !resolvedTarget.startsWith(ROOT + path.sep) &&
+      !resolvedTarget.startsWith(BACKEND_COURRIER_ROOT + path.sep) &&
+      !resolvedTarget.startsWith(ALLOWED_COURRIER_ROOT + path.sep)
     ) {
       return res.status(403).json({ success: false, message: 'Accès refusé' });
     }
@@ -292,20 +309,17 @@ exports.serveCourrierStatic = async (req, res, next) => {
 
     let targetFile = safePath;
     if (!fs.existsSync(targetFile) || !fs.statSync(targetFile).isFile()) {
-      const filename = path.basename(safePath);
-      const fallbacks = [
-        path.resolve(ROOT, filename),
-        path.resolve(process.cwd(), 'backend', 'courrier', '.' + relativePath),
-        path.resolve(process.cwd(), 'backend', 'uploads', filename),
-        path.resolve(process.cwd(), 'uploads', filename),
-      ];
-      targetFile = fallbacks.find((p) => {
-        try {
-          return fs.existsSync(p) && fs.statSync(p).isFile();
-        } catch (_) {
-          return false;
-        }
-      });
+      const legacyCourrierRoot = path.resolve(__dirname, '..', 'courrier');
+      const legacyCandidate = path.resolve(legacyCourrierRoot, '.' + relativePath);
+      if (
+        legacyCandidate.startsWith(legacyCourrierRoot + path.sep) &&
+        fs.existsSync(legacyCandidate) &&
+        fs.statSync(legacyCandidate).isFile()
+      ) {
+        targetFile = legacyCandidate;
+      } else {
+        targetFile = null;
+      }
     }
 
     if (!targetFile || !fs.existsSync(targetFile) || !fs.statSync(targetFile).isFile()) {

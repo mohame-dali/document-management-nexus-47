@@ -131,34 +131,34 @@ export const DocumentIndexingStatusBar: React.FC<DocumentIndexingStatusBarProps>
       ? {
           label: isFr ? 'Terminé (Indexé)' : 'مكتمل',
           badgeClass:
-            'bg-emerald-50/90 dark:bg-emerald-950/50 text-emerald-800 dark:text-emerald-200 border-emerald-200/80 dark:border-emerald-800/60',
-          icon: <CheckCircle2 className="h-3.5 w-3.5 text-emerald-600 dark:text-emerald-400 shrink-0" />,
+            'bg-emerald-50 text-emerald-800 border-emerald-300',
+          icon: <CheckCircle2 className="h-3.5 w-3.5 text-emerald-600 shrink-0" />,
         }
       : info.overallStatus === 'failed'
       ? {
           label: isFr ? 'Échec' : 'فشل',
           badgeClass:
-            'bg-red-50/90 dark:bg-red-950/50 text-red-800 dark:text-red-200 border-red-200/80 dark:border-red-800/60',
-          icon: <AlertTriangle className="h-3.5 w-3.5 text-red-600 dark:text-red-400 shrink-0" />,
+            'bg-red-50 text-red-800 border-red-300',
+          icon: <AlertTriangle className="h-3.5 w-3.5 text-red-600 shrink-0" />,
         }
       : {
           label: isFr ? 'Extraction et indexation en cours...' : 'قيد الاستخراج والفهرسة',
           badgeClass:
-            'bg-amber-50/90 dark:bg-amber-950/50 text-amber-900 dark:text-amber-200 border-amber-300/80 dark:border-amber-800/60',
+            'bg-amber-50 text-amber-900 border-amber-300',
           icon: isRunning ? (
-            <Loader2 className="h-3.5 w-3.5 text-amber-600 dark:text-amber-400 animate-spin shrink-0" />
+            <Loader2 className="h-3.5 w-3.5 text-amber-600 animate-spin shrink-0" />
           ) : (
-            <Clock className="h-3.5 w-3.5 text-amber-600 dark:text-amber-400 shrink-0" />
+            <Clock className="h-3.5 w-3.5 text-amber-600 shrink-0" />
           ),
         };
 
   const errorDetail = info.ocrError || info.indexError;
 
   return (
-    <div className="flex flex-wrap items-center justify-between gap-2.5 pt-3 border-t border-slate-100 dark:border-slate-800/80">
+    <div className="flex flex-wrap items-center justify-between gap-2.5 pt-3 border-t border-slate-100">
       <div className="flex flex-wrap items-center gap-2 min-w-0">
-        <span className="inline-flex items-center gap-1 text-xs font-semibold text-slate-600 dark:text-slate-300">
-          <Sparkles className="h-3.5 w-3.5 text-[#2c5282] dark:text-blue-300 shrink-0" />
+        <span className="inline-flex items-center gap-1 text-xs font-semibold text-slate-600">
+          <Sparkles className="h-3.5 w-3.5 text-primary shrink-0" />
           <span>{isFr ? 'Indexation OCR & RAG :' : 'حالة الاستخراج والفهرسة:'}</span>
         </span>
 
@@ -171,14 +171,14 @@ export const DocumentIndexingStatusBar: React.FC<DocumentIndexingStatusBarProps>
         </span>
 
         {info.ocrStatus === 'completed' && !info.ragIndexed && !errorDetail && (
-          <span className="text-xs text-slate-600 dark:text-slate-300">
+          <span className="text-xs text-slate-600">
             {isFr ? '(OCR prêt)' : '(النص مستخرج)'}
           </span>
         )}
 
         {errorDetail && info.overallStatus === 'failed' && (
           <span
-            className="text-xs text-red-700 dark:text-red-300 truncate max-w-[260px]"
+            className="text-xs text-red-700 truncate max-w-[260px]"
             title={errorDetail}
           >
             {errorDetail}
@@ -193,7 +193,7 @@ export const DocumentIndexingStatusBar: React.FC<DocumentIndexingStatusBarProps>
           size="sm"
           onClick={() => reindexMutation.mutate()}
           disabled={reindexMutation.isPending}
-          className="h-8 px-3 text-xs font-semibold border-slate-300 dark:border-slate-700 text-[#2c5282] dark:text-blue-200 bg-slate-50 dark:bg-slate-800/80 hover:bg-blue-50 dark:hover:bg-slate-700 rounded-lg inline-flex items-center gap-1.5 whitespace-nowrap shrink-0"
+          className="h-8 px-3 text-xs font-semibold border-slate-300 text-primary bg-slate-50 hover:bg-blue-50 rounded-lg inline-flex items-center gap-1.5 whitespace-nowrap shrink-0"
         >
           {reindexMutation.isPending ? (
             <Loader2 className="h-3.5 w-3.5 animate-spin" />

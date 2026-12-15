@@ -144,8 +144,8 @@ exports.login = async (req, res, next) => {
       return res.status(401).json(buildInvalidAttemptResponse(nextAttempts, maxAttempts));
     }
 
-    // Check if user account is active
-    if (!user.isActive) {
+    // Check if user account is active and not soft-deleted
+    if (!user.isActive || user.isDeleted === true) {
       return res.status(401).json({
         success: false,
         message: 'Your account has been deactivated',

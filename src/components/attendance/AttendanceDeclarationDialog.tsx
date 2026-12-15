@@ -92,7 +92,7 @@ export const AttendanceDeclarationDialog: React.FC<AttendanceDeclarationDialogPr
           if (data.statut === 'absent' && !data.motif) {
             ctx.addIssue({
               code: z.ZodIssueCode.custom,
-              message: isRTL ? 'يرجى اختيار سبب الغياب' : "Veuillez sélectionner un motif d'absence",
+              message: isRTL ? 'يرجى اختيار سبب الغياب' :"Veuillez sélectionner un motif d'absence",
               path: ['motif'],
             });
           }
@@ -209,7 +209,7 @@ export const AttendanceDeclarationDialog: React.FC<AttendanceDeclarationDialogPr
       console.error('Erreur soumission déclaration:', error);
       const fallbackMsg = isRTL
         ? 'تعذر إرسال التصريح، يرجى المحاولة لاحقاً'
-        : "Impossible d'envoyer la déclaration, veuillez réessayer";
+        :"Impossible d'envoyer la déclaration, veuillez réessayer";
       const msg =
         error && typeof error === 'object' && 'response' in error
           ? (error as { response?: { data?: { message?: string } } }).response?.data?.message || fallbackMsg
@@ -223,11 +223,11 @@ export const AttendanceDeclarationDialog: React.FC<AttendanceDeclarationDialogPr
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent
-        className="sm:max-w-[560px] p-0 overflow-hidden text-start bg-white dark:bg-slate-900 border-slate-200/80 dark:border-slate-800 rounded-xl shadow-lg"
+        className="sm:max-w-[560px] p-0 overflow-hidden text-start bg-white border-slate-300 rounded-xl shadow-lg"
         dir={dir}
       >
         {/* En-tête style sobre institutionnel */}
-        <div className="bg-[#2c5282] px-6 py-4 text-white">
+        <div className="bg-primary px-6 py-4 text-white">
           <DialogHeader className="text-start">
             <DialogTitle className="text-lg font-bold flex items-center justify-between text-white">
               <span className="flex items-center gap-2">
@@ -243,12 +243,12 @@ export const AttendanceDeclarationDialog: React.FC<AttendanceDeclarationDialogPr
           </p>
         </div>
 
-        <form onSubmit={handleSubmit(onSubmit)} className="p-6 space-y-5 bg-white dark:bg-slate-900">
+        <form onSubmit={handleSubmit(onSubmit)} className="p-6 space-y-5 bg-white">
           {/* Sélection Date & Heure */}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div className="space-y-1.5">
-              <Label className="text-sm font-semibold text-slate-800 dark:text-slate-200 flex items-center gap-1.5">
-                <CalendarIcon className="w-3.5 h-3.5 text-[#2c5282] dark:text-sky-400" />
+              <Label className="text-sm font-semibold text-slate-800 flex items-center gap-1.5">
+                <CalendarIcon className="w-3.5 h-3.5 text-primary" />
                 {isRTL ? 'التاريخ المعني' : 'Date concernée'} <span className="text-red-500">*</span>
               </Label>
               <Controller
@@ -259,7 +259,7 @@ export const AttendanceDeclarationDialog: React.FC<AttendanceDeclarationDialogPr
                     {...field}
                     type="date"
                     min={todayStr}
-                    className="h-11 border-slate-300 dark:border-slate-700 focus:border-[#2c5282] focus:ring-[#2c5282] text-sm text-slate-800 dark:text-slate-100 rounded-lg bg-slate-50/50 dark:bg-slate-800 tabular-nums"
+                    className="h-11 border-slate-300 focus:border-primary focus:ring-primary text-sm text-slate-800 rounded-lg bg-slate-100 tabular-nums"
                   />
                 )}
               />
@@ -267,8 +267,8 @@ export const AttendanceDeclarationDialog: React.FC<AttendanceDeclarationDialogPr
             </div>
 
             <div className="space-y-1.5">
-              <Label className="text-sm font-semibold text-slate-800 dark:text-slate-200 flex items-center gap-1.5">
-                <Clock className="w-3.5 h-3.5 text-[#2c5282] dark:text-sky-400" />
+              <Label className="text-sm font-semibold text-slate-800 flex items-center gap-1.5">
+                <Clock className="w-3.5 h-3.5 text-primary" />
                 {isRTL ? 'ساعة الحضور المتوقعة' : 'Heure d’arrivée prévue'}
               </Label>
               <Controller
@@ -279,7 +279,7 @@ export const AttendanceDeclarationDialog: React.FC<AttendanceDeclarationDialogPr
                     {...field}
                     type="time"
                     disabled={selectedStatut === 'absent'}
-                    className="h-11 border-slate-300 dark:border-slate-700 focus:border-[#2c5282] text-sm text-slate-800 dark:text-slate-100 dark:bg-slate-800 rounded-lg disabled:bg-slate-100 dark:disabled:bg-slate-800/50 disabled:opacity-60 tabular-nums"
+                    className="h-11 border-slate-300 focus:border-primary text-sm text-slate-800 rounded-lg disabled:bg-slate-100 disabled:opacity-60 tabular-nums"
                   />
                 )}
               />
@@ -288,7 +288,7 @@ export const AttendanceDeclarationDialog: React.FC<AttendanceDeclarationDialogPr
 
           {/* Choix Statut (حاضر / غائب) */}
           <div className="space-y-2">
-            <Label className="text-sm font-semibold text-slate-800 dark:text-slate-200">
+            <Label className="text-sm font-semibold text-slate-800">
               {isRTL ? 'نوع التصريح' : 'Type de déclaration'} <span className="text-red-500">*</span>
             </Label>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -297,15 +297,15 @@ export const AttendanceDeclarationDialog: React.FC<AttendanceDeclarationDialogPr
                 onClick={() => setValue('statut', 'present')}
                 className={`flex items-center justify-center gap-2.5 h-12 rounded-lg border transition-all ${
                   selectedStatut === 'present'
-                    ? 'border-emerald-600 bg-emerald-50/80 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-200 font-bold shadow-sm ring-1 ring-emerald-500'
-                    : 'border-slate-200 dark:border-slate-700 dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300'
+                    ? 'border-emerald-600 bg-emerald-50 text-emerald-800 font-bold shadow-sm ring-1 ring-emerald-500'
+                    : 'border-slate-200 hover:bg-slate-50 text-slate-600'
                 }`}
               >
                 <UserCheck
                   className={`w-5 h-5 ${
                     selectedStatut === 'present'
-                      ? 'text-emerald-600 dark:text-emerald-400'
-                      : 'text-slate-700 dark:text-slate-300'
+                      ? 'text-emerald-600'
+                      : 'text-slate-700'
                   }`}
                 />
                 <span>{isRTL ? 'حاضر' : 'Présent'}</span>
@@ -316,15 +316,15 @@ export const AttendanceDeclarationDialog: React.FC<AttendanceDeclarationDialogPr
                 onClick={() => setValue('statut', 'absent')}
                 className={`flex items-center justify-center gap-2.5 h-12 rounded-lg border transition-all ${
                   selectedStatut === 'absent'
-                    ? 'border-amber-600 bg-amber-50/80 dark:bg-amber-950/60 text-amber-800 dark:text-amber-200 font-bold shadow-sm ring-1 ring-amber-500'
-                    : 'border-slate-200 dark:border-slate-700 dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300'
+                    ? 'border-amber-600 bg-amber-50 text-amber-800 font-bold shadow-sm ring-1 ring-amber-500'
+                    : 'border-slate-200 hover:bg-slate-50 text-slate-600'
                 }`}
               >
                 <UserX
                   className={`w-5 h-5 ${
                     selectedStatut === 'absent'
-                      ? 'text-amber-600 dark:text-amber-400'
-                      : 'text-slate-700 dark:text-slate-300'
+                      ? 'text-amber-600'
+                      : 'text-slate-700'
                   }`}
                 />
                 <span>{isRTL ? 'غائب / مبرر / مصلحة' : 'Absence / Mission / Congé'}</span>
@@ -334,14 +334,14 @@ export const AttendanceDeclarationDialog: React.FC<AttendanceDeclarationDialogPr
 
           {/* Section spécifique à l'absence */}
           {selectedStatut === 'absent' && (
-            <div className="p-4 bg-amber-50/40 dark:bg-amber-950/30 rounded-lg border border-amber-200/80 dark:border-amber-800/70 space-y-4">
+            <div className="p-4 bg-amber-50 rounded-lg border border-amber-300 space-y-4">
               <div className="space-y-1.5">
-                <Label className="text-sm font-semibold text-slate-800 dark:text-slate-200 flex items-center justify-between">
+                <Label className="text-sm font-semibold text-slate-800 flex items-center justify-between">
                   <span>
-                    {isRTL ? 'سبب أو نوع الغياب' : "Motif d'absence"} <span className="text-red-500">*</span>
+                    {isRTL ? 'سبب أو نوع الغياب' :"Motif d'absence"} <span className="text-red-500">*</span>
                   </span>
                   {currentReason?.impacteSolde && (
-                    <span className="text-xs text-red-600 dark:text-red-400 font-medium">
+                    <span className="text-xs text-red-600 font-medium">
                       {isRTL ? 'يخصم من رصيد الإجازات السنوية' : 'Déduit du solde annuel'}
                     </span>
                   )}
@@ -360,7 +360,7 @@ export const AttendanceDeclarationDialog: React.FC<AttendanceDeclarationDialogPr
                         }
                       }}
                     >
-                      <SelectTrigger className="h-11 border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 dark:text-slate-100 text-start focus:border-[#2c5282] rounded-lg">
+                      <SelectTrigger className="h-11 border-slate-300 bg-white text-start focus:border-primary rounded-lg">
                         <SelectValue
                           placeholder={
                             loadingReasons
@@ -373,7 +373,7 @@ export const AttendanceDeclarationDialog: React.FC<AttendanceDeclarationDialogPr
                           }
                         />
                       </SelectTrigger>
-                      <SelectContent dir={dir} className="dark:bg-slate-900 dark:border-slate-700">
+                      <SelectContent dir={dir} className="">
                         {reasonsList.map((reason) => (
                           <SelectItem key={reason._id} value={reason.code}>
                             <span>{isRTL ? reason.labelAr : reason.labelFr || reason.labelAr}</span>
@@ -389,8 +389,8 @@ export const AttendanceDeclarationDialog: React.FC<AttendanceDeclarationDialogPr
               {/* Champ conditionnel : Nom du service */}
               {(currentReason?.requiresServiceName || selectedMotif === 'service') && (
                 <div className="space-y-1.5">
-                  <Label className="text-sm font-semibold text-slate-800 dark:text-slate-200 flex items-center gap-1.5">
-                    <Building className="w-3.5 h-3.5 text-[#2c5282] dark:text-sky-400" />
+                  <Label className="text-sm font-semibold text-slate-800 flex items-center gap-1.5">
+                    <Building className="w-3.5 h-3.5 text-primary" />
                     {isRTL ? 'اسم المصلحة / الإدارة المستقبلة' : 'Service ou administration d’accueil'}{' '}
                     <span className="text-red-500">*</span>
                   </Label>
@@ -401,7 +401,7 @@ export const AttendanceDeclarationDialog: React.FC<AttendanceDeclarationDialogPr
                       <Input
                         {...field}
                         placeholder={isRTL ? 'مثال: مصلحة الضرائب...' : 'Ex : Direction des impôts...'}
-                        className="h-11 border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 dark:text-slate-100 text-sm rounded-lg"
+                        className="h-11 border-slate-300 bg-white text-sm rounded-lg"
                       />
                     )}
                   />
@@ -412,8 +412,8 @@ export const AttendanceDeclarationDialog: React.FC<AttendanceDeclarationDialogPr
               {(currentReason?.requiresLieu || selectedMotif === 'mission') && (
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <div className="space-y-1.5">
-                    <Label className="text-sm font-semibold text-slate-800 dark:text-slate-200 flex items-center gap-1.5">
-                      <MapPin className="w-3.5 h-3.5 text-[#2c5282] dark:text-sky-400" />
+                    <Label className="text-sm font-semibold text-slate-800 flex items-center gap-1.5">
+                      <MapPin className="w-3.5 h-3.5 text-primary" />
                       {isRTL ? 'مكان المأمورية' : 'Lieu de mission'} <span className="text-red-500">*</span>
                     </Label>
                     <Controller
@@ -423,13 +423,13 @@ export const AttendanceDeclarationDialog: React.FC<AttendanceDeclarationDialogPr
                         <Input
                           {...field}
                           placeholder={isRTL ? 'المدينة / المقر' : 'Ville / Site'}
-                          className="h-11 border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 dark:text-slate-100 text-sm rounded-lg"
+                          className="h-11 border-slate-300 bg-white text-sm rounded-lg"
                         />
                       )}
                     />
                   </div>
                   <div className="space-y-1.5">
-                    <Label className="text-sm font-semibold text-slate-800 dark:text-slate-200">
+                    <Label className="text-sm font-semibold text-slate-800">
                       {isRTL ? 'موضوع المأمورية' : 'Objet de la mission'}
                     </Label>
                     <Controller
@@ -439,7 +439,7 @@ export const AttendanceDeclarationDialog: React.FC<AttendanceDeclarationDialogPr
                         <Input
                           {...field}
                           placeholder={isRTL ? 'طبيعة العمل المكلف به' : 'Description de la mission'}
-                          className="h-11 border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 dark:text-slate-100 text-sm rounded-lg"
+                          className="h-11 border-slate-300 bg-white text-sm rounded-lg"
                         />
                       )}
                     />
@@ -450,8 +450,8 @@ export const AttendanceDeclarationDialog: React.FC<AttendanceDeclarationDialogPr
               {/* Champ conditionnel : Formation */}
               {(currentReason?.requiresFormationDetails || selectedMotif === 'formation') && (
                 <div className="space-y-1.5">
-                  <Label className="text-sm font-semibold text-slate-800 dark:text-slate-200 flex items-center gap-1.5">
-                    <GraduationCap className="w-3.5 h-3.5 text-[#2c5282] dark:text-sky-400" />
+                  <Label className="text-sm font-semibold text-slate-800 flex items-center gap-1.5">
+                    <GraduationCap className="w-3.5 h-3.5 text-primary" />
                     {isRTL ? 'عنوان الدورة التكوينية أو التدريب' : 'Intitulé de la formation'}{' '}
                     <span className="text-red-500">*</span>
                   </Label>
@@ -462,7 +462,7 @@ export const AttendanceDeclarationDialog: React.FC<AttendanceDeclarationDialogPr
                       <Input
                         {...field}
                         placeholder={isRTL ? 'عنوان الدورة التكوينية...' : 'Intitulé de la formation...'}
-                        className="h-11 border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 dark:text-slate-100 text-sm rounded-lg"
+                        className="h-11 border-slate-300 bg-white text-sm rounded-lg"
                       />
                     )}
                   />
@@ -471,8 +471,8 @@ export const AttendanceDeclarationDialog: React.FC<AttendanceDeclarationDialogPr
 
               {/* Commentaire ou précisions */}
               <div className="space-y-1.5">
-                <Label className="text-sm font-semibold text-slate-800 dark:text-slate-200 flex items-center gap-1.5">
-                  <MessageSquare className="w-3.5 h-3.5 text-slate-700 dark:text-slate-300" />
+                <Label className="text-sm font-semibold text-slate-800 flex items-center gap-1.5">
+                  <MessageSquare className="w-3.5 h-3.5 text-slate-700" />
                   {isRTL ? 'ملاحظات أو تفاصيل إضافية' : 'Commentaire ou précisions'}
                 </Label>
                 <Controller
@@ -483,7 +483,7 @@ export const AttendanceDeclarationDialog: React.FC<AttendanceDeclarationDialogPr
                       {...field}
                       rows={2}
                       placeholder={isRTL ? 'أية توضيحات إضافية للإدارة...' : 'Informations complémentaires...'}
-                      className="border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 dark:text-slate-100 text-sm resize-none rounded-lg"
+                      className="border-slate-300 bg-white text-sm resize-none rounded-lg"
                     />
                   )}
                 />
@@ -491,20 +491,20 @@ export const AttendanceDeclarationDialog: React.FC<AttendanceDeclarationDialogPr
             </div>
           )}
 
-          <DialogFooter className="flex items-center justify-between sm:justify-between gap-3 pt-3 border-t border-slate-200/80 dark:border-slate-800">
+          <DialogFooter className="flex items-center justify-between sm:justify-between gap-3 pt-3 border-t border-slate-300">
             <Button
               type="button"
               variant="outline"
               onClick={() => onOpenChange(false)}
               disabled={isSubmitting}
-              className="h-11 px-5 border-slate-200 dark:border-slate-700 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-700 rounded-lg"
+              className="h-11 px-5 border-slate-200 text-slate-700 hover:bg-slate-100 rounded-lg"
             >
               {isRTL ? 'إلغاء' : 'Annuler'}
             </Button>
             <Button
               type="submit"
               disabled={isSubmitting}
-              className="h-11 px-6 bg-[#2c5282] hover:bg-[#1a365d] text-white font-medium gap-2 shadow rounded-lg"
+              className="h-11 px-6 bg-primary hover:bg-primary-dark text-white font-medium gap-2 shadow rounded-lg"
             >
               {isSubmitting ? (
                 <>

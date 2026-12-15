@@ -198,6 +198,7 @@ app.use(helmet({
 }));
 
 const rateLimit = require('express-rate-limit');
+const jwt = require('jsonwebtoken');
 
 // Trust proxy si derrière un reverse proxy (Nginx, Heroku, etc.)
 // app.set('trust proxy', 1);   // Décommenter si nécessaire
@@ -209,10 +210,23 @@ const globalLimiter = rateLimit({
   standardHeaders: true,            // Retourne les headers RateLimit-*
   legacyHeaders: false,
   skip: (req) => {
-    // Ne pas compter les GET authentifiés (polling)
-    // Cela n'affecte PAS les POST/PUT/DELETE ni les non-authentifiés
-    const isAuth = !!(req.user || (req.headers.authorization && req.headers.authorization.startsWith('Bearer')) || (req.cookies && req.cookies.token));
-    return req.method === 'GET' && isAuth;
+    if (req.method !== 'GET') return false;
+    if (req.user) return true;
+
+    let token = null;
+    if (req.headers.authorization && req.headers.authorization.startsWith('Bearer ')) {
+      token = req.headers.authorization.split(' ')[1];
+    } else if (req.cookies && req.cookies.token) {
+      token = req.cookies.token;
+    }
+
+    if (!token || !process.env.JWT_SECRET) return false;
+    try {
+      const decoded = jwt.verify(token, process.env.JWT_SECRET);
+      return Boolean(decoded && decoded.id);
+    } catch {
+      return false;
+    }
   },
   message: {
     success: false,
@@ -362,6 +376,9 @@ app.use('/api/hr/stages', rhStageRoutes);
 app.use('/api/hr', rhStagePersonnelRoutes);
 app.use('/api/hr', rhPersonnelHistoryRoutes);
 app.use('/api/ai', aiRoutes);
+// Scheduled Access <-> MongoDB sync control (Admin-only). Mounted before the
+// generic access-migration iframe proxy so /sync/* routes are never intercepted.
+app.use('/api/access-migration', require('./routes/accessMigration').syncRouter);
 app.use('/api/admin/access-migration', require('./routes/accessMigration'));
 app.use('/api/admin', adminRoutes);
 app.use('/api/dashboard', require('./routes/dashboardRoutes'));

@@ -16,18 +16,18 @@ export const PersonnelStatusBadge: React.FC<PersonnelStatusBadgeProps> = ({ stat
     case 'actif':
       return (
         <span
-          className={`inline-flex items-center justify-center gap-1.5 px-2.5 py-0.5 text-xs font-semibold rounded-full border border-emerald-200/80 bg-emerald-50/90 text-emerald-800 dark:border-emerald-800/60 dark:bg-emerald-950/50 dark:text-emerald-300 ${className}`}
+          className={`inline-flex items-center justify-center gap-1.5 px-2.5 py-0.5 text-xs font-semibold rounded-full border border-emerald-300 bg-emerald-50 text-emerald-800 ${className}`}
         >
-          <span className="w-1.5 h-1.5 rounded-full bg-emerald-600 dark:bg-emerald-400 shrink-0" />
+          <span className="w-1.5 h-1.5 rounded-full bg-emerald-600 shrink-0" />
           <span>{isRTL ? 'نشط' : t('personnel.filters.statusActive')}</span>
         </span>
       );
     case 'inactif':
       return (
         <span
-          className={`inline-flex items-center justify-center gap-1.5 px-2.5 py-0.5 text-xs font-semibold rounded-full border border-slate-200/80 bg-slate-100/90 text-slate-700 dark:border-slate-700/80 dark:bg-slate-800/80 dark:text-slate-300 ${className}`}
+          className={`inline-flex items-center justify-center gap-1.5 px-2.5 py-0.5 text-xs font-semibold rounded-full border border-slate-300 bg-slate-100 text-slate-700 ${className}`}
         >
-          <span className="w-1.5 h-1.5 rounded-full bg-slate-500 dark:bg-slate-400 shrink-0" />
+          <span className="w-1.5 h-1.5 rounded-full bg-slate-500 shrink-0" />
           <span>{isRTL ? 'غير نشط' : t('personnel.filters.statusInactive')}</span>
         </span>
       );
@@ -35,9 +35,9 @@ export const PersonnelStatusBadge: React.FC<PersonnelStatusBadgeProps> = ({ stat
     default:
       return (
         <span
-          className={`inline-flex items-center justify-center gap-1.5 px-2.5 py-0.5 text-xs font-semibold rounded-full border border-amber-200/80 bg-amber-50/90 text-amber-800 dark:border-amber-800/60 dark:bg-amber-950/50 dark:text-amber-300 ${className}`}
+          className={`inline-flex items-center justify-center gap-1.5 px-2.5 py-0.5 text-xs font-semibold rounded-full border border-amber-300 bg-amber-50 text-amber-800 ${className}`}
         >
-          <span className="w-1.5 h-1.5 rounded-full bg-amber-600 dark:bg-amber-400 shrink-0" />
+          <span className="w-1.5 h-1.5 rounded-full bg-amber-600 shrink-0" />
           <span>{isRTL ? 'في الانتظار' : t('personnel.filters.statusPending')}</span>
         </span>
       );

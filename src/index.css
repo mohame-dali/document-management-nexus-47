@@ -4,8 +4,9 @@
 
 @layer base {
   :root {
+    color-scheme: light;
     /* Direction A "Registre Officiel" + Direction C high-contrast tokens */
-    --background: 213 27% 94%;      /* #ecf0f5 — distinct cool canvas behind white cards */
+    --background: 214 32% 91%;      /* #e2e8f0 — distinct cool slate canvas behind white cards */
     --foreground: 222.2 84% 4.9%;   /* #020817 */
 
     --card: 0 0% 100%;              /* #ffffff */
@@ -14,77 +15,39 @@
     --popover: 0 0% 100%;
     --popover-foreground: 222.2 84% 4.9%;
 
-    --primary: 214 49% 34%;         /* #2c5282 (>= 7.9:1 on #ffffff) */
+    --primary: 226 71% 40%;         /* #1e40af authoritative institutional navy-blue (>= 9.3:1 on #ffffff) */
     --primary-foreground: 0 0% 100%;
 
     --gold: 42 100% 67%;            /* #ffcb56 official gold accent */
-    --gold-foreground: 221 39% 11%; /* #111827 (>= 12:1 on #ffcb56) */
+    --gold-foreground: 222 47% 11%; /* #0f172a (>= 13:1 on #ffcb56) */
 
-    --secondary: 210 40% 96%;       /* #f1f5f9 */
+    --secondary: 214 32% 94%;       /* #edf2f7 */
     --secondary-foreground: 222 47% 11%;
 
-    --muted: 210 40% 96%;           /* #f1f5f9 */
+    --muted: 214 32% 94%;           /* #edf2f7 */
     --muted-foreground: 215 32% 20%; /* #233044 crisp high-contrast muted text */
 
-    --accent: 214 100% 97%;         /* #ebf4ff */
-    --accent-foreground: 214 52% 25%;/* #1e3a5f */
+    --accent: 214 95% 93%;          /* #dbeafe */
+    --accent-foreground: 224 64% 33%;/* #1e3a8a */
 
-    --destructive: 0 74% 42%;       /* #b91c1c (>= 6.4:1 on #ffffff) */
+    --destructive: 0 74% 40%;       /* #b91c1c (>= 6.4:1 on #ffffff) */
     --destructive-foreground: 0 0% 100%;
 
-    --border: 214 24% 76%;          /* #b4c1d1 crisp visible card/divider boundary */
-    --input: 214 24% 72%;           /* #a7b6c8 crisp 1.5px input boundary (>= 3:1) */
-    --ring: 214 49% 34%;            /* #2c5282 */
+    --border: 215 20% 65%;          /* #94a3b8 crisp visible card/divider boundary */
+    --input: 215 22% 58%;           /* #7d8ea3 crisp input boundary */
+    --ring: 226 71% 40%;            /* #1e40af */
 
     --radius: 0.25rem;              /* 4px sharp institutional radius */
 
     /* Official dark navy/slate sidebar */
     --sidebar-background: 220 26% 14%;       /* #1a202c */
     --sidebar-foreground: 214 32% 91%;       /* #e2e8f0 */
-    --sidebar-primary: 214 49% 34%;          /* #2c5282 */
+    --sidebar-primary: 224 76% 48%;          /* #1d4ed8 */
     --sidebar-primary-foreground: 0 0% 100%;
     --sidebar-accent: 218 23% 23%;           /* #2d3748 */
     --sidebar-accent-foreground: 210 33% 98%;/* #f7fafc */
     --sidebar-border: 218 23% 23%;           /* #2d3748 */
     --sidebar-ring: 42 100% 67%;             /* #ffcb56 */
-  }
-
-  .dark {
-    --background: 220 26% 14%;
-    --foreground: 210 33% 98%;
-
-    --card: 218 23% 18%;
-    --card-foreground: 210 33% 98%;
-
-    --popover: 218 23% 18%;
-    --popover-foreground: 210 33% 98%;
-
-    --primary: 214 55% 45%;
-    --primary-foreground: 0 0% 100%;
-
-    --secondary: 218 23% 23%;
-    --secondary-foreground: 210 33% 98%;
-
-    --muted: 218 23% 23%;
-    --muted-foreground: 215 20% 82%; /* #cbd5e1 high-contrast dark mode muted text */
-
-    --accent: 218 23% 23%;
-    --accent-foreground: 210 33% 98%;
-
-    --destructive: 0 76% 57%;
-    --destructive-foreground: 0 0% 100%;
-
-    --border: 217 33% 22%;
-    --input: 215 25% 27%;
-    --ring: 214 55% 45%;
-    --sidebar-background: 220 26% 14%;
-    --sidebar-foreground: 214 32% 91%;
-    --sidebar-primary: 214 49% 34%;
-    --sidebar-primary-foreground: 0 0% 100%;
-    --sidebar-accent: 218 23% 23%;
-    --sidebar-accent-foreground: 240 4.8% 95.9%;
-    --sidebar-border: 218 23% 23%;
-    --sidebar-ring: 214 49% 34%;
   }
 }
 
@@ -98,7 +61,7 @@
   }
 
   body {
-    @apply bg-background text-slate-900 dark:text-slate-100 font-sans;
+    @apply bg-background text-foreground font-sans;
     -webkit-font-smoothing: auto;
     text-rendering: optimizeLegibility;
     font-size: 0.9375rem; /* 15px Direction C legible base */
@@ -248,13 +211,12 @@
     @apply min-h-[36px] min-w-[36px] sm:min-h-[32px] sm:min-w-[32px];
   }
 
-  /* Thin custom scrollbars adapting smoothly to Light and Dark mode */
+  /* Thin custom scrollbars adapting smoothly to Light surfaces and [data-surface="dark"] islands */
   .custom-scrollbar {
     scrollbar-width: thin;
     scrollbar-color: rgba(148, 163, 184, 0.5) transparent;
   }
 
-  .dark .custom-scrollbar,
   [data-surface="dark"] .custom-scrollbar {
     scrollbar-color: rgba(100, 116, 139, 0.55) transparent;
   }
@@ -277,23 +239,21 @@
     background-color: rgba(100, 116, 139, 0.75);
   }
 
-  .dark .custom-scrollbar::-webkit-scrollbar-thumb,
   [data-surface="dark"] .custom-scrollbar::-webkit-scrollbar-thumb {
     background-color: rgba(100, 116, 139, 0.55);
   }
 
-  .dark .custom-scrollbar::-webkit-scrollbar-thumb:hover,
   [data-surface="dark"] .custom-scrollbar::-webkit-scrollbar-thumb:hover {
     background-color: rgba(148, 163, 184, 0.75);
   }
 
   /* Calm folder item styling */
   .folder-item {
-    @apply transition-colors duration-200 ease-in-out hover:bg-slate-100/80 dark:hover:bg-slate-800/70 rounded-md;
+    @apply transition-colors duration-200 ease-in-out hover:bg-slate-200 rounded-md;
   }
 
   .folder-selected {
-    @apply bg-blue-50/80 dark:bg-blue-950/40 text-[#2c5282] dark:text-blue-300 font-medium border-e-2 border-[#2c5282] dark:border-blue-400;
+    @apply bg-primary-light text-primary font-medium border-e-2 border-primary;
   }
 
   /* High-contrast heading text (replacing saturated gradients) */
@@ -303,34 +263,34 @@
 
   /* Standardized crisp 1px card surface with soft shadow */
   .enhanced-card {
-    @apply bg-card border border-slate-300/90 dark:border-slate-800 rounded-lg shadow-sm hover:shadow transition-shadow duration-200;
+    @apply bg-card border border-border rounded-lg shadow-sm hover:shadow transition-shadow duration-200;
   }
 
   /* Calm professional primary button */
   .professional-button {
-    @apply bg-primary hover:bg-[#1e3a5f] text-primary-foreground font-medium px-4 py-2 sm:px-5 sm:py-2.5 rounded-md shadow-sm transition-colors duration-200 text-sm sm:text-base;
+    @apply bg-primary hover:bg-primary-dark text-primary-foreground font-medium px-4 py-2 sm:px-5 sm:py-2.5 rounded-md shadow-sm transition-colors duration-200 text-sm sm:text-base;
   }
 
-  /* Soft tinted status pills (Light + Dark theme support) */
+  /* Crisp institutional status badges */
   .badge-soft-success {
-    @apply inline-flex items-center gap-1 bg-emerald-50/90 text-emerald-800 border border-emerald-200/80 dark:bg-emerald-950/50 dark:text-emerald-300 dark:border-emerald-800/60 font-semibold rounded-full text-xs px-2.5 py-0.5 tabular-nums;
+    @apply inline-flex items-center gap-1 bg-emerald-100 text-emerald-900 border border-emerald-300 font-semibold rounded-full text-xs px-2.5 py-0.5 tabular-nums;
   }
   .badge-soft-warning {
-    @apply inline-flex items-center gap-1 bg-amber-50/90 text-amber-800 border border-amber-200/80 dark:bg-amber-950/50 dark:text-amber-300 dark:border-amber-800/60 font-semibold rounded-full text-xs px-2.5 py-0.5 tabular-nums;
+    @apply inline-flex items-center gap-1 bg-amber-100 text-amber-900 border border-amber-300 font-semibold rounded-full text-xs px-2.5 py-0.5 tabular-nums;
   }
   .badge-soft-danger {
-    @apply inline-flex items-center gap-1 bg-red-50/90 text-red-800 border border-red-200/80 dark:bg-red-950/50 dark:text-red-300 dark:border-red-800/60 font-semibold rounded-full text-xs px-2.5 py-0.5 tabular-nums;
+    @apply inline-flex items-center gap-1 bg-red-100 text-red-900 border border-red-300 font-semibold rounded-full text-xs px-2.5 py-0.5 tabular-nums;
   }
   .badge-soft-primary {
-    @apply inline-flex items-center gap-1 bg-blue-50/90 text-[#1e3a5f] border border-blue-200/80 dark:bg-blue-950/50 dark:text-blue-300 dark:border-blue-800/60 font-semibold rounded-full text-xs px-2.5 py-0.5 tabular-nums;
+    @apply inline-flex items-center gap-1 bg-blue-100 text-blue-900 border border-blue-300 font-semibold rounded-full text-xs px-2.5 py-0.5 tabular-nums;
   }
   .badge-soft-neutral {
-    @apply inline-flex items-center gap-1 bg-slate-100/90 text-slate-700 border border-slate-200/80 dark:bg-slate-800/80 dark:text-slate-300 dark:border-slate-700/80 font-semibold rounded-full text-xs px-2.5 py-0.5 tabular-nums;
+    @apply inline-flex items-center gap-1 bg-slate-200 text-slate-900 border border-slate-300 font-semibold rounded-full text-xs px-2.5 py-0.5 tabular-nums;
   }
 
   /* Subtle table row hover */
   .table-row-subtle {
-    @apply transition-colors duration-150 hover:bg-slate-50/90 dark:hover:bg-slate-800/50;
+    @apply transition-colors duration-150 hover:bg-blue-50;
   }
 
   /* Responsive grid utilities */
@@ -432,7 +392,6 @@
   scrollbar-color: rgba(148, 163, 184, 0.45) transparent;
 }
 
-html.dark *,
 [data-surface="dark"] * {
   scrollbar-color: rgba(100, 116, 139, 0.5) transparent;
 }
@@ -457,25 +416,22 @@ html.dark *,
   background-color: rgba(100, 116, 139, 0.7);
 }
 
-html.dark ::-webkit-scrollbar-thumb,
 [data-surface="dark"] ::-webkit-scrollbar-thumb {
   background-color: rgba(100, 116, 139, 0.5);
 }
 
-html.dark ::-webkit-scrollbar-thumb:hover,
 [data-surface="dark"] ::-webkit-scrollbar-thumb:hover {
   background-color: rgba(148, 163, 184, 0.72);
 }
 
 /* Focus styles for accessibility (3px, contraste >= 3:1) */
 *:focus-visible {
-  outline: 3px solid #2c5282;
+  outline: 3px solid hsl(var(--primary));
   outline-offset: 2px;
 }
 
-html.dark *:focus-visible,
 [data-surface="dark"] *:focus-visible {
-  outline: 3px solid #FFCB56;
+  outline: 3px solid hsl(var(--gold));
   outline-offset: 2px;
 }
 
@@ -705,17 +661,18 @@ html[lang="ar"] [class*="tracking-"] {
   }
 }
 
-/* Light-mode (:root:not(.dark)) canvas separation between page background and #ffffff cards */
-:root:not(.dark) main {
+/* Canvas separation between page background and #ffffff cards */
+main {
   background-color: hsl(var(--background));
 }
 
-:root:not(.dark) main > div > .min-h-screen[class*="bg-slate-50"] {
+main > div > .min-h-screen[class*="bg-slate-50"],
+main > div > [class*="min-h-[calc(100vh-4rem)]"][class*="bg-slate-50"] {
   background-color: hsl(var(--background));
 }
 
-/* Light-mode (:root:not(.dark)) dark-slate table hierarchy (preserving links, buttons & semantic colors) */
-:where(:root:not(.dark) :is(main, [role="dialog"], [role="alertdialog"])) table :is(th, td):where(:not(
+/* Dark-slate table hierarchy (preserving links, buttons & semantic colors) */
+:is(main, [role="dialog"], [role="alertdialog"]) table :is(th, td):where(:not(
   [class^="text-emerald-"], [class*=" text-emerald-"],
   [class^="text-green-"], [class*=" text-green-"],
   [class^="text-amber-"], [class*=" text-amber-"],
@@ -741,7 +698,7 @@ html[lang="ar"] [class*="tracking-"] {
   color: #0f172a;
 }
 
-:where(:root:not(.dark) :is(main, [role="dialog"], [role="alertdialog"])) table thead th :is(
+:is(main, [role="dialog"], [role="alertdialog"]) table thead th :is(
   [class~="text-slate-400"], [class^="text-slate-400/"], [class*=" text-slate-400/"],
   [class~="text-slate-500"], [class^="text-slate-500/"], [class*=" text-slate-500/"],
   [class~="text-slate-600"], [class^="text-slate-600/"], [class*=" text-slate-600/"],
@@ -775,7 +732,7 @@ html[lang="ar"] [class*="tracking-"] {
   color: #0f172a;
 }
 
-:where(:root:not(.dark) :is(main, [role="dialog"], [role="alertdialog"])) table td :is(
+:is(main, [role="dialog"], [role="alertdialog"]) table td :is(
   [class~="text-slate-300"], [class^="text-slate-300/"], [class*=" text-slate-300/"],
   [class~="text-slate-400"], [class^="text-slate-400/"], [class*=" text-slate-400/"],
   [class~="text-slate-500"], [class^="text-slate-500/"], [class*=" text-slate-500/"],
@@ -815,7 +772,7 @@ html[lang="ar"] [class*="tracking-"] {
   color: #334155;
 }
 
-:where(:root:not(.dark) :is(main, [role="dialog"], [role="alertdialog"])) table td :is(
+:is(main, [role="dialog"], [role="alertdialog"]) table td :is(
   [class~="text-slate-600"], [class^="text-slate-600/"], [class*=" text-slate-600/"],
   [class~="text-gray-600"], [class^="text-gray-600/"], [class*=" text-gray-600/"],
   [class~="text-zinc-600"], [class^="text-zinc-600/"], [class*=" text-zinc-600/"],
@@ -846,76 +803,77 @@ html[lang="ar"] [class*="tracking-"] {
   color: #1e293b;
 }
 
-/* Light-mode (:root:not(.dark)) uniform crisp data-table grid (excluding DayPicker calendars, print sheets, dark surfaces, and hover previews) */
-:root:not(.dark) :where(:is(main, [role="dialog"], [role="alertdialog"])) table:where(:not(.rdp *):not(.rdp-table):not(.printable-attendance-table):not(.daily-attendance-print-table):not([data-surface="dark"] *):not([class*="bg-zinc-9"] *):not(.pointer-events-none *)) {
+/* Uniform crisp data-table grid (excluding DayPicker calendars, print sheets, dark surfaces, and hover previews) */
+:is(main, [role="dialog"], [role="alertdialog"]) table:where(:not(.rdp *):not(.rdp-table):not(.printable-attendance-table):not(.daily-attendance-print-table):not([data-surface="dark"] *):not([class*="bg-zinc-9"] *):not(.pointer-events-none *)) {
   border-collapse: collapse;
 }
 
-:root:not(.dark) :where(:is(main, [role="dialog"], [role="alertdialog"])) table:where(:not(.rdp *):not(.rdp-table):not(.printable-attendance-table):not(.daily-attendance-print-table):not([data-surface="dark"] *):not([class*="bg-zinc-9"] *):not(.pointer-events-none *)) thead tr {
-  background-color: #e6ebf2;
-  border-bottom: 1.5px solid #cbd5e1;
+:is(main, [role="dialog"], [role="alertdialog"]) table:where(:not(.rdp *):not(.rdp-table):not(.printable-attendance-table):not(.daily-attendance-print-table):not([data-surface="dark"] *):not([class*="bg-zinc-9"] *):not(.pointer-events-none *)) thead tr {
+  background-color: #e2e8f0;
+  border-bottom: 1.5px solid #94a3b8;
   color: #0f172a;
   font-weight: 700;
 }
 
-:root:not(.dark) :where(:is(main, [role="dialog"], [role="alertdialog"])) table:where(:not(.rdp *):not(.rdp-table):not(.printable-attendance-table):not(.daily-attendance-print-table):not([data-surface="dark"] *):not([class*="bg-zinc-9"] *):not(.pointer-events-none *)) thead th:where(:not([class*="bg-[#2c5282]"]):not([class*="bg-blue-"])) {
-  background-color: #e6ebf2;
-  border-bottom: 1.5px solid #cbd5e1;
+:is(main, [role="dialog"], [role="alertdialog"]) table:where(:not(.rdp *):not(.rdp-table):not(.printable-attendance-table):not(.daily-attendance-print-table):not([data-surface="dark"] *):not([class*="bg-zinc-9"] *):not(.pointer-events-none *)) thead th:where(:not([class*="bg-primary"]):not([class*="bg-[#2c5282]"]):not([class*="bg-blue-"])) {
+  background-color: #e2e8f0;
+  border-bottom: 1.5px solid #94a3b8;
   color: #0f172a;
   font-weight: 700;
 }
 
-:root:not(.dark) :where(:is(main, [role="dialog"], [role="alertdialog"])) table:where(:not(.rdp *):not(.rdp-table):not(.printable-attendance-table):not(.daily-attendance-print-table):not([data-surface="dark"] *):not([class*="bg-zinc-9"] *):not(.pointer-events-none *)) :is(th, td) {
-  border-inline-end: 1px solid #dde4ee;
+:is(main, [role="dialog"], [role="alertdialog"]) table:where(:not(.rdp *):not(.rdp-table):not(.printable-attendance-table):not(.daily-attendance-print-table):not([data-surface="dark"] *):not([class*="bg-zinc-9"] *):not(.pointer-events-none *)) :is(th, td) {
+  border-inline-end: 1px solid #cbd5e1;
   vertical-align: middle;
 }
 
-:root:not(.dark) :where(:is(main, [role="dialog"], [role="alertdialog"])) table:where(:not(.rdp *):not(.rdp-table):not(.printable-attendance-table):not(.daily-attendance-print-table):not([data-surface="dark"] *):not([class*="bg-zinc-9"] *):not(.pointer-events-none *)) :is(th, td):last-child {
+:is(main, [role="dialog"], [role="alertdialog"]) table:where(:not(.rdp *):not(.rdp-table):not(.printable-attendance-table):not(.daily-attendance-print-table):not([data-surface="dark"] *):not([class*="bg-zinc-9"] *):not(.pointer-events-none *)) :is(th, td):last-child {
   border-inline-end: none;
 }
 
-:root:not(.dark) :where(:is(main, [role="dialog"], [role="alertdialog"])) table:where(:not(.rdp *):not(.rdp-table):not(.printable-attendance-table):not(.daily-attendance-print-table):not([data-surface="dark"] *):not([class*="bg-zinc-9"] *):not(.pointer-events-none *)) th:where(:not(.p-0):not(:has(> button)):not(:has([role="checkbox"]))),
-:root:not(.dark) :where(:is(main, [role="dialog"], [role="alertdialog"])) table:where(:not(.rdp *):not(.rdp-table):not(.printable-attendance-table):not(.daily-attendance-print-table):not([data-surface="dark"] *):not([class*="bg-zinc-9"] *):not(.pointer-events-none *)) td:where(:not(.p-0):not(:has([role="checkbox"]))) {
+:is(main, [role="dialog"], [role="alertdialog"]) table:where(:not(.rdp *):not(.rdp-table):not(.printable-attendance-table):not(.daily-attendance-print-table):not([data-surface="dark"] *):not([class*="bg-zinc-9"] *):not(.pointer-events-none *)) th:where(:not(.p-0):not(:has(> button)):not(:has([role="checkbox"]))),
+:is(main, [role="dialog"], [role="alertdialog"]) table:where(:not(.rdp *):not(.rdp-table):not(.printable-attendance-table):not(.daily-attendance-print-table):not([data-surface="dark"] *):not([class*="bg-zinc-9"] *):not(.pointer-events-none *)) td:where(:not(.p-0):not(:has([role="checkbox"]))) {
   padding: 0.85rem 1rem;
 }
 
-:root:not(.dark) :where(:is(main, [role="dialog"], [role="alertdialog"])) table:where(:not(.rdp *):not(.rdp-table):not(.printable-attendance-table):not(.daily-attendance-print-table):not([data-surface="dark"] *):not([class*="bg-zinc-9"] *):not(.pointer-events-none *)) tbody tr {
-  border-bottom: 1px solid #d8e0ea;
+:is(main, [role="dialog"], [role="alertdialog"]) table:where(:not(.rdp *):not(.rdp-table):not(.printable-attendance-table):not(.daily-attendance-print-table):not([data-surface="dark"] *):not([class*="bg-zinc-9"] *):not(.pointer-events-none *)) tbody tr {
+  border-bottom: 1px solid #cbd5e1;
   transition: background-color 150ms ease;
 }
 
-:root:not(.dark) :where(:is(main, [role="dialog"], [role="alertdialog"])) table:where(:not(.rdp *):not(.rdp-table):not(.printable-attendance-table):not(.daily-attendance-print-table):not([data-surface="dark"] *):not([class*="bg-zinc-9"] *):not(.pointer-events-none *)) tbody > :not([hidden]) ~ :not([hidden]) {
-  border-top-color: #d8e0ea;
+:is(main, [role="dialog"], [role="alertdialog"]) table:where(:not(.rdp *):not(.rdp-table):not(.printable-attendance-table):not(.daily-attendance-print-table):not([data-surface="dark"] *):not([class*="bg-zinc-9"] *):not(.pointer-events-none *)) tbody > :not([hidden]) ~ :not([hidden]) {
+  border-top-color: #cbd5e1;
 }
 
-:root:not(.dark) :where(:is(main, [role="dialog"], [role="alertdialog"])) table:where(:not(.rdp *):not(.rdp-table):not(.printable-attendance-table):not(.daily-attendance-print-table):not([data-surface="dark"] *):not([class*="bg-zinc-9"] *):not(.pointer-events-none *)) tbody tr:last-child {
+:is(main, [role="dialog"], [role="alertdialog"]) table:where(:not(.rdp *):not(.rdp-table):not(.printable-attendance-table):not(.daily-attendance-print-table):not([data-surface="dark"] *):not([class*="bg-zinc-9"] *):not(.pointer-events-none *)) tbody tr:last-child {
   border-bottom: none;
 }
 
-:root:not(.dark) :where(:is(main, [role="dialog"], [role="alertdialog"])) table:where(:not(.rdp *):not(.rdp-table):not(.printable-attendance-table):not(.daily-attendance-print-table):not([data-surface="dark"] *):not([class*="bg-zinc-9"] *):not(.pointer-events-none *)) tbody tr:nth-child(even):where(:not([data-state="selected"]):not([class*="!bg-"]):not([class*="bg-red-"]):not([class*="bg-amber-"])) {
-  background-color: rgba(248, 250, 252, 0.7);
+:is(main, [role="dialog"], [role="alertdialog"]) table:where(:not(.rdp *):not(.rdp-table):not(.printable-attendance-table):not(.daily-attendance-print-table):not([data-surface="dark"] *):not([class*="bg-zinc-9"] *):not(.pointer-events-none *)) tbody tr:nth-child(even):where(:not([data-state="selected"]):not([class*="!bg-"]):not([class*="bg-red-"]):not([class*="bg-amber-"])) {
+  background-color: #f8fafc;
 }
 
-:root:not(.dark) :where(:is(main, [role="dialog"], [role="alertdialog"])) table:where(:not(.rdp *):not(.rdp-table):not(.printable-attendance-table):not(.daily-attendance-print-table):not([data-surface="dark"] *):not([class*="bg-zinc-9"] *):not(.pointer-events-none *)) tbody tr:nth-child(even):where(:not([data-state="selected"]):not([class*="!bg-"]):not([class*="bg-red-"]):not([class*="bg-amber-"])) td.sticky {
-  background-color: #fafbfd;
+:is(main, [role="dialog"], [role="alertdialog"]) table:where(:not(.rdp *):not(.rdp-table):not(.printable-attendance-table):not(.daily-attendance-print-table):not([data-surface="dark"] *):not([class*="bg-zinc-9"] *):not(.pointer-events-none *)) tbody tr:nth-child(even):where(:not([data-state="selected"]):not([class*="!bg-"]):not([class*="bg-red-"]):not([class*="bg-amber-"])) td.sticky {
+  background-color: #f8fafc;
 }
 
-:root:not(.dark) :where(:is(main, [role="dialog"], [role="alertdialog"])) table:where(:not(.rdp *):not(.rdp-table):not(.printable-attendance-table):not(.daily-attendance-print-table):not([data-surface="dark"] *):not([class*="bg-zinc-9"] *):not(.pointer-events-none *)) tbody tr:hover:where(:not([data-state="selected"]):not([class*="!bg-"])) {
-  background-color: rgba(239, 246, 255, 0.55);
+:is(main, [role="dialog"], [role="alertdialog"]) table:where(:not(.rdp *):not(.rdp-table):not(.printable-attendance-table):not(.daily-attendance-print-table):not([data-surface="dark"] *):not([class*="bg-zinc-9"] *):not(.pointer-events-none *)) tbody tr:hover:where(:not([data-state="selected"]):not([class*="!bg-"])) {
+  background-color: #eff6ff;
 }
 
-:root:not(.dark) :where(:is(main, [role="dialog"], [role="alertdialog"])) table:where(:not(.rdp *):not(.rdp-table):not(.printable-attendance-table):not(.daily-attendance-print-table):not([data-surface="dark"] *):not([class*="bg-zinc-9"] *):not(.pointer-events-none *)) tbody tr:hover:where(:not([data-state="selected"]):not([class*="!bg-"])) td.sticky {
-  background-color: #f3f8ff;
+:is(main, [role="dialog"], [role="alertdialog"]) table:where(:not(.rdp *):not(.rdp-table):not(.printable-attendance-table):not(.daily-attendance-print-table):not([data-surface="dark"] *):not([class*="bg-zinc-9"] *):not(.pointer-events-none *)) tbody tr:hover:where(:not([data-state="selected"]):not([class*="!bg-"])) td.sticky {
+  background-color: #eff6ff;
 }
 
-/* Scoped light-mode gray text ramp (catches plain and /opacity utilities without touching dark surfaces, buttons, links, disabled, or semantic colors) */
-:where(:root:not(.dark) :is(main, header, [role="dialog"], [role="alertdialog"], [role="menu"], [role="listbox"], [data-radix-popper-content-wrapper], .rdp)) :is(
+/* Scoped light-mode gray text ramp (real container specificity, excluding dark islands, buttons, links, disabled, and semantic colors) */
+:is(main, header, [role="dialog"], [role="alertdialog"], [role="menu"], [role="listbox"], [data-radix-popper-content-wrapper], .rdp) :is(
   [class~="text-slate-300"], [class^="text-slate-300/"], [class*=" text-slate-300/"],
   [class~="text-gray-300"], [class^="text-gray-300/"], [class*=" text-gray-300/"],
   [class~="text-zinc-300"], [class^="text-zinc-300/"], [class*=" text-zinc-300/"],
   [class~="text-neutral-300"], [class^="text-neutral-300/"], [class*=" text-neutral-300/"]
 ):where(:not(
-  aside, [data-surface="dark"], button, [role="button"], a, :disabled, [aria-disabled="true"], [data-disabled], .day-outside,
+  aside, [data-surface="dark"], [data-surface="dark"] *, [data-floating-ai-chat] [data-surface="dark"] *,
+  button, [role="button"], a, :disabled, [aria-disabled="true"], [data-disabled], .day-outside,
   [class^="text-emerald-"], [class*=" text-emerald-"],
   [class^="text-green-"], [class*=" text-green-"],
   [class^="text-amber-"], [class*=" text-amber-"],
@@ -940,13 +898,14 @@ html[lang="ar"] [class*="tracking-"] {
   color: #475569;
 }
 
-:where(:root:not(.dark) :is(main, header, [role="dialog"], [role="alertdialog"], [role="menu"], [role="listbox"], [data-radix-popper-content-wrapper], .rdp)) :is(
+:is(main, header, [role="dialog"], [role="alertdialog"], [role="menu"], [role="listbox"], [data-radix-popper-content-wrapper], .rdp) :is(
   [class~="text-slate-400"], [class^="text-slate-400/"], [class*=" text-slate-400/"],
   [class~="text-gray-400"], [class^="text-gray-400/"], [class*=" text-gray-400/"],
   [class~="text-zinc-400"], [class^="text-zinc-400/"], [class*=" text-zinc-400/"],
   [class~="text-neutral-400"], [class^="text-neutral-400/"], [class*=" text-neutral-400/"]
 ):where(:not(
-  aside, [data-surface="dark"], button, [role="button"], a, :disabled, [aria-disabled="true"], [data-disabled], .day-outside,
+  aside, [data-surface="dark"], [data-surface="dark"] *, [data-floating-ai-chat] [data-surface="dark"] *,
+  button, [role="button"], a, :disabled, [aria-disabled="true"], [data-disabled], .day-outside,
   [class^="text-emerald-"], [class*=" text-emerald-"],
   [class^="text-green-"], [class*=" text-green-"],
   [class^="text-amber-"], [class*=" text-amber-"],
@@ -971,14 +930,15 @@ html[lang="ar"] [class*="tracking-"] {
   color: #334155;
 }
 
-:where(:root:not(.dark) :is(main, header, [role="dialog"], [role="alertdialog"], [role="menu"], [role="listbox"], [data-radix-popper-content-wrapper], .rdp)) :is(
+:is(main, header, [role="dialog"], [role="alertdialog"], [role="menu"], [role="listbox"], [data-radix-popper-content-wrapper], .rdp) :is(
   [class~="text-slate-500"], [class^="text-slate-500/"], [class*=" text-slate-500/"],
   [class~="text-gray-500"], [class^="text-gray-500/"], [class*=" text-gray-500/"],
   [class~="text-zinc-500"], [class^="text-zinc-500/"], [class*=" text-zinc-500/"],
   [class~="text-neutral-500"], [class^="text-neutral-500/"], [class*=" text-neutral-500/"],
   [class~="text-muted-foreground"], [class^="text-muted-foreground/"], [class*=" text-muted-foreground/"]
 ):where(:not(
-  aside, [data-surface="dark"], button, [role="button"], a, :disabled, [aria-disabled="true"], [data-disabled], .day-outside,
+  aside, [data-surface="dark"], [data-surface="dark"] *, [data-floating-ai-chat] [data-surface="dark"] *,
+  button, [role="button"], a, :disabled, [aria-disabled="true"], [data-disabled], .day-outside,
   [class^="text-emerald-"], [class*=" text-emerald-"],
   [class^="text-green-"], [class*=" text-green-"],
   [class^="text-amber-"], [class*=" text-amber-"],
@@ -1003,25 +963,27 @@ html[lang="ar"] [class*="tracking-"] {
   color: #1e293b;
 }
 
-:where(:root:not(.dark) :is(main, header, [role="dialog"], [role="alertdialog"], [role="menu"], [role="listbox"], [data-radix-popper-content-wrapper], .rdp)) :is(
+:is(main, header, [role="dialog"], [role="alertdialog"], [role="menu"], [role="listbox"], [data-radix-popper-content-wrapper], .rdp) :is(
   [class~="text-slate-500"], [class^="text-slate-500/"], [class*=" text-slate-500/"],
   [class~="text-gray-500"], [class^="text-gray-500/"], [class*=" text-gray-500/"],
   [class~="text-zinc-500"], [class^="text-zinc-500/"], [class*=" text-zinc-500/"],
   [class~="text-neutral-500"], [class^="text-neutral-500/"], [class*=" text-neutral-500/"]
 ):where(:not(
-  aside, [data-surface="dark"], button, [role="button"], a, :disabled, [aria-disabled="true"], [data-disabled], .day-outside,
+  aside, [data-surface="dark"], [data-surface="dark"] *,
+  button, [role="button"], a, :disabled, [aria-disabled="true"], [data-disabled], .day-outside,
   .font-semibold, .font-bold, .font-extrabold
 )) {
   font-weight: 500;
 }
 
-:where(:root:not(.dark) :is(main, header, [role="dialog"], [role="alertdialog"], [role="menu"], [role="listbox"], [data-radix-popper-content-wrapper], .rdp)) :is(
+:is(main, header, [role="dialog"], [role="alertdialog"], [role="menu"], [role="listbox"], [data-radix-popper-content-wrapper], .rdp) :is(
   [class~="text-slate-600"], [class^="text-slate-600/"], [class*=" text-slate-600/"],
   [class~="text-gray-600"], [class^="text-gray-600/"], [class*=" text-gray-600/"],
   [class~="text-zinc-600"], [class^="text-zinc-600/"], [class*=" text-zinc-600/"],
   [class~="text-neutral-600"], [class^="text-neutral-600/"], [class*=" text-neutral-600/"]
 ):where(:not(
-  aside, [data-surface="dark"], button, [role="button"], a, :disabled, [aria-disabled="true"], [data-disabled], .day-outside,
+  aside, [data-surface="dark"], [data-surface="dark"] *, [data-floating-ai-chat] [data-surface="dark"] *,
+  button, [role="button"], a, :disabled, [aria-disabled="true"], [data-disabled], .day-outside,
   [class^="text-emerald-"], [class*=" text-emerald-"],
   [class^="text-green-"], [class*=" text-green-"],
   [class^="text-amber-"], [class*=" text-amber-"],
@@ -1047,14 +1009,14 @@ html[lang="ar"] [class*="tracking-"] {
 }
 
 /* Preserve intentionally dark UI islands inside light mode (sidebar, dark toolbars, floating chat header, dark scanner preview) */
-:root:not(.dark) :is(aside, [data-surface="dark"], [data-floating-ai-chat] [data-surface="dark"], [class*="bg-zinc-9"]) :is(
+:is(aside, [data-surface="dark"], [data-floating-ai-chat] [data-surface="dark"], [class*="bg-zinc-9"]) :is(
   [class~="text-slate-300"], [class~="text-gray-300"], [class~="text-zinc-300"], [class~="text-neutral-300"],
   [class~="text-slate-400"], [class~="text-gray-400"], [class~="text-zinc-400"], [class~="text-neutral-400"]
 ) {
   color: #cbd5e1;
 }
 
-:root:not(.dark) :is(aside, [data-surface="dark"], [data-floating-ai-chat] [data-surface="dark"], [class*="bg-zinc-9"]) :is(
+:is(aside, [data-surface="dark"], [data-floating-ai-chat] [data-surface="dark"], [class*="bg-zinc-9"]) :is(
   [class~="text-slate-500"], [class~="text-slate-600"],
   [class~="text-gray-500"], [class~="text-gray-600"],
   [class~="text-zinc-500"], [class~="text-zinc-600"],
@@ -1064,18 +1026,18 @@ html[lang="ar"] [class*="tracking-"] {
   color: #e2e8f0;
 }
 
-/* Strengthen faint light-mode card, calendar, table, and divider borders (supporting /opacity modifiers) */
-:where(:root:not(.dark) :is(main, header, [role="dialog"], [role="alertdialog"], [role="menu"], [role="listbox"], [data-radix-popper-content-wrapper], .rdp)) :is(
+/* Strengthen faint card, calendar, table, and divider borders (supporting /opacity modifiers) */
+:is(main, header, [role="dialog"], [role="alertdialog"], [role="menu"], [role="listbox"], [data-radix-popper-content-wrapper], .rdp) :is(
   [class~="border-slate-100"], [class^="border-slate-100/"], [class*=" border-slate-100/"],
   [class~="border-slate-200"], [class^="border-slate-200/"], [class*=" border-slate-200/"],
   [class~="border-gray-100"], [class^="border-gray-100/"], [class*=" border-gray-100/"],
   [class~="border-gray-200"], [class^="border-gray-200/"], [class*=" border-gray-200/"],
   [class*="border-[#e2e8f0]"]
-):where(:not(aside, [data-surface="dark"], [class*="bg-zinc-9"])) {
+):where(:not(aside, [data-surface="dark"], [data-surface="dark"] *, [class*="bg-zinc-9"])) {
   border-color: #cbd5e1;
 }
 
-:where(:root:not(.dark) :is(main, header, [role="dialog"], [role="alertdialog"], [role="menu"], [role="listbox"], [data-radix-popper-content-wrapper], .rdp)) :is(
+:is(main, header, [role="dialog"], [role="alertdialog"], [role="menu"], [role="listbox"], [data-radix-popper-content-wrapper], .rdp) :is(
   [class~="divide-slate-100"], [class^="divide-slate-100/"], [class*=" divide-slate-100/"],
   [class~="divide-slate-200"], [class^="divide-slate-200/"], [class*=" divide-slate-200/"],
   [class~="divide-gray-100"], [class^="divide-gray-100/"], [class*=" divide-gray-100/"],
@@ -1085,12 +1047,12 @@ html[lang="ar"] [class*="tracking-"] {
 }
 
 /* Crisp 1px calendar grid lines inside MyCalendarMonthView without affecting other bg-slate-200 elements */
-:where(:root:not(.dark)) main [class*="bg-slate-200/"]:has(> [class~="grid"][class~="gap-px"]) {
+main [class*="bg-slate-200/"]:has(> [class~="grid"][class~="gap-px"]) {
   background-color: #cbd5e1;
 }
 
-/* Distinct visible progress-bar tracks in light mode (without blanket-recoloring .bg-slate-100 / .bg-gray-100) */
-:where(:root:not(.dark) :is(main, [role="dialog"], [role="alertdialog"])) :is(
+/* Distinct visible progress-bar tracks */
+:is(main, [role="dialog"], [role="alertdialog"]) :is(
   [role="progressbar"]:not([class*="bg-zinc-"]):not([class*="bg-slate-8"]):not([class*="bg-slate-9"]),
   .rounded-full.overflow-hidden:is(.h-1\.5, .h-2, .h-2\.5, .h-3):is(
     [class~="bg-slate-100"], [class^="bg-slate-100/"], [class*=" bg-slate-100/"],
@@ -1099,19 +1061,118 @@ html[lang="ar"] [class*="tracking-"] {
     [class~="bg-gray-200"], [class^="bg-gray-200/"], [class*=" bg-gray-200/"]
   )
 ) {
-  background-color: #dbe3ed;
+  background-color: #cbd5e1;
 }
 
-/* Readable light-mode input, textarea, and select placeholders */
-:root:not(.dark) :is(input, textarea)::placeholder {
+/* Readable input, textarea, and select placeholders */
+:is(input, textarea)::placeholder {
   color: #475569;
   opacity: 1;
 }
 
-:root:not(.dark) [data-placeholder] {
+[data-placeholder] {
   color: #475569;
 }
 
-:root:not(.dark) :is([data-surface="dark"], [class*="bg-zinc-9"]) :is(input, textarea)::placeholder {
+:is([data-surface="dark"], [class*="bg-zinc-9"]) :is(input, textarea)::placeholder {
   color: #94a3b8;
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   Optional High-Contrast Accessibility Mode (html.high-contrast)
+   ═══════════════════════════════════════════════════════════════ */
+html.high-contrast {
+  --background: 214 32% 85%;
+  --foreground: 222 84% 2%;
+  --card-foreground: 222 84% 2%;
+  --popover-foreground: 222 84% 2%;
+  --primary: 226 76% 32%;
+  --secondary: 214 32% 90%;
+  --secondary-foreground: 222 84% 2%;
+  --muted-foreground: 222 47% 11%;
+  --border: 215 25% 35%;
+  --input: 215 28% 30%;
+  --ring: 222 84% 2%;
+}
+
+@media screen {
+  html.high-contrast :is(main, header, [role="dialog"], [role="alertdialog"], [role="menu"], [role="listbox"], [data-radix-popper-content-wrapper]) :is(
+    p, span, label, th, td, dt, dd, li, h1, h2, h3, h4, h5, h6
+  ):where(:not(
+    aside *, [data-surface="dark"] *, [data-floating-ai-chat] [data-surface="dark"] *,
+    button, [role="button"], a, :disabled, [aria-disabled="true"], [data-disabled],
+    [class*="text-white"],
+    [class^="text-emerald-"], [class*=" text-emerald-"],
+    [class^="text-green-"], [class*=" text-green-"],
+    [class^="text-amber-"], [class*=" text-amber-"],
+    [class^="text-red-"], [class*=" text-red-"],
+    [class^="text-rose-"], [class*=" text-rose-"],
+    [class^="text-blue-"], [class*=" text-blue-"],
+    [class^="text-sky-"], [class*=" text-sky-"],
+    [class^="text-indigo-"], [class*=" text-indigo-"],
+    [class^="text-purple-"], [class*=" text-purple-"],
+    [class^="text-primary"], [class*=" text-primary"],
+    [class^="text-destructive"], [class*=" text-destructive"],
+    [class^="text-success"], [class*=" text-success"],
+    [class^="text-warning"], [class*=" text-warning"],
+    [class^="text-danger"], [class*=" text-danger"]
+  )) {
+    color: #020617;
+  }
+
+  html.high-contrast :is(main, header, [role="dialog"], [role="alertdialog"], [role="menu"], [role="listbox"], [data-radix-popper-content-wrapper]) :is(
+    .enhanced-card,
+    input:not([type="checkbox"]):not([type="radio"]),
+    textarea,
+    select,
+    [role="combobox"],
+    [class~="border-border"],
+    [class~="border-input"],
+    [class*="border-slate-"],
+    [class*="border-gray-"]
+  ):where(:not(aside, aside *, [data-surface="dark"], [data-surface="dark"] *, [class*="bg-zinc-9"])) {
+    border-color: #475569;
+  }
+
+  html.high-contrast :is(main, [role="dialog"], [role="alertdialog"]) :is(
+    .enhanced-card,
+    input:not([type="checkbox"]):not([type="radio"]),
+    textarea,
+    select,
+    [role="combobox"],
+    [role="dialog"],
+    table
+  ):where(:not(aside, aside *, [data-surface="dark"], [data-surface="dark"] *)) {
+    border-width: 1.5px;
+  }
+
+  html.high-contrast :is(main, [role="dialog"], [role="alertdialog"]) table:where(:not(.rdp *):not(.rdp-table):not(.printable-attendance-table):not(.daily-attendance-print-table):not([data-surface="dark"] *)) thead :is(tr, th) {
+    background-color: #cbd5e1;
+    border-bottom: 2px solid #475569;
+    color: #020617;
+  }
+
+  html.high-contrast :is(main, [role="dialog"], [role="alertdialog"]) table:where(:not(.rdp *):not(.rdp-table):not(.printable-attendance-table):not(.daily-attendance-print-table):not([data-surface="dark"] *)) :is(th, td) {
+    border-inline-end-color: #64748b;
+  }
+
+  html.high-contrast :is(main, [role="dialog"], [role="alertdialog"]) table:where(:not(.rdp *):not(.rdp-table):not(.printable-attendance-table):not(.daily-attendance-print-table):not([data-surface="dark"] *)) tbody tr {
+    border-bottom: 1.5px solid #64748b;
+  }
+
+  html.high-contrast :is(main, [role="dialog"], [role="alertdialog"]) table:where(:not(.rdp *):not(.rdp-table):not(.printable-attendance-table):not(.daily-attendance-print-table):not([data-surface="dark"] *)) tbody tr:nth-child(even):where(:not([data-state="selected"]):not([class*="!bg-"]):not([class*="bg-red-"]):not([class*="bg-amber-"])) {
+    background-color: #e2e8f0;
+  }
+
+  html.high-contrast *:focus-visible {
+    outline: 3px solid #020617;
+    outline-offset: 2px;
+    box-shadow: 0 0 0 5px #ffcb56;
+  }
+
+  html.high-contrast [data-surface="dark"] *:focus-visible {
+    outline: 3px solid #ffcb56;
+    outline-offset: 2px;
+    box-shadow: none;
+  }
 }

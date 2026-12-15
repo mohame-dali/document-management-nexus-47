@@ -73,10 +73,10 @@ const ContactSelector: React.FC<ContactSelectorProps> = ({
 
   const getRoleColor = (role: string) => {
     switch (role) {
-      case 'Admin': return 'bg-red-50 dark:bg-red-950/40 text-red-700 dark:text-red-300 border-red-200 dark:border-red-800/60';
-      case 'AdminDepartment': return 'bg-blue-50 dark:bg-sky-950/40 text-[#2c5282] dark:text-sky-300 border-blue-200 dark:border-sky-800/60';
-      case 'AdminTuningDesk': return 'bg-emerald-50 dark:bg-emerald-950/40 text-emerald-800 dark:text-emerald-300 border-emerald-200 dark:border-emerald-800/60';
-      default: return 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-700';
+      case 'Admin': return 'bg-red-50 text-red-700 border-red-200';
+      case 'AdminDepartment': return 'bg-blue-50 text-primary border-blue-200';
+      case 'AdminTuningDesk': return 'bg-emerald-50 text-emerald-800 border-emerald-200';
+      default: return 'bg-slate-100 text-slate-700 border-slate-200';
     }
   };
 
@@ -88,11 +88,11 @@ const ContactSelector: React.FC<ContactSelectorProps> = ({
     <div className="space-y-2" dir={dir}>
       {/* Selected Contacts Pills */}
       {selectedContacts.length > 0 && (
-        <div className="flex flex-wrap gap-1.5 p-2 bg-slate-50 dark:bg-slate-950 rounded-lg border border-slate-200/80 dark:border-slate-800">
+        <div className="flex flex-wrap gap-1.5 p-2 bg-slate-50 rounded-lg border border-slate-300">
           {selectedContacts.map(contact => (
             <span
               key={contact._id}
-              className="inline-flex items-center gap-1.5 px-2 py-0.5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-md text-xs text-slate-800 dark:text-slate-100"
+              className="inline-flex items-center gap-1.5 px-2 py-0.5 bg-white border border-slate-200 rounded-md text-xs text-slate-800"
             >
               <span className="font-semibold">{contact.username}</span>
               <Badge variant="outline" className={`text-[13px] px-1 py-0 rounded ${getRoleColor(contact.role)}`}>
@@ -102,7 +102,7 @@ const ContactSelector: React.FC<ContactSelectorProps> = ({
                 type="button"
                 aria-label={t('messages.removeRecipientAria', { username: contact.username })}
                 title={t('messages.removeRecipientAria', { username: contact.username })}
-                className="w-6 h-6 inline-flex items-center justify-center text-slate-700 dark:text-slate-300 hover:text-red-600 dark:hover:text-red-400 rounded"
+                className="w-6 h-6 inline-flex items-center justify-center text-slate-700 hover:text-red-600 rounded"
                 onClick={() => removeContact(contact._id)}
               >
                 <X className="h-3.5 w-3.5" />
@@ -119,35 +119,35 @@ const ContactSelector: React.FC<ContactSelectorProps> = ({
             variant="outline"
             role="combobox"
             aria-expanded={open}
-            className="h-10 w-full justify-between bg-white dark:bg-slate-950 border-slate-300 dark:border-slate-700 hover:border-[#2c5282] dark:hover:border-sky-500 rounded-lg px-3.5 text-start transition-colors"
+            className="h-10 w-full justify-between bg-white border-slate-300 hover:border-primary rounded-lg px-3.5 text-start transition-colors"
           >
             <div className="flex items-center gap-2">
-              <Users className="h-4 w-4 text-slate-700 dark:text-slate-300" />
-              <span className="text-sm text-slate-600 dark:text-slate-300 tabular-nums">
+              <Users className="h-4 w-4 text-slate-700" />
+              <span className="text-sm text-slate-600 tabular-nums">
                 {selectedContacts.length > 0
                   ? (isRTL ? `${selectedContacts.length} مستلم محدد` : `${selectedContacts.length} destinataire(s) sélectionné(s)`)
                   : (t('messages.selectContacts') || (isRTL ? 'اختر المستلمين...' : 'Sélectionner des destinataires...'))}
               </span>
             </div>
-            <ChevronDown className="w-4 h-4 text-slate-700 dark:text-slate-300 shrink-0" />
+            <ChevronDown className="w-4 h-4 text-slate-700 shrink-0" />
           </Button>
         </PopoverTrigger>
 
         <PopoverContent
-          className="p-0 rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-md max-h-[300px] overflow-y-auto"
+          className="p-0 rounded-lg border border-slate-200 bg-white shadow-md max-h-[300px] overflow-y-auto"
           align="start"
           side="bottom"
           sideOffset={6}
           style={{ width: 'var(--radix-popover-trigger-width)' }}
           dir={dir}
         >
-          <Command className="bg-white dark:bg-slate-900">
+          <Command className="bg-white">
             <CommandInput
               placeholder={t('messages.searchContacts')}
               className="text-xs text-start h-9"
             />
             <CommandList className="max-h-60">
-              <CommandEmpty className="p-3 text-xs text-slate-700 dark:text-slate-300 text-center">
+              <CommandEmpty className="p-3 text-xs text-slate-700 text-center">
                 {t('messages.noContactsFound')}
               </CommandEmpty>
               <CommandGroup>
@@ -156,7 +156,7 @@ const ContactSelector: React.FC<ContactSelectorProps> = ({
                     key={user._id}
                     value={user.username}
                     onSelect={() => addContact(user)}
-                    className="flex items-center justify-between cursor-pointer hover:bg-slate-50 dark:hover:bg-slate-800/70 p-2 text-xs"
+                    className="flex items-center justify-between cursor-pointer hover:bg-slate-50 p-2 text-xs"
                   >
                     <div className="flex items-center gap-2 min-w-0">
                       <PersonnelAvatar
@@ -166,18 +166,18 @@ const ContactSelector: React.FC<ContactSelectorProps> = ({
                         username={user.username}
                         size="xs"
                       />
-                      <span className="text-slate-700 dark:text-slate-300">{getRoleIcon(user.role)}</span>
-                      <span className="font-semibold text-slate-800 dark:text-slate-100 truncate">{user.username}</span>
+                      <span className="text-slate-700">{getRoleIcon(user.role)}</span>
+                      <span className="font-semibold text-slate-800 truncate">{user.username}</span>
                       <Badge variant="outline" className={`text-[13px] px-1 py-0 rounded ${getRoleColor(user.role)}`}>
                         {getRoleDisplayName(user.role)}
                       </Badge>
                       {user.activeDepartment && typeof user.activeDepartment === 'object' && (
-                        <span className="text-[13px] text-slate-700 dark:text-slate-300 truncate">
+                        <span className="text-[13px] text-slate-700 truncate">
                           ({user.activeDepartment.name})
                         </span>
                       )}
                     </div>
-                    <Check className="h-3.5 w-3.5 text-[#2c5282] dark:text-sky-400 opacity-0 group-hover:opacity-100" />
+                    <Check className="h-3.5 w-3.5 text-primary opacity-0 group-hover:opacity-100" />
                   </CommandItem>
                 ))}
               </CommandGroup>

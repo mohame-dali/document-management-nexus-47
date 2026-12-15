@@ -62,9 +62,9 @@ const CreateOutgoingDocument = () => {
     scanResults: t('documents.createOutgoing.scanResults'),
     resolution: t('documents.createOutgoing.resolution'),
     format: t('documents.createOutgoing.format'),
-    pdfFormat: "PDF",
-    jpegFormat: "JPEG",
-    pngFormat: "PNG"
+    pdfFormat:"PDF",
+    jpegFormat:"JPEG",
+    pngFormat:"PNG"
   };
 
   // Check if we have scan data passed from another page
@@ -105,10 +105,10 @@ const CreateOutgoingDocument = () => {
 
   if (loadingDepartments) {
     return (
-      <div className="min-h-screen bg-slate-50/70 dark:bg-slate-950">
+      <div className="min-h-screen bg-background">
         <div className="max-w-5xl mx-auto px-4 sm:px-6 pt-4 pb-8 space-y-4">
           <Skeleton className="h-5 w-64 rounded-md" />
-          <div className="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-xl shadow-xs px-5 py-4 flex items-center justify-between gap-4">
+          <div className="bg-white border border-slate-300 rounded-xl shadow-xs px-5 py-4 flex items-center justify-between gap-4">
             <div className="flex items-center gap-3.5">
               <Skeleton className="w-10 h-10 rounded-lg shrink-0" />
               <div className="space-y-2">
@@ -118,7 +118,7 @@ const CreateOutgoingDocument = () => {
             </div>
             <Skeleton className="h-9 w-24 rounded-lg" />
           </div>
-          <div className="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-xl shadow-xs p-6 space-y-5">
+          <div className="bg-white border border-slate-300 rounded-xl shadow-xs p-6 space-y-5">
             <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
               <Skeleton className="h-11 w-full rounded-lg" />
               <Skeleton className="h-11 w-full rounded-lg" />
@@ -135,13 +135,13 @@ const CreateOutgoingDocument = () => {
 
   if (departmentsError) {
     return (
-      <div className="p-6 min-h-screen bg-slate-50/70 dark:bg-slate-950">
+      <div className="p-6 min-h-screen bg-background">
         <div className="max-w-xl mx-auto">
           <EmptyState
-            icon={<AlertCircle className="h-6 w-6 text-red-600 dark:text-red-400" />}
+            icon={<AlertCircle className="h-6 w-6 text-red-600" />}
             title={translations.title}
             description={translations.errorLoading}
-            className="rounded-xl border-red-200/80 dark:border-red-900/60 shadow-xs py-12"
+            className="rounded-xl border-red-300 shadow-xs py-12"
           />
         </div>
       </div>
@@ -149,7 +149,7 @@ const CreateOutgoingDocument = () => {
   }
 
   return (
-    <div className="min-h-screen bg-slate-50/70 dark:bg-slate-950">
+    <div className="min-h-screen bg-background">
       <div className="max-w-5xl mx-auto px-4 sm:px-6 pt-4 pb-8 space-y-4">
         {/* Breadcrumb */}
         <PageBreadcrumb
@@ -164,10 +164,10 @@ const CreateOutgoingDocument = () => {
         />
 
         {/* Page Header */}
-        <div className="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-xl shadow-xs px-5 py-4">
+        <div className="bg-white border border-slate-300 rounded-xl shadow-xs px-5 py-4">
           <FormSectionHeader
             icon={
-              <div className="w-10 h-10 rounded-lg bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-200/80 dark:border-emerald-800/60 text-emerald-700 dark:text-emerald-300 flex items-center justify-center">
+              <div className="w-10 h-10 rounded-lg bg-emerald-50 border border-emerald-300 text-emerald-700 flex items-center justify-center">
                 <Send className="h-5 w-5" />
               </div>
             }

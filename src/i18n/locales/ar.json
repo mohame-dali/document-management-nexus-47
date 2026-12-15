@@ -724,6 +724,7 @@
   "header.userMenu": "قائمة المستخدم",
   "header.myProfile": "ملفي الشخصي",
   "header.organizationChart": "الهيكل التنظيمي",
+  "header.highContrast": "تباين عالٍ",
   "login.usernameRequired": "اسم المستخدم مطلوب",
   "login.passwordRequired": "كلمة المرور مطلوبة",
   "login.authFailed": "فشل في المصادقة",

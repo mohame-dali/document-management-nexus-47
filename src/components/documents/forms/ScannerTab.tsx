@@ -458,7 +458,7 @@ const ScannerTab: React.FC<ScannerTabProps> = ({
                 className="border-amber-500/40 bg-zinc-950 text-amber-200 hover:bg-amber-950/60 hover:text-white"
               >
                 <RefreshCw className={`h-3.5 w-3.5 me-1.5 ${isCheckingScanner ? 'animate-spin' : ''}`} />
-                {tr('scanner.refreshStatus', "Actualiser l'état", 'تحديث الحالة')}
+                {tr('scanner.refreshStatus',"Actualiser l'état", 'تحديث الحالة')}
               </Button>
             </AlertDescription>
           </Alert>
@@ -517,7 +517,7 @@ const ScannerTab: React.FC<ScannerTabProps> = ({
                     className="border-amber-500/40 bg-zinc-950 text-amber-200 hover:bg-amber-950/60 hover:text-white"
                   >
                     <RefreshCw className={`h-4 w-4 me-2 ${isCheckingScanner ? 'animate-spin' : ''}`} />
-                    {tr('scanner.refreshStatus', "Actualiser l'état", 'تحديث الحالة')}
+                    {tr('scanner.refreshStatus',"Actualiser l'état", 'تحديث الحالة')}
                   </Button>
                   {onSwitchToUpload && (
                     <Button
@@ -806,18 +806,18 @@ const ScannerTab: React.FC<ScannerTabProps> = ({
       <Dialog open={isWorkstationSettingsOpen} onOpenChange={setIsWorkstationSettingsOpen}>
         <DialogContent
           dir={dir}
-          className="w-[95vw] sm:max-w-[780px] max-h-[90vh] overflow-y-auto bg-white text-[#1a202c] border border-[#e2e8f0]"
+          className="w-[95vw] sm:max-w-[780px] max-h-[90vh] overflow-y-auto bg-white text-foreground border border-border"
         >
-          <DialogHeader className="pb-3 border-b border-[#e2e8f0]">
-            <DialogTitle className="text-lg font-bold text-[#1a202c] flex items-center gap-2">
-              <Settings className="h-5 w-5 text-[#2c5282]" />
+          <DialogHeader className="pb-3 border-b border-border">
+            <DialogTitle className="text-lg font-bold text-foreground flex items-center gap-2">
+              <Settings className="h-5 w-5 text-primary" />
               <span>
                 {lang === 'ar'
                   ? 'إعدادات الماسح الضوئي و OCR لهذا الجهاز'
                   : 'Configuration du Scanner et de l’OCR'}
               </span>
             </DialogTitle>
-            <DialogDescription className="text-sm text-slate-700 dark:text-slate-300">
+            <DialogDescription className="text-sm text-slate-700">
               {lang === 'ar'
                 ? 'اضبط الدقة الافتراضية، وضع الألوان، التغذية التلقائية وإعدادات OCR ليتم تطبيقها تلقائياً.'
                 : 'Définissez la résolution, le mode couleur, le chargeur ADF et les options OCR appliquées par défaut.'}

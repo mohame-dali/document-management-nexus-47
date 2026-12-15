@@ -26,7 +26,7 @@ const BulkClassificationBar: React.FC<BulkClassificationBarProps> = ({
       role="region"
       aria-label={isFr ? 'Actions groupées de classement' : 'إجراءات التصنيف الجماعي'}
     >
-      <div data-surface="dark" className="pointer-events-auto flex items-center gap-3 px-4 py-2.5 rounded-xl bg-slate-900 dark:bg-slate-800 text-white border border-slate-700/90 shadow-xl max-w-full">
+      <div data-surface="dark" className="pointer-events-auto flex items-center gap-3 px-4 py-2.5 rounded-xl bg-slate-900 text-white border border-slate-700/90 shadow-xl max-w-full">
         <div className="flex items-center gap-2 text-sm font-semibold whitespace-nowrap">
           <span className="inline-flex items-center justify-center min-w-[26px] h-6 px-2 rounded-md bg-blue-500/25 text-blue-200 border border-blue-400/30 font-bold tabular-nums">
             <bdi dir="ltr">{selectedCount}</bdi>
@@ -48,7 +48,7 @@ const BulkClassificationBar: React.FC<BulkClassificationBarProps> = ({
           type="button"
           size="sm"
           onClick={onClassify}
-          className="h-9 px-3.5 text-sm font-semibold rounded-lg bg-[#2c5282] hover:bg-[#36649c] text-white border border-blue-400/20 whitespace-nowrap shrink-0 flex items-center gap-1.5"
+          className="h-9 px-3.5 text-sm font-semibold rounded-lg bg-primary hover:bg-primary text-white border border-blue-400/20 whitespace-nowrap shrink-0 flex items-center gap-1.5"
         >
           <FolderOpen className="h-4 w-4 shrink-0" />
           <span>{isFr ? 'Classer la sélection dans un dossier' : 'تصنيف المحدد في مجلد'}</span>
