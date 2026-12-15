@@ -87,7 +87,7 @@ const DashboardPage: React.FC = () => {
   const renderStatusPill = (doc: ExecutiveFollowUpDocument) => {
     if (doc.urgencyStatus === 'overdue') {
       return (
-        <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-red-50 text-red-800 border border-red-200/80 dark:bg-red-950/50 dark:text-red-300 dark:border-red-800/70 whitespace-nowrap">
+        <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-red-50 text-red-800 border border-red-300 whitespace-nowrap">
           <AlertCircle className="w-3.5 h-3.5 shrink-0" />
           <span>{t('dashboard.executive.status.overdue')}</span>
         </span>
@@ -96,7 +96,7 @@ const DashboardPage: React.FC = () => {
 
     if (doc.urgencyStatus === 'urgent') {
       return (
-        <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-amber-50 text-amber-800 border border-amber-200/80 dark:bg-amber-950/50 dark:text-amber-300 dark:border-amber-800/70 whitespace-nowrap">
+        <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-amber-50 text-amber-800 border border-amber-300 whitespace-nowrap">
           <Clock className="w-3.5 h-3.5 shrink-0" />
           <span>{t('dashboard.executive.status.urgent')}</span>
         </span>
@@ -104,7 +104,7 @@ const DashboardPage: React.FC = () => {
     }
 
     return (
-      <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-slate-100 text-slate-800 border border-slate-300/80 dark:bg-slate-800 dark:text-slate-200 dark:border-slate-700 whitespace-nowrap">
+      <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-slate-100 text-slate-800 border border-slate-300 whitespace-nowrap">
         <UserX className="w-3.5 h-3.5 shrink-0" />
         <span>{t('dashboard.executive.status.unassigned')}</span>
       </span>
@@ -123,23 +123,23 @@ const DashboardPage: React.FC = () => {
   };
 
   return (
-    <div className="min-h-screen bg-slate-50/70 dark:bg-slate-950" dir={dir}>
+    <div className="min-h-screen bg-background" dir={dir}>
       <div className="p-4 sm:p-6 lg:p-8 max-w-7xl mx-auto space-y-6">
         {/* Executive Header */}
-        <header className="bg-white dark:bg-slate-900 rounded-xl border border-slate-200/80 dark:border-slate-800 p-5 sm:p-6 shadow-xs">
+        <header className="bg-white rounded-xl border border-slate-300 p-5 sm:p-6 shadow-xs">
           <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
             <div className="flex items-start sm:items-center gap-3.5 min-w-0">
-              <div className="p-2.5 bg-[#ebf4ff] dark:bg-slate-800 rounded-lg border border-[#bee3f8] dark:border-slate-700 text-[#2c5282] dark:text-blue-400 shrink-0">
+              <div className="p-2.5 bg-primary-light rounded-lg border border-blue-200 text-primary shrink-0">
                 <LayoutDashboard className="h-6 w-6" />
               </div>
               <div className="min-w-0">
-                <h1 className="text-xl sm:text-2xl font-bold text-slate-900 dark:text-slate-100">
+                <h1 className="text-xl sm:text-2xl font-bold text-slate-900">
                   {t('dashboard.executive.title')}
                 </h1>
-                <p className="text-sm text-slate-700 dark:text-slate-300 mt-0.5 leading-relaxed">
+                <p className="text-sm text-slate-700 mt-0.5 leading-relaxed">
                   {t('dashboard.executive.subtitle')}
                 </p>
-                <p className="text-xs text-slate-600 dark:text-slate-400 mt-1 tabular-nums">
+                <p className="text-xs text-slate-600 mt-1 tabular-nums">
                   {t('dashboard.header.today')}:{' '}
                   <bdi dir={isRTL ? 'rtl' : 'ltr'}>{formattedToday}</bdi>
                 </p>
@@ -149,7 +149,7 @@ const DashboardPage: React.FC = () => {
             <div className="flex flex-wrap items-center gap-2 shrink-0">
               <Badge
                 variant="outline"
-                className="text-xs px-3 py-1.5 bg-[#ebf4ff] dark:bg-slate-800 border-[#bee3f8] dark:border-slate-700 text-[#2c5282] dark:text-blue-300 rounded-full font-medium whitespace-nowrap"
+                className="text-xs px-3 py-1.5 bg-primary-light border-blue-200 text-primary rounded-full font-medium whitespace-nowrap"
               >
                 <Building2 className="h-3.5 w-3.5 me-1.5 shrink-0" />
                 {getRoleDisplayName(currentUser.role)}
@@ -157,7 +157,7 @@ const DashboardPage: React.FC = () => {
 
               <Badge
                 variant="secondary"
-                className="text-xs px-3 py-1.5 bg-slate-100 dark:bg-slate-800 text-slate-900 dark:text-slate-100 border border-slate-200/80 dark:border-slate-700 rounded-full font-medium tabular-nums whitespace-nowrap"
+                className="text-xs px-3 py-1.5 bg-slate-100 text-slate-900 border border-slate-300 rounded-full font-medium tabular-nums whitespace-nowrap"
               >
                 <Calendar className="h-3.5 w-3.5 me-1.5 shrink-0" />
                 {currentYear}
@@ -169,7 +169,7 @@ const DashboardPage: React.FC = () => {
                 size="sm"
                 onClick={() => refetch()}
                 disabled={isFetching}
-                className="h-8 px-3 text-xs font-semibold rounded-lg border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 whitespace-nowrap shrink-0 gap-1.5"
+                className="h-8 px-3 text-xs font-semibold rounded-lg border-slate-200 text-slate-800 hover:bg-slate-100 whitespace-nowrap shrink-0 gap-1.5"
               >
                 <RefreshCw className={cn('h-3.5 w-3.5 shrink-0', isFetching && 'animate-spin')} />
                 <span>{t('dashboard.executive.refresh')}</span>
@@ -180,10 +180,10 @@ const DashboardPage: React.FC = () => {
 
         {/* Error Banner */}
         {isError && (
-          <div className="bg-red-50 dark:bg-red-950/40 border border-red-200 dark:border-red-900/60 p-4 rounded-xl shadow-xs flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
+          <div className="bg-red-50 border border-red-200 p-4 rounded-xl shadow-xs flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
             <div className="flex items-center gap-3">
-              <AlertCircle className="w-5 h-5 text-red-600 dark:text-red-400 shrink-0" />
-              <p className="text-sm font-medium text-red-800 dark:text-red-200">
+              <AlertCircle className="w-5 h-5 text-red-600 shrink-0" />
+              <p className="text-sm font-medium text-red-800">
                 {t('dashboard.executive.errorLoading')}
               </p>
             </div>
@@ -206,7 +206,7 @@ const DashboardPage: React.FC = () => {
               {Array.from({ length: 3 }).map((_, idx) => (
                 <div
                   key={idx}
-                  className="bg-white dark:bg-slate-900 rounded-xl border border-slate-200/80 dark:border-slate-800 p-5 shadow-xs space-y-3"
+                  className="bg-white rounded-xl border border-slate-300 p-5 shadow-xs space-y-3"
                 >
                   <div className="flex items-center justify-between">
                     <Skeleton className="h-4 w-40" />
@@ -224,18 +224,18 @@ const DashboardPage: React.FC = () => {
                 type="button"
                 onClick={() => navigate('/dashboard/mail/incoming?urgency=true')}
                 className={cn(
-                  'group bg-white dark:bg-slate-900 rounded-xl border p-5 shadow-xs transition-all text-start flex flex-col justify-between gap-3 hover:shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2c5282]',
+                  'group bg-white rounded-xl border p-5 shadow-xs transition-all text-start flex flex-col justify-between gap-3 hover:shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary',
                   urgentOrOverdueCount > 0
-                    ? 'border-red-200/90 dark:border-red-900/60 hover:border-red-300 dark:hover:border-red-700'
-                    : 'border-slate-200/80 dark:border-slate-800 hover:border-slate-300 dark:hover:border-slate-700'
+                    ? 'border-red-300 hover:border-red-300'
+                    : 'border-slate-300 hover:border-slate-300'
                 )}
               >
                 <div className="flex items-start justify-between gap-3 w-full">
                   <div className="space-y-1 min-w-0">
-                    <p className="text-sm font-bold text-slate-900 dark:text-slate-100">
+                    <p className="text-sm font-bold text-slate-900">
                       {t('dashboard.executive.kpi.urgentOverdue')}
                     </p>
-                    <p className="text-xs text-slate-600 dark:text-slate-400 leading-snug">
+                    <p className="text-xs text-slate-600 leading-snug">
                       {t('dashboard.executive.kpi.urgentOverdueDesc')}
                     </p>
                   </div>
@@ -243,8 +243,8 @@ const DashboardPage: React.FC = () => {
                     className={cn(
                       'inline-flex items-center justify-center w-10 h-10 rounded-lg border shrink-0',
                       urgentOrOverdueCount > 0
-                        ? 'bg-red-50 text-red-700 border-red-200/80 dark:bg-red-950/50 dark:text-red-300 dark:border-red-800/60'
-                        : 'bg-slate-100 text-slate-600 border-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:border-slate-700'
+                        ? 'bg-red-50 text-red-700 border-red-300'
+                        : 'bg-slate-100 text-slate-600 border-slate-200'
                     )}
                   >
                     <AlertTriangle className="w-5 h-5" />
@@ -255,13 +255,13 @@ const DashboardPage: React.FC = () => {
                     className={cn(
                       'text-3xl font-bold tabular-nums leading-none',
                       urgentOrOverdueCount > 0
-                        ? 'text-red-700 dark:text-red-300'
-                        : 'text-slate-900 dark:text-slate-100'
+                        ? 'text-red-700'
+                        : 'text-slate-900'
                     )}
                   >
                     <bdi dir="ltr">{urgentOrOverdueCount}</bdi>
                   </span>
-                  <DirectionalArrow className="w-4 h-4 text-slate-400 group-hover:text-[#2c5282] dark:group-hover:text-blue-400 transition-colors shrink-0" />
+                  <DirectionalArrow className="w-4 h-4 text-slate-700 group-hover:text-primary transition-colors shrink-0" />
                 </div>
               </button>
 
@@ -270,18 +270,18 @@ const DashboardPage: React.FC = () => {
                 type="button"
                 onClick={() => navigate('/dashboard/mail/incoming?status=pending')}
                 className={cn(
-                  'group bg-white dark:bg-slate-900 rounded-xl border p-5 shadow-xs transition-all text-start flex flex-col justify-between gap-3 hover:shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2c5282]',
+                  'group bg-white rounded-xl border p-5 shadow-xs transition-all text-start flex flex-col justify-between gap-3 hover:shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary',
                   unassignedResponsibleCount > 0
-                    ? 'border-amber-200/90 dark:border-amber-900/60 hover:border-amber-300 dark:hover:border-amber-700'
-                    : 'border-slate-200/80 dark:border-slate-800 hover:border-slate-300 dark:hover:border-slate-700'
+                    ? 'border-amber-300 hover:border-amber-300'
+                    : 'border-slate-300 hover:border-slate-300'
                 )}
               >
                 <div className="flex items-start justify-between gap-3 w-full">
                   <div className="space-y-1 min-w-0">
-                    <p className="text-sm font-bold text-slate-900 dark:text-slate-100">
+                    <p className="text-sm font-bold text-slate-900">
                       {t('dashboard.executive.kpi.unassigned')}
                     </p>
-                    <p className="text-xs text-slate-600 dark:text-slate-400 leading-snug">
+                    <p className="text-xs text-slate-600 leading-snug">
                       {t('dashboard.executive.kpi.unassignedDesc')}
                     </p>
                   </div>
@@ -289,8 +289,8 @@ const DashboardPage: React.FC = () => {
                     className={cn(
                       'inline-flex items-center justify-center w-10 h-10 rounded-lg border shrink-0',
                       unassignedResponsibleCount > 0
-                        ? 'bg-amber-50 text-amber-800 border-amber-200/80 dark:bg-amber-950/50 dark:text-amber-300 dark:border-amber-800/60'
-                        : 'bg-slate-100 text-slate-600 border-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:border-slate-700'
+                        ? 'bg-amber-50 text-amber-800 border-amber-300'
+                        : 'bg-slate-100 text-slate-600 border-slate-200'
                     )}
                   >
                     <UserPlus className="w-5 h-5" />
@@ -301,13 +301,13 @@ const DashboardPage: React.FC = () => {
                     className={cn(
                       'text-3xl font-bold tabular-nums leading-none',
                       unassignedResponsibleCount > 0
-                        ? 'text-amber-800 dark:text-amber-300'
-                        : 'text-slate-900 dark:text-slate-100'
+                        ? 'text-amber-800'
+                        : 'text-slate-900'
                     )}
                   >
                     <bdi dir="ltr">{unassignedResponsibleCount}</bdi>
                   </span>
-                  <DirectionalArrow className="w-4 h-4 text-slate-400 group-hover:text-[#2c5282] dark:group-hover:text-blue-400 transition-colors shrink-0" />
+                  <DirectionalArrow className="w-4 h-4 text-slate-700 group-hover:text-primary transition-colors shrink-0" />
                 </div>
               </button>
 
@@ -316,18 +316,18 @@ const DashboardPage: React.FC = () => {
                 type="button"
                 onClick={() => navigate('/dashboard/hr/attendance-declarations')}
                 className={cn(
-                  'group bg-white dark:bg-slate-900 rounded-xl border p-5 shadow-xs transition-all text-start flex flex-col justify-between gap-3 hover:shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2c5282]',
+                  'group bg-white rounded-xl border p-5 shadow-xs transition-all text-start flex flex-col justify-between gap-3 hover:shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary',
                   pendingHrRequestsCount > 0
-                    ? 'border-blue-200/90 dark:border-blue-900/60 hover:border-blue-300 dark:hover:border-blue-700'
-                    : 'border-slate-200/80 dark:border-slate-800 hover:border-slate-300 dark:hover:border-slate-700'
+                    ? 'border-blue-300 hover:border-blue-300'
+                    : 'border-slate-300 hover:border-slate-300'
                 )}
               >
                 <div className="flex items-start justify-between gap-3 w-full">
                   <div className="space-y-1 min-w-0">
-                    <p className="text-sm font-bold text-slate-900 dark:text-slate-100">
+                    <p className="text-sm font-bold text-slate-900">
                       {t('dashboard.executive.kpi.pendingHr')}
                     </p>
-                    <p className="text-xs text-slate-600 dark:text-slate-400 leading-snug">
+                    <p className="text-xs text-slate-600 leading-snug">
                       {t('dashboard.executive.kpi.pendingHrDesc')}
                     </p>
                   </div>
@@ -335,8 +335,8 @@ const DashboardPage: React.FC = () => {
                     className={cn(
                       'inline-flex items-center justify-center w-10 h-10 rounded-lg border shrink-0',
                       pendingHrRequestsCount > 0
-                        ? 'bg-blue-50 text-[#2c5282] border-blue-200/80 dark:bg-blue-950/50 dark:text-blue-300 dark:border-blue-800/60'
-                        : 'bg-slate-100 text-slate-600 border-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:border-slate-700'
+                        ? 'bg-blue-50 text-primary border-blue-300'
+                        : 'bg-slate-100 text-slate-600 border-slate-200'
                     )}
                   >
                     <CalendarClock className="w-5 h-5" />
@@ -347,13 +347,13 @@ const DashboardPage: React.FC = () => {
                     className={cn(
                       'text-3xl font-bold tabular-nums leading-none',
                       pendingHrRequestsCount > 0
-                        ? 'text-[#2c5282] dark:text-blue-300'
-                        : 'text-slate-900 dark:text-slate-100'
+                        ? 'text-primary'
+                        : 'text-slate-900'
                     )}
                   >
                     <bdi dir="ltr">{pendingHrRequestsCount}</bdi>
                   </span>
-                  <DirectionalArrow className="w-4 h-4 text-slate-400 group-hover:text-[#2c5282] dark:group-hover:text-blue-400 transition-colors shrink-0" />
+                  <DirectionalArrow className="w-4 h-4 text-slate-700 group-hover:text-primary transition-colors shrink-0" />
                 </div>
               </button>
             </div>
@@ -361,13 +361,13 @@ const DashboardPage: React.FC = () => {
         </section>
 
         {/* Actionable Follow-Up Table */}
-        <section className="rounded-xl border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-xs overflow-hidden">
-          <div className="px-5 py-4 border-b border-slate-200/80 dark:border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+        <section className="rounded-xl border border-slate-300 bg-white shadow-xs overflow-hidden">
+          <div className="px-5 py-4 border-b border-slate-300 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
             <div>
-              <h2 className="text-base sm:text-lg font-bold text-slate-900 dark:text-slate-100">
+              <h2 className="text-base sm:text-lg font-bold text-slate-900">
                 {t('dashboard.executive.table.title')}
               </h2>
-              <p className="text-xs text-slate-600 dark:text-slate-400 mt-0.5">
+              <p className="text-xs text-slate-600 mt-0.5">
                 {t('dashboard.executive.table.subtitle')}
               </p>
             </div>
@@ -375,7 +375,7 @@ const DashboardPage: React.FC = () => {
             {!isLoading && (
               <Badge
                 variant="outline"
-                className="w-fit text-xs font-semibold px-2.5 py-1 bg-slate-50 dark:bg-slate-800 text-slate-800 dark:text-slate-200 border-slate-200 dark:border-slate-700 tabular-nums whitespace-nowrap shrink-0"
+                className="w-fit text-xs font-semibold px-2.5 py-1 bg-slate-50 text-slate-800 border-slate-200 tabular-nums whitespace-nowrap shrink-0"
               >
                 <bdi dir="ltr">{followUpDocuments.length}</bdi>
               </Badge>
@@ -388,7 +388,7 @@ const DashboardPage: React.FC = () => {
             <div className="p-6">
               <EmptyState
                 className="border-0 py-8"
-                icon={<CheckCircle2 className="w-6 h-6 text-emerald-600 dark:text-emerald-400" />}
+                icon={<CheckCircle2 className="w-6 h-6 text-emerald-600" />}
                 title={t('dashboard.executive.emptyTitle')}
                 description={t('dashboard.executive.emptyDesc')}
               />
@@ -396,21 +396,21 @@ const DashboardPage: React.FC = () => {
           ) : (
             <div className="overflow-x-auto">
               <Table>
-                <TableHeader className="bg-slate-50/90 dark:bg-slate-800/70">
-                  <TableRow className="border-slate-200/80 dark:border-slate-800 hover:bg-transparent">
-                    <TableHead className="w-[120px] font-bold text-xs text-slate-700 dark:text-slate-200 whitespace-nowrap">
+                <TableHeader className="bg-slate-200">
+                  <TableRow className="border-b-2 border-slate-300 hover:bg-transparent">
+                    <TableHead className="w-[120px] font-bold text-xs text-black whitespace-nowrap">
                       {t('dashboard.executive.table.colReference')}
                     </TableHead>
-                    <TableHead className="font-bold text-xs text-slate-700 dark:text-slate-200">
+                    <TableHead className="font-bold text-xs text-black">
                       {t('dashboard.executive.table.colSubject')}
                     </TableHead>
-                    <TableHead className="w-[210px] font-bold text-xs text-slate-700 dark:text-slate-200 whitespace-nowrap">
+                    <TableHead className="w-[210px] font-bold text-xs text-black whitespace-nowrap">
                       {t('dashboard.executive.table.colDepartment')}
                     </TableHead>
-                    <TableHead className="w-[140px] font-bold text-xs text-slate-700 dark:text-slate-200 whitespace-nowrap">
+                    <TableHead className="w-[140px] font-bold text-xs text-black whitespace-nowrap">
                       {t('dashboard.executive.table.colArrivalDate')}
                     </TableHead>
-                    <TableHead className="w-[220px] font-bold text-xs text-slate-700 dark:text-slate-200 whitespace-nowrap">
+                    <TableHead className="w-[220px] font-bold text-xs text-black whitespace-nowrap">
                       {t('dashboard.executive.table.colStatus')}
                     </TableHead>
                   </TableRow>
@@ -430,23 +430,23 @@ const DashboardPage: React.FC = () => {
                         onClick={() => handleRowClick(doc._id)}
                         onKeyDown={(e) => handleRowKeyDown(e, doc._id)}
                         className={cn(
-                          'cursor-pointer border-slate-100 dark:border-slate-800/80 transition-colors hover:bg-slate-50/90 dark:hover:bg-slate-800/50 focus-visible:outline-none focus-visible:bg-blue-50/60 dark:focus-visible:bg-blue-950/30',
+                          'cursor-pointer border-slate-300 transition-colors hover:bg-blue-50 focus-visible:outline-none focus-visible:bg-blue-50',
                           doc.urgencyStatus === 'overdue' && 'border-s-2 border-s-red-500',
                           doc.urgencyStatus === 'urgent' && 'border-s-2 border-s-amber-500'
                         )}
                       >
                         <TableCell className="py-3.5 align-middle whitespace-nowrap">
-                          <span className="inline-flex items-center px-2 py-0.5 rounded text-xs font-mono font-bold bg-blue-50 dark:bg-blue-950/60 text-[#2c5282] dark:text-blue-300 border border-blue-200/70 dark:border-blue-800/60 tabular-nums">
+                          <span className="inline-flex items-center px-2 py-0.5 rounded text-xs font-mono font-bold bg-blue-50 text-primary border border-blue-300 tabular-nums">
                             <bdi dir="ltr">#{doc.serialNumber}/{doc.year}</bdi>
                           </span>
                         </TableCell>
 
                         <TableCell className="py-3.5 align-middle min-w-[220px] max-w-md">
-                          <p className="text-sm font-semibold text-slate-900 dark:text-slate-100 line-clamp-1">
+                          <p className="text-sm font-bold text-black line-clamp-1">
                             {doc.subject}
                           </p>
                           {doc.activity && (
-                            <p className="text-xs text-slate-600 dark:text-slate-400 mt-0.5 line-clamp-1">
+                            <p className="text-xs font-medium text-black mt-0.5 line-clamp-1">
                               {doc.activity}
                               {doc.dateActivity && (
                                 <span className="ms-1.5 tabular-nums">
@@ -460,17 +460,17 @@ const DashboardPage: React.FC = () => {
                         <TableCell className="py-3.5 align-middle">
                           <span
                             className={cn(
-                              'text-xs font-medium line-clamp-1',
+                              'text-xs font-semibold line-clamp-1',
                               doc.departments.length > 0
-                                ? 'text-slate-800 dark:text-slate-200'
-                                : 'text-slate-500 dark:text-slate-400 italic'
+                                ? 'text-black'
+                                : 'text-black italic'
                             )}
                           >
                             {deptLabel}
                           </span>
                         </TableCell>
 
-                        <TableCell className="py-3.5 align-middle text-xs font-medium text-slate-700 dark:text-slate-300 tabular-nums whitespace-nowrap">
+                        <TableCell className="py-3.5 align-middle text-xs font-semibold text-black tabular-nums whitespace-nowrap">
                           {doc.arrivalDate ? (
                             <bdi dir="ltr">{formatShortDate(doc.arrivalDate)}</bdi>
                           ) : (
@@ -483,13 +483,13 @@ const DashboardPage: React.FC = () => {
                             <div className="flex flex-wrap items-center gap-1.5">
                               {renderStatusPill(doc)}
                               {doc.isUrgentOrOverdue && !doc.hasResponsible && (
-                                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-700 border border-slate-300/80 dark:bg-slate-800 dark:text-slate-300 dark:border-slate-700 whitespace-nowrap">
+                                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-semibold bg-slate-100 text-black border border-slate-300 whitespace-nowrap">
                                   <UserX className="w-3 h-3 shrink-0" />
                                   <span>{t('dashboard.executive.table.noResponsibleBadge')}</span>
                                 </span>
                               )}
                             </div>
-                            <RowChevron className="w-4 h-4 text-slate-400 shrink-0" />
+                            <RowChevron className="w-4 h-4 text-slate-700 shrink-0" />
                           </div>
                         </TableCell>
                       </TableRow>

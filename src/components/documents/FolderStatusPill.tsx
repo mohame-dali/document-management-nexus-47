@@ -49,16 +49,16 @@ const FolderStatusPill: React.FC<FolderStatusPillProps> = ({
           title={isFr ? `Dossier : ${folderName} (cliquer pour modifier)` : `المجلد: ${folderName} (انقر للتغيير)`}
           className={cn(
             'inline-flex items-center gap-1.5 rounded-full font-semibold max-w-[175px]',
-            'bg-emerald-50/90 dark:bg-emerald-950/50 text-emerald-800 dark:text-emerald-200',
-            'border border-emerald-200/80 dark:border-emerald-800/70',
-            'hover:bg-emerald-100/90 dark:hover:bg-emerald-900/60 hover:border-emerald-300 dark:hover:border-emerald-700',
+            'bg-emerald-50 text-emerald-800',
+            'border border-emerald-300',
+            'hover:bg-emerald-100 hover:border-emerald-300',
             'transition-colors cursor-pointer whitespace-nowrap shrink-0',
-            'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2c5282]',
+            'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary',
             sizeClasses,
             className
           )}
         >
-          <FolderOpen className="h-3 w-3 shrink-0 text-emerald-600 dark:text-emerald-400" />
+          <FolderOpen className="h-3 w-3 shrink-0 text-emerald-600" />
           <span className="truncate">{folderName}</span>
         </button>
       );
@@ -69,13 +69,13 @@ const FolderStatusPill: React.FC<FolderStatusPillProps> = ({
         title={folderName}
         className={cn(
           'inline-flex items-center gap-1.5 rounded-full font-semibold max-w-[175px]',
-          'bg-emerald-50/90 dark:bg-emerald-950/50 text-emerald-800 dark:text-emerald-200',
-          'border border-emerald-200/80 dark:border-emerald-800/70 whitespace-nowrap shrink-0',
+          'bg-emerald-50 text-emerald-800',
+          'border border-emerald-300 whitespace-nowrap shrink-0',
           sizeClasses,
           className
         )}
       >
-        <FolderOpen className="h-3 w-3 shrink-0 text-emerald-600 dark:text-emerald-400" />
+        <FolderOpen className="h-3 w-3 shrink-0 text-emerald-600" />
         <span className="truncate">{folderName}</span>
       </span>
     );
@@ -92,12 +92,12 @@ const FolderStatusPill: React.FC<FolderStatusPillProps> = ({
         title={isFr ? 'Classer dans un dossier' : 'تصنيف في مجلد'}
         className={cn(
           'inline-flex items-center gap-1 rounded-full font-medium',
-          'border border-dashed border-slate-300 dark:border-slate-700',
-          'text-slate-600 dark:text-slate-300 bg-slate-50/70 dark:bg-slate-800/50',
-          'hover:border-[#2c5282] dark:hover:border-blue-500 hover:text-[#2c5282] dark:hover:text-blue-300',
-          'hover:bg-blue-50/70 dark:hover:bg-blue-950/40',
+          'border border-dashed border-slate-400',
+          'text-slate-900 bg-slate-100',
+          'hover:border-primary hover:text-primary',
+          'hover:bg-blue-50',
           'transition-colors cursor-pointer whitespace-nowrap shrink-0',
-          'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2c5282]',
+          'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary',
           sizeClasses,
           className
         )}
@@ -112,8 +112,8 @@ const FolderStatusPill: React.FC<FolderStatusPillProps> = ({
     <span
       className={cn(
         'inline-flex items-center gap-1 rounded-full font-medium',
-        'bg-slate-100/90 dark:bg-slate-800 text-slate-600 dark:text-slate-400',
-        'border border-slate-200/80 dark:border-slate-700 whitespace-nowrap shrink-0',
+        'bg-slate-100 text-black',
+        'border border-slate-300 whitespace-nowrap shrink-0',
         sizeClasses,
         className
       )}

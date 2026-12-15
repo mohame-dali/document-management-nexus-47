@@ -53,19 +53,19 @@ const DepartmentNode: React.FC<DepartmentNodeProps> = ({ data }) => {
   const getBorderColor = () => {
     switch (data.unitType) {
       case 'bureau_ordre':
-        return 'border-amber-300 dark:border-amber-700';
+        return 'border-amber-300';
       case 'rh':
-        return 'border-emerald-400 dark:border-emerald-700';
+        return 'border-emerald-400';
       case 'service':
       default:
-        return 'border-slate-200 dark:border-slate-700';
+        return 'border-slate-200';
     }
   };
 
   const getUnitLabel = (unitType: string) => {
     switch (unitType) {
       case 'bureau_ordre':
-        return isFr ? "Bureau d'Ordre" : 'مكتب الضبط';
+        return isFr ?"Bureau d'Ordre" : 'مكتب الضبط';
       case 'rh':
         return isFr ? 'Ressources Humaines' : 'الموارد البشرية';
       case 'service':
@@ -76,7 +76,7 @@ const DepartmentNode: React.FC<DepartmentNodeProps> = ({ data }) => {
 
   return (
     <div
-      className={`bg-white dark:bg-slate-900 border-2 ${getBorderColor()} rounded-lg shadow-sm hover:shadow-md p-4 w-[280px] text-start select-none transition-all duration-200 ${
+      className={`bg-white border-2 ${getBorderColor()} rounded-lg shadow-sm hover:shadow-md p-4 w-[280px] text-start select-none transition-all duration-200 ${
         data.isDimmed ? 'opacity-40' : 'opacity-100'
       }`}
       dir={dir}
@@ -85,16 +85,16 @@ const DepartmentNode: React.FC<DepartmentNodeProps> = ({ data }) => {
 
       {/* Header */}
       <div className="space-y-1 mb-2">
-        <span className="text-xs font-medium text-slate-600 dark:text-slate-300 block">
+        <span className="text-xs font-medium text-slate-900 block">
           {getUnitLabel(data.unitType)}
         </span>
-        <h4 className="font-bold text-sm text-slate-900 dark:text-slate-100 leading-snug break-words">
+        <h4 className="font-bold text-sm text-slate-900 leading-snug break-words">
           {data.name}
         </h4>
         {manager && (
-          <p className="text-xs text-slate-600 dark:text-slate-300 truncate">
+          <p className="text-xs text-slate-900 truncate">
             {isFr ? 'Resp.' : 'الرئيس'}:{' '}
-            <span className="font-semibold text-slate-800 dark:text-slate-200">
+            <span className="font-semibold text-slate-950">
               {manager.prenom} {manager.nom}
             </span>
           </p>
@@ -105,10 +105,10 @@ const DepartmentNode: React.FC<DepartmentNodeProps> = ({ data }) => {
       <button
         type="button"
         onClick={() => setExpanded(!expanded)}
-        className="w-full flex items-center justify-between text-xs text-slate-700 dark:text-slate-200 hover:text-[#2c5282] dark:hover:text-blue-300 hover:bg-slate-50 dark:hover:bg-slate-800 px-2.5 py-1.5 rounded-md border border-slate-200 dark:border-slate-700 transition-colors mt-2"
+        className="w-full flex items-center justify-between text-xs text-slate-700 hover:text-primary hover:bg-slate-50 px-2.5 py-1.5 rounded-md border border-slate-200 transition-colors mt-2"
       >
         <span className="flex items-center gap-1.5 font-medium tabular-nums">
-          <Users className="w-3.5 h-3.5 text-[#2c5282] dark:text-blue-400" />
+          <Users className="w-3.5 h-3.5 text-primary" />
           <span>
             {data.totalPersonnel}{' '}
             {isFr
@@ -120,7 +120,7 @@ const DepartmentNode: React.FC<DepartmentNodeProps> = ({ data }) => {
                 : 'موظف'}
           </span>
         </span>
-        <span className="flex items-center gap-1 text-xs text-slate-600 dark:text-slate-300">
+        <span className="flex items-center gap-1 text-xs text-slate-600">
           {expanded ? (
             <>
               <span>{isFr ? 'Masquer' : 'إخفاء'}</span>
@@ -137,7 +137,7 @@ const DepartmentNode: React.FC<DepartmentNodeProps> = ({ data }) => {
 
       {/* Collapsible list */}
       {expanded && (
-        <div className="mt-3 border-t border-slate-200 dark:border-slate-800 pt-2 max-h-48 overflow-y-auto space-y-1 nodrag nowheel">
+        <div className="mt-3 border-t border-slate-200 pt-2 max-h-48 overflow-y-auto space-y-1 nodrag nowheel">
           {data.personnel && data.personnel.length > 0 ? (
             data.personnel.map((p) => (
               <div
@@ -148,37 +148,37 @@ const DepartmentNode: React.FC<DepartmentNodeProps> = ({ data }) => {
                     data.onPersonnelClick(p._id);
                   }
                 }}
-                className="flex items-center gap-2 p-1.5 hover:bg-slate-100 dark:hover:bg-slate-800 rounded cursor-pointer transition-colors text-start"
+                className="flex items-center gap-2 p-1.5 hover:bg-slate-100 rounded cursor-pointer transition-colors text-start"
                 title={`${p.prenom} ${p.nom}`}
               >
                 <PersonnelAvatar photo={p.photo} nom={p.nom} prenom={p.prenom} size="xs" />
                 <div className="min-w-0 flex-1">
                   <div className="flex items-center gap-1.5 min-w-0">
-                    <p className="text-xs font-semibold text-slate-900 dark:text-slate-100 truncate">
+                    <p className="text-xs font-semibold text-slate-900 truncate">
                       {p.prenom} {p.nom}
                     </p>
                     {p.username && (
                       <span
                         dir="ltr"
-                        className="inline-block shrink-0 max-w-[90px] truncate text-xs font-mono text-[#2c5282] dark:text-blue-300"
+                        className="inline-block shrink-0 max-w-[90px] truncate text-xs font-mono text-primary"
                       >
                         @{p.username}
                       </span>
                     )}
                   </div>
-                  <p className="text-xs text-slate-600 dark:text-slate-300 truncate">
+                  <p className="text-xs text-slate-900 truncate">
                     {p.poste || (isFr ? 'Sans poste' : 'بدون خطة')}
                   </p>
                 </div>
               </div>
             ))
           ) : (
-            <p className="text-xs text-slate-600 dark:text-slate-300 text-center py-2">
+            <p className="text-xs text-slate-900 text-center py-2">
               {isFr ? 'Aucun agent affecté' : 'لا يوجد موظفون مسجلون'}
             </p>
           )}
           {data.totalPersonnel > 10 && (
-            <div className="pt-1.5 border-t border-dashed border-slate-200 dark:border-slate-700">
+            <div className="pt-1.5 border-t border-dashed border-slate-200">
               <Button
                 type="button"
                 variant="ghost"
@@ -188,7 +188,7 @@ const DepartmentNode: React.FC<DepartmentNodeProps> = ({ data }) => {
                   setModalSearch('');
                   setShowAllModal(true);
                 }}
-                className="w-full h-8 text-xs font-semibold text-[#2c5282] dark:text-blue-300 hover:bg-blue-50 dark:hover:bg-slate-800"
+                className="w-full h-8 text-xs font-semibold text-primary hover:bg-blue-50"
               >
                 {isFr
                   ? `Voir toute la liste (${data.totalPersonnel})`
@@ -202,16 +202,16 @@ const DepartmentNode: React.FC<DepartmentNodeProps> = ({ data }) => {
       <Dialog open={showAllModal} onOpenChange={setShowAllModal}>
         <DialogContent className="sm:max-w-[540px]" dir={dir}>
           <DialogHeader>
-            <DialogTitle className="text-lg font-bold text-slate-900 dark:text-slate-100 flex items-center gap-2">
-              <Users className="w-5 h-5 text-[#2c5282] dark:text-blue-400" />
+            <DialogTitle className="text-lg font-bold text-slate-900 flex items-center gap-2">
+              <Users className="w-5 h-5 text-primary" />
               <span>
                 {isFr ? `Équipe — ${data.name}` : `قائمة موظفي ${data.name}`}
               </span>
-              <span className="text-xs font-semibold text-slate-600 dark:text-slate-300 tabular-nums">
+              <span className="text-xs font-semibold text-slate-600 tabular-nums">
                 ({data.personnel?.length || data.totalPersonnel})
               </span>
             </DialogTitle>
-            <DialogDescription className="text-xs text-slate-600 dark:text-slate-300">
+            <DialogDescription className="text-xs text-slate-900">
               {isFr
                 ? `Liste complète des membres rattachés (${data.personnel?.length || data.totalPersonnel})`
                 : `القائمة الكاملة للموظفين المسجلين بهذه المصلحة (${data.personnel?.length || data.totalPersonnel})`}
@@ -219,18 +219,18 @@ const DepartmentNode: React.FC<DepartmentNodeProps> = ({ data }) => {
           </DialogHeader>
 
           <div className="relative mt-1">
-            <Search className="w-4 h-4 text-slate-500 dark:text-slate-400 absolute start-3 top-3" />
+            <Search className="w-4 h-4 text-slate-800 absolute start-3 top-3" />
             <Input
               value={modalSearch}
               onChange={(e) => setModalSearch(e.target.value)}
               placeholder={
                 isFr ? 'Rechercher par nom ou poste...' : 'ابحث بالاسم أو الخطة...'
               }
-              className="h-10 ps-9 border-slate-300 dark:border-slate-700 text-sm"
+              className="h-10 ps-9 border-slate-300 text-sm text-slate-900 placeholder:text-slate-600"
             />
           </div>
 
-          <div className="max-h-[380px] overflow-y-auto divide-y divide-slate-200 dark:divide-slate-800 border border-slate-200 dark:border-slate-800 rounded-md mt-2">
+          <div className="max-h-[380px] overflow-y-auto divide-y divide-slate-200 border border-slate-200 rounded-md mt-2">
             {filteredModalPersonnel.length > 0 ? (
               filteredModalPersonnel.map((p) => (
                 <button
@@ -242,31 +242,31 @@ const DepartmentNode: React.FC<DepartmentNodeProps> = ({ data }) => {
                       data.onPersonnelClick(p._id);
                     }
                   }}
-                  className="w-full flex items-center gap-3 p-3 hover:bg-slate-50 dark:hover:bg-slate-800/60 transition-colors text-start"
+                  className="w-full flex items-center gap-3 p-3 hover:bg-slate-50 transition-colors text-start"
                 >
                   <PersonnelAvatar photo={p.photo} nom={p.nom} prenom={p.prenom} size="sm" />
                   <div className="min-w-0 flex-1">
                     <div className="flex items-center gap-2 min-w-0">
-                      <p className="text-sm font-semibold text-slate-900 dark:text-slate-100 truncate">
+                      <p className="text-sm font-semibold text-slate-900 truncate">
                         {p.prenom} {p.nom}
                       </p>
                       {p.username && (
                         <span
                           dir="ltr"
-                          className="inline-block shrink-0 max-w-[140px] truncate text-xs font-mono text-[#2c5282] dark:text-blue-300"
+                          className="inline-block shrink-0 max-w-[140px] truncate text-xs font-mono text-primary"
                         >
                           @{p.username}
                         </span>
                       )}
                     </div>
-                    <p className="text-xs text-slate-600 dark:text-slate-300 truncate">
+                    <p className="text-xs text-slate-600 truncate">
                       {p.poste || (isFr ? 'Sans poste' : 'بدون خطة')}
                     </p>
                   </div>
                 </button>
               ))
             ) : (
-              <p className="text-sm text-slate-600 dark:text-slate-300 text-center py-6">
+              <p className="text-sm text-slate-600 text-center py-6">
                 {isFr ? 'Aucun résultat correspondant' : 'لا توجد نتائج مطابقة للبحث'}
               </p>
             )}

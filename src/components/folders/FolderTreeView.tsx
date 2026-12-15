@@ -282,27 +282,27 @@ const FolderTreeView: React.FC<FolderTreeViewProps> = ({
           <Card 
             className={`cursor-pointer transition-colors duration-150 border rounded-lg shadow-sm ${
               isSelected 
-                ? 'border-amber-400/80 dark:border-amber-700 bg-amber-50/50 dark:bg-amber-950/35' 
-                : 'border-slate-200/80 dark:border-slate-800 bg-white dark:bg-slate-900 hover:bg-slate-50/90 dark:hover:bg-slate-800/70'
+                ? 'border-amber-400/80 bg-amber-50' 
+                : 'border-slate-300 bg-white hover:bg-slate-100'
             }`}
             onClick={() => onFolderSelect(folder)}
           >
             <CardContent className="p-3">
               <div className="flex items-center gap-2.5 mb-2">
-                <div className="p-2 bg-blue-50/90 dark:bg-blue-950/50 border border-blue-200/70 dark:border-blue-800/60 text-[#2c5282] dark:text-blue-300 rounded-lg">
+                <div className="p-2 bg-blue-50 border border-blue-300 text-primary rounded-lg">
                   {folder.status === 'Fermé' ? (
-                    <Archive className="h-4 w-4 text-slate-700 dark:text-slate-300" />
+                    <Archive className="h-4 w-4 text-slate-700" />
                   ) : (
-                    <Folder className="h-4 w-4 text-[#2c5282] dark:text-sky-400" />
+                    <Folder className="h-4 w-4 text-primary" />
                   )}
                 </div>
                 <div className="flex-1 min-w-0">
-                  <h3 className="font-semibold text-xs truncate text-[#1a202c] dark:text-slate-100">{folder.name}</h3>
+                  <h3 className="font-semibold text-xs truncate text-foreground">{folder.name}</h3>
                   <div className="flex items-center gap-2 mt-0.5">
                     <span className={`inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium ${
                       folder.status === 'En cours'
-                        ? 'bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-300 border border-emerald-200/80 dark:border-emerald-800/70'
-                        : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border border-slate-200/80 dark:border-slate-700'
+                        ? 'bg-emerald-50 text-emerald-700 border border-emerald-300'
+                        : 'bg-slate-100 text-slate-600 border border-slate-300'
                     }`}>
                       {folder.status === 'En cours' ? 'نشط' : 'مؤرشف'}
                     </span>
@@ -310,14 +310,14 @@ const FolderTreeView: React.FC<FolderTreeViewProps> = ({
                 </div>
               </div>
               
-              <div className="flex items-center justify-between pt-1.5 border-t border-slate-100 dark:border-slate-800">
-                <div className="flex items-center gap-1 text-xs text-amber-800 dark:text-amber-300">
+              <div className="flex items-center justify-between pt-1.5 border-t border-slate-100">
+                <div className="flex items-center gap-1 text-xs text-amber-800">
                   <FileText className="h-3 w-3" />
-                  <span className="font-semibold px-2 py-0.5 bg-amber-100 dark:bg-amber-950/60 text-amber-800 dark:text-amber-300 rounded-full border border-amber-200/80 dark:border-amber-800/70 tabular-nums">
+                  <span className="font-semibold px-2 py-0.5 bg-amber-100 text-amber-800 rounded-full border border-amber-300 tabular-nums">
                     {documentCount} مستند
                   </span>
                 </div>
-                <div className="text-xs text-slate-700 dark:text-slate-300 tabular-nums">
+                <div className="text-xs text-slate-700 tabular-nums">
                   <bdi dir="ltr">{formatShortDate(folder.createdAt)}</bdi>
                 </div>
               </div>
@@ -352,8 +352,8 @@ const FolderTreeView: React.FC<FolderTreeViewProps> = ({
             dropTypes={['folder', 'document']}
             className={`flex items-center gap-2 p-2 rounded-lg border text-xs cursor-pointer transition-colors duration-150 ${
               isSelected 
-                ? 'bg-amber-50/60 dark:bg-amber-950/35 border-amber-400/80 dark:border-amber-700 text-[#78350f] dark:text-amber-200' 
-                : 'hover:bg-slate-50/90 dark:hover:bg-slate-800/70 bg-white dark:bg-slate-900/90 border-slate-200/80 dark:border-slate-800 text-slate-800 dark:text-slate-200'
+                ? 'bg-amber-50 border-amber-400/80 text-warning-text' 
+                : 'hover:bg-slate-100 bg-white border-slate-300 text-slate-800'
             }`}
           >
             <div 
@@ -366,12 +366,12 @@ const FolderTreeView: React.FC<FolderTreeViewProps> = ({
                     e.stopPropagation();
                     toggleExpanded(folder._id);
                   }}
-                  className="p-1 hover:bg-slate-200/80 dark:hover:bg-slate-700 rounded-lg text-slate-700 dark:text-slate-300 transition-colors duration-150"
+                  className="p-1 hover:bg-slate-200 rounded-lg text-slate-700 transition-colors duration-150"
                 >
                   {isExpanded ? (
-                    <ChevronDown className="h-3.5 w-3.5 text-[#2c5282] dark:text-sky-400" />
+                    <ChevronDown className="h-3.5 w-3.5 text-primary" />
                   ) : (
-                    <ChevronRight className="h-3.5 w-3.5 text-slate-700 dark:text-slate-300 rotate-180" />
+                    <ChevronRight className="h-3.5 w-3.5 text-slate-700 rotate-180" />
                   )}
                 </button>
               ) : (
@@ -382,28 +382,28 @@ const FolderTreeView: React.FC<FolderTreeViewProps> = ({
                 className="flex items-center gap-2.5 flex-1 min-w-0"
                 onClick={() => onFolderSelect(folder)}
               >
-                <div className="text-[#2c5282] dark:text-sky-400">
+                <div className="text-primary">
                   {folder.status === 'Fermé' ? (
-                    <Archive className="h-4 w-4 text-slate-700 dark:text-slate-300" />
+                    <Archive className="h-4 w-4 text-slate-700" />
                   ) : isExpanded || hasChildren ? (
-                    <FolderOpen className="h-4 w-4 text-[#2c5282] dark:text-sky-400" />
+                    <FolderOpen className="h-4 w-4 text-primary" />
                   ) : (
-                    <Folder className="h-4 w-4 text-[#2c5282] dark:text-sky-400" />
+                    <Folder className="h-4 w-4 text-primary" />
                   )}
                 </div>
                 
                 <div className="flex items-center justify-between flex-1 min-w-0 gap-2">
-                  <span className="font-semibold text-xs truncate text-[#1a202c] dark:text-slate-100">{folder.name}</span>
+                  <span className="font-semibold text-xs truncate text-foreground">{folder.name}</span>
                   
                   <div className="flex items-center gap-2 flex-shrink-0">
-                    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-semibold bg-amber-100 dark:bg-amber-950/60 text-amber-800 dark:text-amber-300 border border-amber-200/80 dark:border-amber-800/70 tabular-nums">
+                    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-semibold bg-amber-100 text-amber-800 border border-amber-300 tabular-nums">
                       <FileText className="h-3 w-3" />
                       {documentCount}
                     </span>
                     <span className={`inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium ${
                       folder.status === 'En cours'
-                        ? 'bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-300 border border-emerald-200/80 dark:border-emerald-800/70'
-                        : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border border-slate-200/80 dark:border-slate-700'
+                        ? 'bg-emerald-50 text-emerald-700 border border-emerald-300'
+                        : 'bg-slate-100 text-slate-600 border border-slate-300'
                     }`}>
                       {folder.status === 'En cours' ? 'نشط' : 'مؤرشف'}
                     </span>
@@ -415,7 +415,7 @@ const FolderTreeView: React.FC<FolderTreeViewProps> = ({
         </FolderContextMenu>
         
         {hasChildren && isExpanded && (
-          <div className="mt-1 space-y-1 pr-3 border-r-2 border-slate-200 dark:border-slate-700">
+          <div className="mt-1 space-y-1 ps-3 border-s-2 border-slate-200">
             {getSubfolders(folder._id).map((subfolder, subIndex) => 
               renderFolderList(subfolder, level + 1, subIndex)
             )}
@@ -427,26 +427,26 @@ const FolderTreeView: React.FC<FolderTreeViewProps> = ({
 
   if (isLoading) {
     return (
-      <div className="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-lg p-8 text-center text-xs shadow-sm">
-        <div className="animate-spin rounded-full h-6 w-6 border-t-2 border-b-2 border-[#2c5282] dark:border-sky-400 mx-auto mb-3"></div>
-        <p className="text-slate-700 dark:text-slate-300">جاري تحميل شجرة المجلدات...</p>
+      <div className="bg-white border border-slate-300 rounded-lg p-8 text-center text-xs shadow-sm">
+        <div className="animate-spin rounded-full h-6 w-6 border-t-2 border-b-2 border-primary mx-auto mb-3"></div>
+        <p className="text-slate-700">جاري تحميل شجرة المجلدات...</p>
       </div>
     );
   }
 
   return (
     <div className="space-y-3" dir="rtl">
-      <div className="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-lg p-3 flex items-center justify-between shadow-sm">
-        <h3 className="text-xs font-bold text-[#1a202c] dark:text-slate-100">الهيكل الهرمي للمجلدات</h3>
+      <div className="bg-white border border-slate-300 rounded-lg p-3 flex items-center justify-between shadow-sm">
+        <h3 className="text-xs font-bold text-foreground">الهيكل الهرمي للمجلدات</h3>
         <div className="flex items-center gap-2">
-          <div className="flex items-center border border-slate-300 dark:border-slate-700 rounded-lg overflow-hidden">
+          <div className="flex items-center border border-slate-300 rounded-lg overflow-hidden">
             <button
               type="button"
               onClick={() => setViewMode('list')}
               className={`h-7 px-2 text-xs flex items-center gap-1 transition-colors duration-150 ${
                 viewMode === 'list'
-                  ? 'bg-[#2c5282] text-white'
-                  : 'bg-white dark:bg-slate-950 text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800'
+                  ? 'bg-primary text-white'
+                  : 'bg-white text-slate-600 hover:bg-slate-50'
               }`}
             >
               <List className="h-3.5 w-3.5" />
@@ -455,10 +455,10 @@ const FolderTreeView: React.FC<FolderTreeViewProps> = ({
             <button
               type="button"
               onClick={() => setViewMode('grid')}
-              className={`h-7 px-2 text-xs flex items-center gap-1 border-r border-slate-300 dark:border-slate-700 transition-colors duration-150 ${
+              className={`h-7 px-2 text-xs flex items-center gap-1 border-s border-slate-300 transition-colors duration-150 ${
                 viewMode === 'grid'
-                  ? 'bg-[#2c5282] text-white'
-                  : 'bg-white dark:bg-slate-950 text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800'
+                  ? 'bg-primary text-white'
+                  : 'bg-white text-slate-600 hover:bg-slate-50'
               }`}
             >
               <Grid3X3 className="h-3.5 w-3.5" />
@@ -469,7 +469,7 @@ const FolderTreeView: React.FC<FolderTreeViewProps> = ({
             <Button
               size="sm"
               onClick={() => openCreateDialog()}
-              className="h-7 px-2.5 text-xs rounded-lg bg-[#2c5282] hover:bg-[#234269] text-white flex items-center gap-1"
+              className="h-7 px-2.5 text-xs rounded-lg bg-primary hover:bg-primary-dark text-white flex items-center gap-1"
             >
               <Plus className="h-3.5 w-3.5" />
               <span>مجلد جديد</span>
@@ -478,19 +478,19 @@ const FolderTreeView: React.FC<FolderTreeViewProps> = ({
         </div>
       </div>
 
-      <div className="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-lg p-3 min-h-[300px] shadow-sm">
+      <div className="bg-white border border-slate-300 rounded-lg p-3 min-h-[300px] shadow-sm">
         {viewMode === 'grid' ? (
           <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3">
             {rootFolders.length === 0 ? (
-              <div className="col-span-full text-center py-12 text-slate-700 dark:text-slate-300">
+              <div className="col-span-full text-center py-12 text-slate-700">
                 <Archive className="h-8 w-8 mx-auto mb-2 opacity-30" />
-                <p className="text-xs font-medium text-slate-700 dark:text-slate-300 mb-2">لا توجد مجلدات</p>
+                <p className="text-xs font-medium text-slate-700 mb-2">لا توجد مجلدات</p>
                 {canManageFolders && (
                   <Button
                     variant="outline"
                     size="sm"
                     onClick={() => openCreateDialog()}
-                    className="h-7 text-xs rounded-lg border border-amber-300 dark:border-amber-700 bg-amber-50 dark:bg-amber-950/50 text-amber-800 dark:text-amber-300"
+                    className="h-7 text-xs rounded-lg border border-amber-300 bg-amber-50 text-amber-800"
                   >
                     إنشاء مجلد جديد
                   </Button>
@@ -503,15 +503,15 @@ const FolderTreeView: React.FC<FolderTreeViewProps> = ({
         ) : (
           <div className="space-y-1.5">
             {rootFolders.length === 0 ? (
-              <div className="text-center py-12 text-slate-700 dark:text-slate-300">
+              <div className="text-center py-12 text-slate-700">
                 <Archive className="h-8 w-8 mx-auto mb-2 opacity-30" />
-                <p className="text-xs font-medium text-slate-700 dark:text-slate-300 mb-2">لا توجد مجلدات</p>
+                <p className="text-xs font-medium text-slate-700 mb-2">لا توجد مجلدات</p>
                 {canManageFolders && (
                   <Button
                     variant="outline"
                     size="sm"
                     onClick={() => openCreateDialog()}
-                    className="h-7 text-xs rounded-lg border border-amber-300 dark:border-amber-700 bg-amber-50 dark:bg-amber-950/50 text-amber-800 dark:text-amber-300"
+                    className="h-7 text-xs rounded-lg border border-amber-300 bg-amber-50 text-amber-800"
                   >
                     إنشاء مجلد جديد
                   </Button>
@@ -525,9 +525,9 @@ const FolderTreeView: React.FC<FolderTreeViewProps> = ({
       </div>
 
       <Dialog open={isCreateDialogOpen} onOpenChange={setIsCreateDialogOpen}>
-        <DialogContent dir="rtl" className="rounded-xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-lg">
+        <DialogContent dir="rtl" className="rounded-xl bg-white border border-slate-300 shadow-lg">
           <DialogHeader>
-            <DialogTitle className="text-slate-900 dark:text-slate-100">
+            <DialogTitle className="text-slate-900">
               {parentFolderId ? 'إنشاء مجلد فرعي' : 'إنشاء مجلد جديد'}
             </DialogTitle>
           </DialogHeader>
@@ -536,16 +536,16 @@ const FolderTreeView: React.FC<FolderTreeViewProps> = ({
               placeholder="اسم المجلد"
               value={newFolderName}
               onChange={(e) => setNewFolderName(e.target.value)}
-              className="rounded-lg dark:bg-slate-950 dark:border-slate-700"
+              className="rounded-lg"
             />
             {parentFolderId && (
-              <p className="text-sm text-slate-700 dark:text-slate-300">
+              <p className="text-sm text-slate-700">
                 سيتم إنشاء هذا المجلد كمجلد فرعي
               </p>
             )}
           </div>
           <DialogFooter>
-            <Button variant="outline" className="rounded-lg dark:border-slate-700" onClick={() => setIsCreateDialogOpen(false)}>
+            <Button variant="outline" className="rounded-lg" onClick={() => setIsCreateDialogOpen(false)}>
               إلغاء
             </Button>
             <Button 
@@ -560,20 +560,20 @@ const FolderTreeView: React.FC<FolderTreeViewProps> = ({
       </Dialog>
 
       <Dialog open={isEditDialogOpen} onOpenChange={setIsEditDialogOpen}>
-        <DialogContent dir="rtl" className="rounded-xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-lg">
+        <DialogContent dir="rtl" className="rounded-xl bg-white border border-slate-300 shadow-lg">
           <DialogHeader>
-            <DialogTitle className="text-slate-900 dark:text-slate-100">تعديل المجلد</DialogTitle>
+            <DialogTitle className="text-slate-900">تعديل المجلد</DialogTitle>
           </DialogHeader>
           <div className="space-y-4">
             <Input
               placeholder="اسم المجلد"
               value={newFolderName}
               onChange={(e) => setNewFolderName(e.target.value)}
-              className="rounded-lg dark:bg-slate-950 dark:border-slate-700"
+              className="rounded-lg"
             />
           </div>
           <DialogFooter>
-            <Button variant="outline" className="rounded-lg dark:border-slate-700" onClick={() => setIsEditDialogOpen(false)}>
+            <Button variant="outline" className="rounded-lg" onClick={() => setIsEditDialogOpen(false)}>
               إلغاء
             </Button>
             <Button 
@@ -588,11 +588,11 @@ const FolderTreeView: React.FC<FolderTreeViewProps> = ({
       </Dialog>
 
       <AlertDialog open={isDeleteDialogOpen} onOpenChange={setIsDeleteDialogOpen}>
-        <AlertDialogContent dir="rtl" className="rounded-xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-lg">
+        <AlertDialogContent dir="rtl" className="rounded-xl bg-white border border-slate-300 shadow-lg">
           <AlertDialogHeader>
-            <AlertDialogTitle className="text-slate-900 dark:text-slate-100">تأكيد الحذف</AlertDialogTitle>
-            <AlertDialogDescription className="text-slate-700 dark:text-slate-300">
-              هل أنت متأكد من حذف المجلد "{folderToDelete?.name}"؟ 
+            <AlertDialogTitle className="text-slate-900">تأكيد الحذف</AlertDialogTitle>
+            <AlertDialogDescription className="text-slate-700">
+              هل أنت متأكد من حذف المجلد"{folderToDelete?.name}"؟ 
               لا يمكن التراجع عن هذا الإجراء.
             </AlertDialogDescription>
           </AlertDialogHeader>

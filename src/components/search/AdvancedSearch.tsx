@@ -154,29 +154,29 @@ const AdvancedSearch: React.FC<AdvancedSearchProps> = ({ onSearch, onClear }) =>
   ].filter(Boolean).length;
 
   return (
-    <div className="bg-white border border-[#e2e8f0] rounded p-6 space-y-6" dir="rtl">
+    <div className="bg-white border border-border rounded p-6 space-y-6" dir="rtl">
       {/* Form Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pb-4 border-b border-[#e2e8f0]">
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pb-4 border-b border-border">
         <div>
           <div className="flex items-center gap-3 flex-wrap">
-            <h2 className="text-xl font-bold text-[#1a202c] leading-normal flex items-center gap-2">
-              <Filter className="h-5 w-5 text-[#2c5282]" />
+            <h2 className="text-xl font-bold text-foreground leading-normal flex items-center gap-2">
+              <Filter className="h-5 w-5 text-primary" />
               معايير وفلاتر البحث
             </h2>
             {currentUser?.activeDepartment && (
-              <span className="inline-flex items-center gap-1.5 bg-[#f7fafc] border border-[#e2e8f0] px-3 py-1 rounded text-xs font-medium text-slate-700 dark:text-slate-300">
+              <span className="inline-flex items-center gap-1.5 bg-slate-50 border border-border px-3 py-1 rounded text-xs font-medium text-slate-700">
                 <span>نطاق البحث: {currentUser.activeDepartment.name}</span>
               </span>
             )}
           </div>
-          <p className="text-sm text-slate-700 dark:text-slate-300 leading-normal mt-1">
+          <p className="text-sm text-slate-700 leading-normal mt-1">
             حدد المعايير المطلوبة للبحث المتقدم في نصوص وفهارس المراسلات
           </p>
         </div>
 
         <div className="flex items-center gap-3">
           {activeFiltersCount > 0 && (
-            <span className="inline-flex items-center px-2.5 py-1 rounded text-xs font-semibold bg-blue-50 text-[#2c5282] border border-blue-200">
+            <span className="inline-flex items-center px-2.5 py-1 rounded text-xs font-semibold bg-blue-50 text-primary border border-blue-200">
               {activeFiltersCount} فلاتر نشطة
             </span>
           )}
@@ -185,7 +185,7 @@ const AdvancedSearch: React.FC<AdvancedSearchProps> = ({ onSearch, onClear }) =>
             variant="ghost"
             size="sm"
             onClick={() => setIsExpanded(!isExpanded)}
-            className="text-sm text-[#2c5282] hover:bg-[#f7fafc] flex items-center gap-1.5 px-3 py-1.5 rounded transition-colors duration-200"
+            className="text-sm text-primary hover:bg-slate-50 flex items-center gap-1.5 px-3 py-1.5 rounded transition-colors duration-200"
           >
             <span>{isExpanded ? 'طي الفلاتر الإضافية' : 'توسيع الفلاتر الإضافية'}</span>
             {isExpanded ? <ChevronUp className="h-4 w-4" /> : <ChevronDown className="h-4 w-4" />}
@@ -196,18 +196,18 @@ const AdvancedSearch: React.FC<AdvancedSearchProps> = ({ onSearch, onClear }) =>
       <form onSubmit={handleSubmit} className="space-y-6">
         {/* SECTION 1: نوع المراسلة (Segmented Control) */}
         <div>
-          <Label className="text-sm font-semibold text-[#1a202c] mb-2.5 flex items-center gap-2">
-            <FileText className="h-4 w-4 text-[#2c5282]" />
+          <Label className="text-sm font-semibold text-foreground mb-2.5 flex items-center gap-2">
+            <FileText className="h-4 w-4 text-primary" />
             نوع المراسلة
           </Label>
-          <div className="grid grid-cols-3 gap-2 p-1.5 bg-[#f8fafc] border border-[#e2e8f0] rounded-lg max-w-xl">
+          <div className="grid grid-cols-3 gap-2 p-1.5 bg-slate-50 border border-border rounded-lg max-w-xl">
             <button
               type="button"
               onClick={() => handleTypeChange('incoming')}
               className={`h-11 px-4 rounded-md font-medium text-sm flex items-center justify-center gap-2 transition-all duration-150 ${
                 filters.documentType === 'incoming'
-                  ? 'bg-[#2c5282] text-white shadow-sm font-semibold'
-                  : 'bg-transparent text-slate-700 dark:text-slate-300 hover:bg-white/80'
+                  ? 'bg-primary text-white shadow-sm font-semibold'
+                  : 'bg-transparent text-slate-700 hover:bg-white'
               }`}
             >
               <Inbox className="h-4 w-4" />
@@ -219,8 +219,8 @@ const AdvancedSearch: React.FC<AdvancedSearchProps> = ({ onSearch, onClear }) =>
               onClick={() => handleTypeChange('outgoing')}
               className={`h-11 px-4 rounded-md font-medium text-sm flex items-center justify-center gap-2 transition-all duration-150 ${
                 filters.documentType === 'outgoing'
-                  ? 'bg-[#2c5282] text-white shadow-sm font-semibold'
-                  : 'bg-transparent text-slate-700 dark:text-slate-300 hover:bg-white/80'
+                  ? 'bg-primary text-white shadow-sm font-semibold'
+                  : 'bg-transparent text-slate-700 hover:bg-white'
               }`}
             >
               <Send className="h-4 w-4" />
@@ -232,8 +232,8 @@ const AdvancedSearch: React.FC<AdvancedSearchProps> = ({ onSearch, onClear }) =>
               onClick={() => handleTypeChange('all')}
               className={`h-11 px-4 rounded-md font-medium text-sm flex items-center justify-center gap-2 transition-all duration-150 ${
                 filters.documentType === 'all'
-                  ? 'bg-[#2c5282] text-white shadow-sm font-semibold'
-                  : 'bg-transparent text-slate-700 dark:text-slate-300 hover:bg-white/80'
+                  ? 'bg-primary text-white shadow-sm font-semibold'
+                  : 'bg-transparent text-slate-700 hover:bg-white'
               }`}
             >
               <Files className="h-4 w-4" />
@@ -244,8 +244,8 @@ const AdvancedSearch: React.FC<AdvancedSearchProps> = ({ onSearch, onClear }) =>
 
         {/* SECTION 2: البحث النصي + خيار OCR */}
         <div>
-          <Label htmlFor="keyword" className="text-sm font-semibold text-[#1a202c] mb-2 flex items-center gap-2">
-            <Search className="h-4 w-4 text-[#2c5282]" />
+          <Label htmlFor="keyword" className="text-sm font-semibold text-foreground mb-2 flex items-center gap-2">
+            <Search className="h-4 w-4 text-primary" />
             البحث في النص والمحتوى
           </Label>
           <div className="relative">
@@ -254,22 +254,22 @@ const AdvancedSearch: React.FC<AdvancedSearchProps> = ({ onSearch, onClear }) =>
               placeholder="اكتب كلمات مفتاحية للبحث في الموضوع، المحتوى أو النصوص المستخرجة..."
               value={filters.keyword}
               onChange={(e) => handleFilterChange('keyword', e.target.value)}
-              className="h-12 text-base text-right border-slate-300 dark:border-slate-700 rounded focus:border-[#2c5282] focus:ring-1 focus:ring-[#2c5282] transition-colors duration-200 pr-4 pl-10"
+              className="h-12 text-base text-start border-slate-300 rounded focus:border-primary focus:ring-1 focus:ring-primary transition-colors duration-200 ps-4 pe-10"
             />
           </div>
 
           {/* OCR Checkbox Toggle */}
           <div className="mt-3 flex items-center gap-2.5">
-            <label className="flex items-center gap-2 text-sm text-[#2d3748] cursor-pointer select-none">
+            <label className="flex items-center gap-2 text-sm text-slate-700 cursor-pointer select-none">
               <input
                 type="checkbox"
                 checked={filters.includeOcr}
                 onChange={(e) => handleFilterChange('includeOcr', e.target.checked)}
-                className="w-4 h-4 rounded border-[#cbd5e1] text-[#2c5282] focus:ring-[#2c5282] cursor-pointer"
+                className="w-4 h-4 rounded border-border text-primary focus:ring-primary cursor-pointer"
               />
               <span className="font-medium">البحث أيضاً داخل النص المستخرج عبر قارئ النصوص (OCR)</span>
             </label>
-            <span className="inline-flex items-center gap-1 text-[13px] font-semibold px-2 py-0.5 rounded bg-blue-50 text-[#2c5282] border border-blue-200">
+            <span className="inline-flex items-center gap-1 text-[13px] font-semibold px-2 py-0.5 rounded bg-blue-50 text-primary border border-blue-200">
               <CheckCircle2 className="h-3 w-3" />
               مفهرس آلياً
             </span>
@@ -279,12 +279,12 @@ const AdvancedSearch: React.FC<AdvancedSearchProps> = ({ onSearch, onClear }) =>
         {/* SECTION 3: السنوات المتاحة (Multi-Select Chips) */}
         <div>
           <div className="flex items-center justify-between gap-2 mb-2">
-            <Label className="text-sm font-semibold text-[#1a202c] flex items-center gap-2">
-              <Calendar className="h-4 w-4 text-[#2c5282]" />
+            <Label className="text-sm font-semibold text-foreground flex items-center gap-2">
+              <Calendar className="h-4 w-4 text-primary" />
               السنوات الإدارية المتاحة
             </Label>
             {loadingYears && (
-              <span className="text-xs text-slate-700 dark:text-slate-300 flex items-center gap-1">
+              <span className="text-xs text-slate-700 flex items-center gap-1">
                 <Loader2 className="h-3 w-3 animate-spin" />
                 جاري التحميل...
               </span>
@@ -292,14 +292,14 @@ const AdvancedSearch: React.FC<AdvancedSearchProps> = ({ onSearch, onClear }) =>
           </div>
 
           <div className="flex flex-wrap items-center gap-2 pt-1">
-            {/* Chip "كل السنوات" */}
+            {/* Chip"كل السنوات" */}
             <button
               type="button"
               onClick={selectAllYears}
               className={`px-3.5 py-1.5 rounded-full text-xs font-semibold border transition-all duration-150 ${
                 filters.years.length === 0
-                  ? 'bg-[#2c5282] text-white border-[#2c5282] shadow-xs'
-                  : 'bg-white text-slate-700 dark:text-slate-300 border-[#cbd5e1] hover:border-[#2c5282]'
+                  ? 'bg-primary text-white border-primary shadow-xs'
+                  : 'bg-white text-slate-700 border-border hover:border-primary'
               }`}
             >
               كل السنوات
@@ -315,8 +315,8 @@ const AdvancedSearch: React.FC<AdvancedSearchProps> = ({ onSearch, onClear }) =>
                   onClick={() => toggleYear(yr)}
                   className={`px-3.5 py-1.5 rounded-full text-xs font-semibold border transition-all duration-150 ${
                     isSelected
-                      ? 'bg-[#2c5282] text-white border-[#2c5282] shadow-xs'
-                      : 'bg-white text-slate-700 dark:text-slate-300 border-[#cbd5e1] hover:border-[#2c5282]'
+                      ? 'bg-primary text-white border-primary shadow-xs'
+                      : 'bg-white text-slate-700 border-border hover:border-primary'
                   }`}
                 >
                   {yr}
@@ -328,9 +328,9 @@ const AdvancedSearch: React.FC<AdvancedSearchProps> = ({ onSearch, onClear }) =>
 
         {/* Collapsible Advanced Criteria */}
         {isExpanded && (
-          <div className="pt-4 border-t border-[#edf2f7] space-y-4">
-            <div className="flex items-center gap-2 mb-2 border-r-2 border-[#2c5282] pr-2.5">
-              <h3 className="text-sm font-bold text-[#1a202c]">
+          <div className="pt-4 border-t border-border space-y-4">
+            <div className="flex items-center gap-2 mb-2 border-s-2 border-primary ps-2.5">
+              <h3 className="text-sm font-bold text-foreground">
                 معايير تفصيلية إضافية
               </h3>
             </div>
@@ -338,8 +338,8 @@ const AdvancedSearch: React.FC<AdvancedSearchProps> = ({ onSearch, onClear }) =>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               {/* المصدر / الجهة */}
               <div className="space-y-1.5">
-                <Label htmlFor="source" className="text-sm font-medium text-slate-800 dark:text-slate-200 mb-1 flex items-center gap-2">
-                  <Building2 className="h-4 w-4 text-[#2c5282]" />
+                <Label htmlFor="source" className="text-sm font-medium text-slate-800 mb-1 flex items-center gap-2">
+                  <Building2 className="h-4 w-4 text-primary" />
                   المصدر / الجهة / المصلحة
                 </Label>
                 <DocumentOptionCombobox
@@ -355,8 +355,8 @@ const AdvancedSearch: React.FC<AdvancedSearchProps> = ({ onSearch, onClear }) =>
 
               {/* الرقم التسلسلي */}
               <div className="space-y-1.5">
-                <Label htmlFor="serialNumber" className="text-sm font-medium text-slate-800 dark:text-slate-200 mb-1 flex items-center gap-2">
-                  <Hash className="h-4 w-4 text-[#2c5282]" />
+                <Label htmlFor="serialNumber" className="text-sm font-medium text-slate-800 mb-1 flex items-center gap-2">
+                  <Hash className="h-4 w-4 text-primary" />
                   الرقم التسلسلي
                 </Label>
                 <Input
@@ -365,14 +365,14 @@ const AdvancedSearch: React.FC<AdvancedSearchProps> = ({ onSearch, onClear }) =>
                   placeholder="مثال: 1045"
                   value={filters.serialNumber}
                   onChange={(e) => handleFilterChange('serialNumber', e.target.value)}
-                  className="h-11 text-base text-right border-slate-300 dark:border-slate-700 rounded focus:border-[#2c5282] focus:ring-1 focus:ring-[#2c5282] transition-colors duration-200"
+                  className="h-11 text-base text-start border-slate-300 rounded focus:border-primary focus:ring-1 focus:ring-primary transition-colors duration-200"
                 />
               </div>
 
               {/* موضوع المراسلة */}
               <div className="space-y-1.5 md:col-span-2">
-                <Label htmlFor="subject" className="text-sm font-medium text-slate-800 dark:text-slate-200 mb-1 flex items-center gap-2">
-                  <FileText className="h-4 w-4 text-[#2c5282]" />
+                <Label htmlFor="subject" className="text-sm font-medium text-slate-800 mb-1 flex items-center gap-2">
+                  <FileText className="h-4 w-4 text-primary" />
                   موضوع المراسلة
                 </Label>
                 <Input
@@ -380,7 +380,7 @@ const AdvancedSearch: React.FC<AdvancedSearchProps> = ({ onSearch, onClear }) =>
                   placeholder="ابحث في نص الموضوع مباشرة..."
                   value={filters.subject}
                   onChange={(e) => handleFilterChange('subject', e.target.value)}
-                  className="h-11 text-base text-right border-slate-300 dark:border-slate-700 rounded focus:border-[#2c5282] focus:ring-1 focus:ring-[#2c5282] transition-colors duration-200"
+                  className="h-11 text-base text-start border-slate-300 rounded focus:border-primary focus:ring-1 focus:ring-primary transition-colors duration-200"
                 />
               </div>
             </div>
@@ -388,10 +388,10 @@ const AdvancedSearch: React.FC<AdvancedSearchProps> = ({ onSearch, onClear }) =>
         )}
 
         {/* Action Controls */}
-        <div className="flex flex-col sm:flex-row items-center justify-start gap-3 pt-4 border-t border-[#e2e8f0]">
+        <div className="flex flex-col sm:flex-row items-center justify-start gap-3 pt-4 border-t border-border">
           <Button
             type="submit"
-            className="h-11 px-6 bg-[#2c5282] text-white hover:bg-[#2a4365] rounded font-medium flex items-center justify-center gap-2 transition-colors duration-200 w-full sm:w-auto"
+            className="h-11 px-6 bg-primary text-white hover:bg-primary-dark rounded font-medium flex items-center justify-center gap-2 transition-colors duration-200 w-full sm:w-auto"
           >
             <Search className="h-4 w-4" />
             <span>بحث متقدم</span>
@@ -399,7 +399,7 @@ const AdvancedSearch: React.FC<AdvancedSearchProps> = ({ onSearch, onClear }) =>
           <Button
             type="button"
             onClick={handleClear}
-            className="h-11 px-5 border border-[#e2e8f0] bg-white text-slate-700 dark:text-slate-300 hover:bg-[#f7fafc] rounded font-medium flex items-center justify-center gap-2 transition-colors duration-200 w-full sm:w-auto"
+            className="h-11 px-5 border border-border bg-white text-slate-700 hover:bg-slate-50 rounded font-medium flex items-center justify-center gap-2 transition-colors duration-200 w-full sm:w-auto"
           >
             <RotateCcw className="h-4 w-4" />
             <span>مسح الفلاتر</span>

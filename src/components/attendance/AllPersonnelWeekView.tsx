@@ -141,14 +141,14 @@ export const AllPersonnelWeekView: React.FC<AllPersonnelWeekViewProps> = ({
   }, [weekDays, personnelList, attendanceMap]);
 
   return (
-    <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-lg shadow-xs space-y-3.5 p-4 text-start" dir={dir}>
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-200 dark:border-slate-800 pb-3">
+    <div className="bg-white border border-slate-200 rounded-lg shadow-xs space-y-3.5 p-4 text-start" dir={dir}>
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-200 pb-3">
         <div className="flex flex-wrap items-center gap-2">
           <Button
             variant="outline"
             size="sm"
             onClick={handlePrevWeek}
-            className="h-9 px-3 border-slate-200 dark:border-slate-700 rounded-lg text-[#2c5282] dark:text-blue-400 bg-white dark:bg-slate-900 hover:bg-slate-50 dark:hover:bg-slate-800 flex items-center gap-1 text-xs"
+            className="h-9 px-3 border-slate-200 rounded-lg text-primary bg-white hover:bg-slate-50 flex items-center gap-1 text-xs"
           >
             {isRTL ? <ChevronRight className="h-4 w-4" /> : <ChevronLeft className="h-4 w-4" />}
             <span>{isRTL ? 'الأسبوع السابق' : 'Semaine précédente'}</span>
@@ -158,7 +158,7 @@ export const AllPersonnelWeekView: React.FC<AllPersonnelWeekViewProps> = ({
             variant="outline"
             size="sm"
             onClick={handleCurrentWeek}
-            className="h-9 px-3 border-slate-200 dark:border-slate-700 rounded-lg text-slate-700 dark:text-slate-200 bg-white dark:bg-slate-900 hover:bg-slate-50 dark:hover:bg-slate-800 text-xs font-semibold"
+            className="h-9 px-3 border-slate-200 rounded-lg text-slate-700 bg-white hover:bg-slate-50 text-xs font-semibold"
           >
             {isRTL ? 'الأسبوع الحالي' : 'Semaine en cours'}
           </Button>
@@ -167,36 +167,36 @@ export const AllPersonnelWeekView: React.FC<AllPersonnelWeekViewProps> = ({
             variant="outline"
             size="sm"
             onClick={handleNextWeek}
-            className="h-9 px-3 border-slate-200 dark:border-slate-700 rounded-lg text-[#2c5282] dark:text-blue-400 bg-white dark:bg-slate-900 hover:bg-slate-50 dark:hover:bg-slate-800 flex items-center gap-1 text-xs"
+            className="h-9 px-3 border-slate-200 rounded-lg text-primary bg-white hover:bg-slate-50 flex items-center gap-1 text-xs"
           >
             <span>{isRTL ? 'الأسبوع الموالي' : 'Semaine suivante'}</span>
             {isRTL ? <ChevronLeft className="h-4 w-4" /> : <ChevronRight className="h-4 w-4" />}
           </Button>
         </div>
 
-        <div className="text-xs text-slate-700 dark:text-slate-300 flex items-center gap-1.5 font-mono tabular-nums">
-          <Calendar className="h-3.5 w-3.5 text-[#2c5282] dark:text-blue-400" />
+        <div className="text-xs text-slate-700 flex items-center gap-1.5 font-mono tabular-nums">
+          <Calendar className="h-3.5 w-3.5 text-primary" />
           <span>{weekRangeLabel}</span>
         </div>
       </div>
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 bg-slate-50 dark:bg-slate-800/50 p-3 rounded-lg border border-slate-200 dark:border-slate-800">
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 bg-slate-50 p-3 rounded-lg border border-slate-200">
         <div className="relative">
-          <Search className="h-4 w-4 absolute start-3 top-2.5 text-slate-700 dark:text-slate-300" />
+          <Search className="h-4 w-4 absolute start-3 top-2.5 text-slate-700" />
           <Input
             type="text"
             placeholder={isRTL ? 'بحث بالاسم أو اللقب أو ب.ت.و...' : 'Rechercher par nom, prénom ou CIN...'}
             value={searchQuery}
             onChange={(e) => onSearchChange(e.target.value)}
-            className="h-9 ps-9 text-xs border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 dark:text-slate-100 rounded-lg"
+            className="h-9 ps-9 text-xs border-slate-300 bg-white rounded-lg"
           />
         </div>
 
         <div>
           <Select value={selectedDepartment} onValueChange={onDepartmentChange}>
-            <SelectTrigger className="h-9 text-xs border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 dark:text-slate-100 rounded-lg">
+            <SelectTrigger className="h-9 text-xs border-slate-300 bg-white rounded-lg">
               <div className="flex items-center gap-1.5 truncate">
-                <Building2 className="h-3.5 w-3.5 text-slate-700 dark:text-slate-300" />
+                <Building2 className="h-3.5 w-3.5 text-slate-700" />
                 <SelectValue
                   placeholder={
                     allowAllOption
@@ -227,48 +227,49 @@ export const AllPersonnelWeekView: React.FC<AllPersonnelWeekViewProps> = ({
       </div>
 
       {isLoading ? (
-        <div className="border border-slate-200 dark:border-slate-800 rounded-lg p-4">
+        <div className="border border-slate-200 rounded-lg p-4">
           <TableSkeleton rows={6} columns={8} />
         </div>
       ) : personnelList.length === 0 ? (
-        <div className="bg-slate-50/50 dark:bg-slate-800/30 rounded-lg border border-dashed border-slate-300 dark:border-slate-700">
+        <div className="bg-slate-100 rounded-lg border border-dashed border-slate-300">
           <EmptyState
-            icon={<Users className="h-8 w-8 text-slate-700 dark:text-slate-300" />}
+            icon={<Users className="h-8 w-8 text-slate-700" />}
             title={isRTL ? 'لا يوجد موظفون مطابقون لمعايير البحث' : 'Aucun employé correspondant'}
           />
         </div>
       ) : (
-        <div className="overflow-x-auto max-h-[650px] border border-slate-200 dark:border-slate-800 rounded-lg">
-          <table className="w-full text-start text-xs divide-y divide-slate-200 dark:divide-slate-800">
-            <thead className="sticky top-0 z-20 bg-slate-50 dark:bg-slate-800/95 text-slate-600 dark:text-slate-300 font-bold backdrop-blur-sm">
+        <div className="rounded-xl border border-slate-300 bg-white overflow-hidden shadow-xs">
+          <div className="overflow-x-auto max-h-[650px]">
+            <table className="w-full text-start text-xs border-collapse divide-y divide-slate-200">
+            <thead className="sticky top-0 z-20 bg-slate-50 text-slate-600 font-bold">
               <tr>
-                <th className="sticky start-0 z-30 bg-slate-50 dark:bg-slate-800 py-3 px-3 min-w-[210px] whitespace-nowrap">
+                <th className="sticky start-0 z-30 bg-slate-50 py-3 px-3 min-w-[210px] whitespace-nowrap">
                   {isRTL ? 'الموظف' : 'Employé'}
                 </th>
                 {weekDays.map((day) => (
                   <th
                     key={day.date}
-                    className={`py-2 px-2 text-center min-w-[110px] border-s border-slate-200 dark:border-slate-700 ${
-                      day.isToday ? 'bg-[#2c5282]/10 dark:bg-blue-950/60 text-[#2c5282] dark:text-blue-300' : ''
+                    className={`py-2 px-2 text-center min-w-[110px] border-s border-slate-200 ${
+                      day.isToday ? 'bg-primary/10 text-primary' : ''
                     }`}
                   >
                     <div className="font-bold">{day.dayName}</div>
-                    <div className="text-[13px] font-mono tabular-nums text-slate-700 dark:text-slate-300">{day.date}</div>
+                    <div className="text-[13px] font-mono tabular-nums text-slate-700">{day.date}</div>
                   </th>
                 ))}
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-200 dark:divide-slate-800 bg-white dark:bg-slate-900">
+            <tbody className="divide-y divide-slate-200 bg-white">
               {personnelList.map((p) => (
-                <tr key={p._id} className="group hover:bg-slate-50 dark:hover:bg-slate-800/70 transition-colors">
-                  <td className="sticky start-0 z-10 bg-white dark:bg-slate-900 group-hover:bg-slate-50 dark:group-hover:bg-slate-800 py-2.5 px-3 transition-colors">
+                <tr key={p._id} className="group hover:bg-slate-50 transition-colors">
+                  <td className="sticky start-0 z-10 bg-white group-hover:bg-slate-50 py-2.5 px-3 transition-colors">
                     <div className="flex items-center gap-2.5">
                       <PersonnelAvatar photo={p.photo} nom={p.nom} prenom={p.prenom} size="sm" />
                       <div className="min-w-0">
-                        <div className="font-bold text-slate-900 dark:text-slate-100 truncate">
+                        <div className="font-bold text-slate-900 truncate">
                           {p.nom} {p.prenom}
                         </div>
-                        <div className="text-[13px] text-slate-700 dark:text-slate-300 truncate">
+                        <div className="text-[13px] text-slate-700 truncate">
                           {getDepartmentName(p.activeDepartment)}
                         </div>
                       </div>
@@ -281,8 +282,8 @@ export const AllPersonnelWeekView: React.FC<AllPersonnelWeekViewProps> = ({
                     return (
                       <td
                         key={day.date}
-                        className={`py-2 px-1 text-center border-s border-slate-100 dark:border-slate-800 ${
-                          day.isToday ? 'bg-blue-50/40 dark:bg-blue-950/25' : ''
+                        className={`py-2 px-1 text-center border-s border-slate-100 ${
+                          day.isToday ? 'bg-blue-50' : ''
                         }`}
                       >
                         <div className="flex justify-center">
@@ -303,25 +304,25 @@ export const AllPersonnelWeekView: React.FC<AllPersonnelWeekViewProps> = ({
               ))}
             </tbody>
 
-            <tfoot className="bg-slate-50 dark:bg-slate-800/95 border-t-2 border-slate-200 dark:border-slate-700 font-bold">
+            <tfoot className="bg-slate-50 border-t-2 border-slate-200 font-bold">
               <tr>
-                <td className="sticky start-0 z-10 bg-slate-50 dark:bg-slate-800 py-3 px-3 text-xs text-slate-900 dark:text-slate-100">
+                <td className="sticky start-0 z-10 bg-slate-50 py-3 px-3 text-xs text-slate-900">
                   {isRTL ? 'إجمالي الحضور والغياب اليومي :' : 'Totaux journaliers :'}
                 </td>
                 {dailyTotals.map((tot, idx) => (
                   <td
                     key={weekDays[idx].date}
-                    className="py-2 px-1.5 text-center border-s border-slate-200 dark:border-slate-700 text-[13px]"
+                    className="py-2 px-1.5 text-center border-s border-slate-200 text-[13px]"
                   >
                     <div className="space-y-0.5 tabular-nums">
-                      <div className="text-emerald-700 dark:text-emerald-400 font-mono">
+                      <div className="text-emerald-700 font-mono">
                         {isRTL ? 'ح' : 'P'}: {tot.presents}
                       </div>
-                      <div className="text-red-700 dark:text-red-400 font-mono">
+                      <div className="text-red-700 font-mono">
                         {isRTL ? 'غ' : 'A'}: {tot.absents}
                       </div>
                       {tot.unrecorded > 0 && (
-                        <div className="text-slate-700 dark:text-slate-300 font-mono text-[13px]">
+                        <div className="text-slate-700 font-mono text-[13px]">
                           {isRTL ? 'غ.م' : 'N.S'}: {tot.unrecorded}
                         </div>
                       )}
@@ -331,6 +332,7 @@ export const AllPersonnelWeekView: React.FC<AllPersonnelWeekViewProps> = ({
               </tr>
             </tfoot>
           </table>
+          </div>
         </div>
       )}
     </div>

@@ -302,7 +302,7 @@ const OrganizationChartPage: React.FC = () => {
   const getUnitTypeLabel = (unitType: ChartDepartment['unitType']) => {
     switch (unitType) {
       case 'bureau_ordre':
-        return isFr ? "Bureau d'Ordre" : 'مكتب الضبط';
+        return isFr ?"Bureau d'Ordre" : 'مكتب الضبط';
       case 'rh':
         return isFr ? 'Ressources Humaines' : 'الموارد البشرية';
       default:
@@ -323,17 +323,17 @@ const OrganizationChartPage: React.FC = () => {
     return (
       <article
         key={deptId}
-        className="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-lg overflow-hidden transition-colors hover:border-[#2c5282]/50 dark:hover:border-blue-500/50"
+        className="bg-white border border-slate-300 rounded-lg overflow-hidden transition-colors hover:border-primary/50"
       >
         <button
           type="button"
           onClick={() => toggleDepartment(deptId)}
           aria-expanded={isExpanded}
-          className="w-full p-4 text-start hover:bg-slate-50/70 dark:hover:bg-slate-800/40 transition-colors"
+          className="w-full p-4 text-start hover:bg-slate-100 transition-colors"
         >
           <div className="flex items-start justify-between gap-3">
             <div className="min-w-0 flex-1 space-y-1">
-              <div className="flex items-center gap-2 text-xs text-slate-600 dark:text-slate-300">
+              <div className="flex items-center gap-2 text-xs text-slate-900">
                 <span>{getUnitTypeLabel(department.unitType)}</span>
                 <span aria-hidden="true">·</span>
                 <span className="tabular-nums font-medium">
@@ -345,12 +345,12 @@ const OrganizationChartPage: React.FC = () => {
                     : 'موظف'}
                 </span>
               </div>
-              <h3 className="text-base font-bold text-slate-900 dark:text-slate-100 truncate">
+              <h3 className="text-base font-bold text-slate-900 truncate">
                 {department.name}
               </h3>
             </div>
 
-            <span className="h-8 w-8 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 flex items-center justify-center shrink-0">
+            <span className="h-8 w-8 rounded-md bg-slate-100 text-slate-900 flex items-center justify-center shrink-0">
               {isExpanded ? (
                 <ChevronUp className="h-4 w-4" />
               ) : (
@@ -359,13 +359,13 @@ const OrganizationChartPage: React.FC = () => {
             </span>
           </div>
 
-          <div className="mt-3 pt-3 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between gap-2 text-xs">
-            <div className="flex items-center gap-1.5 min-w-0 text-slate-700 dark:text-slate-300">
-              <UserCheck className="h-3.5 w-3.5 text-[#2c5282] dark:text-blue-400 shrink-0" />
-              <span className="text-slate-500 dark:text-slate-400 shrink-0">
+          <div className="mt-3 pt-3 border-t border-slate-100 flex items-center justify-between gap-2 text-xs">
+            <div className="flex items-center gap-1.5 min-w-0 text-slate-900">
+              <UserCheck className="h-3.5 w-3.5 text-primary shrink-0" />
+              <span className="text-slate-900 shrink-0">
                 {isFr ? 'Responsable :' : 'المسؤول:'}
               </span>
-              <span className="font-semibold text-slate-900 dark:text-slate-100 truncate">
+              <span className="font-semibold text-slate-900 truncate">
                 {manager
                   ? `${manager.prenom} ${manager.nom}`.trim()
                   : isFr
@@ -374,7 +374,7 @@ const OrganizationChartPage: React.FC = () => {
               </span>
             </div>
 
-            <span className="text-xs font-medium text-[#2c5282] dark:text-blue-400 shrink-0 whitespace-nowrap">
+            <span className="text-xs font-medium text-primary shrink-0 whitespace-nowrap">
               {isExpanded
                 ? isFr
                   ? 'Masquer'
@@ -387,14 +387,14 @@ const OrganizationChartPage: React.FC = () => {
         </button>
 
         {isExpanded && (
-          <div className="border-t border-slate-200/80 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-950/40 divide-y divide-slate-200/70 dark:divide-slate-800/80 max-h-72 overflow-y-auto">
+          <div className="border-t border-slate-300 bg-slate-100 divide-y divide-slate-300 max-h-72 overflow-y-auto">
             {membersToDisplay.length > 0 ? (
               membersToDisplay.map((person) => (
                 <button
                   key={person._id}
                   type="button"
                   onClick={() => handlePersonnelClick(person._id)}
-                  className="w-full px-4 py-2.5 flex items-center gap-3 hover:bg-white dark:hover:bg-slate-800/70 transition-colors text-start"
+                  className="w-full px-4 py-2.5 flex items-center gap-3 hover:bg-white transition-colors text-start"
                 >
                   <PersonnelAvatar
                     photo={person.photo}
@@ -404,26 +404,26 @@ const OrganizationChartPage: React.FC = () => {
                   />
                   <div className="min-w-0 flex-1">
                     <div className="flex items-center gap-2 min-w-0">
-                      <span className="text-sm font-semibold text-slate-900 dark:text-slate-100 truncate">
+                      <span className="text-sm font-semibold text-slate-900 truncate">
                         {person.prenom} {person.nom}
                       </span>
                       {person.username && (
                         <span
                           dir="ltr"
-                          className="text-xs font-mono text-[#2c5282] dark:text-blue-300 shrink-0 truncate max-w-[120px]"
+                          className="text-xs font-mono text-primary shrink-0 truncate max-w-[120px]"
                         >
                           @{person.username}
                         </span>
                       )}
                     </div>
-                    <p className="text-xs text-slate-600 dark:text-slate-300 truncate">
+                    <p className="text-xs text-slate-900 truncate">
                       {person.poste || (isFr ? 'Agent' : 'موظف')}
                     </p>
                   </div>
                 </button>
               ))
             ) : (
-              <div className="px-4 py-5 text-center text-xs text-slate-600 dark:text-slate-300">
+              <div className="px-4 py-5 text-center text-xs text-slate-900">
                 {isFr ? 'Aucun membre enregistré dans ce service' : 'لا يوجد موظفون مسجلون في هذه المصلحة'}
               </div>
             )}
@@ -436,11 +436,11 @@ const OrganizationChartPage: React.FC = () => {
   if (isLoading) {
     return (
       <div
-        className="min-h-[420px] flex flex-col items-center justify-center bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-lg"
+        className="min-h-[420px] flex flex-col items-center justify-center bg-white border border-slate-300 rounded-lg"
         dir={dir}
       >
-        <Loader2 className="w-9 h-9 text-[#2c5282] dark:text-blue-400 animate-spin mb-3" />
-        <p className="text-sm font-medium text-slate-700 dark:text-slate-300">
+        <Loader2 className="w-9 h-9 text-primary animate-spin mb-3" />
+        <p className="text-sm font-medium text-slate-700">
           {isFr ? 'Chargement de l’organigramme...' : 'جاري تحميل الهيكل التنظيمي...'}
         </p>
       </div>
@@ -450,14 +450,14 @@ const OrganizationChartPage: React.FC = () => {
   if (isError) {
     return (
       <div
-        className="min-h-[420px] flex flex-col items-center justify-center bg-white dark:bg-slate-900 border border-red-200 dark:border-red-900/60 rounded-lg p-6 text-center"
+        className="min-h-[420px] flex flex-col items-center justify-center bg-white border border-red-200 rounded-lg p-6 text-center"
         dir={dir}
       >
-        <AlertCircle className="w-8 h-8 text-red-600 dark:text-red-400 mb-3" />
-        <h3 className="text-base font-bold text-slate-900 dark:text-slate-100 mb-1">
+        <AlertCircle className="w-8 h-8 text-red-600 mb-3" />
+        <h3 className="text-base font-bold text-slate-900 mb-1">
           {isFr ? 'Impossible de charger l’organigramme' : 'تعذر تحميل الهيكل التنظيمي'}
         </h3>
-        <p className="text-sm text-slate-600 dark:text-slate-300 max-w-md mb-4">
+        <p className="text-sm text-slate-600 max-w-md mb-4">
           {error instanceof Error
             ? error.message
             : isFr
@@ -467,7 +467,7 @@ const OrganizationChartPage: React.FC = () => {
         <Button
           type="button"
           onClick={() => refetch()}
-          className="h-10 px-4 bg-[#2c5282] hover:bg-[#1e3a5f] text-white rounded-md gap-2"
+          className="h-10 px-4 bg-primary hover:bg-primary-dark text-white rounded-md gap-2"
         >
           <RotateCcw className="w-4 h-4" />
           <span>{isFr ? 'Réessayer' : 'إعادة المحاولة'}</span>
@@ -479,9 +479,9 @@ const OrganizationChartPage: React.FC = () => {
   return (
     <div className="space-y-4" dir={dir}>
       {/* Action & View Mode Toolbar */}
-      <div className="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-lg p-3 sm:p-4 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+      <div className="bg-white border border-slate-300 rounded-lg p-3 sm:p-4 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
         <div className="relative flex-1 max-w-md min-w-0">
-          <Search className="h-4 w-4 text-slate-500 dark:text-slate-400 absolute top-1/2 -translate-y-1/2 start-3 pointer-events-none" />
+          <Search className="h-4 w-4 text-slate-800 absolute top-1/2 -translate-y-1/2 start-3 pointer-events-none" />
           <Input
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
@@ -491,14 +491,14 @@ const OrganizationChartPage: React.FC = () => {
             aria-label={
               isFr ? 'Rechercher un service ou un agent' : 'بحث عن مصلحة أو موظف'
             }
-            className="h-10 ps-9 pe-9 bg-slate-50/70 dark:bg-slate-950 border-slate-200 dark:border-slate-700 text-sm"
+            className="h-10 ps-9 pe-9 bg-slate-100 border-slate-200 text-sm text-slate-900 placeholder:text-slate-600"
           />
           {searchQuery && (
             <button
               type="button"
               onClick={() => setSearchQuery('')}
               aria-label={isFr ? 'Effacer la recherche' : 'مسح البحث'}
-              className="absolute top-1/2 -translate-y-1/2 end-2.5 text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-200 p-0.5 rounded"
+              className="absolute top-1/2 -translate-y-1/2 end-2.5 text-slate-800 hover:text-slate-950 p-0.5 rounded"
             >
               <X className="h-4 w-4" />
             </button>
@@ -507,7 +507,7 @@ const OrganizationChartPage: React.FC = () => {
 
         <div className="flex flex-wrap items-center justify-between lg:justify-end gap-3">
           {/* Quiet summary counts */}
-          <div className="flex items-center gap-2 text-xs text-slate-600 dark:text-slate-300 tabular-nums whitespace-nowrap">
+          <div className="flex items-center gap-2 text-xs font-medium text-slate-900 tabular-nums whitespace-nowrap">
             <span>
               {totalDepts} {isFr ? 'services' : 'مصالح'}
             </span>
@@ -519,7 +519,7 @@ const OrganizationChartPage: React.FC = () => {
 
           {/* Tree / Directory Segmented Toggle */}
           <div
-            className="inline-flex items-center gap-1 p-1 bg-slate-100 dark:bg-slate-800 rounded-lg"
+            className="inline-flex items-center gap-1 p-1 bg-slate-100 rounded-lg"
             role="group"
             aria-label={isFr ? 'Mode d’affichage' : 'طريقة العرض'}
           >
@@ -528,8 +528,8 @@ const OrganizationChartPage: React.FC = () => {
               onClick={() => setViewMode('directory')}
               className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-md transition-colors whitespace-nowrap shrink-0 ${
                 viewMode === 'directory'
-                  ? 'bg-white dark:bg-slate-900 text-[#2c5282] dark:text-blue-300 shadow-xs'
-                  : 'text-slate-700 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white'
+                  ? 'bg-white text-primary shadow-xs'
+                  : 'text-slate-900 hover:text-primary'
               }`}
             >
               <LayoutGrid className="h-3.5 w-3.5" />
@@ -540,8 +540,8 @@ const OrganizationChartPage: React.FC = () => {
               onClick={() => setViewMode('tree')}
               className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-md transition-colors whitespace-nowrap shrink-0 ${
                 viewMode === 'tree'
-                  ? 'bg-white dark:bg-slate-900 text-[#2c5282] dark:text-blue-300 shadow-xs'
-                  : 'text-slate-700 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white'
+                  ? 'bg-white text-primary shadow-xs'
+                  : 'text-slate-900 hover:text-primary'
               }`}
             >
               <Network className="h-3.5 w-3.5" />
@@ -555,7 +555,7 @@ const OrganizationChartPage: React.FC = () => {
             size="sm"
             onClick={() => refetch()}
             disabled={isFetching}
-            className="h-9 px-3 border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 rounded-md whitespace-nowrap shrink-0"
+            className="h-9 px-3 border-slate-200 text-slate-700 hover:bg-slate-50 rounded-md whitespace-nowrap shrink-0"
             title={isFr ? 'Actualiser' : 'تحديث'}
           >
             <RotateCcw className={`w-4 h-4 me-1.5 ${isFetching ? 'animate-spin' : ''}`} />
@@ -566,12 +566,12 @@ const OrganizationChartPage: React.FC = () => {
 
       {/* Empty state if no departments */}
       {totalDepts === 0 && !data?.director ? (
-        <div className="min-h-[360px] flex flex-col items-center justify-center bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-lg p-8 text-center space-y-2">
-          <Building2 className="w-9 h-9 text-[#2c5282] dark:text-blue-400" />
-          <h3 className="text-base font-bold text-slate-900 dark:text-slate-100">
+        <div className="min-h-[360px] flex flex-col items-center justify-center bg-white border border-slate-300 rounded-lg p-8 text-center space-y-2">
+          <Building2 className="w-9 h-9 text-primary" />
+          <h3 className="text-base font-bold text-slate-900">
             {isFr ? 'Aucun service enregistré' : 'لا توجد مصالح مسجلة'}
           </h3>
-          <p className="text-sm text-slate-600 dark:text-slate-300 max-w-md">
+          <p className="text-sm text-slate-600 max-w-md">
             {isFr
               ? 'Aucun département actif n’a été trouvé pour composer l’organigramme.'
               : 'لم يتم العثور على مصالح نشطة في النظام لعرضها ضمن الهيكل التنظيمي.'}
@@ -584,15 +584,15 @@ const OrganizationChartPage: React.FC = () => {
           {(data?.administration || data?.director) &&
             (!searchQuery.trim() || directorMatchesSearch || filteredRegalien.length > 0 || filteredOperational.length > 0) && (
               <div className="flex flex-col items-center">
-                <div className="w-full max-w-lg bg-white dark:bg-slate-900 border border-[#2c5282]/35 dark:border-blue-600/50 rounded-lg p-5">
-                  <div className="flex items-center justify-between gap-2 pb-3 border-b border-slate-100 dark:border-slate-800">
+                <div className="w-full max-w-lg bg-white border border-primary/35 rounded-lg p-5">
+                  <div className="flex items-center justify-between gap-2 pb-3 border-b border-slate-100">
                     <div className="flex items-center gap-2 min-w-0">
-                      <Building2 className="h-4 w-4 text-[#2c5282] dark:text-blue-400 shrink-0" />
-                      <span className="text-xs font-semibold text-[#2c5282] dark:text-blue-300 truncate">
+                      <Building2 className="h-4 w-4 text-primary shrink-0" />
+                      <span className="text-xs font-semibold text-primary truncate">
                         {data?.administration?.name || (isFr ? 'Administration' : 'الإدارة العامة')}
                       </span>
                     </div>
-                    <span className="inline-flex items-center gap-1 text-xs font-semibold text-amber-800 dark:text-amber-300 shrink-0">
+                    <span className="inline-flex items-center gap-1 text-xs font-semibold text-amber-800 shrink-0">
                       <Crown className="h-3.5 w-3.5" />
                       <span>{isFr ? 'Direction' : 'الإدارة العليا'}</span>
                     </span>
@@ -612,25 +612,25 @@ const OrganizationChartPage: React.FC = () => {
                       />
                       <div className="min-w-0 flex-1">
                         <div className="flex items-center gap-2 flex-wrap">
-                          <h2 className="text-base font-bold text-slate-900 dark:text-slate-100 truncate">
+                          <h2 className="text-base font-bold text-slate-900 truncate">
                             {data.director.prenom} {data.director.nom}
                           </h2>
                           {data.director.username && (
                             <span
                               dir="ltr"
-                              className="text-xs font-mono text-[#2c5282] dark:text-blue-300"
+                              className="text-xs font-mono text-primary"
                             >
                               @{data.director.username}
                             </span>
                           )}
                         </div>
-                        <p className="text-xs text-slate-600 dark:text-slate-300 mt-0.5 truncate">
+                        <p className="text-xs text-slate-900 mt-0.5 truncate">
                           {data.director.poste || (isFr ? 'Directeur' : 'مدير الإدارة')}
                         </p>
                       </div>
                     </button>
                   ) : (
-                    <p className="pt-3 text-sm text-slate-600 dark:text-slate-300">
+                    <p className="pt-3 text-sm text-slate-900">
                       {isFr ? 'Direction générale' : 'الإدارة العامة'}
                     </p>
                   )}
@@ -639,8 +639,8 @@ const OrganizationChartPage: React.FC = () => {
                 {/* Clean Hierarchy Connector */}
                 {(filteredRegalien.length > 0 || filteredOperational.length > 0) && (
                   <div className="flex flex-col items-center" aria-hidden="true">
-                    <div className="h-6 w-px bg-slate-300 dark:bg-slate-700" />
-                    <div className="w-40 h-px bg-slate-300 dark:bg-slate-700" />
+                    <div className="h-6 w-px bg-slate-300" />
+                    <div className="w-40 h-px bg-slate-300" />
                   </div>
                 )}
               </div>
@@ -651,9 +651,9 @@ const OrganizationChartPage: React.FC = () => {
             filteredRegalien.length === 0 &&
             filteredOperational.length === 0 &&
             !directorMatchesSearch && (
-              <div className="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-lg p-10 text-center space-y-2">
-                <Users className="h-8 w-8 text-slate-400 mx-auto" />
-                <h3 className="text-base font-bold text-slate-900 dark:text-slate-100">
+              <div className="bg-white border border-slate-300 rounded-lg p-10 text-center space-y-2">
+                <Users className="h-8 w-8 text-slate-700 mx-auto" />
+                <h3 className="text-base font-bold text-slate-900">
                   {isFr ? 'Aucun résultat pour cette recherche' : 'لا توجد نتائج مطابقة'}
                 </h3>
                 <Button
@@ -672,10 +672,10 @@ const OrganizationChartPage: React.FC = () => {
           {filteredRegalien.length > 0 && (
             <section className="space-y-3">
               <div className="flex items-center justify-between">
-                <h3 className="text-sm font-bold text-slate-900 dark:text-slate-100">
+                <h3 className="text-sm font-bold text-slate-900">
                   {isFr ? 'Services centraux et régaliens' : 'المصالح السيادية والمركزية'}
                 </h3>
-                <span className="text-xs text-slate-600 dark:text-slate-300 tabular-nums">
+                <span className="text-xs font-semibold text-slate-900 tabular-nums">
                   {filteredRegalien.length}
                 </span>
               </div>
@@ -689,10 +689,10 @@ const OrganizationChartPage: React.FC = () => {
           {filteredOperational.length > 0 && (
             <section className="space-y-3">
               <div className="flex items-center justify-between">
-                <h3 className="text-sm font-bold text-slate-900 dark:text-slate-100">
+                <h3 className="text-sm font-bold text-slate-900">
                   {isFr ? 'Départements et services opérationnels' : 'المصالح العملياتية'}
                 </h3>
-                <span className="text-xs text-slate-600 dark:text-slate-300 tabular-nums">
+                <span className="text-xs font-semibold text-slate-900 tabular-nums">
                   {filteredOperational.length}
                 </span>
               </div>
@@ -705,7 +705,7 @@ const OrganizationChartPage: React.FC = () => {
       ) : (
         /* TREE VIEW: Interactive ReactFlow Hierarchy */
         <div className="space-y-3">
-          <div className="bg-slate-50/80 dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-lg overflow-hidden min-h-[600px] h-[680px] relative">
+          <div className="bg-slate-100 border border-slate-300 rounded-lg overflow-hidden min-h-[600px] h-[680px] relative">
             <ReactFlow
               nodes={nodes}
               edges={edges}
@@ -738,13 +738,13 @@ const OrganizationChartPage: React.FC = () => {
                   return '#ffffff';
                 }}
                 maskColor="rgba(247, 250, 252, 0.7)"
-                className="!border !border-slate-200/80 dark:!border-slate-700 !rounded-lg !overflow-hidden"
+                className="!border !border-slate-300 !rounded-lg !overflow-hidden"
               />
             </ReactFlow>
 
             {/* Floating Zoom & Fit Controls */}
             <div
-              className="absolute bottom-4 left-4 z-10 inline-flex items-center gap-1 rounded-lg bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border border-slate-200/80 dark:border-slate-700/80 shadow-sm px-2 py-1.5"
+              className="absolute bottom-4 left-4 z-10 inline-flex items-center gap-1 rounded-lg bg-white border border-slate-300 shadow-sm px-2 py-1.5"
               dir="ltr"
             >
               <Button
@@ -754,12 +754,12 @@ const OrganizationChartPage: React.FC = () => {
                 onClick={() => rfInstance?.zoomOut({ duration: 200 })}
                 aria-label={isFr ? 'Zoom arrière' : 'تصغير'}
                 title={isFr ? 'Zoom arrière' : 'تصغير'}
-                className="h-7 w-7 p-0 rounded-md text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-[#2c5282] dark:hover:text-blue-300"
+                className="h-7 w-7 p-0 rounded-md text-slate-900 hover:bg-slate-100 hover:text-primary"
               >
                 <ZoomOut className="h-3.5 w-3.5" />
               </Button>
 
-              <span className="min-w-[42px] text-center text-xs font-semibold text-slate-700 dark:text-slate-200 tabular-nums select-none">
+              <span className="min-w-[42px] text-center text-xs font-semibold text-slate-900 tabular-nums select-none">
                 {Math.round(zoomLevel * 100)}%
               </span>
 
@@ -770,12 +770,12 @@ const OrganizationChartPage: React.FC = () => {
                 onClick={() => rfInstance?.zoomIn({ duration: 200 })}
                 aria-label={isFr ? 'Zoom avant' : 'تكبير'}
                 title={isFr ? 'Zoom avant' : 'تكبير'}
-                className="h-7 w-7 p-0 rounded-md text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-[#2c5282] dark:hover:text-blue-300"
+                className="h-7 w-7 p-0 rounded-md text-slate-900 hover:bg-slate-100 hover:text-primary"
               >
                 <ZoomIn className="h-3.5 w-3.5" />
               </Button>
 
-              <div className="h-4 w-px bg-slate-200 dark:bg-slate-700 mx-0.5" />
+              <div className="h-4 w-px bg-slate-200 mx-0.5" />
 
               <Button
                 type="button"
@@ -784,7 +784,7 @@ const OrganizationChartPage: React.FC = () => {
                 onClick={() => rfInstance?.fitView({ padding: 0.25, duration: 250 })}
                 aria-label={isFr ? 'Ajuster la vue' : 'ضبط العرض'}
                 title={isFr ? 'Ajuster la vue' : 'ضبط العرض'}
-                className="h-7 px-2.5 rounded-md text-xs font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-[#2c5282] dark:hover:text-blue-300 whitespace-nowrap shrink-0 flex items-center gap-1"
+                className="h-7 px-2.5 rounded-md text-xs font-medium text-slate-900 hover:bg-slate-100 hover:text-primary whitespace-nowrap shrink-0 flex items-center gap-1"
               >
                 <Maximize2 className="h-3.5 w-3.5" />
                 <span>{isFr ? 'Ajuster' : 'ضبط العرض'}</span>
@@ -793,21 +793,21 @@ const OrganizationChartPage: React.FC = () => {
           </div>
 
           {/* Collapsible Legend */}
-          <div className="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-lg text-xs overflow-hidden">
+          <div className="bg-white border border-slate-300 rounded-lg text-xs overflow-hidden">
             <button
               type="button"
               onClick={() => setShowLegend(!showLegend)}
-              className="w-full p-3.5 flex items-center justify-between hover:bg-slate-50 dark:hover:bg-slate-800/60 transition-colors"
+              className="w-full p-3.5 flex items-center justify-between hover:bg-slate-50 transition-colors"
             >
-              <div className="flex items-center gap-2 text-slate-900 dark:text-slate-100 font-bold">
-                <Info className="w-4 h-4 text-[#2c5282] dark:text-blue-400" />
+              <div className="flex items-center gap-2 text-slate-900 font-bold">
+                <Info className="w-4 h-4 text-primary" />
                 <span>
                   {isFr
                     ? 'Légende des niveaux et unités administratives'
                     : 'دليل المستويات والوحدات الإدارية'}
                 </span>
               </div>
-              <span className="flex items-center gap-1 text-slate-600 dark:text-slate-300 font-medium">
+              <span className="flex items-center gap-1 text-slate-900 font-medium">
                 <span>
                   {showLegend
                     ? isFr
@@ -826,29 +826,29 @@ const OrganizationChartPage: React.FC = () => {
             </button>
 
             {showLegend && (
-              <div className="p-4 pt-3 border-t border-slate-100 dark:border-slate-800 flex flex-wrap items-center justify-between gap-4">
+              <div className="p-4 pt-3 border-t border-slate-100 flex flex-wrap items-center justify-between gap-4">
                 <div className="flex flex-wrap items-center gap-5">
                   <div className="flex items-center gap-2">
-                    <span className="w-3.5 h-3.5 rounded bg-[#FFD758] border border-[#e2be40]" />
-                    <span className="text-slate-700 dark:text-slate-300">
+                    <span className="w-3.5 h-3.5 rounded bg-gold border border-amber-400" />
+                    <span className="text-slate-900">
                       {isFr ? 'Niveau 1 : Direction' : 'المستوى 1 : مدير الإدارة'}
                     </span>
                   </div>
                   <div className="flex items-center gap-2">
                     <span className="w-3.5 h-3.5 rounded bg-amber-100 border border-amber-300" />
-                    <span className="text-slate-700 dark:text-slate-300">
-                      {isFr ? "Bureau d'Ordre" : 'مكتب الضبط'}
+                    <span className="text-slate-900">
+                      {isFr ?"Bureau d'Ordre" : 'مكتب الضبط'}
                     </span>
                   </div>
                   <div className="flex items-center gap-2">
                     <span className="w-3.5 h-3.5 rounded bg-emerald-100 border border-emerald-400" />
-                    <span className="text-slate-700 dark:text-slate-300">
+                    <span className="text-slate-900">
                       {isFr ? 'Ressources Humaines (RH)' : 'الموارد البشرية (RH)'}
                     </span>
                   </div>
                   <div className="flex items-center gap-2">
                     <span className="w-3.5 h-3.5 rounded bg-blue-100 border border-blue-300" />
-                    <span className="text-slate-700 dark:text-slate-300">
+                    <span className="text-slate-900">
                       {isFr
                         ? 'Niveau 3 : Services opérationnels'
                         : 'المستوى 3 : المصالح العملياتية'}
@@ -870,13 +870,13 @@ const OrganizationChartPage: React.FC = () => {
       >
         <DialogContent className="sm:max-w-[420px]" dir={dir}>
           <DialogHeader>
-            <DialogTitle className="text-lg font-bold text-slate-900 dark:text-slate-100">
+            <DialogTitle className="text-lg font-bold text-slate-900">
               {isFr ? 'Fiche de contact professionnel' : 'بطاقة التواصل المهنية'}
             </DialogTitle>
           </DialogHeader>
           {selectedContact && (
             <div className="space-y-4 pt-2">
-              <div className="flex items-center gap-3 pb-3 border-b border-slate-200 dark:border-slate-800">
+              <div className="flex items-center gap-3 pb-3 border-b border-slate-200">
                 <PersonnelAvatar
                   photo={selectedContact.person.photo}
                   nom={selectedContact.person.nom}
@@ -885,21 +885,21 @@ const OrganizationChartPage: React.FC = () => {
                 />
                 <div className="min-w-0">
                   <div className="flex items-center gap-2 flex-wrap">
-                    <p className="text-base font-bold text-slate-900 dark:text-slate-100 truncate">
+                    <p className="text-base font-bold text-slate-900 truncate">
                       {selectedContact.person.prenom} {selectedContact.person.nom}
                     </p>
                     {selectedContact.person.username && (
                       <span
                         dir="ltr"
-                        className="inline-block text-xs font-mono text-[#2c5282] dark:text-blue-300"
+                        className="inline-block text-xs font-mono text-primary"
                       >
                         @{selectedContact.person.username}
                       </span>
                     )}
                   </div>
                   {selectedContact.departmentName && (
-                    <p className="text-xs text-slate-600 dark:text-slate-300 flex items-center gap-1 mt-0.5">
-                      <Building2 className="w-3.5 h-3.5 text-[#2c5282] dark:text-blue-400" />
+                    <p className="text-xs text-slate-900 flex items-center gap-1 mt-0.5">
+                      <Building2 className="w-3.5 h-3.5 text-primary" />
                       <span>{selectedContact.departmentName}</span>
                     </p>
                   )}
@@ -907,9 +907,9 @@ const OrganizationChartPage: React.FC = () => {
               </div>
 
               <div className="space-y-2.5 text-sm">
-                <div className="flex items-center gap-2 text-slate-700 dark:text-slate-300">
-                  <Briefcase className="w-4 h-4 text-[#2c5282] dark:text-blue-400 shrink-0" />
-                  <span className="font-medium text-slate-900 dark:text-slate-100">
+                <div className="flex items-center gap-2 text-slate-700">
+                  <Briefcase className="w-4 h-4 text-primary shrink-0" />
+                  <span className="font-medium text-slate-900">
                     {isFr ? 'Poste :' : 'الخطة:'}
                   </span>
                   <span>
@@ -917,9 +917,9 @@ const OrganizationChartPage: React.FC = () => {
                       (isFr ? 'Non défini' : 'غير محددة')}
                   </span>
                 </div>
-                <div className="flex items-center gap-2 text-slate-700 dark:text-slate-300">
-                  <Mail className="w-4 h-4 text-[#2c5282] dark:text-blue-400 shrink-0" />
-                  <span className="font-medium text-slate-900 dark:text-slate-100">
+                <div className="flex items-center gap-2 text-slate-700">
+                  <Mail className="w-4 h-4 text-primary shrink-0" />
+                  <span className="font-medium text-slate-900">
                     {isFr ? 'E-mail :' : 'البريد الإلكتروني:'}
                   </span>
                   <span dir="ltr">

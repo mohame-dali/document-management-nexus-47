@@ -201,41 +201,41 @@ export const InlineCreateUserModal: React.FC<InlineCreateUserModalProps> = ({
 
   return (
     <Dialog open={isOpen} onOpenChange={(open) => !open && onClose()}>
-      <DialogContent className="sm:max-w-[540px] text-start bg-white dark:bg-slate-900 border border-[#e2e8f0] dark:border-slate-800" dir={dir}>
-        <DialogHeader className="text-start sm:text-start border-b border-[#e2e8f0] dark:border-slate-800 pb-4">
-          <DialogTitle className="flex items-center gap-2 text-xl font-bold text-[#1a202c] dark:text-slate-100">
-            <div className="w-9 h-9 rounded-lg bg-[#2c5282]/10 dark:bg-blue-950/60 text-[#2c5282] dark:text-blue-300 flex items-center justify-center shrink-0">
+      <DialogContent className="sm:max-w-[540px] text-start bg-white border border-border" dir={dir}>
+        <DialogHeader className="text-start sm:text-start border-b border-border pb-4">
+          <DialogTitle className="flex items-center gap-2 text-xl font-bold text-foreground">
+            <div className="w-9 h-9 rounded-lg bg-primary/10 text-primary flex items-center justify-center shrink-0">
               <Key className="w-5 h-5" />
             </div>
             <span>إنشاء حساب مستخدم سريع للبطاقة</span>
           </DialogTitle>
-          <DialogDescription className="text-sm text-slate-700 dark:text-slate-300 mt-1">
+          <DialogDescription className="text-sm text-slate-700 mt-1">
             سيتم إنشاء حساب مستخدم للنظام وربطه تلقائياً ببطاقة الموظف:
             {' '}
-            <strong className="text-[#1a202c] dark:text-slate-100 font-bold">{personnel.prenom} {personnel.nom}</strong>
+            <strong className="text-foreground font-bold">{personnel.prenom} {personnel.nom}</strong>
           </DialogDescription>
         </DialogHeader>
 
         <div className="space-y-4 py-3">
           {/* Personnel Quick Info Banner */}
-          <div className="p-3 bg-[#f8fafc] dark:bg-slate-800/70 border border-[#e2e8f0] dark:border-slate-700 rounded-lg text-sm flex flex-wrap items-center justify-between gap-2">
+          <div className="p-3 bg-slate-50 border border-border rounded-lg text-sm flex flex-wrap items-center justify-between gap-2">
             <div className="flex items-center gap-2">
-              <Building2 className="w-4 h-4 text-[#2c5282] dark:text-blue-400" />
-              <span className="text-slate-700 dark:text-slate-300">المصلحة:</span>
-              <span className="font-semibold text-[#1a202c] dark:text-slate-100">
+              <Building2 className="w-4 h-4 text-primary" />
+              <span className="text-slate-700">المصلحة:</span>
+              <span className="font-semibold text-foreground">
                 {resolvedDept?.name || '—'}
               </span>
             </div>
             <div className="flex items-center gap-2">
-              <Shield className="w-4 h-4 text-[#2c5282] dark:text-blue-400" />
-              <span className="text-slate-700 dark:text-slate-300">الرتبة / الخطة:</span>
-              <span className="font-semibold text-[#1a202c] dark:text-slate-100">{personnel.poste || '—'}</span>
+              <Shield className="w-4 h-4 text-primary" />
+              <span className="text-slate-700">الرتبة / الخطة:</span>
+              <span className="font-semibold text-foreground">{personnel.poste || '—'}</span>
             </div>
           </div>
 
           {/* Username */}
           <div className="space-y-1.5">
-            <Label htmlFor="quick-username" className="text-sm font-bold text-[#1a202c] dark:text-slate-200">
+            <Label htmlFor="quick-username" className="text-sm font-bold text-foreground">
               اسم المستخدم (Nom d'utilisateur)
             </Label>
             <div className="relative">
@@ -245,18 +245,18 @@ export const InlineCreateUserModal: React.FC<InlineCreateUserModalProps> = ({
                 onChange={(e) => setUsername(e.target.value)}
                 placeholder="prenom.nom"
                 dir="ltr"
-                className="h-10 pl-10 pr-3 font-mono text-sm bg-white dark:bg-slate-800 dark:text-slate-100 border-slate-300 dark:border-slate-700 text-left rounded-lg"
+                className="h-10 pl-10 pr-3 font-mono text-sm bg-white border-slate-300 text-left rounded-lg"
               />
               <Button
                 type="button"
                 variant="ghost"
                 size="icon"
                 onClick={() => handleCopy(username, 'username')}
-                className="absolute left-1 top-1 h-8 w-8 text-slate-700 dark:text-slate-300 hover:text-[#2c5282] dark:hover:text-blue-300"
+                className="absolute left-1 top-1 h-8 w-8 text-slate-700 hover:text-primary"
                 title="نسخ اسم المستخدم"
               >
                 {copiedField === 'username' ? (
-                  <Check className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
+                  <Check className="w-4 h-4 text-emerald-600" />
                 ) : (
                   <Copy className="w-4 h-4" />
                 )}
@@ -267,7 +267,7 @@ export const InlineCreateUserModal: React.FC<InlineCreateUserModalProps> = ({
           {/* Password */}
           <div className="space-y-1.5">
             <div className="flex items-center justify-between">
-              <Label htmlFor="quick-password" className="text-sm font-bold text-[#1a202c] dark:text-slate-200">
+              <Label htmlFor="quick-password" className="text-sm font-bold text-foreground">
                 كلمة المرور المؤقتة (Mot de passe)
               </Label>
               <Button
@@ -275,7 +275,7 @@ export const InlineCreateUserModal: React.FC<InlineCreateUserModalProps> = ({
                 variant="ghost"
                 size="sm"
                 onClick={handleRegeneratePassword}
-                className="h-7 px-2 text-xs text-[#2c5282] dark:text-blue-300 hover:bg-blue-50 dark:hover:bg-blue-950/50 flex items-center gap-1"
+                className="h-7 px-2 text-xs text-primary hover:bg-blue-50 flex items-center gap-1"
               >
                 <RefreshCw className="w-3.5 h-3.5" />
                 <span>إعادة توليد</span>
@@ -287,18 +287,18 @@ export const InlineCreateUserModal: React.FC<InlineCreateUserModalProps> = ({
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 dir="ltr"
-                className="h-10 pl-10 pr-3 font-mono text-sm bg-amber-50/50 dark:bg-amber-950/30 border-slate-300 dark:border-slate-700 text-left font-bold text-[#1a202c] dark:text-amber-200 rounded-lg"
+                className="h-10 pl-10 pr-3 font-mono text-sm bg-amber-50 border-slate-300 text-left font-bold text-foreground rounded-lg"
               />
               <Button
                 type="button"
                 variant="ghost"
                 size="icon"
                 onClick={() => handleCopy(password, 'password')}
-                className="absolute left-1 top-1 h-8 w-8 text-slate-700 dark:text-slate-300 hover:text-[#2c5282] dark:hover:text-blue-300"
+                className="absolute left-1 top-1 h-8 w-8 text-slate-700 hover:text-primary"
                 title="نسخ كلمة المرور"
               >
                 {copiedField === 'password' ? (
-                  <Check className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
+                  <Check className="w-4 h-4 text-emerald-600" />
                 ) : (
                   <Copy className="w-4 h-4" />
                 )}
@@ -308,41 +308,41 @@ export const InlineCreateUserModal: React.FC<InlineCreateUserModalProps> = ({
 
           {/* Role Selection */}
           <div className="space-y-1.5">
-            <Label htmlFor="quick-role" className="text-sm font-bold text-[#1a202c] dark:text-slate-200">
+            <Label htmlFor="quick-role" className="text-sm font-bold text-foreground">
               الدور الوظيفي في النظام (Rôle)
             </Label>
             <Select
               value={role}
               onValueChange={(val) => setRole(val as typeof role)}
             >
-              <SelectTrigger id="quick-role" className="h-10 bg-white dark:bg-slate-800 border-slate-300 dark:border-slate-700 dark:text-slate-100 text-start rounded-lg">
+              <SelectTrigger id="quick-role" className="h-10 bg-white border-slate-300 text-start rounded-lg">
                 <SelectValue placeholder="اختر الدور" />
               </SelectTrigger>
-              <SelectContent className="dark:bg-slate-900 dark:border-slate-700">
+              <SelectContent className="">
                 <SelectItem value="Director">مدير الإدارة (Director)</SelectItem>
                 <SelectItem value="AdminTuningDesk">مكتب الضبط (AdminTuningDesk)</SelectItem>
                 <SelectItem value="AdminDepartment">آمر المصلحة (AdminDepartment)</SelectItem>
                 <SelectItem value="User">موظف عادي (User)</SelectItem>
               </SelectContent>
             </Select>
-            <p className="text-xs text-slate-700 dark:text-slate-300">
+            <p className="text-xs text-slate-700">
               * تم اقتراح الدور تلقائياً بناءً على تبعية المصلحة الإدارية.
             </p>
           </div>
 
           {/* Department Selection */}
           <div className="space-y-1.5">
-            <Label htmlFor="quick-dept" className="text-sm font-bold text-[#1a202c] dark:text-slate-200">
+            <Label htmlFor="quick-dept" className="text-sm font-bold text-foreground">
               المصلحة الإدارية المرتبطة
             </Label>
             <Select
               value={departmentId || 'none'}
               onValueChange={(val) => setDepartmentId(val === 'none' ? '' : val)}
             >
-              <SelectTrigger id="quick-dept" className="h-10 bg-white dark:bg-slate-800 border-slate-300 dark:border-slate-700 dark:text-slate-100 text-start rounded-lg">
+              <SelectTrigger id="quick-dept" className="h-10 bg-white border-slate-300 text-start rounded-lg">
                 <SelectValue placeholder="اختر المصلحة" />
               </SelectTrigger>
-              <SelectContent className="dark:bg-slate-900 dark:border-slate-700">
+              <SelectContent className="">
                 <SelectItem value="none">بدون مصلحة محددة (تنسيق عام)</SelectItem>
                 {departments.map((d) => (
                   <SelectItem key={d._id} value={d._id}>
@@ -354,32 +354,32 @@ export const InlineCreateUserModal: React.FC<InlineCreateUserModalProps> = ({
           </div>
 
           {/* Option PDF Checkbox */}
-          <div className="pt-2 border-t border-[#e2e8f0] dark:border-slate-800">
-            <div className="flex items-center gap-2.5 p-3 bg-blue-50/60 dark:bg-blue-950/30 border border-blue-200/80 dark:border-blue-800/70 rounded-lg cursor-pointer">
+          <div className="pt-2 border-t border-border">
+            <div className="flex items-center gap-2.5 p-3 bg-blue-50 border border-blue-300 rounded-lg cursor-pointer">
               <Checkbox
                 id="generate-pdf"
                 checked={generatePdf}
                 onCheckedChange={(checked) => setGeneratePdf(Boolean(checked))}
-                className="data-[state=checked]:bg-[#2c5282] data-[state=checked]:border-[#2c5282]"
+                className="data-[state=checked]:bg-primary data-[state=checked]:border-primary"
               />
               <label
                 htmlFor="generate-pdf"
-                className="text-sm font-medium text-[#1a202c] dark:text-slate-200 cursor-pointer flex items-center gap-2 select-none"
+                className="text-sm font-medium text-foreground cursor-pointer flex items-center gap-2 select-none"
               >
-                <FileDown className="w-4 h-4 text-[#2c5282] dark:text-blue-400" />
+                <FileDown className="w-4 h-4 text-primary" />
                 <span>تحميل بطاقة بيانات الدخول بصيغة PDF فور الحفظ (نصف صفحة A4)</span>
               </label>
             </div>
           </div>
         </div>
 
-        <DialogFooter className="border-t border-[#e2e8f0] dark:border-slate-800 pt-4 flex flex-row items-center justify-end gap-2">
+        <DialogFooter className="border-t border-border pt-4 flex flex-row items-center justify-end gap-2">
           <Button
             type="button"
             variant="outline"
             onClick={onClose}
             disabled={createUserMutation.isPending}
-            className="h-10 px-5 text-slate-700 dark:text-slate-200 border-[#cbd5e1] dark:border-slate-700 dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 rounded-lg"
+            className="h-10 px-5 text-slate-700 border-border hover:bg-slate-100 rounded-lg"
           >
             إلغاء
           </Button>
@@ -387,7 +387,7 @@ export const InlineCreateUserModal: React.FC<InlineCreateUserModalProps> = ({
             type="button"
             onClick={() => createUserMutation.mutate()}
             disabled={createUserMutation.isPending}
-            className="h-10 px-6 bg-[#2c5282] hover:bg-[#234269] text-white font-bold gap-2 rounded-lg"
+            className="h-10 px-6 bg-primary hover:bg-primary-dark text-white font-bold gap-2 rounded-lg"
           >
             {createUserMutation.isPending ? (
               <>

@@ -205,7 +205,7 @@ const DocumentActions: React.FC<DocumentActionsProps> = ({ doc, type, translatio
               هل أنت متأكد من أنك تريد حذف هذا المستند؟ هذا الإجراء لا يمكن التراجع عنه.
             </AlertDialogDescription>
           </AlertDialogHeader>
-          <AlertDialogFooter className="flex flex-row-reverse justify-start gap-3 mt-4 pt-4 border-t border-[#e2e8f0]">
+          <AlertDialogFooter className="flex flex-row-reverse justify-start gap-3 mt-4 pt-4 border-t border-border">
             <AlertDialogAction 
               onClick={confirmDelete}
               className="bg-red-600 hover:bg-red-700 text-white font-semibold text-base h-11 px-7 rounded shadow-none"
@@ -213,7 +213,7 @@ const DocumentActions: React.FC<DocumentActionsProps> = ({ doc, type, translatio
             >
               {deleteMutation.isPending ? 'جاري الحذف...' : 'حذف'}
             </AlertDialogAction>
-            <AlertDialogCancel className="h-11 px-6 rounded border-[#cbd5e1] text-gray-700 hover:bg-gray-100 text-base font-medium">
+            <AlertDialogCancel className="h-11 px-6 rounded border-border text-gray-700 hover:bg-gray-100 text-base font-medium">
               إلغاء
             </AlertDialogCancel>
           </AlertDialogFooter>

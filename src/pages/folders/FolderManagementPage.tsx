@@ -31,16 +31,16 @@ const FolderManagementPage: React.FC = () => {
     return (
       <div
         dir={dir}
-        className="p-6 sm:p-8 lg:p-10 bg-slate-50/70 dark:bg-slate-950 min-h-[calc(100vh-4rem)] flex items-center justify-center"
+        className="p-6 sm:p-8 lg:p-10 bg-background min-h-[calc(100vh-4rem)] flex items-center justify-center"
       >
-        <div className="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-xl p-8 sm:p-10 max-w-lg w-full text-center space-y-4 shadow-sm">
-          <div className="w-16 h-16 rounded-lg bg-slate-100 dark:bg-slate-800 flex items-center justify-center mx-auto text-slate-700 dark:text-slate-300">
+        <div className="bg-white border border-slate-300 rounded-xl p-8 sm:p-10 max-w-lg w-full text-center space-y-4 shadow-sm">
+          <div className="w-16 h-16 rounded-lg bg-slate-100 flex items-center justify-center mx-auto text-slate-700">
             <Lock className="h-8 w-8" />
           </div>
-          <h2 className="text-xl sm:text-2xl font-bold text-[#1a202c] dark:text-slate-100">
+          <h2 className="text-xl sm:text-2xl font-bold text-foreground">
             {t('folders.page.accessDenied.title')}
           </h2>
-          <p className="text-base text-slate-700 dark:text-slate-300 leading-relaxed">
+          <p className="text-base text-slate-700 leading-relaxed">
             {t('folders.page.accessDenied.description')}
           </p>
         </div>
@@ -61,7 +61,7 @@ const FolderManagementPage: React.FC = () => {
   return (
     <div
       dir={dir}
-      className="p-4 sm:p-6 lg:p-8 bg-slate-50/70 dark:bg-slate-950 min-h-[calc(100vh-4rem)] max-w-[1600px] mx-auto"
+      className="p-4 sm:p-6 lg:p-8 bg-background min-h-[calc(100vh-4rem)] max-w-[1600px] mx-auto"
     >
       <FolderManagement readOnly={readOnly} />
     </div>

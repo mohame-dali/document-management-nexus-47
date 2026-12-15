@@ -132,20 +132,20 @@ const MessagesList: React.FC<MessagesListProps> = ({
   const getRoleBadgeClasses = (role: string) => {
     switch (role) {
       case 'Admin':
-        return 'bg-red-50 dark:bg-red-950/40 text-red-700 dark:text-red-300 border-red-200 dark:border-red-800/60';
+        return 'bg-red-50 text-red-700 border-red-200';
       case 'AdminDepartment':
-        return 'bg-blue-50 dark:bg-sky-950/40 text-[#2c5282] dark:text-sky-300 border-blue-200 dark:border-sky-800/60';
+        return 'bg-blue-50 text-primary border-blue-200';
       case 'AdminTuningDesk':
-        return 'bg-emerald-50 dark:bg-emerald-950/40 text-emerald-800 dark:text-emerald-300 border-emerald-200 dark:border-emerald-800/60';
+        return 'bg-emerald-50 text-emerald-800 border-emerald-200';
       default:
-        return 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-700';
+        return 'bg-slate-100 text-slate-700 border-slate-200';
     }
   };
 
   const getPriorityBadge = (priority?: string) => {
     if (priority === 'urgent') {
       return (
-        <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[13px] font-semibold bg-[#FFCB56] text-[#78350f] border border-[#FFD758]">
+        <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[13px] font-semibold bg-gold text-warning-text border border-gold">
           <AlertCircle className="h-3 w-3" />
           {isRTL ? 'عاجل' : 'Urgent'}
         </span>
@@ -153,7 +153,7 @@ const MessagesList: React.FC<MessagesListProps> = ({
     }
     if (priority === 'high') {
       return (
-        <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[13px] font-medium bg-[#FFD758]/25 dark:bg-amber-500/20 text-[#92400e] dark:text-amber-300 border border-[#FFCB56]/50 dark:border-amber-500/40">
+        <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[13px] font-medium bg-gold/25 text-amber-800 border border-gold/50">
           {isRTL ? 'مرتفع' : 'Haute'}
         </span>
       );
@@ -163,17 +163,17 @@ const MessagesList: React.FC<MessagesListProps> = ({
 
   if (isLoading) {
     return (
-      <div className="divide-y divide-slate-200/80 dark:divide-slate-800">
+      <div className="divide-y divide-slate-300">
         {[1, 2, 3, 4, 5].map((i) => (
-          <div key={i} className="p-4 bg-white dark:bg-slate-900 animate-pulse flex items-start gap-3">
-            <div className="w-10 h-10 bg-slate-200 dark:bg-slate-800 rounded-full shrink-0" />
+          <div key={i} className="p-4 bg-white animate-pulse flex items-start gap-3">
+            <div className="w-10 h-10 bg-slate-200 rounded-full shrink-0" />
             <div className="flex-1 space-y-2">
               <div className="flex justify-between items-center">
-                <div className="h-3.5 bg-slate-200 dark:bg-slate-800 rounded w-28" />
-                <div className="h-3 bg-slate-200 dark:bg-slate-800 rounded w-16" />
+                <div className="h-3.5 bg-slate-200 rounded w-28" />
+                <div className="h-3 bg-slate-200 rounded w-16" />
               </div>
-              <div className="h-3.5 bg-slate-200 dark:bg-slate-800 rounded w-44" />
-              <div className="h-3 bg-slate-100 dark:bg-slate-800/60 rounded w-3/4" />
+              <div className="h-3.5 bg-slate-200 rounded w-44" />
+              <div className="h-3 bg-slate-100 rounded w-3/4" />
             </div>
           </div>
         ))}
@@ -183,30 +183,30 @@ const MessagesList: React.FC<MessagesListProps> = ({
 
   if (error) {
     return (
-      <div className="p-6 text-center text-slate-600 dark:text-slate-300 bg-white dark:bg-slate-900">
-        <div className="inline-flex p-3 bg-red-50 dark:bg-red-950/40 text-red-600 dark:text-red-400 rounded-lg mb-3">
+      <div className="p-6 text-center text-slate-600 bg-white">
+        <div className="inline-flex p-3 bg-red-50 text-red-600 rounded-lg mb-3">
           <MessageSquare className="h-6 w-6" />
         </div>
-        <p className="text-sm font-semibold text-slate-800 dark:text-slate-100 mb-1">{t('messages.error')}</p>
-        <p className="text-xs text-slate-700 dark:text-slate-300">{t('messages.tryAgain')}</p>
+        <p className="text-sm font-semibold text-slate-800 mb-1">{t('messages.error')}</p>
+        <p className="text-xs text-slate-700">{t('messages.tryAgain')}</p>
       </div>
     );
   }
 
   if (filteredMessages.length === 0) {
     return (
-      <div className="p-8 text-center text-slate-700 dark:text-slate-300 bg-white dark:bg-slate-900">
-        <div className="inline-flex p-3 bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 rounded-lg mb-3">
+      <div className="p-8 text-center text-slate-700 bg-white">
+        <div className="inline-flex p-3 bg-slate-100 text-slate-700 rounded-lg mb-3">
           <MessageSquare className="h-6 w-6" />
         </div>
-        <p className="text-sm font-semibold text-slate-700 dark:text-slate-200 mb-1">
+        <p className="text-sm font-semibold text-slate-700 mb-1">
           {searchTerm
             ? t('messages.noMatchingResults')
             : (activeTab === 'sent'
                 ? (isRTL ? 'لا توجد رسائل مرسلة' : 'Aucun message envoyé')
                 : (isRTL ? 'صندوق الوارد فارغ' : 'Boîte de réception vide'))}
         </p>
-        <p className="text-xs text-slate-700 dark:text-slate-300 max-w-xs mx-auto">
+        <p className="text-xs text-slate-700 max-w-xs mx-auto">
           {searchTerm ? t('messages.tryOtherSearch') : t('messages.clickNewMessageToStart')}
         </p>
       </div>
@@ -214,7 +214,7 @@ const MessagesList: React.FC<MessagesListProps> = ({
   }
 
   return (
-    <div className="p-2 space-y-1 bg-white dark:bg-slate-900" dir={dir}>
+    <div className="p-2 space-y-1 bg-white" dir={dir}>
       {filteredMessages.map((message: Message) => {
         const isRead = isMessageRead(message);
         const isSelected = selectedMessageId === message._id;
@@ -236,10 +236,10 @@ const MessagesList: React.FC<MessagesListProps> = ({
             }}
             className={`p-3 cursor-pointer text-start rounded-lg border transition-colors duration-150 ${
               isSelected
-                ? 'bg-[#ebf4ff]/90 dark:bg-sky-950/45 border-sky-200 dark:border-sky-800/70 shadow-2xs'
+                ? 'bg-primary-light/90 border-sky-200 shadow-2xs'
                 : !isRead
-                  ? 'bg-amber-50/40 dark:bg-amber-950/20 hover:bg-amber-50/70 dark:hover:bg-amber-950/30 border-amber-200/70 dark:border-amber-500/30'
-                  : 'bg-white dark:bg-slate-900 hover:bg-slate-50 dark:hover:bg-slate-800/70 border-transparent'
+                  ? 'bg-amber-50 hover:bg-amber-50 border-amber-300'
+                  : 'bg-white hover:bg-slate-50 border-transparent'
             }`}
           >
             <div className="flex items-start gap-3">
@@ -249,11 +249,11 @@ const MessagesList: React.FC<MessagesListProps> = ({
                   photo={displayPhoto}
                   username={displayName}
                   size="md"
-                  className="h-9 w-9 ring-1 ring-slate-200 dark:ring-slate-700"
+                  className="h-9 w-9 ring-1 ring-slate-200"
                 />
                 {!isRead && (
                   <span
-                    className="absolute -top-0.5 -end-0.5 w-2.5 h-2.5 rounded-full bg-[#FFCB56] ring-2 ring-white dark:ring-slate-900"
+                    className="absolute -top-0.5 -end-0.5 w-2.5 h-2.5 rounded-full bg-gold ring-2 ring-white"
                     title={t('messages.unread')}
                   />
                 )}
@@ -264,7 +264,7 @@ const MessagesList: React.FC<MessagesListProps> = ({
                 {/* Header row */}
                 <div className="flex items-center justify-between gap-2 mb-1">
                   <div className="flex items-center gap-1.5 min-w-0">
-                    <span className={`text-xs truncate ${!isRead ? 'font-bold text-slate-900 dark:text-white' : 'font-medium text-slate-800 dark:text-slate-100'}`}>
+                    <span className={`text-xs truncate ${!isRead ? 'font-bold text-slate-900' : 'font-medium text-slate-800'}`}>
                       {displayName}
                     </span>
                     <Badge variant="outline" className={`text-[13px] px-1.5 py-0 h-4 rounded-md ${getRoleBadgeClasses(displayRole)}`}>
@@ -272,14 +272,14 @@ const MessagesList: React.FC<MessagesListProps> = ({
                     </Badge>
                   </div>
 
-                  <div className="flex items-center gap-1.5 shrink-0 text-[13px] text-slate-700 dark:text-slate-300 tabular-nums">
+                  <div className="flex items-center gap-1.5 shrink-0 text-[13px] text-slate-700 tabular-nums">
                     {activeTab === 'sent' && (
                       <span title={t('messages.sentStatus')}>
-                        <CheckCheck className="h-3.5 w-3.5 text-[#2c5282] dark:text-sky-400" />
+                        <CheckCheck className="h-3.5 w-3.5 text-primary" />
                       </span>
                     )}
                     <span className="flex items-center gap-1">
-                      <Clock className="h-3 w-3 text-slate-700 dark:text-slate-300" />
+                      <Clock className="h-3 w-3 text-slate-700" />
                       {message.createdAt ? (
                         <bdi dir={isRTL ? 'rtl' : 'ltr'} className="tabular-nums">
                           {formatDistanceToNow(new Date(message.createdAt), { addSuffix: true, locale: isRTL ? ar : fr })}
@@ -291,35 +291,35 @@ const MessagesList: React.FC<MessagesListProps> = ({
 
                 {/* Subject & Priority */}
                 <div className="flex items-center gap-2 mb-1">
-                  <h4 className={`text-xs truncate ${!isRead ? 'font-bold text-slate-900 dark:text-white' : 'font-medium text-slate-700 dark:text-slate-200'}`}>
+                  <h4 className={`text-xs truncate ${!isRead ? 'font-bold text-slate-900' : 'font-medium text-slate-700'}`}>
                     {message.subject || t('messages.noSubject')}
                   </h4>
                   {getPriorityBadge(message.priority)}
                 </div>
 
                 {/* Content snippet */}
-                <p className="text-[13px] text-slate-700 dark:text-slate-300 line-clamp-1 leading-snug">
+                <p className="text-[13px] text-slate-700 line-clamp-1 leading-snug">
                   {message.content || t('messages.noContent')}
                 </p>
 
                 {/* Footer indicators */}
-                <div className="flex items-center justify-between mt-1.5 pt-1 text-[13px] text-slate-700 dark:text-slate-300">
+                <div className="flex items-center justify-between mt-1.5 pt-1 text-[13px] text-slate-700">
                   <div className="flex items-center gap-2">
                     {hasAttachments && (
-                      <span className="inline-flex items-center gap-1 text-slate-600 dark:text-slate-300 bg-slate-100 dark:bg-slate-800 px-1.5 py-0.5 rounded text-[13px] tabular-nums">
+                      <span className="inline-flex items-center gap-1 text-slate-600 bg-slate-100 px-1.5 py-0.5 rounded text-[13px] tabular-nums">
                         <Paperclip className="h-3 w-3" />
                         {message.attachments?.length}
                       </span>
                     )}
                     {message.crossDepartment && (
-                      <span className="text-[13px] text-[#2c5282] dark:text-sky-300 bg-blue-50 dark:bg-sky-950/40 px-1.5 py-0.5 rounded border border-blue-100 dark:border-sky-800/60">
+                      <span className="text-[13px] text-primary bg-blue-50 px-1.5 py-0.5 rounded border border-blue-100">
                         {isRTL ? 'عبر المصالح' : 'Interservices'}
                       </span>
                     )}
                   </div>
 
                   {!isRead && (
-                    <span className="inline-flex items-center px-1.5 py-0.5 rounded text-[13px] font-semibold bg-[#FFCB56]/20 text-[#78350f] dark:text-amber-300 border border-[#FFD758]/70 dark:border-amber-500/40">
+                    <span className="inline-flex items-center px-1.5 py-0.5 rounded text-[13px] font-semibold bg-gold/20 text-warning-text border border-gold/70">
                       {isRTL ? 'جديدة' : 'Nouveau'}
                     </span>
                   )}

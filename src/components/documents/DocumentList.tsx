@@ -30,14 +30,14 @@ const DocumentList: React.FC<DocumentListProps> = ({ documents }) => {
     return (
       <EmptyState
         dir={dir}
-        icon={<FileText className="h-5 w-5 text-[#2c5282] dark:text-sky-400" />}
+        icon={<FileText className="h-5 w-5 text-primary" />}
         title={isFr ? 'Aucun document dans ce dossier' : 'لا توجد مستندات في هذا المجلد'}
         description={
           isFr
             ? 'Les courriers classés dans ce dossier apparaîtront ici.'
             : 'ستظهر هنا المراسلات المصنفة داخل هذا المجلد.'
         }
-        className="py-8 rounded-xl bg-slate-50/50 dark:bg-slate-800/30"
+        className="py-8 rounded-xl bg-slate-100"
       />
     );
   }
@@ -51,20 +51,20 @@ const DocumentList: React.FC<DocumentListProps> = ({ documents }) => {
       {documentArray.map((doc) => (
         <div
           key={doc._id}
-          className="p-3.5 border border-slate-200/80 dark:border-slate-800 rounded-xl bg-white dark:bg-slate-900 hover:bg-slate-50/90 dark:hover:bg-slate-800/60 transition-colors"
+          className="p-3.5 border border-slate-300 rounded-xl bg-white hover:bg-slate-100 transition-colors"
         >
           <div className="flex justify-between items-start gap-3">
             <div className="flex-1 min-w-0 space-y-1">
-              <h4 className="font-semibold text-sm text-slate-900 dark:text-slate-100 truncate">
+              <h4 className="font-semibold text-sm text-slate-900 truncate">
                 {doc.subject}
               </h4>
-              <p className="text-xs text-slate-700 dark:text-slate-300 tabular-nums">
+              <p className="text-xs text-slate-700 tabular-nums">
                 {isFr ? 'N° d’ordre : ' : 'الرقم التسلسلي: '}
                 <bdi dir="ltr" className="font-medium">
                   {doc.serialNumber}/{doc.year}
                 </bdi>
               </p>
-              <p className="text-xs text-slate-700 dark:text-slate-300 tabular-nums">
+              <p className="text-xs text-slate-700 tabular-nums">
                 {isIncomingDocument(doc) ? (
                   <>
                     {isFr ? 'Date d’arrivée : ' : 'تاريخ الوصول: '}
@@ -82,7 +82,7 @@ const DocumentList: React.FC<DocumentListProps> = ({ documents }) => {
                 )}
               </p>
             </div>
-            <span className="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 border border-slate-200/80 dark:border-slate-700 shrink-0">
+            <span className="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-700 border border-slate-300 shrink-0">
               {isIncomingDocument(doc) ? (isFr ? 'Entrant' : 'وارد') : (isFr ? 'Sortant' : 'صادر')}
             </span>
           </div>

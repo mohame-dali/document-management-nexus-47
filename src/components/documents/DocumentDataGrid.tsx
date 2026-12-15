@@ -83,8 +83,8 @@ const DocumentDataGrid: React.FC<DocumentDataGridProps> = ({ documents, type }) 
 
   if (!documents || documents.length === 0) {
     return (
-      <div className="text-center py-12 text-slate-700 dark:text-slate-300" dir={dir}>
-        <FileInput className="h-10 w-10 mx-auto mb-3 text-slate-700 dark:text-slate-300" />
+      <div className="text-center py-12 text-slate-700" dir={dir}>
+        <FileInput className="h-10 w-10 mx-auto mb-3 text-slate-700" />
         <p className="text-sm">{translations.noDocuments}</p>
       </div>
     );
@@ -92,7 +92,7 @@ const DocumentDataGrid: React.FC<DocumentDataGridProps> = ({ documents, type }) 
 
   return (
     <div className="relative" dir={dir}>
-      <div className="rounded-lg border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-sm overflow-hidden">
+      <div className="rounded-xl border border-slate-300 bg-white shadow-xs overflow-hidden">
         <Table>
           <DocumentTableHeader type={type} translations={translations} />
           <TableBody>

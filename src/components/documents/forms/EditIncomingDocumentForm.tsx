@@ -658,8 +658,8 @@ const EditIncomingDocumentForm: React.FC<EditIncomingDocumentFormProps> = ({
 
   return (
     <div className="w-full max-w-5xl mx-auto">
-      <Card className="shadow-sm border-0 bg-card/50 backdrop-blur-sm">
-        <CardHeader className="bg-[#f8fafc] border-b border-[#e2e8f0]">
+      <Card className="shadow-sm border border-slate-300 bg-card">
+        <CardHeader className="bg-slate-50 border-b border-border">
           <CardTitle className="text-2xl font-bold text-foreground flex items-center gap-3">
             <div className="w-2 h-8 bg-green-500 rounded-full"></div>
             {t.title}
@@ -676,7 +676,7 @@ const EditIncomingDocumentForm: React.FC<EditIncomingDocumentFormProps> = ({
                   <h3 className="text-lg font-semibold text-foreground">{t.serialInfo}</h3>
                 </div>
                 
-                <div className="bg-green-50/50 dark:bg-green-500/5 rounded p-6 border border-green-200/50 dark:border-green-500/20">
+                <div className="bg-green-50 rounded p-6 border border-green-300">
                   <SerialInfoFields form={form} t={t} />
                 </div>
               </div>
@@ -690,7 +690,7 @@ const EditIncomingDocumentForm: React.FC<EditIncomingDocumentFormProps> = ({
                   <h3 className="text-lg font-semibold text-foreground">{t.correspondence}</h3>
                 </div>
                 
-                <div className="bg-blue-50/50 dark:bg-blue-500/5 rounded p-6 border border-blue-200/50 dark:border-blue-500/20">
+                <div className="bg-blue-50 rounded p-6 border border-blue-300">
                   <CorrespondenceFields form={form} />
                 </div>
               </div>
@@ -704,7 +704,7 @@ const EditIncomingDocumentForm: React.FC<EditIncomingDocumentFormProps> = ({
                   <h3 className="text-lg font-semibold text-foreground">{t.documentDetails}</h3>
                 </div>
                 
-                <div className="bg-purple-50/50 dark:bg-purple-500/5 rounded p-6 border border-purple-200/50 dark:border-purple-500/20">
+                <div className="bg-purple-50/50 rounded p-6 border border-purple-200/50">
                   <DocumentDetailsFields form={form} t={t} departments={departments} />
                 </div>
               </div>
@@ -721,7 +721,7 @@ const EditIncomingDocumentForm: React.FC<EditIncomingDocumentFormProps> = ({
                   </span>
                 </div>
                 
-                <div className="bg-orange-50/50 dark:bg-orange-500/5 rounded p-6 border border-orange-200/50 dark:border-orange-500/20">
+                <div className="bg-orange-50/50 rounded p-6 border border-orange-200/50">
                   <AttachmentSection
                     t={t}
                     activeTab={activeTab}
@@ -751,12 +751,12 @@ const EditIncomingDocumentForm: React.FC<EditIncomingDocumentFormProps> = ({
           </Form>
         </CardContent>
         
-        <CardFooter className="sticky bottom-0 z-20 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border-t border-slate-200/80 dark:border-slate-800 px-6 py-4 rounded-b flex items-center justify-between gap-3 shadow-[0_-6px_16px_-6px_rgba(15,23,42,0.08)]">
+        <CardFooter className="sticky bottom-0 z-20 bg-white border-t border-slate-300 px-6 py-4 rounded-b flex items-center justify-between gap-3 shadow-[0_-6px_16px_-6px_rgba(15,23,42,0.08)]">
           <Button 
             type="button" 
             variant="outline" 
             onClick={handleCancel}
-            className="h-10 px-5 min-w-24 font-medium border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800"
+            className="h-10 px-5 min-w-24 font-medium border-slate-300 text-slate-700 hover:bg-slate-100"
           >
             {t.cancel}
           </Button>
@@ -764,7 +764,7 @@ const EditIncomingDocumentForm: React.FC<EditIncomingDocumentFormProps> = ({
             type="button"
             onClick={form.handleSubmit(onSubmit)}
             disabled={form.formState.isSubmitting || scanning}
-            className="h-10 px-6 min-w-32 font-semibold bg-[#2c5282] hover:bg-[#234269] text-white shadow-sm"
+            className="h-10 px-6 min-w-32 font-semibold bg-primary hover:bg-primary-dark text-white shadow-sm"
           >
             {form.formState.isSubmitting ? (
               <>

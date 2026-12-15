@@ -194,33 +194,33 @@ export const PersonnelListPage: React.FC = () => {
   return (
     <div className="space-y-3.5 text-start" dir={dir}>
       {/* Unified Operational Panel: Compact KPI + Actions + Filters + Table + Pagination */}
-      <div className="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-lg overflow-hidden shadow-xs">
+      <div className="bg-white border border-slate-300 rounded-xl overflow-hidden shadow-xs">
         {/* Compact Single-Row KPI Strip + Primary Actions */}
-        <div className="px-4 py-2.5 border-b border-slate-200/80 dark:border-slate-800 flex flex-wrap items-center justify-between gap-3">
-          <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-slate-700 dark:text-slate-300 tabular-nums">
-            <span className="inline-flex items-center gap-1.5 font-bold text-slate-800 dark:text-slate-100">
-              <Users className="w-4 h-4 text-[#2c5282] dark:text-blue-300 shrink-0" />
+        <div className="px-4 py-2.5 border-b border-slate-300 flex flex-wrap items-center justify-between gap-3">
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-slate-700 tabular-nums">
+            <span className="inline-flex items-center gap-1.5 font-bold text-slate-800">
+              <Users className="w-4 h-4 text-primary shrink-0" />
               <span>{isRTL ? 'قائمة الموظفين' : 'Personnel'}</span>
             </span>
-            <span className="text-slate-300 dark:text-slate-700">|</span>
+            <span className="text-slate-300">|</span>
             <span>
               {isRTL ? 'الإجمالي:' : 'Total :'}{' '}
-              <strong className="font-bold text-slate-900 dark:text-slate-100">{pagination.total}</strong>
+              <strong className="font-bold text-slate-900">{pagination.total}</strong>
             </span>
-            <span className="text-slate-300 dark:text-slate-700">·</span>
+            <span className="text-slate-300">·</span>
             <span>
               {isRTL ? 'نشطون:' : 'Actifs :'}{' '}
-              <strong className="font-bold text-emerald-700 dark:text-emerald-400">{activeOnPageCount}</strong>
+              <strong className="font-bold text-emerald-700">{activeOnPageCount}</strong>
             </span>
-            <span className="text-slate-300 dark:text-slate-700">·</span>
+            <span className="text-slate-300">·</span>
             <span>
               {isRTL ? 'بدون حساب:' : 'Sans compte :'}{' '}
-              <strong className="font-bold text-amber-700 dark:text-amber-400">{awaitingAccountCount}</strong>
+              <strong className="font-bold text-amber-700">{awaitingAccountCount}</strong>
             </span>
-            <span className="text-slate-300 dark:text-slate-700">·</span>
+            <span className="text-slate-300">·</span>
             <span>
               {isRTL ? 'المصالح:' : 'Départements :'}{' '}
-              <strong className="font-bold text-slate-900 dark:text-slate-100">
+              <strong className="font-bold text-slate-900">
                 {allowAllOption ? departments.length : visibleDepartments.length}
               </strong>
             </span>
@@ -232,7 +232,7 @@ export const PersonnelListPage: React.FC = () => {
                 variant="ghost"
                 size="sm"
                 onClick={resetFilters}
-                className="h-9 px-2.5 text-xs font-medium text-slate-600 dark:text-slate-300 hover:text-red-600 hover:bg-red-50 dark:hover:bg-red-950/40 rounded-lg inline-flex items-center gap-1.5 whitespace-nowrap shrink-0"
+                className="h-9 px-2.5 text-xs font-medium text-slate-600 hover:text-red-600 hover:bg-red-50 rounded-lg inline-flex items-center gap-1.5 whitespace-nowrap shrink-0"
               >
                 <X className="w-3.5 h-3.5" />
                 <span>{t('personnel.filters.reset')}</span>
@@ -244,7 +244,7 @@ export const PersonnelListPage: React.FC = () => {
               size="sm"
               onClick={() => refetch()}
               disabled={isFetching}
-              className="h-9 px-3 text-xs font-medium text-slate-700 dark:text-slate-200 border-slate-300 dark:border-slate-700 rounded-lg hover:bg-slate-50 dark:hover:bg-slate-800 inline-flex items-center gap-1.5 whitespace-nowrap shrink-0"
+              className="h-9 px-3 text-xs font-medium text-slate-700 border-slate-300 rounded-lg hover:bg-slate-50 inline-flex items-center gap-1.5 whitespace-nowrap shrink-0"
             >
               <RefreshCw className={`w-3.5 h-3.5 ${isFetching ? 'animate-spin' : ''}`} />
               <span>{t('common.refresh')}</span>
@@ -254,7 +254,7 @@ export const PersonnelListPage: React.FC = () => {
               <Button
                 size="sm"
                 onClick={() => navigate('/dashboard/hr/personnel/new')}
-                className="h-9 px-3.5 text-xs font-bold bg-[#2c5282] hover:bg-[#234269] text-white rounded-lg inline-flex items-center gap-1.5 whitespace-nowrap shrink-0"
+                className="h-9 px-3.5 text-xs font-bold bg-primary hover:bg-primary-dark text-white rounded-lg inline-flex items-center gap-1.5 whitespace-nowrap shrink-0"
               >
                 <Plus className="w-4 h-4" />
                 <span>{t('personnel.actions.create')}</span>
@@ -264,10 +264,10 @@ export const PersonnelListPage: React.FC = () => {
         </div>
 
         {/* Filter Inputs Row */}
-        <div className="px-4 py-3 bg-slate-50/50 dark:bg-slate-950/30 border-b border-slate-200/80 dark:border-slate-800 grid grid-cols-1 md:grid-cols-3 gap-3">
+        <div className="px-4 py-3 bg-slate-100 border-b border-slate-300 grid grid-cols-1 md:grid-cols-3 gap-3">
           {/* Recherche par nom, prénom ou CIN */}
           <div className="relative">
-            <Search className="absolute start-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-700 dark:text-slate-300 pointer-events-none" />
+            <Search className="absolute start-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-700 pointer-events-none" />
             <Input
               value={searchTerm}
               onChange={(e) => {
@@ -275,7 +275,7 @@ export const PersonnelListPage: React.FC = () => {
                 setCurrentPage(1);
               }}
               placeholder={t('personnel.filters.searchPlaceholder')}
-              className="h-10 text-sm ps-10 pe-3 bg-white dark:bg-slate-900 border-slate-300 dark:border-slate-700 text-slate-900 dark:text-slate-100 rounded-lg focus:border-[#2c5282] focus:ring-1 focus:ring-[#2c5282]"
+              className="h-10 text-sm ps-10 pe-3 bg-white border-slate-300 text-slate-900 rounded-lg focus:border-primary focus:ring-1 focus:ring-primary"
             />
           </div>
 
@@ -288,7 +288,7 @@ export const PersonnelListPage: React.FC = () => {
                 setCurrentPage(1);
               }}
             >
-              <SelectTrigger className="h-10 text-sm bg-white dark:bg-slate-900 border-slate-300 dark:border-slate-700 text-slate-900 dark:text-slate-100 rounded-lg focus:border-[#2c5282] focus:ring-1 focus:ring-[#2c5282]">
+              <SelectTrigger className="h-10 text-sm bg-white border-slate-300 text-slate-900 rounded-lg focus:border-primary focus:ring-1 focus:ring-primary">
                 <SelectValue placeholder={t('personnel.filters.statusPlaceholder')} />
               </SelectTrigger>
               <SelectContent>
@@ -309,7 +309,7 @@ export const PersonnelListPage: React.FC = () => {
                 setCurrentPage(1);
               }}
             >
-              <SelectTrigger className="h-10 text-sm bg-white dark:bg-slate-900 border-slate-300 dark:border-slate-700 text-slate-900 dark:text-slate-100 rounded-lg focus:border-[#2c5282] focus:ring-1 focus:ring-[#2c5282]">
+              <SelectTrigger className="h-10 text-sm bg-white border-slate-300 text-slate-900 rounded-lg focus:border-primary focus:ring-1 focus:ring-primary">
                 <SelectValue placeholder={t('personnel.filters.departmentPlaceholder')} />
               </SelectTrigger>
               <SelectContent>
@@ -329,24 +329,24 @@ export const PersonnelListPage: React.FC = () => {
         {/* Tableau des données */}
         <div className="overflow-x-auto max-h-[70vh] overflow-y-auto custom-scrollbar">
           <Table className="w-full">
-            <TableHeader className="sticky top-0 z-20 bg-slate-50 dark:bg-slate-800/95 backdrop-blur-sm border-b border-slate-200/80 dark:border-slate-800">
+            <TableHeader className="sticky top-0 z-20 bg-slate-50 border-b border-slate-300">
               <TableRow className="hover:bg-transparent">
-                <TableHead className="sticky start-0 z-30 bg-slate-50 dark:bg-slate-800 text-start py-3 px-4 text-sm font-bold text-slate-800 dark:text-slate-200 min-w-[220px] border-e border-slate-200/60 dark:border-slate-700/60">
+                <TableHead className="sticky start-0 z-30 bg-slate-50 text-start py-3 px-4 text-sm font-bold text-slate-800 min-w-[220px] border-e border-slate-300">
                   {t('personnel.table.fullName')}
                 </TableHead>
-                <TableHead className="text-start py-3 px-4 text-sm font-bold text-slate-800 dark:text-slate-200 min-w-[130px]">
+                <TableHead className="text-start py-3 px-4 text-sm font-bold text-slate-800 min-w-[130px]">
                   {t('personnel.table.cin')}
                 </TableHead>
-                <TableHead className="text-start py-3 px-4 text-sm font-bold text-slate-800 dark:text-slate-200 min-w-[180px]">
+                <TableHead className="text-start py-3 px-4 text-sm font-bold text-slate-800 min-w-[180px]">
                   {t('personnel.table.position')}
                 </TableHead>
-                <TableHead className="text-start py-3 px-4 text-sm font-bold text-slate-800 dark:text-slate-200 min-w-[180px]">
+                <TableHead className="text-start py-3 px-4 text-sm font-bold text-slate-800 min-w-[180px]">
                   {t('personnel.table.department')}
                 </TableHead>
-                <TableHead className="text-start py-3 px-4 text-sm font-bold text-slate-800 dark:text-slate-200 min-w-[180px]">
+                <TableHead className="text-start py-3 px-4 text-sm font-bold text-slate-800 min-w-[180px]">
                   {t('personnel.table.status')}
                 </TableHead>
-                <TableHead className="text-center py-3 px-4 text-sm font-bold text-slate-800 dark:text-slate-200 min-w-[160px]">
+                <TableHead className="text-center py-3 px-4 text-sm font-bold text-slate-800 min-w-[160px]">
                   {t('common.actions')}
                 </TableHead>
               </TableRow>
@@ -362,15 +362,15 @@ export const PersonnelListPage: React.FC = () => {
                 <TableRow>
                   <TableCell colSpan={6} className="p-6">
                     <EmptyState
-                      icon={<AlertCircle className="h-6 w-6 text-[#b91c1c]" />}
+                      icon={<AlertCircle className="h-6 w-6 text-destructive" />}
                       title={t('personnel.error.title')}
                       description={t('personnel.error.description')}
-                      className="border-red-200 bg-red-50/40"
+                      className="border-red-200 bg-red-50"
                       action={
                         <Button
                           type="button"
                           onClick={() => refetch()}
-                          className="h-11 px-5 bg-[#2c5282] hover:bg-[#1e3a5f] text-white text-base font-semibold rounded inline-flex items-center gap-2"
+                          className="h-11 px-5 bg-primary hover:bg-primary-dark text-white text-base font-semibold rounded inline-flex items-center gap-2"
                         >
                           <RefreshCw className="h-4 w-4" />
                           <span>{t('common.retry')}</span>
@@ -383,7 +383,7 @@ export const PersonnelListPage: React.FC = () => {
                 <TableRow>
                   <TableCell colSpan={6} className="p-6">
                     <EmptyState
-                      icon={<Users className="h-6 w-6 text-[#2c5282]" />}
+                      icon={<Users className="h-6 w-6 text-primary" />}
                       title={t('personnel.empty.title')}
                       description={hasActiveFilters ? t('personnel.empty.filtered') : t('personnel.empty.start')}
                       className="border-0 bg-transparent py-4"
@@ -393,7 +393,7 @@ export const PersonnelListPage: React.FC = () => {
                             variant="outline"
                             size="sm"
                             onClick={resetFilters}
-                            className="h-11 border-[#cbd5e1] text-sm"
+                            className="h-11 border-border text-sm"
                           >
                             {t('personnel.filters.reset')}
                           </Button>
@@ -417,11 +417,11 @@ export const PersonnelListPage: React.FC = () => {
                   return (
                     <TableRow
                       key={p._id}
-                      className="group border-b border-slate-200/70 dark:border-slate-800 hover:bg-slate-50/90 dark:hover:bg-slate-800/60 transition-colors"
+                      className="group border-b border-slate-300 hover:bg-slate-100 transition-colors"
                       style={{ minHeight: '64px' }}
                     >
                       {/* Nom complet */}
-                      <TableCell className="sticky start-0 z-10 bg-white dark:bg-slate-900 group-hover:bg-slate-50 dark:group-hover:bg-slate-800 py-3 px-4 font-bold text-[#1a202c] dark:text-slate-100 text-sm border-e border-slate-200/60 dark:border-slate-800">
+                      <TableCell className="sticky start-0 z-10 bg-white group-hover:bg-slate-50 py-3 px-4 font-bold text-foreground text-sm border-e border-slate-300">
                         <div className="flex items-center gap-3">
                           <PersonnelAvatar
                             photo={p.photo}
@@ -432,13 +432,13 @@ export const PersonnelListPage: React.FC = () => {
                           <div>
                             <Link
                               to={`/dashboard/hr/personnel/${p._id}/calendar`}
-                              className="hover:text-[#2c5282] dark:hover:text-sky-400 hover:underline transition-colors"
+                              className="hover:text-primary hover:underline transition-colors"
                               title={isRTL ? 'فتح التقويم السنوي وتخطيط الإجازات' : 'Ouvrir le calendrier annuel'}
                             >
                               {p.nom} {p.prenom}
                             </Link>
                             {p.telephone && (
-                              <div className="text-xs text-slate-700 dark:text-slate-300 font-normal tabular-nums" dir="ltr">
+                              <div className="text-xs text-slate-700 font-normal tabular-nums" dir="ltr">
                                 {p.telephone}
                               </div>
                             )}
@@ -447,15 +447,15 @@ export const PersonnelListPage: React.FC = () => {
                       </TableCell>
 
                       {/* CIN */}
-                      <TableCell className="py-3 px-4 text-sm font-mono tabular-nums text-slate-700 dark:text-slate-300">
+                      <TableCell className="py-3 px-4 text-sm font-mono tabular-nums text-slate-700">
                         {p.cin || '—'}
                       </TableCell>
 
                       {/* Poste */}
-                      <TableCell className="py-3 px-4 text-sm text-slate-800 dark:text-slate-200">
+                      <TableCell className="py-3 px-4 text-sm text-slate-800">
                         {p.poste ? (
                           <span className="flex items-center gap-1.5">
-                            <Briefcase className="w-4 h-4 text-slate-700 dark:text-slate-300 shrink-0" />
+                            <Briefcase className="w-4 h-4 text-slate-700 shrink-0" />
                             <span>{p.poste}</span>
                           </span>
                         ) : (
@@ -464,10 +464,10 @@ export const PersonnelListPage: React.FC = () => {
                       </TableCell>
 
                       {/* Département */}
-                      <TableCell className="py-3 px-4 text-sm text-slate-700 dark:text-slate-300">
+                      <TableCell className="py-3 px-4 text-sm text-slate-700">
                         {deptName !== '—' ? (
-                          <span className="inline-flex items-center gap-1.5 text-slate-700 dark:text-slate-300">
-                            <Building2 className="w-4 h-4 text-slate-700 dark:text-slate-300 shrink-0" />
+                          <span className="inline-flex items-center gap-1.5 text-slate-700">
+                            <Building2 className="w-4 h-4 text-slate-700 shrink-0" />
                             <span>{deptName}</span>
                           </span>
                         ) : (
@@ -482,13 +482,13 @@ export const PersonnelListPage: React.FC = () => {
                           {hasLinkedAccount ? (
                             <span
                               title={t('personnel.account.linkedActive')}
-                              className="inline-flex items-center gap-1 px-2 py-0.5 bg-emerald-50/90 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-300 border border-emerald-200/80 dark:border-emerald-800/70 rounded-full text-xs font-medium"
+                              className="inline-flex items-center gap-1 px-2 py-0.5 bg-emerald-50 text-emerald-700 border border-emerald-300 rounded-full text-xs font-medium"
                             >
-                              <CheckCircle className="w-3 h-3 text-emerald-600 dark:text-emerald-400 shrink-0" />
+                              <CheckCircle className="w-3 h-3 text-emerald-600 shrink-0" />
                               <span>{t('personnel.account.linkedBadge')}</span>
                             </span>
                           ) : (
-                            <span className="inline-flex items-center gap-1 px-2 py-0.5 bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-200/80 dark:border-slate-700 rounded-full text-xs font-medium">
+                            <span className="inline-flex items-center gap-1 px-2 py-0.5 bg-slate-100 text-slate-700 border border-slate-300 rounded-full text-xs font-medium">
                               <Clock className="w-3 h-3 shrink-0" />
                               <span>{isRTL ? 'بدون حساب' : 'Sans compte'}</span>
                             </span>
@@ -506,7 +506,7 @@ export const PersonnelListPage: React.FC = () => {
                             onClick={() => navigate(`/dashboard/hr/personnel/${p._id}/calendar`)}
                             title={isRTL ? 'التقويم السنوي والإجازات' : 'Calendrier annuel & congés'}
                             aria-label={isRTL ? 'التقويم السنوي والإجازات' : 'Calendrier annuel & congés'}
-                            className="h-11 w-11 p-0 text-[#2c5282] dark:text-sky-300 hover:text-[#1e3a5f] hover:bg-sky-50/90 dark:hover:bg-sky-950/50 rounded-lg"
+                            className="h-11 w-11 p-0 text-primary hover:text-primary-dark hover:bg-sky-50/90 rounded-lg"
                           >
                             <CalendarDays className="w-4 h-4" />
                           </Button>
@@ -518,7 +518,7 @@ export const PersonnelListPage: React.FC = () => {
                             onClick={() => navigate(`/dashboard/hr/personnel/${p._id}`)}
                             title={t('personnel.actions.viewTooltip')}
                             aria-label={t('personnel.actions.viewTooltip')}
-                            className="h-11 w-11 p-0 text-slate-600 dark:text-slate-300 hover:text-[#2c5282] dark:hover:text-blue-300 hover:bg-blue-50/90 dark:hover:bg-blue-950/50 rounded-lg"
+                            className="h-11 w-11 p-0 text-slate-600 hover:text-primary hover:bg-blue-50 rounded-lg"
                           >
                             <Eye className="w-4 h-4" />
                           </Button>
@@ -530,7 +530,7 @@ export const PersonnelListPage: React.FC = () => {
                             onClick={() => navigate(`/dashboard/hr/personnel/${p._id}/edit`)}
                             title={t('personnel.actions.editTooltip')}
                             aria-label={t('personnel.actions.editTooltip')}
-                            className="h-11 w-11 p-0 text-slate-600 dark:text-slate-300 hover:text-amber-600 dark:hover:text-amber-300 hover:bg-amber-50/90 dark:hover:bg-amber-950/50 rounded-lg"
+                            className="h-11 w-11 p-0 text-slate-600 hover:text-amber-600 hover:bg-amber-50 rounded-lg"
                           >
                             <Edit className="w-4 h-4" />
                           </Button>
@@ -546,9 +546,9 @@ export const PersonnelListPage: React.FC = () => {
                               }}
                               title={t('personnel.account.createAccountTooltip')}
                               aria-label={t('personnel.account.createAccountAria')}
-                              className="h-11 w-11 p-0 text-[#2c5282] dark:text-blue-300 hover:bg-blue-50/90 dark:hover:bg-blue-950/50 border border-blue-200/80 dark:border-blue-800/70 rounded-lg"
+                              className="h-11 w-11 p-0 text-primary hover:bg-blue-50 border border-blue-300 rounded-lg"
                             >
-                              <Key className="w-4 h-4 text-[#2c5282] dark:text-blue-300" />
+                              <Key className="w-4 h-4 text-primary" />
                             </Button>
                           )}
 
@@ -574,8 +574,8 @@ export const PersonnelListPage: React.FC = () => {
                               }
                               className={`h-11 w-11 p-0 rounded-lg ${
                                 p.statut === 'actif'
-                                  ? 'text-slate-300 dark:text-slate-600 cursor-not-allowed'
-                                  : 'text-slate-600 dark:text-slate-300 hover:text-red-600 hover:bg-red-50 dark:hover:bg-red-950/40'
+                                  ? 'text-slate-300 cursor-not-allowed'
+                                  : 'text-slate-600 hover:text-red-600 hover:bg-red-50'
                               }`}
                             >
                               <Trash2 className="w-4 h-4" />
@@ -592,10 +592,10 @@ export const PersonnelListPage: React.FC = () => {
         </div>
 
         {/* 4. Pagination */}
-        <div className="bg-slate-50/90 dark:bg-slate-800/50 border-t border-slate-200/80 dark:border-slate-800 px-4 py-3.5 flex flex-col sm:flex-row items-center justify-between gap-4">
-          <div className="flex items-center gap-3 text-sm text-slate-600 dark:text-slate-300 tabular-nums">
+        <div className="border-t border-slate-200 bg-slate-100 px-4 py-3 flex flex-col sm:flex-row items-center justify-between gap-4">
+          <div className="flex items-center gap-3 text-sm text-slate-600 tabular-nums">
             <span>
-              {t('personnel.pagination.totalResultsPrefix')} <strong className="text-[#1a202c] dark:text-slate-100 tabular-nums">{pagination.total}</strong> {t('personnel.pagination.employeeCount')}
+              {t('personnel.pagination.totalResultsPrefix')} <strong className="text-foreground tabular-nums">{pagination.total}</strong> {t('personnel.pagination.employeeCount')}
             </span>
             <span>•</span>
             <div className="flex items-center gap-2">
@@ -607,7 +607,7 @@ export const PersonnelListPage: React.FC = () => {
                   setCurrentPage(1);
                 }}
               >
-                <SelectTrigger className="h-11 w-20 text-sm bg-white dark:bg-slate-900 border-slate-300 dark:border-slate-700 rounded-lg tabular-nums">
+                <SelectTrigger className="h-11 w-20 text-sm bg-white border-slate-300 rounded-lg tabular-nums">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
@@ -620,7 +620,7 @@ export const PersonnelListPage: React.FC = () => {
           </div>
 
           <div className="flex items-center gap-2">
-            <span className="text-sm text-slate-600 dark:text-slate-300 me-2 tabular-nums">
+            <span className="text-sm text-slate-600 me-2 tabular-nums">
               {t('personnel.pagination.pageInfo', { current: pagination.page, total: pagination.pages || 1 })}
             </span>
 
@@ -629,7 +629,7 @@ export const PersonnelListPage: React.FC = () => {
               size="sm"
               disabled={currentPage <= 1 || isLoading}
               onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
-              className="h-11 px-3 border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-200 rounded-lg hover:bg-white dark:hover:bg-slate-800 flex items-center gap-1"
+              className="h-11 px-3 border-slate-300 text-slate-700 rounded-lg hover:bg-white flex items-center gap-1"
             >
               {isRTL ? <ChevronRight className="w-4 h-4" /> : <ChevronLeft className="w-4 h-4" />}
               <span>{t('common.previous')}</span>
@@ -640,7 +640,7 @@ export const PersonnelListPage: React.FC = () => {
               size="sm"
               disabled={currentPage >= pagination.pages || isLoading}
               onClick={() => setCurrentPage((p) => Math.min(pagination.pages, p + 1))}
-              className="h-11 px-3 border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-200 rounded-lg hover:bg-white dark:hover:bg-slate-800 flex items-center gap-1"
+              className="h-11 px-3 border-slate-300 text-slate-700 rounded-lg hover:bg-white flex items-center gap-1"
             >
               <span>{t('common.next')}</span>
               {isRTL ? <ChevronLeft className="w-4 h-4" /> : <ChevronRight className="w-4 h-4" />}
@@ -652,14 +652,14 @@ export const PersonnelListPage: React.FC = () => {
       {/* Modal de confirmation de suppression */}
       <AlertDialog open={showDeleteDialog} onOpenChange={setShowDeleteDialog}>
         <AlertDialogContent
-          className="text-start rounded-xl bg-white dark:bg-slate-900 border-slate-200/80 dark:border-slate-800 text-slate-900 dark:text-slate-100 shadow-lg"
+          className="text-start rounded-xl bg-white border-slate-300 text-slate-900 shadow-lg"
           dir={dir}
         >
           <AlertDialogHeader>
-            <AlertDialogTitle className="text-xl font-bold text-red-600 dark:text-red-400">
+            <AlertDialogTitle className="text-xl font-bold text-red-600">
               {t('personnel.delete.title')}
             </AlertDialogTitle>
-            <AlertDialogDescription className="text-base text-slate-700 dark:text-slate-300 mt-2">
+            <AlertDialogDescription className="text-base text-slate-700 mt-2">
               {t('personnel.delete.description', {
                 name: `${personnelToDelete?.nom || ''} ${personnelToDelete?.prenom || ''}`.trim(),
                 cin: personnelToDelete?.cin ? ` (CIN: ${personnelToDelete.cin})` : ''
@@ -671,7 +671,7 @@ export const PersonnelListPage: React.FC = () => {
           <AlertDialogFooter className="flex gap-3 justify-end mt-4">
             <AlertDialogCancel
               disabled={deleteMutation.isPending}
-              className="h-11 px-4 rounded-lg text-slate-700 dark:text-slate-200 border-slate-300 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800"
+              className="h-11 px-4 rounded-lg text-slate-700 border-slate-300 hover:bg-slate-100"
             >
               {t('common.cancel')}
             </AlertDialogCancel>

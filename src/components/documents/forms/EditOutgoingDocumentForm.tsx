@@ -583,8 +583,8 @@ const EditOutgoingDocumentForm: React.FC<EditOutgoingDocumentFormProps> = ({
 
   return (
     <div className="w-full max-w-5xl mx-auto">
-      <Card className="shadow-sm border-0 bg-card/50 backdrop-blur-sm">
-        <CardHeader className="bg-[#f8fafc] border-b border-[#e2e8f0]">
+      <Card className="shadow-sm border border-slate-300 bg-card">
+        <CardHeader className="bg-slate-50 border-b border-border">
           <CardTitle className="text-2xl font-bold text-foreground flex items-center gap-3">
             <div className="w-2 h-8 bg-primary rounded-full"></div>
             {t.title}
@@ -603,7 +603,7 @@ const EditOutgoingDocumentForm: React.FC<EditOutgoingDocumentFormProps> = ({
                   </h3>
                 </div>
                 
-                <div className="bg-muted/30 rounded p-6 border border-border/50">
+                <div className="bg-slate-100 rounded p-6 border border-border">
                   <BasicInfoFields
                     form={form}
                     t={t}
@@ -624,7 +624,7 @@ const EditOutgoingDocumentForm: React.FC<EditOutgoingDocumentFormProps> = ({
                   </span>
                 </div>
                 
-                <div className="bg-muted/20 rounded p-6 border border-border/50">
+                <div className="bg-slate-100 rounded p-6 border border-border">
                   <DocumentAttachmentSection
                     t={t}
                     activeTab={activeTab}
@@ -654,12 +654,12 @@ const EditOutgoingDocumentForm: React.FC<EditOutgoingDocumentFormProps> = ({
           </Form>
         </CardContent>
         
-        <CardFooter className="sticky bottom-0 z-20 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border-t border-slate-200/80 dark:border-slate-800 px-6 py-4 rounded-b flex items-center justify-between gap-3 shadow-[0_-6px_16px_-6px_rgba(15,23,42,0.08)]">
+        <CardFooter className="sticky bottom-0 z-20 bg-white border-t border-slate-300 px-6 py-4 rounded-b flex items-center justify-between gap-3 shadow-[0_-6px_16px_-6px_rgba(15,23,42,0.08)]">
           <Button 
             type="button" 
             variant="outline" 
             onClick={handleCancel}
-            className="h-10 px-5 min-w-24 font-medium border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800"
+            className="h-10 px-5 min-w-24 font-medium border-slate-300 text-slate-700 hover:bg-slate-100"
           >
             {t.cancel}
           </Button>
@@ -667,7 +667,7 @@ const EditOutgoingDocumentForm: React.FC<EditOutgoingDocumentFormProps> = ({
             type="button"
             onClick={form.handleSubmit(onSubmit)}
             disabled={form.formState.isSubmitting || scanning}
-            className="h-10 px-6 min-w-32 font-semibold bg-[#2c5282] hover:bg-[#234269] text-white shadow-sm"
+            className="h-10 px-6 min-w-32 font-semibold bg-primary hover:bg-primary-dark text-white shadow-sm"
           >
             {form.formState.isSubmitting ? (
               <>

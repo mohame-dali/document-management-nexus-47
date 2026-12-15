@@ -54,7 +54,7 @@ import {
   DropdownMenuItem,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
+} from"@/components/ui/dropdown-menu";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -64,7 +64,7 @@ import {
   AlertDialogFooter,
   AlertDialogHeader,
   AlertDialogTitle,
-} from "@/components/ui/alert-dialog";
+} from"@/components/ui/alert-dialog";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { toast } from 'sonner';
 import { formatLongDate } from '@/utils/formatDate';
@@ -171,7 +171,7 @@ const UsersPage: React.FC = () => {
       toast.error(
         errData?.message ||
           errData?.error ||
-          t('users.restore.error', "Échec de la restauration de l'utilisateur")
+          t('users.restore.error',"Échec de la restauration de l'utilisateur")
       );
     }
   });
@@ -385,7 +385,7 @@ const UsersPage: React.FC = () => {
   if (isLoading) {
     return (
       <div className="w-full max-w-[1200px] mx-auto p-4 sm:p-6 lg:p-8">
-        <div className="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-lg shadow-sm overflow-hidden">
+        <div className="bg-white border border-slate-300 rounded-lg shadow-sm overflow-hidden">
           <TableSkeleton columns={7} rows={8} />
         </div>
       </div>
@@ -395,15 +395,15 @@ const UsersPage: React.FC = () => {
   return (
     <div className="w-full max-w-[1200px] mx-auto p-4 sm:p-6 lg:p-8 space-y-6">
       {/* 1. Header Section */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pb-4 border-b border-slate-200/80 dark:border-slate-800">
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pb-4 border-b border-slate-300">
         <div>
           <div className="flex items-center gap-3">
-            <div className="w-11 h-11 rounded-lg bg-[#2c5282]/10 dark:bg-blue-950/60 text-[#2c5282] dark:text-blue-300 flex items-center justify-center shrink-0 border border-blue-200/60 dark:border-blue-800/60">
+            <div className="w-11 h-11 rounded-lg bg-primary/10 text-primary flex items-center justify-center shrink-0 border border-blue-300">
               <Users className="h-6 w-6" />
             </div>
             <div>
-              <h1 className="text-2xl sm:text-3xl font-bold text-[#1a202c] dark:text-slate-100">{t('users.page.title')}</h1>
-              <p className="text-base text-slate-600 dark:text-slate-300 mt-0.5">
+              <h1 className="text-2xl sm:text-3xl font-bold text-foreground">{t('users.page.title')}</h1>
+              <p className="text-base text-slate-900 mt-0.5">
                 {t('users.page.subtitle')}
               </p>
             </div>
@@ -414,16 +414,16 @@ const UsersPage: React.FC = () => {
           <Button 
             variant="outline" 
             onClick={handleManualRefresh}
-            className="h-11 px-4 bg-white dark:bg-slate-900 border-slate-300 dark:border-slate-700 hover:border-[#FFCB56] hover:bg-amber-50/40 dark:hover:bg-slate-800 text-base font-medium rounded-lg text-[#1a202c] dark:text-slate-100 flex items-center gap-2 transition-colors"
+            className="h-11 px-4 bg-white border-slate-300 hover:border-gold hover:bg-amber-50 text-base font-medium rounded-lg text-foreground flex items-center gap-2 transition-colors"
           >
-            <RefreshCw className="h-4 w-4 text-[#2c5282] dark:text-blue-300" />
+            <RefreshCw className="h-4 w-4 text-primary" />
             <span>{t('common.refresh')}</span>
           </Button>
 
           {canManageUsers && (
             <Button 
               onClick={() => navigate('/dashboard/admin/users/create')} 
-              className="h-11 px-6 bg-[#2c5282] hover:bg-[#234269] text-white text-base font-bold rounded-lg shadow-sm flex items-center gap-2"
+              className="h-11 px-6 bg-primary hover:bg-primary-dark text-white text-base font-bold rounded-lg shadow-sm flex items-center gap-2"
             >
               <Plus className="h-5 w-5" />
               <span>{t('users.create.title')}</span>
@@ -434,15 +434,15 @@ const UsersPage: React.FC = () => {
 
       {isError ? (
         <EmptyState
-          icon={<AlertCircle className="h-6 w-6 text-[#b91c1c]" />}
+          icon={<AlertCircle className="h-6 w-6 text-destructive" />}
           title={t('users.error.title')}
           description={t('users.error.description')}
-          className="border-red-200 bg-red-50/40"
+          className="border-red-200 bg-red-50"
           action={
             <Button
               type="button"
               onClick={() => refetch()}
-              className="h-11 px-5 bg-[#2c5282] hover:bg-[#1e3a5f] text-white text-base font-semibold rounded-lg inline-flex items-center gap-2"
+              className="h-11 px-5 bg-primary hover:bg-primary-dark text-white text-base font-semibold rounded-lg inline-flex items-center gap-2"
             >
               <RefreshCw className="h-4 w-4" />
               <span>{t('common.retry')}</span>
@@ -453,53 +453,53 @@ const UsersPage: React.FC = () => {
         <>
       {/* Metric Summary Indicators (Calm AdminLTE Cards, no gradients) */}
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4">
-        <div className="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-lg p-5 sm:p-6 shadow-sm flex items-center justify-between">
+        <div className="bg-white border border-slate-300 rounded-lg p-5 sm:p-6 shadow-sm flex items-center justify-between">
           <div>
-            <span className="text-xs sm:text-sm font-semibold text-slate-700 dark:text-slate-300 block">{t('users.metrics.total')}</span>
-            <span className="text-xl sm:text-2xl font-bold text-[#1a202c] dark:text-slate-100 mt-1 block tabular-nums">{metrics.total}</span>
+            <span className="text-xs sm:text-sm font-semibold text-slate-900 block">{t('users.metrics.total')}</span>
+            <span className="text-xl sm:text-2xl font-bold text-foreground mt-1 block tabular-nums">{metrics.total}</span>
           </div>
-          <div className="w-10 h-10 rounded-lg bg-[#2c5282]/10 dark:bg-blue-950/60 text-[#2c5282] dark:text-blue-300 flex items-center justify-center shrink-0">
+          <div className="w-10 h-10 rounded-lg bg-primary/10 text-primary flex items-center justify-center shrink-0">
             <Users className="h-5 w-5" />
           </div>
         </div>
 
-        <div className="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-lg p-5 sm:p-6 shadow-sm flex items-center justify-between">
+        <div className="bg-white border border-slate-300 rounded-lg p-5 sm:p-6 shadow-sm flex items-center justify-between">
           <div>
-            <span className="text-xs sm:text-sm font-semibold text-slate-700 dark:text-slate-300 block">{t('users.metrics.active')}</span>
-            <span className="text-xl sm:text-2xl font-bold text-emerald-700 dark:text-emerald-400 mt-1 block tabular-nums">{metrics.active}</span>
+            <span className="text-xs sm:text-sm font-semibold text-slate-900 block">{t('users.metrics.active')}</span>
+            <span className="text-xl sm:text-2xl font-bold text-emerald-700 mt-1 block tabular-nums">{metrics.active}</span>
           </div>
-          <div className="w-10 h-10 rounded-lg bg-emerald-50/90 dark:bg-emerald-950/50 text-emerald-600 dark:text-emerald-300 flex items-center justify-center shrink-0 border border-emerald-200/80 dark:border-emerald-800/70">
+          <div className="w-10 h-10 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0 border border-emerald-300">
             <UserCheck className="h-5 w-5" />
           </div>
         </div>
 
-        <div className="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-lg p-5 sm:p-6 shadow-sm flex items-center justify-between">
+        <div className="bg-white border border-slate-300 rounded-lg p-5 sm:p-6 shadow-sm flex items-center justify-between">
           <div>
-            <span className="text-xs sm:text-sm font-semibold text-slate-700 dark:text-slate-300 block">{t('users.metrics.inactive')}</span>
-            <span className="text-xl sm:text-2xl font-bold text-red-600 dark:text-red-400 mt-1 block tabular-nums">{metrics.inactive}</span>
+            <span className="text-xs sm:text-sm font-semibold text-slate-900 block">{t('users.metrics.inactive')}</span>
+            <span className="text-xl sm:text-2xl font-bold text-red-600 mt-1 block tabular-nums">{metrics.inactive}</span>
           </div>
-          <div className="w-10 h-10 rounded-lg bg-red-50/90 dark:bg-red-950/50 text-red-600 dark:text-red-300 flex items-center justify-center shrink-0 border border-red-200/80 dark:border-red-800/70">
+          <div className="w-10 h-10 rounded-lg bg-red-50 text-red-600 flex items-center justify-center shrink-0 border border-red-300">
             <UserX className="h-5 w-5" />
           </div>
         </div>
 
-        <div className="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-lg p-5 sm:p-6 shadow-sm flex items-center justify-between">
+        <div className="bg-white border border-slate-300 rounded-lg p-5 sm:p-6 shadow-sm flex items-center justify-between">
           <div>
-            <span className="text-xs sm:text-sm font-semibold text-slate-700 dark:text-slate-300 block">{t('users.metrics.admins')}</span>
-            <span className="text-xl sm:text-2xl font-bold text-[#1a202c] dark:text-slate-100 mt-1 block tabular-nums">{metrics.admins}</span>
+            <span className="text-xs sm:text-sm font-semibold text-slate-900 block">{t('users.metrics.admins')}</span>
+            <span className="text-xl sm:text-2xl font-bold text-foreground mt-1 block tabular-nums">{metrics.admins}</span>
           </div>
           {/* Gold indicator with dark text/icon */}
-          <div className="w-10 h-10 rounded-lg bg-[#FFCB56] text-[#1a202c] flex items-center justify-center shrink-0 border border-[#e2be40]">
+          <div className="w-10 h-10 rounded-lg bg-gold text-foreground flex items-center justify-center shrink-0 border border-amber-400">
             <Shield className="h-5 w-5" />
           </div>
         </div>
       </div>
 
       {/* 2. Filters & Search Section */}
-      <div className="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-lg p-6 shadow-sm space-y-4">
+      <div className="bg-white border border-slate-300 rounded-lg p-6 shadow-sm space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <div className="flex items-center gap-2 text-base font-bold text-[#1a202c] dark:text-slate-100">
-            <Filter className="h-5 w-5 text-[#2c5282] dark:text-blue-300" />
+          <div className="flex items-center gap-2 text-base font-bold text-foreground">
+            <Filter className="h-5 w-5 text-primary" />
             <span>{t('users.filters.title')}</span>
           </div>
           <div className="flex flex-wrap items-center gap-2">
@@ -516,7 +516,7 @@ const UsersPage: React.FC = () => {
                 className={`h-11 px-3.5 text-sm font-semibold rounded-lg flex items-center gap-2 transition-colors ${
                   showDeleted
                     ? 'bg-red-600 hover:bg-red-700 text-white border-red-600'
-                    : 'border-slate-300 dark:border-slate-700 text-[#2d3748] dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800'
+                    : 'border-slate-300 text-slate-700 hover:bg-slate-50'
                 }`}
               >
                 {showDeleted ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
@@ -528,7 +528,7 @@ const UsersPage: React.FC = () => {
                 variant="ghost"
                 size="sm"
                 onClick={resetFilters}
-                className="h-11 px-3 text-sm font-medium text-gray-600 hover:text-red-600 hover:bg-red-50 rounded flex items-center gap-1.5"
+                className="h-11 px-3 text-sm font-medium text-slate-900 hover:text-red-600 hover:bg-red-50 rounded flex items-center gap-1.5"
               >
                 <X className="h-4 w-4" />
                 <span>{t('users.filters.reset')}</span>
@@ -540,7 +540,7 @@ const UsersPage: React.FC = () => {
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
           {/* Search by username */}
           <div className="relative">
-            <Search className="absolute right-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-700 dark:text-slate-300 pointer-events-none" />
+            <Search className="absolute start-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-700 pointer-events-none" />
             <Input 
               placeholder={t('users.filters.searchPlaceholder')}
               value={searchTerm}
@@ -548,7 +548,7 @@ const UsersPage: React.FC = () => {
                 setSearchTerm(e.target.value);
                 setCurrentPage(1);
               }}
-              className="h-11 text-base pr-10 pl-3 bg-white dark:bg-slate-900 border-slate-300 dark:border-slate-700 text-slate-900 dark:text-slate-100 rounded-lg focus:border-[#2c5282] focus:ring-1 focus:ring-[#2c5282]"
+              className="h-11 text-base ps-10 pe-3 bg-white border-slate-300 text-slate-900 rounded-lg focus:border-primary focus:ring-1 focus:ring-primary"
             />
           </div>
 
@@ -561,7 +561,7 @@ const UsersPage: React.FC = () => {
                 setCurrentPage(1);
               }}
             >
-              <SelectTrigger className="h-11 text-base bg-white dark:bg-slate-900 border-slate-300 dark:border-slate-700 text-slate-900 dark:text-slate-100 rounded-lg focus:border-[#2c5282] focus:ring-1 focus:ring-[#2c5282]">
+              <SelectTrigger className="h-11 text-base bg-white border-slate-300 text-slate-900 rounded-lg focus:border-primary focus:ring-1 focus:ring-primary">
                 <SelectValue placeholder={t('users.filters.byRole')} />
               </SelectTrigger>
               <SelectContent>
@@ -584,7 +584,7 @@ const UsersPage: React.FC = () => {
                 setCurrentPage(1);
               }}
             >
-              <SelectTrigger className="h-11 text-base bg-white dark:bg-slate-900 border-slate-300 dark:border-slate-700 text-slate-900 dark:text-slate-100 rounded-lg focus:border-[#2c5282] focus:ring-1 focus:ring-[#2c5282]">
+              <SelectTrigger className="h-11 text-base bg-white border-slate-300 text-slate-900 rounded-lg focus:border-primary focus:ring-1 focus:ring-primary">
                 <SelectValue placeholder={t('users.filters.byDepartment')} />
               </SelectTrigger>
               <SelectContent>
@@ -607,7 +607,7 @@ const UsersPage: React.FC = () => {
                 setCurrentPage(1);
               }}
             >
-              <SelectTrigger className="h-11 text-base bg-white dark:bg-slate-900 border-slate-300 dark:border-slate-700 text-slate-900 dark:text-slate-100 rounded-lg focus:border-[#2c5282] focus:ring-1 focus:ring-[#2c5282]">
+              <SelectTrigger className="h-11 text-base bg-white border-slate-300 text-slate-900 rounded-lg focus:border-primary focus:ring-1 focus:ring-primary">
                 <SelectValue placeholder={t('users.filters.byStatus')} />
               </SelectTrigger>
               <SelectContent>
@@ -622,88 +622,88 @@ const UsersPage: React.FC = () => {
       </div>
 
       {/* 3. Table Section */}
-      <div className="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-lg shadow-sm overflow-hidden">
+      <div className="rounded-xl border border-slate-300 bg-white overflow-hidden shadow-xs">
         <div className="overflow-x-auto custom-scrollbar">
           <Table className="w-full">
-            <TableHeader className="bg-slate-50/90 dark:bg-slate-800/70 border-b border-slate-200/80 dark:border-slate-800">
+            <TableHeader className="bg-slate-100 border-b-2 border-slate-300">
               <TableRow className="hover:bg-transparent">
-                <TableHead className="text-start py-3 px-4 text-sm font-bold text-slate-800 dark:text-slate-200 w-16">{t('users.table.photo')}</TableHead>
+                <TableHead className="text-start py-3 px-4 text-sm font-bold text-black w-16">{t('users.table.photo')}</TableHead>
                 <TableHead
                   aria-sort={sortField === 'username' ? (sortDirection === 'asc' ? 'ascending' : 'descending') : 'none'}
-                  className="p-0 text-start text-sm font-bold text-slate-800 dark:text-slate-200 min-w-[160px]"
+                  className="p-0 text-start text-sm font-bold text-black min-w-[160px]"
                 >
                   <button
                     type="button"
                     onClick={() => handleSort('username')}
-                    className="w-full min-h-[44px] py-3 px-4 flex items-center gap-1.5 font-bold text-sm text-start hover:bg-slate-100/80 dark:hover:bg-slate-700/60 select-none transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2c5282] focus-visible:ring-inset"
+                    className="w-full min-h-[44px] py-3 px-4 flex items-center gap-1.5 font-bold text-sm text-start text-black hover:bg-slate-200 select-none transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-inset"
                   >
                     <span>{t('users.table.username')}</span>
-                    {sortField === 'username' && sortDirection === 'asc' && <ChevronUp className="w-4 h-4 text-[#2c5282] dark:text-blue-300" />}
-                    {sortField === 'username' && sortDirection === 'desc' && <ChevronDown className="w-4 h-4 text-[#2c5282] dark:text-blue-300" />}
-                    {sortField !== 'username' && <ChevronsUpDown className="w-4 h-4 text-slate-300 dark:text-slate-600" />}
+                    {sortField === 'username' && sortDirection === 'asc' && <ChevronUp className="w-4 h-4 text-primary" />}
+                    {sortField === 'username' && sortDirection === 'desc' && <ChevronDown className="w-4 h-4 text-primary" />}
+                    {sortField !== 'username' && <ChevronsUpDown className="w-4 h-4 text-slate-700" />}
                   </button>
                 </TableHead>
                 <TableHead
                   aria-sort={sortField === 'role' ? (sortDirection === 'asc' ? 'ascending' : 'descending') : 'none'}
-                  className="p-0 text-start text-sm font-bold text-slate-800 dark:text-slate-200 min-w-[130px]"
+                  className="p-0 text-start text-sm font-bold text-black min-w-[130px]"
                 >
                   <button
                     type="button"
                     onClick={() => handleSort('role')}
-                    className="w-full min-h-[44px] py-3 px-4 flex items-center gap-1.5 font-bold text-sm text-start hover:bg-slate-100/80 dark:hover:bg-slate-700/60 select-none transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2c5282] focus-visible:ring-inset"
+                    className="w-full min-h-[44px] py-3 px-4 flex items-center gap-1.5 font-bold text-sm text-start text-black hover:bg-slate-200 select-none transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-inset"
                   >
                     <span>{t('users.table.role')}</span>
-                    {sortField === 'role' && sortDirection === 'asc' && <ChevronUp className="w-4 h-4 text-[#2c5282] dark:text-blue-300" />}
-                    {sortField === 'role' && sortDirection === 'desc' && <ChevronDown className="w-4 h-4 text-[#2c5282] dark:text-blue-300" />}
-                    {sortField !== 'role' && <ChevronsUpDown className="w-4 h-4 text-slate-300 dark:text-slate-600" />}
+                    {sortField === 'role' && sortDirection === 'asc' && <ChevronUp className="w-4 h-4 text-primary" />}
+                    {sortField === 'role' && sortDirection === 'desc' && <ChevronDown className="w-4 h-4 text-primary" />}
+                    {sortField !== 'role' && <ChevronsUpDown className="w-4 h-4 text-slate-700" />}
                   </button>
                 </TableHead>
                 <TableHead
                   aria-sort={sortField === 'departments' ? (sortDirection === 'asc' ? 'ascending' : 'descending') : 'none'}
-                  className="p-0 text-start text-sm font-bold text-slate-800 dark:text-slate-200 min-w-[180px]"
+                  className="p-0 text-start text-sm font-bold text-black min-w-[180px]"
                 >
                   <button
                     type="button"
                     onClick={() => handleSort('departments')}
-                    className="w-full min-h-[44px] py-3 px-4 flex items-center gap-1.5 font-bold text-sm text-start hover:bg-slate-100/80 dark:hover:bg-slate-700/60 select-none transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2c5282] focus-visible:ring-inset"
+                    className="w-full min-h-[44px] py-3 px-4 flex items-center gap-1.5 font-bold text-sm text-start text-black hover:bg-slate-200 select-none transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-inset"
                   >
                     <span>{t('users.table.departments')}</span>
-                    {sortField === 'departments' && sortDirection === 'asc' && <ChevronUp className="w-4 h-4 text-[#2c5282] dark:text-blue-300" />}
-                    {sortField === 'departments' && sortDirection === 'desc' && <ChevronDown className="w-4 h-4 text-[#2c5282] dark:text-blue-300" />}
-                    {sortField !== 'departments' && <ChevronsUpDown className="w-4 h-4 text-slate-300 dark:text-slate-600" />}
+                    {sortField === 'departments' && sortDirection === 'asc' && <ChevronUp className="w-4 h-4 text-primary" />}
+                    {sortField === 'departments' && sortDirection === 'desc' && <ChevronDown className="w-4 h-4 text-primary" />}
+                    {sortField !== 'departments' && <ChevronsUpDown className="w-4 h-4 text-slate-700" />}
                   </button>
                 </TableHead>
                 <TableHead
                   aria-sort={sortField === 'createdAt' ? (sortDirection === 'asc' ? 'ascending' : 'descending') : 'none'}
-                  className="p-0 text-start text-sm font-bold text-slate-800 dark:text-slate-200 min-w-[140px]"
+                  className="p-0 text-start text-sm font-bold text-black min-w-[140px]"
                 >
                   <button
                     type="button"
                     onClick={() => handleSort('createdAt')}
-                    className="w-full min-h-[44px] py-3 px-4 flex items-center gap-1.5 font-bold text-sm text-start hover:bg-slate-100/80 dark:hover:bg-slate-700/60 select-none transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2c5282] focus-visible:ring-inset"
+                    className="w-full min-h-[44px] py-3 px-4 flex items-center gap-1.5 font-bold text-sm text-start text-black hover:bg-slate-200 select-none transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-inset"
                   >
                     <span>{t('users.table.createdAt')}</span>
-                    {sortField === 'createdAt' && sortDirection === 'asc' && <ChevronUp className="w-4 h-4 text-[#2c5282] dark:text-blue-300" />}
-                    {sortField === 'createdAt' && sortDirection === 'desc' && <ChevronDown className="w-4 h-4 text-[#2c5282] dark:text-blue-300" />}
-                    {sortField !== 'createdAt' && <ChevronsUpDown className="w-4 h-4 text-slate-300 dark:text-slate-600" />}
+                    {sortField === 'createdAt' && sortDirection === 'asc' && <ChevronUp className="w-4 h-4 text-primary" />}
+                    {sortField === 'createdAt' && sortDirection === 'desc' && <ChevronDown className="w-4 h-4 text-primary" />}
+                    {sortField !== 'createdAt' && <ChevronsUpDown className="w-4 h-4 text-slate-700" />}
                   </button>
                 </TableHead>
                 <TableHead
                   aria-sort={sortField === 'isActive' ? (sortDirection === 'asc' ? 'ascending' : 'descending') : 'none'}
-                  className="p-0 text-start text-sm font-bold text-slate-800 dark:text-slate-200 min-w-[120px]"
+                  className="p-0 text-start text-sm font-bold text-black min-w-[120px]"
                 >
                   <button
                     type="button"
                     onClick={() => handleSort('isActive')}
-                    className="w-full min-h-[44px] py-3 px-4 flex items-center gap-1.5 font-bold text-sm text-start hover:bg-slate-100/80 dark:hover:bg-slate-700/60 select-none transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2c5282] focus-visible:ring-inset"
+                    className="w-full min-h-[44px] py-3 px-4 flex items-center gap-1.5 font-bold text-sm text-start text-black hover:bg-slate-200 select-none transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-inset"
                   >
                     <span>{t('users.table.status')}</span>
-                    {sortField === 'isActive' && sortDirection === 'asc' && <ChevronUp className="w-4 h-4 text-[#2c5282] dark:text-blue-300" />}
-                    {sortField === 'isActive' && sortDirection === 'desc' && <ChevronDown className="w-4 h-4 text-[#2c5282] dark:text-blue-300" />}
-                    {sortField !== 'isActive' && <ChevronsUpDown className="w-4 h-4 text-slate-300 dark:text-slate-600" />}
+                    {sortField === 'isActive' && sortDirection === 'asc' && <ChevronUp className="w-4 h-4 text-primary" />}
+                    {sortField === 'isActive' && sortDirection === 'desc' && <ChevronDown className="w-4 h-4 text-primary" />}
+                    {sortField !== 'isActive' && <ChevronsUpDown className="w-4 h-4 text-slate-700" />}
                   </button>
                 </TableHead>
-                <TableHead className="text-center py-3 px-4 text-sm font-bold text-slate-800 dark:text-slate-200 min-w-[140px]">{t('users.table.actions')}</TableHead>
+                <TableHead className="text-center py-3 px-4 text-sm font-bold text-black min-w-[140px]">{t('users.table.actions')}</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -711,7 +711,7 @@ const UsersPage: React.FC = () => {
                 <TableRow>
                   <TableCell colSpan={7} className="p-6">
                     <EmptyState
-                      icon={<Users className="h-6 w-6 text-[#2c5282]" />}
+                      icon={<Users className="h-6 w-6 text-primary" />}
                       title={t('users.filters.noResults')}
                       className="border-0 bg-transparent py-4"
                       action={
@@ -720,7 +720,7 @@ const UsersPage: React.FC = () => {
                             variant="outline"
                             size="sm"
                             onClick={resetFilters}
-                            className="h-11 border-[#cbd5e1] text-sm"
+                            className="h-11 border-border text-sm"
                           >
                             {t('users.filters.reset')}
                           </Button>
@@ -735,13 +735,13 @@ const UsersPage: React.FC = () => {
                     key={user._id} 
                     className={
                       user.isDeleted
-                        ? 'bg-red-50/80 dark:bg-red-950/30 hover:bg-red-100/70 dark:hover:bg-red-950/50 transition-colors border-b border-red-200/80 dark:border-red-900/60 opacity-85'
-                        : 'hover:bg-slate-50/90 dark:hover:bg-slate-800/50 transition-colors border-b border-slate-200/70 dark:border-slate-800'
+                        ? 'bg-red-50 hover:bg-red-100 transition-colors border-b border-red-300 opacity-85'
+                        : 'hover:bg-blue-50 transition-colors border-b border-slate-300'
                     }
                   >
                     {/* Photo */}
-                    <TableCell className="text-right py-3 px-4 align-middle text-sm">
-                      <Avatar className="h-10 w-10 rounded-full border border-slate-300 dark:border-slate-700 overflow-hidden bg-slate-50 dark:bg-slate-800">
+                    <TableCell className="text-start py-3 px-4 align-middle text-sm">
+                      <Avatar className="h-10 w-10 rounded-full border border-slate-300 overflow-hidden bg-slate-50">
                         {user.photo ? (
                           <AvatarImage 
                             src={getPhotoUrl(user.photo)}
@@ -749,7 +749,7 @@ const UsersPage: React.FC = () => {
                             className="object-cover"
                           />
                         ) : (
-                          <AvatarFallback className="text-xs font-bold bg-[#2c5282]/10 dark:bg-blue-950/60 text-[#2c5282] dark:text-blue-300">
+                          <AvatarFallback className="text-xs font-bold bg-primary/10 text-primary">
                             {user.username.substring(0, 2).toUpperCase()}
                           </AvatarFallback>
                         )}
@@ -757,79 +757,79 @@ const UsersPage: React.FC = () => {
                     </TableCell>
 
                     {/* Username */}
-                    <TableCell className="text-right py-3 px-4 align-middle text-sm font-bold text-[#1a202c] dark:text-slate-100">
+                    <TableCell className="text-start py-3 px-4 align-middle text-sm font-bold text-black">
                       {user.username}
                     </TableCell>
 
                     {/* Role */}
-                    <TableCell className="text-right py-3 px-4 align-middle text-sm">
+                    <TableCell className="text-start py-3 px-4 align-middle text-sm">
                       {user.role === 'Director' ? (
                         /* Strict WCAG AA: gold background MUST have dark text #1a202c */
-                        <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold bg-[#FFD758] text-[#1a202c] border border-[#e2be40]">
+                        <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold bg-gold text-foreground border border-amber-400">
                           {t('users.badge.director')}
                         </span>
                       ) : user.role === 'Admin' ? (
-                        <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold bg-[#FFCB56] text-[#1a202c] border border-[#e2be40]">
+                        <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold bg-gold text-foreground border border-amber-400">
                           {t('users.badge.admin')}
                         </span>
                       ) : user.role === 'AdminDepartment' ? (
-                        <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-[#2c5282] text-white border border-[#234269]">
+                        <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-primary text-white border border-primary-dark">
                           {t('users.badge.adminDepartment')}
                         </span>
                       ) : user.role === 'AdminTuningDesk' ? (
-                        <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-purple-50/90 dark:bg-purple-950/50 text-purple-900 dark:text-purple-200 border border-purple-200/80 dark:border-purple-800/70">
+                        <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-purple-50/90 text-purple-900 border border-purple-200/80">
                           {t('users.badge.adminTuningDesk')}
                         </span>
                       ) : (
-                        <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-slate-100/90 dark:bg-slate-800 text-slate-800 dark:text-slate-200 border border-slate-200/80 dark:border-slate-700">
+                        <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-slate-100 text-slate-800 border border-slate-300">
                           {t('users.badge.user')}
                         </span>
                       )}
                     </TableCell>
 
                     {/* Departments */}
-                    <TableCell className="text-right py-3 px-4 align-middle text-sm">
+                    <TableCell className="text-start py-3 px-4 align-middle text-sm">
                       {user.departments && user.departments.length > 0 ? (
                         <div className="flex flex-wrap gap-1.5 max-w-[220px]">
                           {user.departments.map(dept => (
                             <span 
                               key={dept._id} 
-                              className="inline-block px-2.5 py-0.5 text-xs font-medium bg-slate-100/90 dark:bg-slate-800 text-slate-700 dark:text-slate-200 rounded-full border border-slate-200/80 dark:border-slate-700"
+                              className="inline-block px-2.5 py-0.5 text-xs font-medium bg-slate-100 text-black rounded-full border border-slate-300"
                             >
                               {dept.name}
                             </span>
                           ))}
                         </div>
                       ) : (
-                        <span className="text-slate-700 dark:text-slate-300 text-xs italic">{t('users.noDepartment')}</span>
+                        <span className="text-black text-xs italic">{t('users.noDepartment')}</span>
                       )}
                     </TableCell>
 
                     {/* Created Date */}
-                    <TableCell className="text-right py-3 px-4 align-middle text-sm text-slate-700 dark:text-slate-300 tabular-nums">
+                    <TableCell className="text-start py-3 px-4 align-middle text-sm text-black tabular-nums">
                       <bdi dir="rtl" className="tabular-nums">{formatLongDate(user.createdAt, 'ar')}</bdi>
                     </TableCell>
 
                     {/* Status */}
-                    <TableCell className="text-right py-3 px-4 align-middle text-sm">
+                    <TableCell className="text-start py-3 px-4 align-middle text-sm">
                       {user.isDeleted ? (
-                        <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-bold bg-red-100/90 dark:bg-red-950/50 text-red-800 dark:text-red-200 border border-red-300/80 dark:border-red-800/70">
-                          <span className="w-1.5 h-1.5 rounded-full bg-red-600 dark:bg-red-400"></span>
+                        <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-bold bg-red-100 text-red-800 border border-red-300">
+                          <span className="w-1.5 h-1.5 rounded-full bg-red-600"></span>
                           <span>{t('users.status.deleted', 'Supprimé')}</span>
                         </span>
                       ) : (
                         <div className="flex flex-wrap items-center gap-1.5">
                           <span className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold ${
                             user.isActive 
-                              ? 'bg-emerald-50/90 dark:bg-emerald-950/50 text-emerald-800 dark:text-emerald-200 border border-emerald-200/80 dark:border-emerald-800/70' 
-                              : 'bg-red-50/90 dark:bg-red-950/50 text-red-800 dark:text-red-200 border border-red-200/80 dark:border-red-800/70'
+                              ? 'bg-emerald-50 text-emerald-800 border border-emerald-300' 
+                              : 'bg-red-50 text-red-800 border border-red-300'
                           }`}>
-                            <span className={`w-1.5 h-1.5 rounded-full ${user.isActive ? 'bg-emerald-600 dark:bg-emerald-400' : 'bg-red-500 dark:bg-red-400'}`}></span>
+                            <span className={`w-1.5 h-1.5 rounded-full ${user.isActive ? 'bg-emerald-600' : 'bg-red-500'}`}></span>
                             <span>{user.isActive ? t('users.status.active') : t('users.status.inactive')}</span>
                           </span>
                           {isUserLocked(user) && (
-                            <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-bold bg-amber-100/90 dark:bg-amber-950/60 text-amber-900 dark:text-amber-200 border border-amber-300/80 dark:border-amber-800/70 tabular-nums">
-                              <Lock className="w-3 h-3 text-amber-700 dark:text-amber-300 shrink-0" />
+                            <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-bold bg-amber-100 text-amber-900 border border-amber-300 tabular-nums">
+                              <Lock className="w-3 h-3 text-amber-700 shrink-0" />
                               <span>
                                 {t('users.status.lockedBadge', {
                                   attempts: Math.min(Math.max(user.failedLoginAttempts ?? 5, 5), 5),
@@ -897,7 +897,7 @@ const UsersPage: React.FC = () => {
                                 disabled={unlockMutation.isPending && unlockMutation.variables === user._id}
                                 aria-label={t('users.unlock.button')}
                                 title={t('users.unlock.tooltip')}
-                                className="h-11 min-h-[44px] px-3 border-amber-300 dark:border-amber-700 bg-amber-50 dark:bg-amber-950/50 text-amber-900 dark:text-amber-200 hover:bg-amber-100 dark:hover:bg-amber-900/60 rounded font-semibold inline-flex items-center gap-1.5 whitespace-nowrap"
+                                className="h-11 min-h-[44px] px-3 border-amber-300 bg-amber-50 text-amber-900 hover:bg-amber-100 rounded font-semibold inline-flex items-center gap-1.5 whitespace-nowrap"
                               >
                                 {unlockMutation.isPending && unlockMutation.variables === user._id ? (
                                   <Loader2 className="h-4 w-4 animate-spin" />
@@ -917,7 +917,7 @@ const UsersPage: React.FC = () => {
                                       variant="outline" 
                                       size="icon"
                                       aria-label={t('users.menu.editOptions')}
-                                      className="h-11 w-11 min-w-[44px] min-h-[44px] border-[#cbd5e1] hover:bg-gray-100 text-gray-700 rounded"
+                                      className="h-11 w-11 min-w-[44px] min-h-[44px] border-border hover:bg-gray-100 text-slate-900 rounded"
                                       title={t('users.menu.editOptions')}
                                     >
                                       <Edit className="h-4 w-4" />
@@ -928,7 +928,7 @@ const UsersPage: React.FC = () => {
                                       onClick={() => navigate(`/dashboard/admin/users/edit/${user._id}`)}
                                       className="text-sm py-2 cursor-pointer flex items-center gap-2"
                                     >
-                                      <Edit className="h-4 w-4 text-[#2c5282]" />
+                                      <Edit className="h-4 w-4 text-primary" />
                                       <span>{t('users.menu.edit')}</span>
                                     </DropdownMenuItem>
                                     <DropdownMenuSeparator />
@@ -948,7 +948,7 @@ const UsersPage: React.FC = () => {
                                   size="icon"
                                   onClick={() => navigate(`/dashboard/admin/users/edit/${user._id}`)}
                                   aria-label={t('users.menu.edit')}
-                                  className="h-11 w-11 min-w-[44px] min-h-[44px] border-[#cbd5e1] hover:bg-gray-100 text-gray-700 rounded"
+                                  className="h-11 w-11 min-w-[44px] min-h-[44px] border-border hover:bg-gray-100 text-slate-900 rounded"
                                   title={t('users.menu.edit')}
                                 >
                                   <Edit className="h-4 w-4" />
@@ -964,7 +964,7 @@ const UsersPage: React.FC = () => {
                                 onClick={() => handleToggleActivation(user)}
                                 disabled={toggleActivationMutation.isPending}
                                 aria-label={user.isActive ? t('users.status.deactivate') : t('users.status.activate')}
-                                className={`h-11 w-11 min-w-[44px] min-h-[44px] border-[#cbd5e1] rounded transition-colors ${
+                                className={`h-11 w-11 min-w-[44px] min-h-[44px] border-border rounded transition-colors ${
                                   user.isActive ? 'hover:bg-amber-50 text-emerald-600' : 'hover:bg-emerald-50 text-red-500'
                                 }`}
                                 title={user.isActive ? t('users.status.deactivate') : t('users.status.activate')}
@@ -1003,8 +1003,8 @@ const UsersPage: React.FC = () => {
 
         {/* 4. Pagination Section */}
         {filteredUsers.length > 0 && (
-          <div className="flex flex-col sm:flex-row items-center justify-between gap-4 p-4 border-t border-slate-200/80 dark:border-slate-800 bg-slate-50/90 dark:bg-slate-800/50">
-            <div className="text-base text-slate-600 dark:text-slate-300 font-medium tabular-nums">
+          <div className="flex flex-col sm:flex-row items-center justify-between gap-4 border-t border-slate-200 bg-slate-100 px-4 py-3">
+            <div className="text-base text-slate-900 font-medium tabular-nums">
               {t('users.paginationInfo', {
                 from: ((currentPage - 1) * itemsPerPage) + 1,
                 to: Math.min(currentPage * itemsPerPage, filteredUsers.length),
@@ -1020,7 +1020,7 @@ const UsersPage: React.FC = () => {
                   size="sm"
                   onClick={() => setCurrentPage(prev => Math.max(prev - 1, 1))}
                   disabled={currentPage === 1}
-                  className="h-11 min-h-[44px] px-3.5 border-slate-300 dark:border-slate-700 text-base rounded-lg font-medium disabled:opacity-50"
+                  className="h-11 min-h-[44px] px-3.5 border-slate-300 text-base rounded-lg font-medium disabled:opacity-50"
                 >
                   <ChevronLeft className="h-4 w-4 me-1 rtl-mirror" />
                   <span>{t('common.previous')}</span>
@@ -1032,7 +1032,7 @@ const UsersPage: React.FC = () => {
                       <span
                         key={`ellipsis-${idx}`}
                         aria-hidden="true"
-                        className="h-11 min-w-[32px] inline-flex items-center justify-center text-slate-700 dark:text-slate-300 font-bold select-none"
+                        className="h-11 min-w-[32px] inline-flex items-center justify-center text-slate-700 font-bold select-none"
                       >
                         …
                       </span>
@@ -1045,8 +1045,8 @@ const UsersPage: React.FC = () => {
                         aria-label={t('common.pageNumber', { page: item })}
                         className={`h-11 min-w-[44px] px-2 text-base font-bold tabular-nums rounded-lg transition-colors ${
                           currentPage === item
-                            ? 'bg-[#2c5282] text-white'
-                            : 'bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 border border-slate-300 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800'
+                            ? 'bg-primary text-white'
+                            : 'bg-white text-slate-900 border border-slate-300 hover:bg-slate-100'
                         }`}
                       >
                         {item}
@@ -1061,7 +1061,7 @@ const UsersPage: React.FC = () => {
                   size="sm"
                   onClick={() => setCurrentPage(prev => Math.min(prev + 1, totalPages))}
                   disabled={currentPage === totalPages}
-                  className="h-11 min-h-[44px] px-3.5 border-slate-300 dark:border-slate-700 text-base rounded-lg font-medium disabled:opacity-50"
+                  className="h-11 min-h-[44px] px-3.5 border-slate-300 text-base rounded-lg font-medium disabled:opacity-50"
                 >
                   <span>{t('common.next')}</span>
                   <ChevronRight className="h-4 w-4 ms-1 rtl-mirror" />
@@ -1077,20 +1077,20 @@ const UsersPage: React.FC = () => {
       {/* Delete Confirmation Modal (Minimum 700px on desktop, 95% on mobile, padding >= 1.5rem) */}
       <AlertDialog open={showDeleteDialog} onOpenChange={setShowDeleteDialog}>
         <AlertDialogContent 
-          className="w-[95vw] sm:w-[90vw] sm:max-w-[700px] p-6 sm:p-7 bg-white border border-[#e2e8f0] rounded shadow-sm"
+          className="w-[95vw] sm:w-[90vw] sm:max-w-[700px] p-6 sm:p-7 bg-white border border-border rounded shadow-sm"
         >
-          <AlertDialogHeader className="text-right pb-4 border-b border-[#e2e8f0]">
+          <AlertDialogHeader className="text-start pb-4 border-b border-border">
             <AlertDialogTitle className="flex items-center gap-3 text-xl sm:text-2xl font-bold text-red-600">
               <div className="w-11 h-11 rounded bg-red-100 text-red-600 flex items-center justify-center shrink-0 border border-red-200">
                 <Trash2 className="h-6 w-6" />
               </div>
               <span>{t('users.delete.confirmTitle')}</span>
             </AlertDialogTitle>
-            <AlertDialogDescription className="text-base text-gray-700 text-right mt-3 leading-relaxed">
+            <AlertDialogDescription className="text-base text-gray-700 text-start mt-3 leading-relaxed">
               {t('users.delete.confirmDescription')}
             </AlertDialogDescription>
           </AlertDialogHeader>
-          <AlertDialogFooter className="pt-4 border-t border-[#e2e8f0] flex-row-reverse justify-start gap-3">
+          <AlertDialogFooter className="pt-4 border-t border-border flex-row-reverse justify-start gap-3">
             <AlertDialogAction 
               onClick={handleDeleteConfirm}
               disabled={deleteMutation.isPending}
@@ -1106,7 +1106,7 @@ const UsersPage: React.FC = () => {
               )}
             </AlertDialogAction>
             <AlertDialogCancel 
-              className="h-11 px-6 border-[#cbd5e1] hover:bg-gray-100 text-base font-medium rounded text-gray-700 mt-0"
+              className="h-11 px-6 border-border hover:bg-gray-100 text-base font-medium rounded text-gray-700 mt-0"
             >
               {t('common.cancel')}
             </AlertDialogCancel>
@@ -1125,21 +1125,21 @@ const UsersPage: React.FC = () => {
         <AlertDialogContent
           className="w-[95vw] sm:w-[90vw] sm:max-w-[700px] p-6 sm:p-7 bg-white border border-red-200 rounded shadow-sm"
         >
-          <AlertDialogHeader className="text-right pb-4 border-b border-[#e2e8f0]">
+          <AlertDialogHeader className="text-start pb-4 border-b border-border">
             <AlertDialogTitle className="flex items-center gap-3 text-xl sm:text-2xl font-bold text-red-600">
               <div className="w-11 h-11 rounded bg-red-100 text-red-600 flex items-center justify-center shrink-0 border border-red-200">
                 <Trash2 className="h-6 w-6" />
               </div>
               <span>{t('users.permanentDelete.confirmTitle', 'Supprimer définitivement')}</span>
             </AlertDialogTitle>
-            <AlertDialogDescription className="text-base text-gray-700 text-right mt-3 leading-relaxed font-medium">
+            <AlertDialogDescription className="text-base text-gray-700 text-start mt-3 leading-relaxed font-medium">
               {t(
                 'users.permanentDelete.confirmDescription',
                 '⚠️ Attention : Cette action est irréversible. Toutes les données liées à cet utilisateur seront définitivement perdues. Voulez-vous continuer ?'
               )}
             </AlertDialogDescription>
           </AlertDialogHeader>
-          <AlertDialogFooter className="pt-4 border-t border-[#e2e8f0] flex-row-reverse justify-start gap-3">
+          <AlertDialogFooter className="pt-4 border-t border-border flex-row-reverse justify-start gap-3">
             <AlertDialogAction
               onClick={handlePermanentDeleteConfirm}
               disabled={permanentDeleteMutation.isPending}
@@ -1156,7 +1156,7 @@ const UsersPage: React.FC = () => {
             </AlertDialogAction>
             <AlertDialogCancel
               disabled={permanentDeleteMutation.isPending}
-              className="h-11 px-6 border-[#cbd5e1] hover:bg-gray-100 text-base font-medium rounded text-gray-700 mt-0"
+              className="h-11 px-6 border-border hover:bg-gray-100 text-base font-medium rounded text-gray-700 mt-0"
             >
               {t('common.cancel')}
             </AlertDialogCancel>

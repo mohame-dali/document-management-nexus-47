@@ -117,8 +117,8 @@ const EditUser: React.FC = () => {
   if (userLoading || departmentsLoading) {
     return (
       <div className="flex items-center justify-center min-h-[400px] w-full" dir="rtl">
-        <div className="flex flex-col items-center gap-4 p-8 bg-white border border-[#e2e8f0] rounded">
-          <div className="animate-spin rounded-full h-10 w-10 border-t-2 border-b-2 border-[#2c5282]"></div>
+        <div className="flex flex-col items-center gap-4 p-8 bg-white border border-border rounded">
+          <div className="animate-spin rounded-full h-10 w-10 border-t-2 border-b-2 border-primary"></div>
           <p className="text-base text-gray-600 font-medium">جاري تحميل بيانات المستخدم...</p>
         </div>
       </div>
@@ -156,14 +156,14 @@ const EditUser: React.FC = () => {
   return (
     <div className="w-full max-w-[1200px] mx-auto p-4 sm:p-6 lg:p-8 space-y-6" dir="rtl">
       {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pb-4 border-b border-[#e2e8f0]">
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pb-4 border-b border-border">
         <div className="flex items-center gap-3">
-          <div className="w-11 h-11 rounded bg-[#2c5282]/10 text-[#2c5282] flex items-center justify-center shrink-0">
+          <div className="w-11 h-11 rounded bg-primary/10 text-primary flex items-center justify-center shrink-0">
             <UserIcon className="h-6 w-6" />
           </div>
           <div>
-            <h1 className="text-2xl sm:text-3xl font-bold text-[#1a202c]">
-              تعديل بيانات المستخدم: <span className="text-[#2c5282]">{user.username}</span>
+            <h1 className="text-2xl sm:text-3xl font-bold text-foreground">
+              تعديل بيانات المستخدم: <span className="text-primary">{user.username}</span>
             </h1>
             <p className="text-base text-gray-600 mt-1">تحديث الدور والصلاحيات والمصالح التابعة للحساب</p>
           </div>
@@ -171,7 +171,7 @@ const EditUser: React.FC = () => {
 
         <Link 
           to="/dashboard/admin/users" 
-          className="inline-flex items-center gap-2 h-11 px-5 bg-white border border-[#cbd5e1] hover:bg-gray-100 text-[#1a202c] text-base font-medium rounded transition-colors w-fit"
+          className="inline-flex items-center gap-2 h-11 px-5 bg-white border border-border hover:bg-gray-100 text-foreground text-base font-medium rounded transition-colors w-fit"
         >
           <ArrowRight className="h-4 w-4" />
           <span>العودة للمستخدمين</span>
@@ -179,10 +179,10 @@ const EditUser: React.FC = () => {
       </div>
 
       {/* User Photo Section */}
-      <Card className="bg-white border border-[#e2e8f0] rounded shadow-sm">
-        <CardHeader className="pb-4 border-b border-[#e2e8f0]">
-          <CardTitle className="flex items-center gap-3 text-lg sm:text-xl font-bold text-[#1a202c]">
-            <div className="w-9 h-9 rounded bg-[#2c5282]/10 text-[#2c5282] flex items-center justify-center shrink-0">
+      <Card className="bg-white border border-border rounded shadow-sm">
+        <CardHeader className="pb-4 border-b border-border">
+          <CardTitle className="flex items-center gap-3 text-lg sm:text-xl font-bold text-foreground">
+            <div className="w-9 h-9 rounded bg-primary/10 text-primary flex items-center justify-center shrink-0">
               <Upload className="h-5 w-5" />
             </div>
             <span>الصورة الشخصية للحساب</span>
@@ -190,11 +190,11 @@ const EditUser: React.FC = () => {
         </CardHeader>
         <CardContent className="pt-6">
           <div className="flex flex-col sm:flex-row items-start sm:items-center gap-6">
-            <Avatar className="h-24 w-24 border-2 border-[#cbd5e1] rounded-full overflow-hidden bg-gray-50 shrink-0">
+            <Avatar className="h-24 w-24 border-2 border-border rounded-full overflow-hidden bg-gray-50 shrink-0">
               {user.photo ? (
                 <AvatarImage src={getPhotoUrl(user.photo)} alt={user.username} className="object-cover" />
               ) : (
-                <AvatarFallback className="text-xl font-bold bg-[#2c5282]/10 text-[#2c5282]">
+                <AvatarFallback className="text-xl font-bold bg-primary/10 text-primary">
                   {user.username.substring(0, 2).toUpperCase()}
                 </AvatarFallback>
               )}
@@ -210,8 +210,8 @@ const EditUser: React.FC = () => {
                   onChange={handlePhotoChange}
                 />
                 <label htmlFor="edit-user-photo" className="cursor-pointer">
-                  <div className="inline-flex items-center gap-2 h-11 px-5 bg-white hover:bg-amber-50/40 border border-[#cbd5e1] hover:border-[#FFCB56] text-[#1a202c] font-medium text-base rounded transition-colors">
-                    <Upload className="h-4 w-4 text-[#2c5282]" />
+                  <div className="inline-flex items-center gap-2 h-11 px-5 bg-white hover:bg-amber-50 border border-border hover:border-gold text-foreground font-medium text-base rounded transition-colors">
+                    <Upload className="h-4 w-4 text-primary" />
                     <span>{photoFile ? 'تغيير الصورة المحددة' : 'اختيار صورة جديدة'}</span>
                   </div>
                 </label>
@@ -221,7 +221,7 @@ const EditUser: React.FC = () => {
                     type="button" 
                     onClick={handlePhotoUpload} 
                     disabled={uploadPhotoMutation.isPending}
-                    className="h-11 px-6 bg-[#2c5282] hover:bg-[#234269] text-white text-base font-semibold rounded shadow-none"
+                    className="h-11 px-6 bg-primary hover:bg-primary-dark text-white text-base font-semibold rounded shadow-none"
                   >
                     {uploadPhotoMutation.isPending ? 'جاري رفع الصورة...' : 'حفظ الصورة الجديدة'}
                   </Button>
@@ -229,9 +229,9 @@ const EditUser: React.FC = () => {
               </div>
 
               {photoFile && (
-                <div className="p-4 bg-[#f8fafc] border border-[#e2e8f0] rounded text-sm text-gray-700">
-                  <p className="font-semibold text-[#1a202c]">الصورة المختارة: {photoFile.name}</p>
-                  <p className="text-xs text-slate-700 dark:text-slate-300 mt-0.5">الحجم: {(photoFile.size / 1024 / 1024).toFixed(2)} ميجابايت</p>
+                <div className="p-4 bg-slate-50 border border-border rounded text-sm text-gray-700">
+                  <p className="font-semibold text-foreground">الصورة المختارة: {photoFile.name}</p>
+                  <p className="text-xs text-slate-700 mt-0.5">الحجم: {(photoFile.size / 1024 / 1024).toFixed(2)} ميجابايت</p>
                 </div>
               )}
             </div>
@@ -240,10 +240,10 @@ const EditUser: React.FC = () => {
       </Card>
 
       {/* User Information Summary Card */}
-      <Card className="bg-white border border-[#e2e8f0] rounded shadow-sm">
-        <CardHeader className="pb-4 border-b border-[#e2e8f0]">
-          <CardTitle className="flex items-center gap-3 text-lg sm:text-xl font-bold text-[#1a202c]">
-            <div className="w-9 h-9 rounded bg-[#2c5282]/10 text-[#2c5282] flex items-center justify-center shrink-0">
+      <Card className="bg-white border border-border rounded shadow-sm">
+        <CardHeader className="pb-4 border-b border-border">
+          <CardTitle className="flex items-center gap-3 text-lg sm:text-xl font-bold text-foreground">
+            <div className="w-9 h-9 rounded bg-primary/10 text-primary flex items-center justify-center shrink-0">
               <Info className="h-5 w-5" />
             </div>
             <span>معلومات الحساب الإضافية</span>
@@ -251,15 +251,15 @@ const EditUser: React.FC = () => {
         </CardHeader>
         <CardContent className="pt-6">
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 text-base">
-            <div className="p-4 bg-[#f8fafc] border border-[#e2e8f0] rounded space-y-1.5">
-              <span className="text-sm font-semibold text-slate-700 dark:text-slate-300 block">تاريخ الإنشاء</span>
-              <p className="font-medium text-[#1a202c] tabular-nums">
+            <div className="p-4 bg-slate-50 border border-border rounded space-y-1.5">
+              <span className="text-sm font-semibold text-slate-700 block">تاريخ الإنشاء</span>
+              <p className="font-medium text-foreground tabular-nums">
                 <bdi dir="rtl" className="tabular-nums">{formatLongDate(user.createdAt, 'ar')}</bdi>
               </p>
             </div>
             
-            <div className="p-4 bg-[#f8fafc] border border-[#e2e8f0] rounded space-y-1.5">
-              <span className="text-sm font-semibold text-slate-700 dark:text-slate-300 block">الحالة الحالية</span>
+            <div className="p-4 bg-slate-50 border border-border rounded space-y-1.5">
+              <span className="text-sm font-semibold text-slate-700 block">الحالة الحالية</span>
               <span className={`inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold ${
                 user.isActive 
                   ? 'bg-emerald-100 text-emerald-800 border border-emerald-200' 
@@ -269,19 +269,19 @@ const EditUser: React.FC = () => {
               </span>
             </div>
 
-            <div className="p-4 bg-[#f8fafc] border border-[#e2e8f0] rounded space-y-1.5">
-              <span className="text-sm font-semibold text-slate-700 dark:text-slate-300 block">الدور المسجل</span>
+            <div className="p-4 bg-slate-50 border border-border rounded space-y-1.5">
+              <span className="text-sm font-semibold text-slate-700 block">الدور المسجل</span>
               <div>
                 {user.role === 'Director' ? (
-                  <Badge className="bg-[#FFD758] text-[#1a202c] border border-[#e2be40] font-bold text-xs px-2.5 py-0.5">
+                  <Badge className="bg-gold text-foreground border border-amber-400 font-bold text-xs px-2.5 py-0.5">
                     مدير الإدارة
                   </Badge>
                 ) : user.role === 'Admin' ? (
-                  <Badge className="bg-[#FFCB56] text-[#1a202c] border border-[#e2be40] font-bold text-xs px-2.5 py-0.5">
+                  <Badge className="bg-gold text-foreground border border-amber-400 font-bold text-xs px-2.5 py-0.5">
                     مدير
                   </Badge>
                 ) : user.role === 'AdminDepartment' ? (
-                  <Badge className="bg-[#2c5282] text-white font-medium text-xs px-2.5 py-0.5">
+                  <Badge className="bg-primary text-white font-medium text-xs px-2.5 py-0.5">
                     آمر المصلحة
                   </Badge>
                 ) : user.role === 'AdminTuningDesk' ? (
@@ -296,9 +296,9 @@ const EditUser: React.FC = () => {
               </div>
             </div>
 
-            <div className="p-4 bg-[#f8fafc] border border-[#e2e8f0] rounded space-y-1.5">
-              <span className="text-sm font-semibold text-slate-700 dark:text-slate-300 block">المصالح المرتبطة</span>
-              <p className="font-medium text-[#1a202c] truncate">
+            <div className="p-4 bg-slate-50 border border-border rounded space-y-1.5">
+              <span className="text-sm font-semibold text-slate-700 block">المصالح المرتبطة</span>
+              <p className="font-medium text-foreground truncate">
                 {user.departments && user.departments.length > 0 
                   ? user.departments.map((d: Department) => d.name).join('، ')
                   : 'لا توجد مصلحة محددة'

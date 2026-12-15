@@ -102,15 +102,15 @@ export const AllPersonnelDayView: React.FC<AllPersonnelDayViewProps> = ({
   };
 
   return (
-    <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-lg shadow-xs space-y-3.5 p-4 text-start" dir={dir}>
+    <div className="bg-white border border-slate-200 rounded-lg shadow-xs space-y-3.5 p-4 text-start" dir={dir}>
       {/* Date Navigation */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-200 dark:border-slate-800 pb-3">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-200 pb-3">
         <div className="flex flex-wrap items-center gap-2">
           <Button
             variant="outline"
             size="sm"
             onClick={handlePrevDay}
-            className="h-9 px-3 border-slate-200 dark:border-slate-700 rounded-lg text-[#2c5282] dark:text-blue-400 bg-white dark:bg-slate-900 hover:bg-slate-50 dark:hover:bg-slate-800 flex items-center gap-1 text-xs"
+            className="h-9 px-3 border-slate-200 rounded-lg text-primary bg-white hover:bg-slate-50 flex items-center gap-1 text-xs"
           >
             {isRTL ? <ChevronRight className="h-4 w-4" /> : <ChevronLeft className="h-4 w-4" />}
             <span>{isRTL ? 'اليوم السابق' : 'Jour précédent'}</span>
@@ -120,16 +120,16 @@ export const AllPersonnelDayView: React.FC<AllPersonnelDayViewProps> = ({
             variant="outline"
             size="sm"
             onClick={handleToday}
-            className="h-9 px-3 border-slate-200 dark:border-slate-700 rounded-lg text-slate-700 dark:text-slate-200 bg-white dark:bg-slate-900 hover:bg-slate-50 dark:hover:bg-slate-800 text-xs font-semibold"
+            className="h-9 px-3 border-slate-200 rounded-lg text-slate-700 bg-white hover:bg-slate-50 text-xs font-semibold"
           >
-            {isRTL ? 'اليوم' : "Aujourd'hui"}
+            {isRTL ? 'اليوم' :"Aujourd'hui"}
           </Button>
 
           <Button
             variant="outline"
             size="sm"
             onClick={handleNextDay}
-            className="h-9 px-3 border-slate-200 dark:border-slate-700 rounded-lg text-[#2c5282] dark:text-blue-400 bg-white dark:bg-slate-900 hover:bg-slate-50 dark:hover:bg-slate-800 flex items-center gap-1 text-xs"
+            className="h-9 px-3 border-slate-200 rounded-lg text-primary bg-white hover:bg-slate-50 flex items-center gap-1 text-xs"
           >
             <span>{isRTL ? 'اليوم الموالي' : 'Jour suivant'}</span>
             {isRTL ? <ChevronLeft className="h-4 w-4" /> : <ChevronRight className="h-4 w-4" />}
@@ -137,8 +137,8 @@ export const AllPersonnelDayView: React.FC<AllPersonnelDayViewProps> = ({
         </div>
 
         <div className="flex items-center gap-2">
-          <span className="text-xs text-slate-700 dark:text-slate-300 font-medium flex items-center gap-1 tabular-nums">
-            <Calendar className="h-3.5 w-3.5 text-[#2c5282] dark:text-blue-400" />
+          <span className="text-xs text-slate-700 font-medium flex items-center gap-1 tabular-nums">
+            <Calendar className="h-3.5 w-3.5 text-primary" />
             <bdi dir={isRTL ? 'rtl' : 'ltr'} className="tabular-nums">
               {formatDateWithWeekday(date, isRTL ? 'ar' : 'fr')}
             </bdi>
@@ -147,29 +147,29 @@ export const AllPersonnelDayView: React.FC<AllPersonnelDayViewProps> = ({
             type="date"
             value={date}
             onChange={(e) => onDateChange(e.target.value)}
-            className="h-9 w-40 border-slate-300 dark:border-slate-700 rounded-lg text-xs bg-white dark:bg-slate-950 dark:text-slate-100 tabular-nums"
+            className="h-9 w-40 border-slate-300 rounded-lg text-xs bg-white tabular-nums"
           />
         </div>
       </div>
 
       {/* Filters */}
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 bg-slate-50 dark:bg-slate-800/50 p-3 rounded-lg border border-slate-200 dark:border-slate-800">
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 bg-slate-50 p-3 rounded-lg border border-slate-200">
         <div className="relative">
-          <Search className="h-4 w-4 absolute start-3 top-2.5 text-slate-700 dark:text-slate-300" />
+          <Search className="h-4 w-4 absolute start-3 top-2.5 text-slate-700" />
           <Input
             type="text"
             placeholder={isRTL ? 'بحث بالاسم أو اللقب أو ب.ت.و...' : 'Rechercher par nom, prénom ou CIN...'}
             value={searchQuery}
             onChange={(e) => onSearchChange(e.target.value)}
-            className="h-9 ps-9 text-xs border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 dark:text-slate-100 rounded-lg"
+            className="h-9 ps-9 text-xs border-slate-300 bg-white rounded-lg"
           />
         </div>
 
         <div>
           <Select value={selectedDepartment} onValueChange={onDepartmentChange}>
-            <SelectTrigger className="h-9 text-xs border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 dark:text-slate-100 rounded-lg">
+            <SelectTrigger className="h-9 text-xs border-slate-300 bg-white rounded-lg">
               <div className="flex items-center gap-1.5 truncate">
-                <Building2 className="h-3.5 w-3.5 text-slate-700 dark:text-slate-300" />
+                <Building2 className="h-3.5 w-3.5 text-slate-700" />
                 <SelectValue
                   placeholder={
                     allowAllOption
@@ -200,7 +200,7 @@ export const AllPersonnelDayView: React.FC<AllPersonnelDayViewProps> = ({
 
         <div>
           <Select value={selectedStatus} onValueChange={onStatusChange}>
-            <SelectTrigger className="h-9 text-xs border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 dark:text-slate-100 rounded-lg">
+            <SelectTrigger className="h-9 text-xs border-slate-300 bg-white rounded-lg">
               <SelectValue placeholder={isRTL ? 'كل الحالات' : 'Tous les statuts'} />
             </SelectTrigger>
             <SelectContent dir={dir}>
@@ -217,23 +217,24 @@ export const AllPersonnelDayView: React.FC<AllPersonnelDayViewProps> = ({
 
       {/* Table */}
       {isLoading ? (
-        <div className="border border-slate-200 dark:border-slate-800 rounded-lg p-4">
+        <div className="border border-slate-200 rounded-lg p-4">
           <TableSkeleton rows={6} columns={6} />
         </div>
       ) : records.length === 0 ? (
-        <div className="bg-slate-50/50 dark:bg-slate-800/30 rounded-lg border border-dashed border-slate-300 dark:border-slate-700">
+        <div className="bg-slate-100 rounded-lg border border-dashed border-slate-300">
           <EmptyState
-            icon={<Users className="h-8 w-8 text-slate-700 dark:text-slate-300" />}
+            icon={<Users className="h-8 w-8 text-slate-700" />}
             title={isRTL ? 'لا يوجد موظفون يطابقون معايير البحث المحددة' : 'Aucun employé correspondant'}
             description={isRTL ? 'يرجى ضبط معايير البحث أو اختيار مصلحة مختلفة' : 'Ajustez les filtres ou choisissez un autre département'}
           />
         </div>
       ) : (
-        <div className="overflow-x-auto max-h-[650px] border border-slate-200 dark:border-slate-800 rounded-lg">
-          <table className="w-full text-start text-xs divide-y divide-slate-200 dark:divide-slate-800">
-            <thead className="sticky top-0 z-20 bg-slate-50 dark:bg-slate-800/95 text-slate-600 dark:text-slate-300 font-bold backdrop-blur-sm">
+        <div className="rounded-xl border border-slate-300 bg-white overflow-hidden shadow-xs">
+          <div className="overflow-x-auto max-h-[650px]">
+            <table className="w-full text-start text-xs border-collapse divide-y divide-slate-200">
+            <thead className="sticky top-0 z-20 bg-slate-50 text-slate-600 font-bold">
               <tr>
-                <th className="sticky start-0 z-30 bg-slate-50 dark:bg-slate-800 py-3 px-3 min-w-[200px] whitespace-nowrap">
+                <th className="sticky start-0 z-30 bg-slate-50 py-3 px-3 min-w-[200px] whitespace-nowrap">
                   {isRTL ? 'الموظف' : 'Employé'}
                 </th>
                 <th className="py-3 px-3 whitespace-nowrap">{isRTL ? 'الوظيفة' : 'Poste'}</th>
@@ -243,7 +244,7 @@ export const AllPersonnelDayView: React.FC<AllPersonnelDayViewProps> = ({
                 <th className="py-3 px-3 text-center whitespace-nowrap">{isRTL ? 'خصم من الرصيد' : 'Impact solde'}</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-200 dark:divide-slate-800 bg-white dark:bg-slate-900">
+            <tbody className="divide-y divide-slate-200 bg-white">
               {records.map((item) => {
                 const p = item.personnel;
                 const att = item.attendance;
@@ -254,16 +255,16 @@ export const AllPersonnelDayView: React.FC<AllPersonnelDayViewProps> = ({
                 const formationTitle = details?.formationIntitule || details?.intituleFormation;
 
                 return (
-                  <tr key={p._id} className="group hover:bg-slate-50 dark:hover:bg-slate-800/70 transition-colors">
-                    <td className="sticky start-0 z-10 bg-white dark:bg-slate-900 group-hover:bg-slate-50 dark:group-hover:bg-slate-800 py-2.5 px-3 font-medium transition-colors whitespace-nowrap">
+                  <tr key={p._id} className="group hover:bg-slate-50 transition-colors">
+                    <td className="sticky start-0 z-10 bg-white group-hover:bg-slate-50 py-2.5 px-3 font-medium transition-colors whitespace-nowrap">
                       <div className="flex items-center gap-2.5">
                         <PersonnelAvatar photo={p.photo} nom={p.nom} prenom={p.prenom} size="sm" />
                         <div className="min-w-0">
-                          <div className="font-bold text-slate-900 dark:text-slate-100 truncate">
+                          <div className="font-bold text-slate-900 truncate">
                             {p.nom} {p.prenom}
                           </div>
                           {p.cin && (
-                            <div className="text-[13px] text-slate-700 dark:text-slate-300 font-mono tabular-nums">
+                            <div className="text-[13px] text-slate-700 font-mono tabular-nums">
                               {p.cin}
                             </div>
                           )}
@@ -271,13 +272,13 @@ export const AllPersonnelDayView: React.FC<AllPersonnelDayViewProps> = ({
                       </div>
                     </td>
 
-                    <td className="py-2.5 px-3 text-slate-600 dark:text-slate-300">
+                    <td className="py-2.5 px-3 text-slate-600">
                       {p.poste ? localizeRoleOrPoste(p.poste, uiLang) : '-'}
                     </td>
 
                     <td className="py-2.5 px-3">
-                      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700 text-[13px] whitespace-nowrap">
-                        <Building2 className="h-3 w-3 text-slate-700 dark:text-slate-300" />
+                      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-slate-100 text-slate-700 border border-slate-200 text-[13px] whitespace-nowrap">
+                        <Building2 className="h-3 w-3 text-slate-700" />
                         <span>{getDepartmentName(p.activeDepartment)}</span>
                       </span>
                     </td>
@@ -293,56 +294,56 @@ export const AllPersonnelDayView: React.FC<AllPersonnelDayViewProps> = ({
                       />
                     </td>
 
-                    <td className="py-2.5 px-3 text-slate-700 dark:text-slate-300">
+                    <td className="py-2.5 px-3 text-slate-700">
                       {att?.statut === 'present' ? (
-                        <span className="text-[13px] text-emerald-700 dark:text-emerald-400 flex items-center gap-1">
-                          <Clock className="h-3 w-3 text-emerald-600 dark:text-emerald-400" />
+                        <span className="text-[13px] text-emerald-700 flex items-center gap-1">
+                          <Clock className="h-3 w-3 text-emerald-600" />
                           <span>{isRTL ? 'حاضر في مقر العمل' : 'Présent au poste'}</span>
                         </span>
                       ) : att?.statut === 'absent' ? (
                         <div className="space-y-0.5 max-w-xs">
                           {serviceLabel && (
-                            <div className="text-[13px] font-semibold text-slate-800 dark:text-slate-200">
+                            <div className="text-[13px] font-semibold text-slate-800">
                               {isRTL ? 'الجهة:' : 'Service :'} {serviceLabel}
                             </div>
                           )}
                           {missionLieu && (
-                            <div className="text-[13px] text-slate-600 dark:text-slate-300">
+                            <div className="text-[13px] text-slate-600">
                               {isRTL ? 'المكان:' : 'Lieu :'} {missionLieu} {missionObjet && `— ${missionObjet}`}
                             </div>
                           )}
                           {formationTitle && (
-                            <div className="text-[13px] text-slate-600 dark:text-slate-300">
+                            <div className="text-[13px] text-slate-600">
                               {isRTL ? 'التكوين:' : 'Formation :'} {formationTitle}
                             </div>
                           )}
                           {details?.commentaire && (
-                            <div className="text-[13px] text-slate-700 dark:text-slate-300 italic">
-                              "{details.commentaire}"
+                            <div className="text-[13px] text-slate-700 italic">
+"{details.commentaire}"
                             </div>
                           )}
                           {!serviceLabel && !missionLieu && !formationTitle && !details?.commentaire && (
-                            <span className="text-slate-700 dark:text-slate-300 text-[13px]">-</span>
+                            <span className="text-slate-700 text-[13px]">-</span>
                           )}
                         </div>
                       ) : (
-                        <span className="text-slate-700 dark:text-slate-300 text-[13px]">-</span>
+                        <span className="text-slate-700 text-[13px]">-</span>
                       )}
                     </td>
 
                     <td className="py-2.5 px-3 text-center whitespace-nowrap">
                       {att?.statut === 'absent' ? (
                         att.impacteSolde ? (
-                          <span className="inline-block px-2 py-0.5 rounded-md text-[13px] font-bold bg-amber-50 dark:bg-amber-950/50 text-amber-800 dark:text-amber-300 border border-amber-200 dark:border-amber-800">
+                          <span className="inline-block px-2 py-0.5 rounded-md text-[13px] font-bold bg-amber-50 text-amber-800 border border-amber-200">
                             {isRTL ? 'نعم (يخصم)' : 'Déduit'}
                           </span>
                         ) : (
-                          <span className="inline-block px-2 py-0.5 rounded-md text-[13px] font-medium bg-blue-50 dark:bg-blue-950/50 text-blue-800 dark:text-blue-300 border border-blue-200 dark:border-blue-800">
+                          <span className="inline-block px-2 py-0.5 rounded-md text-[13px] font-medium bg-blue-50 text-blue-800 border border-blue-200">
                             {isRTL ? 'لا يخصم' : 'Non déduit'}
                           </span>
                         )
                       ) : (
-                        <span className="text-slate-700 dark:text-slate-300">-</span>
+                        <span className="text-slate-700">-</span>
                       )}
                     </td>
                   </tr>
@@ -350,14 +351,15 @@ export const AllPersonnelDayView: React.FC<AllPersonnelDayViewProps> = ({
               })}
             </tbody>
           </table>
+          </div>
         </div>
       )}
 
       {/* Footer */}
-      <div className="pt-1 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs text-slate-700 dark:text-slate-300">
+      <div className="pt-1 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs text-slate-700">
         <span>
           {isRTL ? 'إجمالي السجلات المعروضة:' : 'Total affiché :'}{' '}
-          <strong className="font-mono tabular-nums text-slate-700 dark:text-slate-200">{records.length}</strong>{' '}
+          <strong className="font-mono tabular-nums text-slate-700">{records.length}</strong>{' '}
           {isRTL ? 'موظف' : 'employés'}
         </span>
         <span className="text-[13px] flex items-center gap-1">

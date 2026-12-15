@@ -47,7 +47,7 @@ export const PageBreadcrumb: React.FC<PageBreadcrumbProps> = ({
       className={cn('print:hidden', className)}
       dir={isRTL ? 'rtl' : 'ltr'}
     >
-      <BreadcrumbList className="text-xs sm:text-sm text-slate-600 dark:text-slate-300 gap-1.5 sm:gap-2">
+      <BreadcrumbList className="text-xs sm:text-sm text-slate-900 gap-1.5 sm:gap-2">
         {homeLabel && (
           <>
             <BreadcrumbItem>
@@ -55,21 +55,21 @@ export const PageBreadcrumb: React.FC<PageBreadcrumbProps> = ({
                 <BreadcrumbLink asChild>
                   <Link
                     to={resolvedHomeTo}
-                    className="inline-flex items-center gap-1 font-medium text-slate-600 dark:text-slate-300 hover:text-[#2c5282] dark:hover:text-blue-300 transition-colors"
+                    className="inline-flex items-center gap-1 font-medium text-slate-900 hover:text-primary transition-colors"
                   >
                     {showHomeIcon && <Home className="h-3.5 w-3.5 shrink-0" />}
                     <span>{homeLabel}</span>
                   </Link>
                 </BreadcrumbLink>
               ) : (
-                <span className="inline-flex items-center gap-1 font-medium text-slate-600 dark:text-slate-300">
+                <span className="inline-flex items-center gap-1 font-medium text-slate-900">
                   {showHomeIcon && <Home className="h-3.5 w-3.5 shrink-0" />}
                   <span>{homeLabel}</span>
                 </span>
               )}
             </BreadcrumbItem>
             {items.length > 0 && (
-              <BreadcrumbSeparator className="text-slate-400 dark:text-slate-500">
+              <BreadcrumbSeparator className="text-slate-700">
                 <SeparatorIcon className="h-3.5 w-3.5" />
               </BreadcrumbSeparator>
             )}
@@ -92,7 +92,7 @@ export const PageBreadcrumb: React.FC<PageBreadcrumbProps> = ({
                     <Link
                       to={item.to}
                       className={cn(
-                        'font-medium text-slate-600 dark:text-slate-300 hover:text-[#2c5282] dark:hover:text-blue-300 transition-colors truncate max-w-[200px] sm:max-w-xs',
+                        'font-medium text-slate-900 hover:text-primary transition-colors truncate max-w-[200px] sm:max-w-xs',
                         item.tabular && 'tabular-nums font-semibold'
                       )}
                     >
@@ -102,7 +102,7 @@ export const PageBreadcrumb: React.FC<PageBreadcrumbProps> = ({
                 ) : (
                   <BreadcrumbPage
                     className={cn(
-                      'font-semibold text-slate-900 dark:text-slate-100 truncate max-w-[220px] sm:max-w-md',
+                      'font-semibold text-slate-900 truncate max-w-[220px] sm:max-w-md',
                       item.tabular && 'tabular-nums font-bold'
                     )}
                   >
@@ -112,7 +112,7 @@ export const PageBreadcrumb: React.FC<PageBreadcrumbProps> = ({
               </BreadcrumbItem>
 
               {!isLast && (
-                <BreadcrumbSeparator className="text-slate-400 dark:text-slate-500">
+                <BreadcrumbSeparator className="text-slate-700">
                   <SeparatorIcon className="h-3.5 w-3.5" />
                 </BreadcrumbSeparator>
               )}

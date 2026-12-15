@@ -30,7 +30,7 @@ export const OnlineIndicator: React.FC<OnlineIndicatorProps> = ({
       />
       {showLabel && (
         <span className={`${text} font-medium ${
-          isOnline ? 'text-emerald-600' : 'text-slate-700 dark:text-slate-300'
+          isOnline ? 'text-emerald-600' : 'text-slate-700'
         }`}>
           {isOnline ? 'متصل الآن' : 'غير متصل'}
         </span>

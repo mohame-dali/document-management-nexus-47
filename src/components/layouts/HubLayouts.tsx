@@ -22,6 +22,7 @@ import {
   Network,
   Settings,
   BookOpen,
+  Database,
 } from 'lucide-react';
 
 /**
@@ -56,7 +57,7 @@ export const MailHubLayout: React.FC = () => {
       to: '/dashboard/scan',
       label: t('sidebar.scanner'),
       icon: ScanLine,
-      color: 'text-indigo-600 dark:text-indigo-400',
+      color: 'text-indigo-600',
       allowedRoles: ['Admin', 'AdminTuningDesk'],
     },
   ];
@@ -150,28 +151,28 @@ export const OrganizationHubLayout: React.FC = () => {
       to: '/dashboard/organization/templates',
       label: t('organizationHub.tabTemplates'),
       icon: FileText,
-      color: 'text-[#2c5282] dark:text-blue-400',
+      color: 'text-primary',
       allowedRoles: ['Director', 'Directeur', 'AdminDepartment', 'AdminTuningDesk', 'User'],
     },
     {
       to: '/dashboard/organization/chart',
       label: t('organizationHub.tabChart'),
       icon: Network,
-      color: 'text-emerald-600 dark:text-emerald-400',
+      color: 'text-emerald-600',
       allowedRoles: ['Director', 'Directeur', 'AdminDepartment', 'AdminTuningDesk', 'User'],
     },
     {
       to: '/dashboard/organization/document-options',
       label: t('sidebar.numberingOptions'),
       icon: Sliders,
-      color: 'text-purple-600 dark:text-purple-400',
+      color: 'text-purple-600',
       allowedRoles: ['AdminTuningDesk'],
     },
     {
       to: '/dashboard/admin/users',
       label: t('sidebar.manageUsers'),
       icon: Users2,
-      color: 'text-green-600 dark:text-green-400',
+      color: 'text-green-600',
       allowedRoles: ['Admin'],
     },
     {
@@ -185,7 +186,7 @@ export const OrganizationHubLayout: React.FC = () => {
       to: '/dashboard/organization/settings',
       label: t('organizationHub.tabSettings'),
       icon: Settings,
-      color: 'text-slate-700 dark:text-slate-300',
+      color: 'text-slate-700',
       allowedRoles: ['Admin'],
     },
     {
@@ -201,6 +202,13 @@ export const OrganizationHubLayout: React.FC = () => {
       icon: BookOpen,
       color: 'text-teal-500',
       allowedRoles: ['Admin', 'Director', 'Directeur'],
+    },
+    {
+      to: '/dashboard/organization/access-migration',
+      label: language === 'fr' ? 'Import depuis Access' : 'استيراد من Access',
+      icon: Database,
+      color: 'text-indigo-600',
+      allowedRoles: ['Admin'],
     },
   ];
 
@@ -296,7 +304,7 @@ export const AdminHubLayout: React.FC = () => {
       to: '/dashboard/admin/settings',
       label: t('organizationHub.tabSettings'),
       icon: Settings,
-      color: 'text-slate-700 dark:text-slate-300',
+      color: 'text-slate-700',
       allowedRoles: ['Admin'],
     },
     {
@@ -314,24 +322,31 @@ export const AdminHubLayout: React.FC = () => {
       allowedRoles: ['Admin', 'Director', 'Directeur'],
     },
     {
+      to: '/dashboard/organization/access-migration',
+      label: language === 'fr' ? 'Import depuis Access' : 'استيراد من Access',
+      icon: Database,
+      color: 'text-indigo-600',
+      allowedRoles: ['Admin'],
+    },
+    {
       to: '/dashboard/organization/templates',
       label: t('organizationHub.tabTemplates'),
       icon: FileText,
-      color: 'text-[#2c5282] dark:text-blue-400',
+      color: 'text-primary',
       allowedRoles: ['Director', 'Directeur', 'AdminTuningDesk'],
     },
     {
       to: '/dashboard/organization/chart',
       label: t('organizationHub.tabChart'),
       icon: Network,
-      color: 'text-emerald-600 dark:text-emerald-400',
+      color: 'text-emerald-600',
       allowedRoles: ['Director', 'Directeur', 'AdminTuningDesk'],
     },
     {
       to: '/dashboard/admin/document-options',
       label: t('sidebar.numberingOptions'),
       icon: Sliders,
-      color: 'text-purple-600 dark:text-purple-400',
+      color: 'text-purple-600',
       allowedRoles: ['AdminTuningDesk'],
     },
   ];

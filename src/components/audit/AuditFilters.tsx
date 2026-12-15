@@ -129,15 +129,15 @@ const AuditFilters: React.FC<AuditFiltersProps> = ({
   const isRawObjectIdSearch = /^[0-9a-fA-F]{24}$/.test(userSearch.trim());
 
   return (
-    <Card className="bg-white dark:bg-slate-900 border border-[#e2e8f0] dark:border-slate-800 shadow-sm print:hidden" dir={dir}>
+    <Card className="bg-white border border-border shadow-sm print:hidden" dir={dir}>
       <CardHeader className="pb-3">
-        <CardTitle className="flex items-center justify-between gap-2 text-base text-[#2c5282] dark:text-blue-400">
+        <CardTitle className="flex items-center justify-between gap-2 text-base text-primary">
           <span className="flex items-center gap-2">
             <Filter className="h-4 w-4" />
             {isAr ? 'مرشحات سجل التدقيق' : 'Filtres du journal'}
           </span>
           {activeCount > 0 && (
-            <Badge variant="secondary" className="bg-[#edf2f7] dark:bg-slate-800 text-[#2c5282] dark:text-blue-300 tabular-nums">
+            <Badge variant="secondary" className="bg-secondary text-primary tabular-nums">
               {activeCount} {isAr ? 'نشط' : 'actif(s)'}
             </Badge>
           )}
@@ -148,7 +148,7 @@ const AuditFilters: React.FC<AuditFiltersProps> = ({
         {/* Date Range */}
         <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-1 gap-3">
           <div className="space-y-1.5">
-            <Label className="text-xs font-semibold text-slate-700 dark:text-slate-300">
+            <Label className="text-xs font-semibold text-slate-700">
               {isAr ? 'من تاريخ' : 'Du'}
             </Label>
             <Popover>
@@ -174,7 +174,7 @@ const AuditFilters: React.FC<AuditFiltersProps> = ({
           </div>
 
           <div className="space-y-1.5">
-            <Label className="text-xs font-semibold text-slate-700 dark:text-slate-300">
+            <Label className="text-xs font-semibold text-slate-700">
               {isAr ? 'إلى تاريخ' : 'Au'}
             </Label>
             <Popover>
@@ -210,7 +210,7 @@ const AuditFilters: React.FC<AuditFiltersProps> = ({
 
         {/* Action Type */}
         <div className="space-y-1.5">
-          <Label className="text-xs font-semibold text-slate-700 dark:text-slate-300">
+          <Label className="text-xs font-semibold text-slate-700">
             {isAr ? 'نوع العملية' : 'Type d’action'}
           </Label>
           <Select
@@ -235,7 +235,7 @@ const AuditFilters: React.FC<AuditFiltersProps> = ({
 
         {/* Entity Type */}
         <div className="space-y-1.5">
-          <Label className="text-xs font-semibold text-slate-700 dark:text-slate-300">
+          <Label className="text-xs font-semibold text-slate-700">
             {isAr ? 'نوع الكيان' : 'Type d’entité'}
           </Label>
           <Select
@@ -260,7 +260,7 @@ const AuditFilters: React.FC<AuditFiltersProps> = ({
 
         {/* Searchable User Selector */}
         <div className="space-y-1.5">
-          <Label className="text-xs font-semibold text-slate-700 dark:text-slate-300">
+          <Label className="text-xs font-semibold text-slate-700">
             {isAr ? 'المستخدم' : 'Utilisateur'}
           </Label>
           <Popover open={userPickerOpen} onOpenChange={setUserPickerOpen}>
@@ -276,7 +276,7 @@ const AuditFilters: React.FC<AuditFiltersProps> = ({
                 <span className="flex items-center gap-2 truncate">
                   <UserIcon className="h-3.5 w-3.5 text-slate-500 shrink-0" />
                   {filters.userId ? (
-                    <span className="truncate font-medium text-slate-900 dark:text-slate-100">
+                    <span className="truncate font-medium text-slate-900">
                       {selectedActor
                         ? `${selectedActor.username} (${localizeUserRole(selectedActor.role, lang)})`
                         : filters.userId}
@@ -310,8 +310,8 @@ const AuditFilters: React.FC<AuditFiltersProps> = ({
                   }}
                   className={`w-full flex items-center justify-between px-2.5 py-1.5 rounded text-xs transition-colors ${
                     !filters.userId
-                      ? 'bg-blue-50 dark:bg-blue-950/50 text-[#2c5282] dark:text-blue-300 font-semibold'
-                      : 'hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-300'
+                      ? 'bg-blue-50 text-primary font-semibold'
+                      : 'hover:bg-slate-100 text-slate-700'
                   }`}
                 >
                   <span>{isAr ? 'جميع المستخدمين' : 'Tous les utilisateurs'}</span>
@@ -331,14 +331,14 @@ const AuditFilters: React.FC<AuditFiltersProps> = ({
                       }}
                       className={`w-full flex items-center justify-between gap-2 px-2.5 py-1.5 rounded text-xs text-start transition-colors ${
                         isSelected
-                          ? 'bg-blue-50 dark:bg-blue-950/50 text-[#2c5282] dark:text-blue-300 font-semibold'
-                          : 'hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-800 dark:text-slate-200'
+                          ? 'bg-blue-50 text-primary font-semibold'
+                          : 'hover:bg-slate-100 text-slate-800'
                       }`}
                     >
                       <div className="min-w-0">
                         <div className="truncate font-medium">{actor.username}</div>
                         {actor.role && (
-                          <div className="text-[11px] text-slate-500 dark:text-slate-400 truncate">
+                          <div className="text-[11px] text-slate-500 truncate">
                             {localizeUserRole(actor.role, lang)}
                           </div>
                         )}
@@ -356,7 +356,7 @@ const AuditFilters: React.FC<AuditFiltersProps> = ({
                       setUserPickerOpen(false);
                       setUserSearch('');
                     }}
-                    className="w-full flex items-center justify-between px-2.5 py-1.5 rounded text-xs bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200"
+                    className="w-full flex items-center justify-between px-2.5 py-1.5 rounded text-xs bg-slate-100 hover:bg-slate-200 text-slate-800"
                   >
                     <span className="truncate font-mono">
                       {isAr ? `معرّف: ${userSearch.trim()}` : `ID : ${userSearch.trim()}`}
@@ -365,7 +365,7 @@ const AuditFilters: React.FC<AuditFiltersProps> = ({
                 )}
 
                 {filteredActors.length === 0 && !isRawObjectIdSearch && (
-                  <div className="px-2.5 py-3 text-center text-xs text-slate-500 dark:text-slate-400">
+                  <div className="px-2.5 py-3 text-center text-xs text-slate-500">
                     {isAr ? 'لا يوجد مستخدم مطابق' : 'Aucun utilisateur trouvé'}
                   </div>
                 )}
@@ -376,7 +376,7 @@ const AuditFilters: React.FC<AuditFiltersProps> = ({
 
         {/* Action Buttons */}
         <div className="flex gap-2 pt-2">
-          <Button onClick={onApplyFilters} className="flex-1 h-10 bg-[#2c5282] hover:bg-[#234269] text-white">
+          <Button onClick={onApplyFilters} className="flex-1 h-10 bg-primary hover:bg-primary-dark text-white">
             <Filter className="h-4 w-4 me-2" />
             {isAr ? 'تطبيق المرشحات' : 'Appliquer'}
           </Button>
@@ -393,7 +393,7 @@ const AuditFilters: React.FC<AuditFiltersProps> = ({
 
         {/* Active filter chips */}
         {activeCount > 0 && (
-          <div className="flex flex-wrap gap-1.5 pt-3 border-t border-slate-200/80 dark:border-slate-800">
+          <div className="flex flex-wrap gap-1.5 pt-3 border-t border-slate-300">
             {filters.startDate && (
               <Badge variant="secondary" className="flex items-center gap-1 tabular-nums text-xs">
                 {isAr ? 'من:' : 'Du:'} <bdi dir="ltr">{formatShortDate(filters.startDate)}</bdi>

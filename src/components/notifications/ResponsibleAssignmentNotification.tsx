@@ -32,18 +32,18 @@ export const showResponsibleAssignmentNotification = ({
         >
           <div
             onClick={onOpenDocument}
-            className={`flex items-center gap-2 ${onOpenDocument ? 'cursor-pointer hover:text-[#2c5282] dark:hover:text-blue-300 transition-colors' : ''}`}
+            className={`flex items-center gap-2 ${onOpenDocument ? 'cursor-pointer hover:text-primary transition-colors' : ''}`}
           >
             <FileText className="h-4 w-4 shrink-0" />
             <span className="font-medium">{documentSubject}</span>
           </div>
           <div className="flex items-center gap-2">
             <User className="h-4 w-4 shrink-0" />
-            <span className="text-sm text-slate-600 dark:text-slate-300">
+            <span className="text-sm text-slate-600">
               {isFr ? 'Assigné par : ' : 'تم التعيين بواسطة: '}{assignedBy}
             </span>
           </div>
-          <div className="text-xs text-slate-700 dark:text-slate-300 tabular-nums">
+          <div className="text-xs text-slate-700 tabular-nums">
             <bdi dir={docDir} className="tabular-nums">{formatLongDate(new Date(), isFr ? 'fr' : 'ar')}</bdi>
           </div>
         </div>

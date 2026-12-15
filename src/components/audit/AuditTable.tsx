@@ -114,17 +114,17 @@ const AuditTable: React.FC<AuditTableProps> = ({ auditLogs, isLoading }) => {
 
   if (isLoading) {
     return (
-      <div className="rounded-lg border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-sm" dir={dir}>
+      <div className="rounded-lg border border-slate-300 bg-white shadow-sm" dir={dir}>
         <div className="p-12 text-center">
           <div className="relative mx-auto mb-5 h-10 w-10">
-            <div className="absolute inset-0 rounded-full border-4 border-slate-200 dark:border-slate-700" />
-            <div className="absolute inset-0 animate-spin rounded-full border-4 border-transparent border-t-[#2c5282] dark:border-t-blue-400" />
+            <div className="absolute inset-0 rounded-full border-4 border-slate-200" />
+            <div className="absolute inset-0 animate-spin rounded-full border-4 border-transparent border-t-[#2c5282]" />
           </div>
           <div className="space-y-1.5">
-            <h3 className="text-base font-semibold text-slate-800 dark:text-slate-100">
+            <h3 className="text-base font-semibold text-slate-800">
               {isAr ? 'جاري التحميل...' : 'Chargement en cours...'}
             </h3>
-            <p className="text-sm text-slate-600 dark:text-slate-400">
+            <p className="text-sm text-slate-600">
               {isAr ? 'يتم تحميل سجل التدقيق، يرجى الانتظار' : 'Chargement du journal d’audit, veuillez patienter'}
             </p>
           </div>
@@ -135,16 +135,16 @@ const AuditTable: React.FC<AuditTableProps> = ({ auditLogs, isLoading }) => {
 
   if (!auditLogs?.length) {
     return (
-      <div className="rounded-lg border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-sm" dir={dir}>
+      <div className="rounded-lg border border-slate-300 bg-white shadow-sm" dir={dir}>
         <div className="p-12 text-center">
-          <div className="mx-auto mb-5 rounded-full bg-slate-100 dark:bg-slate-800 p-4 w-fit">
-            <Shield className="h-8 w-8 text-slate-500 dark:text-slate-400" />
+          <div className="mx-auto mb-5 rounded-full bg-slate-100 p-4 w-fit">
+            <Shield className="h-8 w-8 text-slate-500" />
           </div>
           <div className="space-y-1.5">
-            <h3 className="text-base font-semibold text-slate-800 dark:text-slate-100">
+            <h3 className="text-base font-semibold text-slate-800">
               {isAr ? 'لا توجد سجلات' : 'Aucun enregistrement'}
             </h3>
-            <p className="text-sm text-slate-600 dark:text-slate-400">
+            <p className="text-sm text-slate-600">
               {isAr
                 ? 'لم يتم العثور على سجلات تدقيق للمعايير المحددة'
                 : 'Aucune entrée d’audit trouvée pour les critères sélectionnés'}
@@ -157,44 +157,44 @@ const AuditTable: React.FC<AuditTableProps> = ({ auditLogs, isLoading }) => {
 
   return (
     <div
-      className="rounded-lg border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-sm overflow-hidden print:border-slate-300 print:shadow-none"
+      className="rounded-xl border border-slate-300 bg-white shadow-xs overflow-hidden print:border-slate-300 print:shadow-none"
       dir={dir}
     >
       <div className="max-h-[640px] overflow-auto print:max-h-none print:overflow-visible">
         <Table>
-          <TableHeader className="sticky top-0 z-10 bg-slate-50/95 dark:bg-slate-800/95 backdrop-blur border-b border-slate-200 dark:border-slate-700 print:static print:bg-slate-100">
+          <TableHeader className="sticky top-0 z-10 bg-slate-100 border-b border-slate-200 print:static print:bg-slate-100">
             <TableRow className="hover:bg-transparent">
-              <TableHead className="text-start font-bold text-slate-800 dark:text-slate-100 py-3.5 px-4 whitespace-nowrap">
+              <TableHead className="text-start font-bold text-slate-800 py-3.5 px-4 whitespace-nowrap">
                 <div className="flex items-center gap-1.5">
                   <Clock className="h-3.5 w-3.5 text-slate-500" />
                   {isAr ? 'الوقت والتاريخ' : 'Date et heure'}
                 </div>
               </TableHead>
-              <TableHead className="text-start font-bold text-slate-800 dark:text-slate-100 py-3.5 px-4 whitespace-nowrap">
+              <TableHead className="text-start font-bold text-slate-800 py-3.5 px-4 whitespace-nowrap">
                 <div className="flex items-center gap-1.5">
                   <Activity className="h-3.5 w-3.5 text-slate-500" />
                   {isAr ? 'العملية' : 'Action'}
                 </div>
               </TableHead>
-              <TableHead className="text-start font-bold text-slate-800 dark:text-slate-100 py-3.5 px-4 whitespace-nowrap">
+              <TableHead className="text-start font-bold text-slate-800 py-3.5 px-4 whitespace-nowrap">
                 <div className="flex items-center gap-1.5">
                   <FileText className="h-3.5 w-3.5 text-slate-500" />
                   {isAr ? 'نوع الكيان' : 'Entité'}
                 </div>
               </TableHead>
-              <TableHead className="text-start font-bold text-slate-800 dark:text-slate-100 py-3.5 px-4 whitespace-nowrap">
+              <TableHead className="text-start font-bold text-slate-800 py-3.5 px-4 whitespace-nowrap">
                 <div className="flex items-center gap-1.5">
                   <User className="h-3.5 w-3.5 text-slate-500" />
                   {isAr ? 'المستخدم' : 'Utilisateur'}
                 </div>
               </TableHead>
-              <TableHead className="text-start font-bold text-slate-800 dark:text-slate-100 py-3.5 px-4 min-w-[260px]">
+              <TableHead className="text-start font-bold text-slate-800 py-3.5 px-4 min-w-[260px]">
                 <div className="flex items-center gap-1.5">
                   <Shield className="h-3.5 w-3.5 text-slate-500" />
                   {isAr ? 'التفاصيل' : 'Détails'}
                 </div>
               </TableHead>
-              <TableHead className="text-start font-bold text-slate-800 dark:text-slate-100 py-3.5 px-4 whitespace-nowrap">
+              <TableHead className="text-start font-bold text-slate-800 py-3.5 px-4 whitespace-nowrap">
                 {isAr ? 'عنوان IP' : 'Adresse IP'}
               </TableHead>
             </TableRow>
@@ -222,18 +222,18 @@ const AuditTable: React.FC<AuditTableProps> = ({ auditLogs, isLoading }) => {
               return (
                 <TableRow
                   key={log._id}
-                  className={`transition-colors hover:bg-slate-50/90 dark:hover:bg-slate-800/60 ${
+                  className={`transition-colors hover:bg-slate-100 ${
                     index % 2 === 0
-                      ? 'bg-white dark:bg-slate-900'
-                      : 'bg-slate-50/40 dark:bg-slate-900/50'
-                  } border-b border-slate-100 dark:border-slate-800/80`}
+                      ? 'bg-white'
+                      : 'bg-slate-100'
+                  } border-b border-slate-100`}
                 >
                   <TableCell className="text-start py-3.5 px-4 align-top whitespace-nowrap">
                     <div className="space-y-0.5 tabular-nums">
-                      <div className="font-semibold text-xs text-slate-900 dark:text-slate-100">
+                      <div className="font-semibold text-xs text-slate-900">
                         <bdi dir="ltr">{formatShortDate(log.createdAt)}</bdi>
                       </div>
-                      <div className="text-xs text-slate-500 dark:text-slate-400">
+                      <div className="text-xs text-slate-500">
                         <bdi dir="ltr">{formatTime(log.createdAt, true)}</bdi>
                       </div>
                     </div>
@@ -263,10 +263,10 @@ const AuditTable: React.FC<AuditTableProps> = ({ auditLogs, isLoading }) => {
 
                   <TableCell className="text-start py-3.5 px-4 align-top whitespace-nowrap">
                     <div className="space-y-0.5">
-                      <div className="text-sm font-semibold text-slate-900 dark:text-slate-100">
+                      <div className="text-sm font-semibold text-slate-900">
                         {log.userDetails?.username || (isAr ? 'مستخدم غير معروف' : 'Utilisateur inconnu')}
                       </div>
-                      <div className="text-xs text-slate-500 dark:text-slate-400">
+                      <div className="text-xs text-slate-500">
                         {localizeUserRole(log.userDetails?.role, isAr ? 'ar' : 'fr')}
                       </div>
                     </div>
@@ -274,7 +274,7 @@ const AuditTable: React.FC<AuditTableProps> = ({ auditLogs, isLoading }) => {
 
                   <TableCell className="text-start py-3.5 px-4 align-top">
                     <div className="space-y-2 max-w-md">
-                      <p className="text-sm text-slate-800 dark:text-slate-200 leading-snug font-medium">
+                      <p className="text-sm text-slate-800 leading-snug font-medium">
                         {summaryText}
                       </p>
 
@@ -286,7 +286,7 @@ const AuditTable: React.FC<AuditTableProps> = ({ auditLogs, isLoading }) => {
                             size="sm"
                             onClick={() => toggleRowDetails(log._id)}
                             aria-expanded={isExpanded}
-                            className="h-6 px-2 text-[11px] font-medium text-slate-600 dark:text-slate-400 hover:text-[#2c5282] dark:hover:text-blue-300 hover:bg-slate-100 dark:hover:bg-slate-800 inline-flex items-center gap-1.5"
+                            className="h-6 px-2 text-[11px] font-medium text-slate-600 hover:text-primary hover:bg-slate-100 inline-flex items-center gap-1.5"
                           >
                             <Code2 className="h-3 w-3" />
                             <span>
@@ -308,7 +308,7 @@ const AuditTable: React.FC<AuditTableProps> = ({ auditLogs, isLoading }) => {
                           {isExpanded && (
                             <pre
                               dir="ltr"
-                              className="mt-1.5 rounded-md border border-slate-200 dark:border-slate-700 bg-slate-950 text-slate-100 p-2.5 text-[11px] font-mono whitespace-pre-wrap break-words leading-relaxed overflow-x-auto"
+                              className="mt-1.5 rounded-md border border-slate-200 bg-slate-950 text-slate-100 p-2.5 text-[11px] font-mono whitespace-pre-wrap break-words leading-relaxed overflow-x-auto"
                             >
                               {JSON.stringify(rawPayload, null, 2)}
                             </pre>
@@ -321,7 +321,7 @@ const AuditTable: React.FC<AuditTableProps> = ({ auditLogs, isLoading }) => {
                   <TableCell className="text-start py-3.5 px-4 align-top whitespace-nowrap">
                     <span
                       dir="ltr"
-                      className="inline-block rounded bg-slate-100 dark:bg-slate-800 px-2 py-1 text-xs font-mono text-slate-700 dark:text-slate-300 border border-slate-200/80 dark:border-slate-700 tabular-nums"
+                      className="inline-block rounded bg-slate-100 px-2 py-1 text-xs font-mono text-slate-700 border border-slate-300 tabular-nums"
                     >
                       {log.ipAddress || (isAr ? 'غير متوفر' : 'N/A')}
                     </span>

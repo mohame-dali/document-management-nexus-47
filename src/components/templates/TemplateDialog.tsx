@@ -163,11 +163,11 @@ const TemplateDialog: React.FC<TemplateDialogProps> = ({
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent
-        className="w-[95vw] sm:w-[90vw] sm:max-w-[640px] bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-xl p-6 space-y-5 shadow-lg"
+        className="w-[95vw] sm:w-[90vw] sm:max-w-[640px] bg-white border border-slate-300 rounded-xl p-6 space-y-5 shadow-lg"
         dir={dir}
       >
-        <DialogHeader className="pb-3 border-b border-slate-200/80 dark:border-slate-800">
-          <DialogTitle className="text-xl font-bold text-[#2c5282] dark:text-sky-300">
+        <DialogHeader className="pb-3 border-b border-slate-300">
+          <DialogTitle className="text-xl font-bold text-primary">
             {isEditing
               ? isFr
                 ? 'Modifier le modèle'
@@ -180,22 +180,22 @@ const TemplateDialog: React.FC<TemplateDialogProps> = ({
 
         <form onSubmit={handleSubmit} className="space-y-4">
           <div className="space-y-1.5">
-            <Label htmlFor="template-name" className="text-sm font-semibold text-slate-900 dark:text-slate-100">
+            <Label htmlFor="template-name" className="text-sm font-semibold text-slate-900">
               {isFr ? 'Nom du modèle' : 'اسم النموذج'}{' '}
-              <span className="text-red-600 dark:text-red-400">*</span>
+              <span className="text-red-600">*</span>
             </Label>
             <Input
               id="template-name"
               value={formData.name}
               onChange={(e) => setFormData({ ...formData, name: e.target.value })}
               placeholder={isFr ? 'Ex : Attestation de travail' : 'أدخل اسم النموذج...'}
-              className="h-10 text-sm border-slate-300 dark:border-slate-700 rounded-lg bg-white dark:bg-slate-950 text-slate-900 dark:text-slate-100"
+              className="h-10 text-sm border-slate-300 rounded-lg bg-white text-slate-900"
               required
             />
           </div>
 
           <div className="space-y-1.5">
-            <Label htmlFor="template-description" className="text-sm font-semibold text-slate-900 dark:text-slate-100">
+            <Label htmlFor="template-description" className="text-sm font-semibold text-slate-900">
               {isFr ? 'Description' : 'الوصف'}
             </Label>
             <Textarea
@@ -207,17 +207,17 @@ const TemplateDialog: React.FC<TemplateDialogProps> = ({
                   ? 'Description courte ou service concerné (optionnel)...'
                   : 'أدخل وصف النموذج أو الجهة المعنية (اختياري)...'
               }
-              className="text-sm border-slate-300 dark:border-slate-700 rounded-lg bg-white dark:bg-slate-950 text-slate-900 dark:text-slate-100 min-h-[84px] p-3"
+              className="text-sm border-slate-300 rounded-lg bg-white text-slate-900 min-h-[84px] p-3"
               rows={3}
             />
           </div>
 
           <div className="space-y-1.5">
-            <Label className="text-sm font-semibold text-slate-900 dark:text-slate-100">
+            <Label className="text-sm font-semibold text-slate-900">
               {isFr ? 'Fichier du modèle' : 'ملف النموذج'}{' '}
-              {!isEditing && <span className="text-red-600 dark:text-red-400">*</span>}
+              {!isEditing && <span className="text-red-600">*</span>}
               {isEditing && (
-                <span className="text-xs font-normal text-slate-600 dark:text-slate-300">
+                <span className="text-xs font-normal text-slate-600">
                   {isFr
                     ? ' (optionnel — laisser vide pour conserver le fichier actuel)'
                     : ' (اختياري — اتركه فارغاً للاحتفاظ بالملف الحالي)'}
@@ -228,8 +228,8 @@ const TemplateDialog: React.FC<TemplateDialogProps> = ({
             <div
               className={`border-2 border-dashed rounded-lg p-6 text-center cursor-pointer transition-colors ${
                 dragActive
-                  ? 'border-[#2c5282] dark:border-sky-400 bg-[#2c5282]/5 dark:bg-sky-950/30'
-                  : 'border-slate-300 dark:border-slate-700 bg-slate-50/50 dark:bg-slate-950/50 hover:border-[#2c5282] dark:hover:border-sky-500'
+                  ? 'border-primary bg-primary/5'
+                  : 'border-slate-300 bg-slate-100 hover:border-primary'
               }`}
               onDragEnter={handleDrag}
               onDragLeave={handleDrag}
@@ -247,23 +247,23 @@ const TemplateDialog: React.FC<TemplateDialogProps> = ({
 
               {selectedFile ? (
                 <div className="space-y-1.5">
-                  <FileText className="h-9 w-9 mx-auto text-emerald-600 dark:text-emerald-400" />
-                  <p className="font-semibold text-sm text-slate-900 dark:text-slate-100">
+                  <FileText className="h-9 w-9 mx-auto text-emerald-600" />
+                  <p className="font-semibold text-sm text-slate-900">
                     {selectedFile.name}
                   </p>
-                  <p className="text-xs text-slate-600 dark:text-slate-300 tabular-nums">
+                  <p className="text-xs text-slate-600 tabular-nums">
                     {formatTemplateFileSize(selectedFile.size)}
                   </p>
                 </div>
               ) : (
                 <div className="space-y-1.5">
-                  <Upload className="h-9 w-9 mx-auto text-[#2c5282] dark:text-sky-400" />
-                  <p className="text-sm font-medium text-slate-700 dark:text-slate-200">
+                  <Upload className="h-9 w-9 mx-auto text-primary" />
+                  <p className="text-sm font-medium text-slate-700">
                     {isFr
                       ? 'Glissez-déposez un fichier Word ici ou cliquez pour parcourir'
                       : 'اسحب وأفلت ملف Word هنا أو انقر للاختيار'}
                   </p>
-                  <p className="text-xs text-slate-600 dark:text-slate-300">
+                  <p className="text-xs text-slate-600">
                     {isFr ? 'Formats acceptés : .doc, .docx' : 'يدعم ملفات .doc و .docx'}
                   </p>
                 </div>
@@ -271,19 +271,19 @@ const TemplateDialog: React.FC<TemplateDialogProps> = ({
             </div>
           </div>
 
-          <DialogFooter className="flex flex-col-reverse sm:flex-row gap-2 pt-3 border-t border-slate-200/80 dark:border-slate-800">
+          <DialogFooter className="flex flex-col-reverse sm:flex-row gap-2 pt-3 border-t border-slate-300">
             <Button
               type="button"
               variant="outline"
               onClick={() => onOpenChange(false)}
-              className="h-10 px-5 rounded-md border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-200"
+              className="h-10 px-5 rounded-md border-slate-300 text-slate-700"
             >
               {isFr ? 'Annuler' : 'إلغاء'}
             </Button>
             <Button
               type="submit"
               disabled={createMutation.isPending || updateMutation.isPending}
-              className="h-10 px-6 rounded-md bg-[#2c5282] hover:bg-[#1e3a5f] text-white font-semibold"
+              className="h-10 px-6 rounded-md bg-primary hover:bg-primary-dark text-white font-semibold"
             >
               {createMutation.isPending || updateMutation.isPending
                 ? isFr

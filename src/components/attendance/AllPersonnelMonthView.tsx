@@ -162,14 +162,14 @@ export const AllPersonnelMonthView: React.FC<AllPersonnelMonthViewProps> = ({
   };
 
   return (
-    <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-lg shadow-xs space-y-3.5 p-4 text-start" dir={dir}>
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-200 dark:border-slate-800 pb-3">
+    <div className="bg-white border border-slate-200 rounded-lg shadow-xs space-y-3.5 p-4 text-start" dir={dir}>
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-200 pb-3">
         <div className="flex flex-wrap items-center gap-2">
           <Button
             variant="outline"
             size="sm"
             onClick={handlePrevMonth}
-            className="h-9 px-3 border-slate-200 dark:border-slate-700 rounded-lg text-[#2c5282] dark:text-blue-400 bg-white dark:bg-slate-900 hover:bg-slate-50 dark:hover:bg-slate-800 flex items-center gap-1 text-xs"
+            className="h-9 px-3 border-slate-200 rounded-lg text-primary bg-white hover:bg-slate-50 flex items-center gap-1 text-xs"
           >
             {isRTL ? <ChevronRight className="h-4 w-4" /> : <ChevronLeft className="h-4 w-4" />}
             <span>{isRTL ? 'الشهر السابق' : 'Mois précédent'}</span>
@@ -179,7 +179,7 @@ export const AllPersonnelMonthView: React.FC<AllPersonnelMonthViewProps> = ({
             variant="outline"
             size="sm"
             onClick={handleCurrentMonth}
-            className="h-9 px-3 border-slate-200 dark:border-slate-700 rounded-lg text-slate-700 dark:text-slate-200 bg-white dark:bg-slate-900 hover:bg-slate-50 dark:hover:bg-slate-800 text-xs font-semibold"
+            className="h-9 px-3 border-slate-200 rounded-lg text-slate-700 bg-white hover:bg-slate-50 text-xs font-semibold"
           >
             {isRTL ? 'الشهر الحالي' : 'Mois en cours'}
           </Button>
@@ -188,7 +188,7 @@ export const AllPersonnelMonthView: React.FC<AllPersonnelMonthViewProps> = ({
             variant="outline"
             size="sm"
             onClick={handleNextMonth}
-            className="h-9 px-3 border-slate-200 dark:border-slate-700 rounded-lg text-[#2c5282] dark:text-blue-400 bg-white dark:bg-slate-900 hover:bg-slate-50 dark:hover:bg-slate-800 flex items-center gap-1 text-xs"
+            className="h-9 px-3 border-slate-200 rounded-lg text-primary bg-white hover:bg-slate-50 flex items-center gap-1 text-xs"
           >
             <span>{isRTL ? 'الشهر الموالي' : 'Mois suivant'}</span>
             {isRTL ? <ChevronLeft className="h-4 w-4" /> : <ChevronRight className="h-4 w-4" />}
@@ -200,7 +200,7 @@ export const AllPersonnelMonthView: React.FC<AllPersonnelMonthViewProps> = ({
             value={String(month)}
             onValueChange={(val) => onYearMonthChange(year, parseInt(val, 10))}
           >
-            <SelectTrigger className="h-9 w-36 border-slate-300 dark:border-slate-700 rounded-lg text-xs bg-white dark:bg-slate-950 dark:text-slate-100">
+            <SelectTrigger className="h-9 w-36 border-slate-300 rounded-lg text-xs bg-white">
               <SelectValue />
             </SelectTrigger>
             <SelectContent dir={dir}>
@@ -216,7 +216,7 @@ export const AllPersonnelMonthView: React.FC<AllPersonnelMonthViewProps> = ({
             value={String(year)}
             onValueChange={(val) => onYearMonthChange(parseInt(val, 10), month)}
           >
-            <SelectTrigger className="h-9 w-24 border-slate-300 dark:border-slate-700 rounded-lg text-xs bg-white dark:bg-slate-950 dark:text-slate-100 font-mono tabular-nums">
+            <SelectTrigger className="h-9 w-24 border-slate-300 rounded-lg text-xs bg-white font-mono tabular-nums">
               <SelectValue />
             </SelectTrigger>
             <SelectContent dir={dir}>
@@ -230,23 +230,23 @@ export const AllPersonnelMonthView: React.FC<AllPersonnelMonthViewProps> = ({
         </div>
       </div>
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 bg-slate-50 dark:bg-slate-800/50 p-3 rounded-lg border border-slate-200 dark:border-slate-800">
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 bg-slate-50 p-3 rounded-lg border border-slate-200">
         <div className="relative">
-          <Search className="h-4 w-4 absolute start-3 top-2.5 text-slate-700 dark:text-slate-300" />
+          <Search className="h-4 w-4 absolute start-3 top-2.5 text-slate-700" />
           <Input
             type="text"
             placeholder={isRTL ? 'بحث بالاسم أو اللقب أو ب.ت.و...' : 'Rechercher par nom, prénom ou CIN...'}
             value={searchQuery}
             onChange={(e) => onSearchChange(e.target.value)}
-            className="h-9 ps-9 text-xs border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 dark:text-slate-100 rounded-lg"
+            className="h-9 ps-9 text-xs border-slate-300 bg-white rounded-lg"
           />
         </div>
 
         <div>
           <Select value={selectedDepartment} onValueChange={onDepartmentChange}>
-            <SelectTrigger className="h-9 text-xs border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 dark:text-slate-100 rounded-lg">
+            <SelectTrigger className="h-9 text-xs border-slate-300 bg-white rounded-lg">
               <div className="flex items-center gap-1.5 truncate">
-                <Building2 className="h-3.5 w-3.5 text-slate-700 dark:text-slate-300" />
+                <Building2 className="h-3.5 w-3.5 text-slate-700" />
                 <SelectValue
                   placeholder={
                     allowAllOption
@@ -277,55 +277,56 @@ export const AllPersonnelMonthView: React.FC<AllPersonnelMonthViewProps> = ({
       </div>
 
       {isLoading ? (
-        <div className="border border-slate-200 dark:border-slate-800 rounded-lg p-4">
+        <div className="border border-slate-200 rounded-lg p-4">
           <TableSkeleton rows={6} columns={6} />
         </div>
       ) : sortedRecords.length === 0 ? (
-        <div className="bg-slate-50/50 dark:bg-slate-800/30 rounded-lg border border-dashed border-slate-300 dark:border-slate-700">
+        <div className="bg-slate-100 rounded-lg border border-dashed border-slate-300">
           <EmptyState
-            icon={<Users className="h-8 w-8 text-slate-700 dark:text-slate-300" />}
+            icon={<Users className="h-8 w-8 text-slate-700" />}
             title={isRTL ? 'لا يوجد موظفون مطابقون لمعايير البحث' : 'Aucun employé correspondant'}
           />
         </div>
       ) : (
-        <div className="overflow-x-auto max-h-[650px] border border-slate-200 dark:border-slate-800 rounded-lg">
-          <table className="w-full text-start text-xs divide-y divide-slate-200 dark:divide-slate-800">
-            <thead className="sticky top-0 z-20 bg-slate-50 dark:bg-slate-800/95 text-slate-600 dark:text-slate-300 font-bold backdrop-blur-sm">
+        <div className="rounded-xl border border-slate-300 bg-white overflow-hidden shadow-xs">
+          <div className="overflow-x-auto max-h-[650px]">
+            <table className="w-full text-start text-xs border-collapse divide-y divide-slate-200">
+            <thead className="sticky top-0 z-20 bg-slate-50 text-slate-600 font-bold">
               <tr>
                 <th
                   onClick={() => toggleSort('nom')}
-                  className="sticky start-0 z-30 bg-slate-50 dark:bg-slate-800 py-3 px-3 cursor-pointer hover:bg-slate-100 dark:hover:bg-slate-700/80 whitespace-nowrap"
+                  className="sticky start-0 z-30 bg-slate-50 py-3 px-3 cursor-pointer hover:bg-slate-100 whitespace-nowrap"
                 >
                   <div className="flex items-center gap-1">
                     <span>{isRTL ? 'الموظف' : 'Employé'}</span>
-                    <ArrowUpDown className="h-3 w-3 text-slate-700 dark:text-slate-300" />
+                    <ArrowUpDown className="h-3 w-3 text-slate-700" />
                   </div>
                 </th>
                 <th
                   onClick={() => toggleSort('dept')}
-                  className="py-3 px-3 cursor-pointer hover:bg-slate-100 dark:hover:bg-slate-700/80 whitespace-nowrap"
+                  className="py-3 px-3 cursor-pointer hover:bg-slate-100 whitespace-nowrap"
                 >
                   <div className="flex items-center gap-1">
                     <span>{isRTL ? 'المصلحة' : 'Département'}</span>
-                    <ArrowUpDown className="h-3 w-3 text-slate-700 dark:text-slate-300" />
+                    <ArrowUpDown className="h-3 w-3 text-slate-700" />
                   </div>
                 </th>
                 <th
                   onClick={() => toggleSort('presents')}
-                  className="py-3 px-3 text-center cursor-pointer hover:bg-slate-100 dark:hover:bg-slate-700/80 whitespace-nowrap"
+                  className="py-3 px-3 text-center cursor-pointer hover:bg-slate-100 whitespace-nowrap"
                 >
                   <div className="flex items-center justify-center gap-1">
                     <span>{isRTL ? 'أيام الحضور' : 'Jours présents'}</span>
-                    <ArrowUpDown className="h-3 w-3 text-slate-700 dark:text-slate-300" />
+                    <ArrowUpDown className="h-3 w-3 text-slate-700" />
                   </div>
                 </th>
                 <th
                   onClick={() => toggleSort('absents')}
-                  className="py-3 px-3 text-center cursor-pointer hover:bg-slate-100 dark:hover:bg-slate-700/80 whitespace-nowrap"
+                  className="py-3 px-3 text-center cursor-pointer hover:bg-slate-100 whitespace-nowrap"
                 >
                   <div className="flex items-center justify-center gap-1">
                     <span>{isRTL ? 'أيام الغياب' : 'Jours absents'}</span>
-                    <ArrowUpDown className="h-3 w-3 text-slate-700 dark:text-slate-300" />
+                    <ArrowUpDown className="h-3 w-3 text-slate-700" />
                   </div>
                 </th>
                 <th className="py-3 px-3 whitespace-nowrap">
@@ -336,22 +337,22 @@ export const AllPersonnelMonthView: React.FC<AllPersonnelMonthViewProps> = ({
                 </th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-200 dark:divide-slate-800 bg-white dark:bg-slate-900">
+            <tbody className="divide-y divide-slate-200 bg-white">
               {sortedRecords.map((item) => {
                 const p = item.personnel;
                 const totalRecorded = item.joursPresents + item.joursAbsents;
                 const rate = totalRecorded > 0 ? Math.round((item.joursPresents / totalRecorded) * 100) : 0;
 
                 return (
-                  <tr key={p._id} className="group hover:bg-slate-50 dark:hover:bg-slate-800/70 transition-colors">
-                    <td className="sticky start-0 z-10 bg-white dark:bg-slate-900 group-hover:bg-slate-50 dark:group-hover:bg-slate-800 py-2.5 px-3 whitespace-nowrap transition-colors">
+                  <tr key={p._id} className="group hover:bg-slate-50 transition-colors">
+                    <td className="sticky start-0 z-10 bg-white group-hover:bg-slate-50 py-2.5 px-3 whitespace-nowrap transition-colors">
                       <div className="flex items-center gap-2.5">
                         <PersonnelAvatar photo={p.photo} nom={p.nom} prenom={p.prenom} size="sm" />
                         <div>
-                          <div className="font-bold text-slate-900 dark:text-slate-100">
+                          <div className="font-bold text-slate-900">
                             {p.nom} {p.prenom}
                           </div>
-                          <div className="text-[13px] text-slate-700 dark:text-slate-300 font-mono tabular-nums">
+                          <div className="text-[13px] text-slate-700 font-mono tabular-nums">
                             {p.poste ? localizeRoleOrPoste(p.poste, uiLang) : p.cin || '-'}
                           </div>
                         </div>
@@ -359,13 +360,13 @@ export const AllPersonnelMonthView: React.FC<AllPersonnelMonthViewProps> = ({
                     </td>
 
                     <td className="py-2.5 px-3">
-                      <span className="inline-flex items-center px-2 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700 text-[13px] whitespace-nowrap">
+                      <span className="inline-flex items-center px-2 py-0.5 rounded-md bg-slate-100 text-slate-700 border border-slate-200 text-[13px] whitespace-nowrap">
                         {getDepartmentName(p.activeDepartment)}
                       </span>
                     </td>
 
                     <td className="py-2.5 px-3 text-center whitespace-nowrap">
-                      <span className="font-bold text-emerald-700 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-950/50 px-2 py-0.5 rounded-md border border-emerald-200 dark:border-emerald-800 font-mono tabular-nums">
+                      <span className="font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-md border border-emerald-200 font-mono tabular-nums">
                         {item.joursPresents} {isRTL ? 'يوم' : 'j'}
                       </span>
                     </td>
@@ -374,8 +375,8 @@ export const AllPersonnelMonthView: React.FC<AllPersonnelMonthViewProps> = ({
                       <span
                         className={`font-bold px-2 py-0.5 rounded-md border font-mono tabular-nums ${
                           item.joursAbsents > 0
-                            ? 'text-red-700 dark:text-red-300 bg-red-50 dark:bg-red-950/50 border-red-200 dark:border-red-800'
-                            : 'text-slate-700 dark:text-slate-300 bg-slate-50 dark:bg-slate-800 border-slate-200 dark:border-slate-700'
+                            ? 'text-red-700 bg-red-50 border-red-200'
+                            : 'text-slate-700 bg-slate-50 border-slate-200'
                         }`}
                       >
                         {item.joursAbsents} {isRTL ? 'يوم' : 'j'}
@@ -388,7 +389,7 @@ export const AllPersonnelMonthView: React.FC<AllPersonnelMonthViewProps> = ({
                           {Object.entries(item.parMotif).map(([code, count]) => (
                             <span
                               key={code}
-                              className="inline-flex items-center gap-1 text-[13px] bg-slate-100 dark:bg-slate-800 text-slate-800 dark:text-slate-200 px-1.5 py-0.5 rounded-md border border-slate-200 dark:border-slate-700"
+                              className="inline-flex items-center gap-1 text-[13px] bg-slate-100 text-slate-800 px-1.5 py-0.5 rounded-md border border-slate-200"
                             >
                               <span>{getMotifLabel(code)}:</span>
                               <strong className="font-mono tabular-nums">{count}</strong>
@@ -396,21 +397,21 @@ export const AllPersonnelMonthView: React.FC<AllPersonnelMonthViewProps> = ({
                           ))}
                         </div>
                       ) : (
-                        <span className="text-slate-700 dark:text-slate-300 text-[13px]">-</span>
+                        <span className="text-slate-700 text-[13px]">-</span>
                       )}
                     </td>
 
                     <td className="py-2.5 px-3 text-center whitespace-nowrap">
                       <div className="flex items-center justify-center gap-1.5">
-                        <div className="w-12 bg-slate-200 dark:bg-slate-700 rounded-full h-2 overflow-hidden">
+                        <div className="w-12 bg-slate-200 rounded-full h-2 overflow-hidden">
                           <div
                             className={`h-full ${
-                              rate >= 80 ? 'bg-emerald-600 dark:bg-emerald-500' : rate >= 50 ? 'bg-amber-500' : 'bg-red-500'
+                              rate >= 80 ? 'bg-emerald-600' : rate >= 50 ? 'bg-amber-500' : 'bg-red-500'
                             }`}
                             style={{ width: `${rate}%` }}
                           />
                         </div>
-                        <span className="font-mono text-xs font-semibold tabular-nums text-slate-800 dark:text-slate-200">
+                        <span className="font-mono text-xs font-semibold tabular-nums text-slate-800">
                           {rate}%
                         </span>
                       </div>
@@ -420,6 +421,7 @@ export const AllPersonnelMonthView: React.FC<AllPersonnelMonthViewProps> = ({
               })}
             </tbody>
           </table>
+          </div>
         </div>
       )}
     </div>

@@ -58,7 +58,7 @@ const DocumentDetailsFields: React.FC<DocumentDetailsFieldsProps> = ({
                     size="sm"
                     onClick={onSuggestSubject}
                     disabled={isSuggestingSubject}
-                    className="h-7 px-2.5 text-xs font-medium rounded-md border-purple-200 dark:border-purple-800/80 bg-purple-50/70 dark:bg-purple-950/50 text-purple-700 dark:text-purple-300 hover:bg-purple-100 dark:hover:bg-purple-900/60"
+                    className="h-7 px-2.5 text-xs font-medium rounded-md border-purple-200 bg-purple-50/70 text-purple-700 hover:bg-purple-100"
                   >
                     {isSuggestingSubject ? (
                       <>

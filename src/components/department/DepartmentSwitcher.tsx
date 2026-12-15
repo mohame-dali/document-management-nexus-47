@@ -10,7 +10,7 @@ import {
   DropdownMenuTrigger,
   DropdownMenuLabel,
   DropdownMenuSeparator,
-} from "@/components/ui/dropdown-menu";
+} from"@/components/ui/dropdown-menu";
 import { Building, ChevronDown, Check, Users } from 'lucide-react';
 import { toast } from 'sonner';
 import { Department } from '@/types';
@@ -153,7 +153,7 @@ const DepartmentSwitcher: React.FC = () => {
                       {department.isActive ? 'نشط' : 'غير نشط'}
                     </span>
                     {department.description && (
-                      <span className="text-xs text-slate-700 dark:text-slate-300 text-start">
+                      <span className="text-xs text-slate-700 text-start">
                         {department.description}
                       </span>
                     )}

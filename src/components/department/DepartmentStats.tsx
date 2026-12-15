@@ -57,8 +57,8 @@ const DepartmentStats: React.FC = () => {
       <div className="flex items-center gap-2 mb-4">
         <Building className="h-5 w-5" />
         <h2 className="text-lg font-semibold">{currentUser.activeDepartment.name}</h2>
-        <Badge variant={currentUser.activeDepartment.isActive ? "default" : "secondary"}>
-          {currentUser.activeDepartment.isActive ? "Active" : "Inactive"}
+        <Badge variant={currentUser.activeDepartment.isActive ?"default" :"secondary"}>
+          {currentUser.activeDepartment.isActive ?"Active" :"Inactive"}
         </Badge>
       </div>
 

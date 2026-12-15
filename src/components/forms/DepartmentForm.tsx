@@ -62,10 +62,10 @@ const DepartmentForm: React.FC<DepartmentFormProps> = ({
   return (
     <form onSubmit={handleSubmit(onFormSubmit)} className="space-y-6" dir="rtl">
       {/* Department Basic Details Card */}
-      <Card className="bg-white border border-[#e2e8f0] rounded shadow-sm">
-        <CardHeader className="pb-4 border-b border-[#e2e8f0]">
-          <CardTitle className="flex items-center gap-3 text-lg sm:text-xl font-bold text-[#1a202c]">
-            <div className="w-9 h-9 rounded bg-[#2c5282]/10 text-[#2c5282] flex items-center justify-center shrink-0">
+      <Card className="bg-white border border-border rounded shadow-sm">
+        <CardHeader className="pb-4 border-b border-border">
+          <CardTitle className="flex items-center gap-3 text-lg sm:text-xl font-bold text-foreground">
+            <div className="w-9 h-9 rounded bg-primary/10 text-primary flex items-center justify-center shrink-0">
               <Building className="h-5 w-5" />
             </div>
             <span>بيانات المصلحة الأساسية</span>
@@ -75,7 +75,7 @@ const DepartmentForm: React.FC<DepartmentFormProps> = ({
         <CardContent className="pt-6 space-y-6">
           {/* Department Name */}
           <div className="space-y-2">
-            <label htmlFor="dept-name" className="block text-base font-bold text-[#1a202c]">
+            <label htmlFor="dept-name" className="block text-base font-bold text-foreground">
               اسم المصلحة <span className="text-red-500 font-bold">*</span>
             </label>
             <Input
@@ -85,7 +85,7 @@ const DepartmentForm: React.FC<DepartmentFormProps> = ({
                 minLength: { value: 2, message: 'اسم المصلحة يجب أن يحتوي على حرفين على الأقل' }
               })}
               placeholder="مثال: مصلحة الشؤون القانونية والإدارية"
-              className={`h-11 text-base px-4 bg-white border-slate-300 dark:border-slate-700 rounded focus:border-[#2c5282] focus:ring-1 focus:ring-[#2c5282] ${
+              className={`h-11 text-base px-4 bg-white border-slate-300 rounded focus:border-primary focus:ring-1 focus:ring-primary ${
                 errors.name ? 'border-red-500 focus:border-red-500 focus:ring-red-500' : ''
               }`}
             />
@@ -95,7 +95,7 @@ const DepartmentForm: React.FC<DepartmentFormProps> = ({
                 <span>{errors.name.message}</span>
               </p>
             ) : (
-              <p className="text-sm text-slate-700 dark:text-slate-300">
+              <p className="text-sm text-slate-700">
                 الاسم الرسمي للمصلحة كما سيظهر في كافة المعاملات والمراسلات والمجلدات
               </p>
             )}
@@ -103,7 +103,7 @@ const DepartmentForm: React.FC<DepartmentFormProps> = ({
 
           {/* Department Description */}
           <div className="space-y-2">
-            <label htmlFor="dept-description" className="block text-base font-bold text-[#1a202c]">
+            <label htmlFor="dept-description" className="block text-base font-bold text-foreground">
               وصف المصلحة والاختصاصات
             </label>
             <Textarea
@@ -111,25 +111,25 @@ const DepartmentForm: React.FC<DepartmentFormProps> = ({
               {...register('description')}
               placeholder="أدخل نبذة مختصرة عن مهام واختصاصات هذه المصلحة (اختياري)..."
               rows={4}
-              className="min-h-[110px] text-base p-3.5 bg-white border-slate-300 dark:border-slate-700 rounded focus:border-[#2c5282] focus:ring-1 focus:ring-[#2c5282] leading-relaxed"
+              className="min-h-[110px] text-base p-3.5 bg-white border-slate-300 rounded focus:border-primary focus:ring-1 focus:ring-primary leading-relaxed"
             />
-            <p className="text-sm text-slate-700 dark:text-slate-300">
+            <p className="text-sm text-slate-700">
               معلومات إضافية توضح طبيعة عمل المصلحة لتسهيل توزيع المراسلات بدقة
             </p>
           </div>
 
           {/* Active Status Toggle (available for both, especially useful in edit mode) */}
-          <div className="p-4 bg-[#f8fafc] border border-[#e2e8f0] rounded flex items-start gap-3">
+          <div className="p-4 bg-slate-50 border border-border rounded flex items-start gap-3">
             <Checkbox
               id="dept-status"
               checked={isActiveValue}
               onCheckedChange={(checked) => setValue('isActive', !!checked)}
-              className="h-5 w-5 mt-0.5 data-[state=checked]:bg-[#2c5282] data-[state=checked]:border-[#2c5282]"
+              className="h-5 w-5 mt-0.5 data-[state=checked]:bg-primary data-[state=checked]:border-primary"
             />
             <div className="space-y-1">
               <label 
                 htmlFor="dept-status" 
-                className="text-base font-bold text-[#1a202c] cursor-pointer block select-none"
+                className="text-base font-bold text-foreground cursor-pointer block select-none"
               >
                 مصلحة نشطة ومفعلة
               </label>
@@ -142,12 +142,12 @@ const DepartmentForm: React.FC<DepartmentFormProps> = ({
       </Card>
 
       {/* Form Action Footer */}
-      <CardFooter className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 bg-[#f8fafc] border border-[#e2e8f0] rounded p-6 shadow-sm">
+      <CardFooter className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 bg-slate-50 border border-border rounded p-6 shadow-sm">
         <Button
           type="button"
           variant="outline"
           onClick={() => navigate('/dashboard/departments')}
-          className="h-11 px-6 border-[#cbd5e1] hover:bg-gray-100 text-base font-medium rounded text-gray-700 flex items-center justify-center gap-2"
+          className="h-11 px-6 border-border hover:bg-gray-100 text-base font-medium rounded text-gray-700 flex items-center justify-center gap-2"
         >
           <ArrowRight className="h-4 w-4" />
           <span>إلغاء والعودة</span>
@@ -157,7 +157,7 @@ const DepartmentForm: React.FC<DepartmentFormProps> = ({
           <Button
             type="submit"
             disabled={isSubmitting}
-            className="h-11 px-8 bg-[#2c5282] hover:bg-[#234269] text-white text-base font-bold rounded shadow-none flex items-center justify-center gap-2 w-full sm:w-auto"
+            className="h-11 px-8 bg-primary hover:bg-primary-dark text-white text-base font-bold rounded shadow-none flex items-center justify-center gap-2 w-full sm:w-auto"
           >
             {isSubmitting ? (
               <>

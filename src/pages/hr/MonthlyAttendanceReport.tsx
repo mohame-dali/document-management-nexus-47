@@ -250,17 +250,17 @@ export const MonthlyAttendanceReport: React.FC = () => {
   return (
     <div className="space-y-5 pb-10 text-start" dir={dir}>
       {/* En-tête de contrôle (masqué à l'impression) */}
-      <div className="no-print print:hidden bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-lg p-5 space-y-4 shadow-sm">
+      <div className="no-print print:hidden bg-white border border-slate-300 rounded-lg p-5 space-y-4 shadow-sm">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div className="flex items-center gap-3">
-            <div className="p-2.5 bg-[#2c5282] dark:bg-sky-700 text-white rounded-lg shadow-sm">
+            <div className="p-2.5 bg-primary text-white rounded-lg shadow-sm">
               <FileSpreadsheet className="h-5 w-5" />
             </div>
             <div>
-              <h1 className="text-lg sm:text-xl font-bold text-slate-900 dark:text-slate-100">
+              <h1 className="text-lg sm:text-xl font-bold text-slate-900">
                 {isAr ? 'بطاقة الحضور الشهرية للطباعة' : 'Fiche de présence mensuelle'}
               </h1>
-              <p className="text-xs sm:text-sm text-slate-700 dark:text-slate-300">
+              <p className="text-xs sm:text-sm text-slate-700">
                 {isAr
                   ? 'إعداد وطباعة جدول المواظبة الشهري (A4 أفقي - 31 يوماً)'
                   : 'Générer et imprimer la grille mensuelle des présences (A4 Paysage - 31 jours)'}
@@ -271,7 +271,7 @@ export const MonthlyAttendanceReport: React.FC = () => {
           <Button
             asChild
             variant="outline"
-            className="border-slate-200 dark:border-slate-700 text-[#2c5282] dark:text-sky-300 hover:bg-slate-50 dark:hover:bg-slate-800 rounded-lg gap-2 h-10"
+            className="border-slate-200 text-primary hover:bg-slate-50 rounded-lg gap-2 h-10"
           >
             <Link to="/dashboard/hr/attendance">
               <BackIcon className="h-4 w-4" />
@@ -283,19 +283,19 @@ export const MonthlyAttendanceReport: React.FC = () => {
         {/* Sélecteurs Mois / Année / Département + Bouton Générer */}
         <form
           onSubmit={handleGenerate}
-          className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 pt-3 border-t border-slate-100 dark:border-slate-800 items-end"
+          className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 pt-3 border-t border-slate-100 items-end"
         >
           {/* Mois */}
           <div className="space-y-1.5">
-            <label className="text-xs font-semibold text-slate-700 dark:text-slate-300 flex items-center gap-1.5">
-              <Calendar className="h-3.5 w-3.5 text-[#2c5282] dark:text-sky-400" />
+            <label className="text-xs font-semibold text-slate-700 flex items-center gap-1.5">
+              <Calendar className="h-3.5 w-3.5 text-primary" />
               <span>{isAr ? 'الشهر' : 'Mois'}</span>
             </label>
             <Select
               value={String(selectedMonth)}
               onValueChange={(val) => setSelectedMonth(parseInt(val, 10))}
             >
-              <SelectTrigger className="h-10 border-slate-300 dark:border-slate-700 rounded-lg bg-white dark:bg-slate-950 dark:text-slate-100 text-sm tabular-nums">
+              <SelectTrigger className="h-10 border-slate-300 rounded-lg bg-white text-sm tabular-nums">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent dir={dir}>
@@ -310,15 +310,15 @@ export const MonthlyAttendanceReport: React.FC = () => {
 
           {/* Année */}
           <div className="space-y-1.5">
-            <label className="text-xs font-semibold text-slate-700 dark:text-slate-300 flex items-center gap-1.5">
-              <Calendar className="h-3.5 w-3.5 text-[#2c5282] dark:text-sky-400" />
+            <label className="text-xs font-semibold text-slate-700 flex items-center gap-1.5">
+              <Calendar className="h-3.5 w-3.5 text-primary" />
               <span>{isAr ? 'السنة' : 'Année'}</span>
             </label>
             <Select
               value={String(selectedYear)}
               onValueChange={(val) => setSelectedYear(parseInt(val, 10))}
             >
-              <SelectTrigger className="h-10 border-slate-300 dark:border-slate-700 rounded-lg bg-white dark:bg-slate-950 dark:text-slate-100 text-sm font-mono tabular-nums">
+              <SelectTrigger className="h-10 border-slate-300 rounded-lg bg-white text-sm font-mono tabular-nums">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent dir={dir}>
@@ -333,8 +333,8 @@ export const MonthlyAttendanceReport: React.FC = () => {
 
           {/* Département */}
           <div className="space-y-1.5">
-            <label className="text-xs font-semibold text-slate-700 dark:text-slate-300 flex items-center gap-1.5">
-              <Building2 className="h-3.5 w-3.5 text-[#2c5282] dark:text-sky-400" />
+            <label className="text-xs font-semibold text-slate-700 flex items-center gap-1.5">
+              <Building2 className="h-3.5 w-3.5 text-primary" />
               <span>{isAr ? 'المصلحة' : 'Département'}</span>
             </label>
             {!allowAllOption && visibleDepartments.length === 0 ? (
@@ -350,14 +350,14 @@ export const MonthlyAttendanceReport: React.FC = () => {
                       )
                     : '') || (isAr ? 'المصلحة المخصصة' : 'Département assigné')
                 }
-                className="h-10 border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/70 text-slate-700 dark:text-slate-300 rounded-lg text-sm cursor-not-allowed"
+                className="h-10 border-slate-300 bg-slate-50 text-slate-700 rounded-lg text-sm cursor-not-allowed"
               />
             ) : (
               <Select
                 value={selectedDepartment}
                 onValueChange={(val) => setSelectedDepartment(val)}
               >
-                <SelectTrigger className="h-10 border-slate-300 dark:border-slate-700 rounded-lg bg-white dark:bg-slate-950 dark:text-slate-100 text-sm">
+                <SelectTrigger className="h-10 border-slate-300 rounded-lg bg-white text-sm">
                   <SelectValue
                     placeholder={
                       allowAllOption
@@ -391,7 +391,7 @@ export const MonthlyAttendanceReport: React.FC = () => {
             <Button
               type="submit"
               disabled={loading}
-              className="w-full h-10 bg-[#2c5282] hover:bg-[#1e3a5f] dark:bg-sky-700 dark:hover:bg-sky-600 text-white rounded-lg font-medium gap-2"
+              className="w-full h-10 bg-primary hover:bg-primary-dark text-white rounded-lg font-medium gap-2"
             >
               {loading ? (
                 <Loader2 className="h-4 w-4 animate-spin" />
@@ -406,9 +406,9 @@ export const MonthlyAttendanceReport: React.FC = () => {
 
       {/* Contenu généré */}
       {loading && !scopedReportData ? (
-        <div className="no-print print:hidden bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-lg py-20 text-center space-y-3 shadow-sm">
-          <Loader2 className="h-8 w-8 animate-spin text-[#2c5282] dark:text-sky-400 mx-auto" />
-          <p className="text-sm text-slate-700 dark:text-slate-300">
+        <div className="no-print print:hidden bg-white border border-slate-300 rounded-lg py-20 text-center space-y-3 shadow-sm">
+          <Loader2 className="h-8 w-8 animate-spin text-primary mx-auto" />
+          <p className="text-sm text-slate-700">
             {isAr ? 'جاري تحميل بيانات الحضور الشهري...' : 'Chargement de la fiche mensuelle...'}
           </p>
         </div>

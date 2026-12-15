@@ -115,11 +115,11 @@ const MultiDepartmentSelectField: React.FC<MultiDepartmentSelectFieldProps> = ({
                 key={dept._id} 
                 variant="secondary" 
                 className={cn(
-                  "flex items-center gap-1.5 ps-2",
-                  isDirector && "bg-amber-100/90 text-amber-950 border border-amber-300 dark:bg-amber-950/60 dark:text-amber-200 dark:border-amber-800"
+"flex items-center gap-1.5 ps-2",
+                  isDirector &&"bg-amber-100 text-amber-950 border border-amber-300"
                 )}
               >
-                {isDirector && <Lock className="h-3 w-3 shrink-0 text-amber-700 dark:text-amber-300" />}
+                {isDirector && <Lock className="h-3 w-3 shrink-0 text-amber-700" />}
                 <span>{dept.name}</span>
                 {isDirector && (
                   <span className="text-[10px] font-bold opacity-80">
@@ -200,7 +200,7 @@ const MultiDepartmentSelectField: React.FC<MultiDepartmentSelectFieldProps> = ({
                         <div className="flex items-center gap-1.5">
                           <span className="font-medium">{dept.name}</span>
                           {isDirector && (
-                            <span className="inline-flex items-center gap-1 rounded px-1.5 py-0.5 text-[11px] font-semibold bg-amber-100 text-amber-900 border border-amber-300/80 dark:bg-amber-950/70 dark:text-amber-200 dark:border-amber-800">
+                            <span className="inline-flex items-center gap-1 rounded px-1.5 py-0.5 text-[11px] font-semibold bg-amber-100 text-amber-900 border border-amber-300">
                               <Lock className="h-3 w-3" />
                               {t('documents.multiSelect.confidentialBadge')}
                             </span>
@@ -214,8 +214,8 @@ const MultiDepartmentSelectField: React.FC<MultiDepartmentSelectFieldProps> = ({
                       </div>
                       <Check
                         className={cn(
-                          "h-4 w-4",
-                          isSelected ? "opacity-100" : "opacity-0"
+"h-4 w-4",
+                          isSelected ?"opacity-100" :"opacity-0"
                         )}
                       />
                     </CommandItem>
@@ -228,7 +228,7 @@ const MultiDepartmentSelectField: React.FC<MultiDepartmentSelectFieldProps> = ({
       </Popover>
 
       {hasDirectorSelected && (
-        <div className="mt-2 flex items-start gap-2 rounded-lg border border-amber-300/80 bg-amber-50/90 dark:bg-amber-950/40 dark:border-amber-800/80 px-3 py-2 text-xs text-amber-900 dark:text-amber-200">
+        <div className="mt-2 flex items-start gap-2 rounded-lg border border-amber-300 bg-amber-50 px-3 py-2 text-xs text-amber-900">
           <Lock className="h-3.5 w-3.5 mt-0.5 shrink-0" />
           <span>{t('documents.multiSelect.directorConfidentialNotice')}</span>
         </div>

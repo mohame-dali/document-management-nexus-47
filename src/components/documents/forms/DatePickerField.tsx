@@ -49,9 +49,9 @@ const DatePickerField: React.FC<DatePickerFieldProps> = ({
               type="button"
               variant="outline"
               className={cn(
-                "w-full flex justify-start text-start font-normal touch-target input-responsive",
-                !field.value ? "text-muted-foreground" : "",
-                "hover:bg-accent hover:text-accent-foreground transition-colors"
+"w-full flex justify-start text-start font-normal touch-target input-responsive",
+                !field.value ?"text-muted-foreground" :"",
+"hover:bg-accent hover:text-accent-foreground transition-colors"
               )}
             >
               <Calendar className="me-2 icon-responsive" />
@@ -66,11 +66,11 @@ const DatePickerField: React.FC<DatePickerFieldProps> = ({
           </PopoverTrigger>
           <PopoverContent 
             className={cn(
-              "w-auto p-0 z-50",
-              isMobile ? "dialog-responsive-sm" : ""
+"w-auto p-0 z-50",
+              isMobile ?"dialog-responsive-sm" :""
             )} 
             align="start"
-            side={isMobile ? "bottom" : "bottom"}
+            side={isMobile ?"bottom" :"bottom"}
           >
             <CalendarComponent
               mode="single"
@@ -85,8 +85,8 @@ const DatePickerField: React.FC<DatePickerFieldProps> = ({
               initialFocus
               locale={lang === 'ar' ? arTN : fr}
               className={cn(
-                "p-3 pointer-events-auto",
-                isMobile ? "scale-95" : ""
+"p-3 pointer-events-auto",
+                isMobile ?"scale-95" :""
               )}
               dir={dir}
             />

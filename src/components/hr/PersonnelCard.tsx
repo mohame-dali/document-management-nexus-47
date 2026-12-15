@@ -48,7 +48,7 @@ export const PersonnelCard: React.FC<PersonnelCardProps> = ({
 
   return (
     <div
-      className={`bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-lg p-5 shadow-sm hover:border-[#2c5282] dark:hover:border-blue-700 transition-colors duration-200 text-start ${className}`}
+      className={`bg-white border border-slate-300 rounded-lg p-5 shadow-sm hover:border-primary transition-colors duration-200 text-start ${className}`}
       dir={dir}
     >
       <div className="flex items-start justify-between gap-3 mb-4">
@@ -61,11 +61,11 @@ export const PersonnelCard: React.FC<PersonnelCardProps> = ({
             className="!w-12 !h-12 !text-base"
           />
           <div className="min-w-0">
-            <h3 className="text-lg font-bold text-slate-900 dark:text-slate-100 truncate">
+            <h3 className="text-lg font-bold text-slate-900 truncate">
               {personnel.nom} {personnel.prenom}
             </h3>
             {personnel.cin && (
-              <p className="text-sm text-slate-700 dark:text-slate-300 font-mono tabular-nums">
+              <p className="text-sm text-slate-700 font-mono tabular-nums">
                 CIN: {personnel.cin}
               </p>
             )}
@@ -76,13 +76,13 @@ export const PersonnelCard: React.FC<PersonnelCardProps> = ({
           {hasLinkedAccount ? (
             <span
               title={t('personnel.account.linkedActive')}
-              className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-medium bg-emerald-50/80 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 border border-emerald-200/70 dark:border-emerald-800/60"
+              className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-medium bg-emerald-50 text-emerald-700 border border-emerald-300"
             >
               <CheckCircle className="w-3 h-3 shrink-0" />
               <span>{t('personnel.account.linkedBadge')}</span>
             </span>
           ) : (
-            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-medium bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-200/80 dark:border-slate-700">
+            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-medium bg-slate-100 text-slate-700 border border-slate-300">
               <Clock className="w-3 h-3 shrink-0" />
               <span>{isRTL ? 'بدون حساب' : 'Sans compte'}</span>
             </span>
@@ -90,20 +90,20 @@ export const PersonnelCard: React.FC<PersonnelCardProps> = ({
         </div>
       </div>
 
-      <div className="space-y-2.5 text-sm text-slate-600 dark:text-slate-300 border-t border-slate-100 dark:border-slate-800 pt-3 mb-4">
+      <div className="space-y-2.5 text-sm text-slate-600 border-t border-slate-100 pt-3 mb-4">
         {personnel.grade && (
           <div className="flex items-center gap-2 flex-wrap">
-            <Shield className="w-4 h-4 text-[#2c5282] dark:text-blue-400 shrink-0" />
-            <span className="font-semibold text-slate-900 dark:text-slate-100">
+            <Shield className="w-4 h-4 text-primary shrink-0" />
+            <span className="font-semibold text-slate-900">
               {isRTL ? 'الرتبة:' : 'Grade :'} {personnel.grade}
             </span>
             {personnel.numeroArmee && (
-              <span className="text-xs text-slate-600 dark:text-slate-400 font-mono tabular-nums">
+              <span className="text-xs text-slate-600 font-mono tabular-nums">
                 • {personnel.numeroArmee}
               </span>
             )}
             {personnel.arme && (
-              <span className="text-xs text-slate-600 dark:text-slate-400">
+              <span className="text-xs text-slate-600">
                 • {personnel.arme}
               </span>
             )}
@@ -112,28 +112,28 @@ export const PersonnelCard: React.FC<PersonnelCardProps> = ({
 
         {personnel.poste && (
           <div className="flex items-center gap-2">
-            <Briefcase className="w-4 h-4 text-slate-700 dark:text-slate-300 shrink-0" />
-            <span className="font-medium text-slate-800 dark:text-slate-200">{personnel.poste}</span>
+            <Briefcase className="w-4 h-4 text-slate-700 shrink-0" />
+            <span className="font-medium text-slate-800">{personnel.poste}</span>
           </div>
         )}
 
         <div className="flex items-center gap-2">
-          <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-md text-xs font-medium bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-200/80 dark:border-slate-700">
-            <Building2 className="w-3.5 h-3.5 text-slate-700 dark:text-slate-300 shrink-0" />
+          <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-md text-xs font-medium bg-slate-100 text-slate-700 border border-slate-300">
+            <Building2 className="w-3.5 h-3.5 text-slate-700 shrink-0" />
             <span>{departmentName}</span>
           </span>
         </div>
 
         {personnel.telephone && (
           <div className="flex items-center gap-2">
-            <Phone className="w-4 h-4 text-slate-700 dark:text-slate-300 shrink-0" />
+            <Phone className="w-4 h-4 text-slate-700 shrink-0" />
             <span dir="ltr" className="tabular-nums">{personnel.telephone}</span>
           </div>
         )}
 
         {personnel.emailPersonnel && (
           <div className="flex items-center gap-2">
-            <Mail className="w-4 h-4 text-slate-700 dark:text-slate-300 shrink-0" />
+            <Mail className="w-4 h-4 text-slate-700 shrink-0" />
             <span dir="ltr" className="truncate">{personnel.emailPersonnel}</span>
           </div>
         )}
@@ -144,7 +144,7 @@ export const PersonnelCard: React.FC<PersonnelCardProps> = ({
           variant="outline"
           size="sm"
           onClick={handleView}
-          className="h-11 px-4 text-sm font-medium text-[#2c5282] dark:text-blue-200 border-[#2c5282] dark:border-blue-700 hover:bg-[#2c5282] hover:text-white rounded-lg flex items-center gap-2"
+          className="h-11 px-4 text-sm font-medium text-primary border-primary hover:bg-primary hover:text-white rounded-lg flex items-center gap-2"
         >
           <Eye className="w-4 h-4" />
           <span>{isRTL ? 'عرض التفاصيل' : 'Voir le profil'}</span>

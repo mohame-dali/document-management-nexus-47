@@ -40,7 +40,7 @@ const MessageThread: React.FC<MessageThreadProps> = ({
   }
 
   return (
-    <Card className="p-6 bg-white dark:bg-slate-900 border-slate-200/80 dark:border-slate-800 rounded-xl shadow-xs" dir={dir}>
+    <Card className="p-6 bg-white border-slate-300 rounded-xl shadow-xs" dir={dir}>
       <MessageThreadHeader
         onBack={onBack}
         onReply={onReply}
@@ -48,13 +48,13 @@ const MessageThread: React.FC<MessageThreadProps> = ({
         message={message}
       />
 
-      <Separator className="mb-6 dark:bg-slate-800" />
+      <Separator className="mb-6" />
 
       <MessageContent message={message} />
 
       {message.attachments && message.attachments.length > 0 && (
         <>
-          <Separator className="my-4 dark:bg-slate-800" />
+          <Separator className="my-4" />
           <AttachmentsList attachments={message.attachments} />
         </>
       )}

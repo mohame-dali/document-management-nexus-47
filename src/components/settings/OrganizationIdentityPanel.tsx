@@ -102,14 +102,14 @@ export const OrganizationIdentityPanel: React.FC = () => {
       toast.success(
         isRTL
           ? 'تم حفظ هوية المؤسسة والشعار بنجاح'
-          : "Identité et logo de l'institution enregistrés"
+          :"Identité et logo de l'institution enregistrés"
       );
     },
     onError: () => {
       toast.error(
         isRTL
           ? 'تعذر حفظ هوية المؤسسة'
-          : "Impossible d'enregistrer l'identité de l'institution"
+          :"Impossible d'enregistrer l'identité de l'institution"
       );
     },
   });
@@ -163,7 +163,7 @@ export const OrganizationIdentityPanel: React.FC = () => {
     e.preventDefault();
     if (!nomAdministration.trim()) {
       toast.error(
-        isRTL ? 'يرجى إدخال اسم المؤسسة أو الإدارة' : "Veuillez saisir le nom de l'institution"
+        isRTL ? 'يرجى إدخال اسم المؤسسة أو الإدارة' :"Veuillez saisir le nom de l'institution"
       );
       return;
     }
@@ -173,17 +173,17 @@ export const OrganizationIdentityPanel: React.FC = () => {
   return (
     <div dir={dir} className="space-y-8">
       {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-5 border-b border-slate-200 dark:border-slate-800">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-5 border-b border-slate-200">
         <div>
           <div className="flex items-center gap-2.5 flex-wrap">
-            <h2 className="text-xl font-bold text-slate-900 dark:text-slate-100">
-              {isRTL ? 'هوية المؤسسة والمصالح السيادية' : "Identité de l'institution"}
+            <h2 className="text-xl font-bold text-slate-900">
+              {isRTL ? 'هوية المؤسسة والمصالح السيادية' :"Identité de l'institution"}
             </h2>
             <span
               className={`inline-flex items-center gap-1.5 text-xs font-semibold ${
                 isSetupComplete
-                  ? 'text-emerald-700 dark:text-emerald-400'
-                  : 'text-amber-700 dark:text-amber-400'
+                  ? 'text-emerald-700'
+                  : 'text-amber-700'
               }`}
             >
               {isSetupComplete ? (
@@ -202,10 +202,10 @@ export const OrganizationIdentityPanel: React.FC = () => {
               </span>
             </span>
           </div>
-          <p className="text-sm text-slate-600 dark:text-slate-300 mt-1">
+          <p className="text-sm text-slate-600 mt-1">
             {isRTL
               ? 'تحرير الاسم الرسمي للمؤسسة وشعارها وتعيين وحدات الموارد البشرية ومكتب الضبط والإدارة العامة.'
-              : "Modifiez le nom officiel, le logo et les départements souverains (RH, Bureau d'Ordre, Direction)."}
+              :"Modifiez le nom officiel, le logo et les départements souverains (RH, Bureau d'Ordre, Direction)."}
           </p>
         </div>
 
@@ -213,9 +213,9 @@ export const OrganizationIdentityPanel: React.FC = () => {
           type="button"
           variant="outline"
           onClick={() => navigate('/setup')}
-          className="h-10 px-4 text-sm font-medium border-slate-300 dark:border-slate-700 text-slate-800 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 rounded-lg gap-2 whitespace-nowrap shrink-0 self-start sm:self-center"
+          className="h-10 px-4 text-sm font-medium border-slate-300 text-slate-800 hover:bg-slate-50 rounded-lg gap-2 whitespace-nowrap shrink-0 self-start sm:self-center"
         >
-          <Sliders className="w-4 h-4 text-[#2c5282] dark:text-blue-400" />
+          <Sliders className="w-4 h-4 text-primary" />
           <span>{isRTL ? 'معالج الإعداد (4 خطوات)' : 'Assistant de configuration'}</span>
         </Button>
       </div>
@@ -224,16 +224,16 @@ export const OrganizationIdentityPanel: React.FC = () => {
       <form onSubmit={handleIdentitySubmit} className="space-y-6">
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 items-start">
           {/* Logo Upload Preview */}
-          <div className="p-4 rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/40 space-y-4">
+          <div className="p-4 rounded-lg border border-slate-200 bg-slate-100 space-y-4">
             <div className="flex items-center justify-between">
-              <Label className="text-sm font-bold text-slate-900 dark:text-slate-100">
-                {isRTL ? 'شعار المؤسسة' : "Logo de l'institution"}
+              <Label className="text-sm font-bold text-slate-900">
+                {isRTL ? 'شعار المؤسسة' :"Logo de l'institution"}
               </Label>
               {logoAdministration && (
                 <button
                   type="button"
                   onClick={() => setLogoAdministration('')}
-                  className="inline-flex items-center gap-1 text-xs font-medium text-red-600 dark:text-red-400 hover:underline"
+                  className="inline-flex items-center gap-1 text-xs font-medium text-red-600 hover:underline"
                 >
                   <Trash2 className="w-3.5 h-3.5" />
                   <span>{isRTL ? 'إزالة' : 'Retirer'}</span>
@@ -241,7 +241,7 @@ export const OrganizationIdentityPanel: React.FC = () => {
               )}
             </div>
 
-            <div className="h-28 w-full rounded-lg border border-dashed border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 flex items-center justify-center overflow-hidden p-3">
+            <div className="h-28 w-full rounded-lg border border-dashed border-slate-300 bg-white flex items-center justify-center overflow-hidden p-3">
               {resolvedLogoPreview && !logoLoadError ? (
                 <img
                   src={resolvedLogoPreview}
@@ -250,7 +250,7 @@ export const OrganizationIdentityPanel: React.FC = () => {
                   className="max-h-full max-w-full object-contain"
                 />
               ) : (
-                <div className="flex flex-col items-center gap-1.5 text-slate-500 dark:text-slate-400">
+                <div className="flex flex-col items-center gap-1.5 text-slate-500">
                   <ImageIcon className="w-7 h-7" />
                   <span className="text-xs">
                     {isRTL ? 'لا يوجد شعار مرفوع' : 'Aucun logo défini'}
@@ -270,7 +270,7 @@ export const OrganizationIdentityPanel: React.FC = () => {
               type="button"
               variant="outline"
               onClick={() => logoInputRef.current?.click()}
-              className="w-full h-10 text-sm font-semibold border-slate-300 dark:border-slate-700 text-[#2c5282] dark:text-blue-300 hover:bg-white dark:hover:bg-slate-800 rounded-lg gap-2"
+              className="w-full h-10 text-sm font-semibold border-slate-300 text-primary hover:bg-white rounded-lg gap-2"
             >
               <Upload className="w-4 h-4" />
               <span>{isRTL ? 'رفع صورة الشعار' : 'Téléverser un logo'}</span>
@@ -282,9 +282,9 @@ export const OrganizationIdentityPanel: React.FC = () => {
             <div className="space-y-2">
               <Label
                 htmlFor="org-identity-name"
-                className="text-sm font-bold text-slate-900 dark:text-slate-100"
+                className="text-sm font-bold text-slate-900"
               >
-                {isRTL ? 'الاسم الرسمي للإدارة أو المؤسسة' : "Nom officiel de l'institution"}{' '}
+                {isRTL ? 'الاسم الرسمي للإدارة أو المؤسسة' :"Nom officiel de l'institution"}{' '}
                 <span className="text-red-600">*</span>
               </Label>
               <Input
@@ -294,22 +294,22 @@ export const OrganizationIdentityPanel: React.FC = () => {
                 placeholder={
                   isRTL
                     ? 'مثال: الإدارة العامة للوثائق والمراسلات'
-                    : "Ex. : Direction Générale de l'Administration"
+                    :"Ex. : Direction Générale de l'Administration"
                 }
-                className="h-11 text-sm border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 rounded-lg"
+                className="h-11 text-sm border-slate-300 bg-white rounded-lg"
                 required
               />
-              <p className="text-xs text-slate-600 dark:text-slate-300">
+              <p className="text-xs text-slate-600">
                 {isRTL
                   ? 'يظهر هذا الاسم في الشريط العلوي، الهيكل التنظيمي، والتقارير المطبوعة.'
-                  : "Ce nom apparaît dans l'en-tête, l'organigramme et les rapports imprimés."}
+                  :"Ce nom apparaît dans l'en-tête, l'organigramme et les rapports imprimés."}
               </p>
             </div>
 
             <div className="space-y-2">
               <Label
                 htmlFor="org-identity-logo-url"
-                className="text-sm font-bold text-slate-900 dark:text-slate-100"
+                className="text-sm font-bold text-slate-900"
               >
                 {isRTL ? 'مسار أو رابط الشعار (اختياري)' : 'Chemin ou URL du logo (optionnel)'}
               </Label>
@@ -325,7 +325,7 @@ export const OrganizationIdentityPanel: React.FC = () => {
                       : 'Image intégrée chargée — cliquez sur Retirer pour changer'
                     : '/uploads/logo.png'
                 }
-                className="h-11 text-sm font-mono border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 rounded-lg"
+                className="h-11 text-sm font-mono border-slate-300 bg-white rounded-lg"
               />
             </div>
 
@@ -333,7 +333,7 @@ export const OrganizationIdentityPanel: React.FC = () => {
               <Button
                 type="submit"
                 disabled={saveIdentityMutation.isPending}
-                className="h-10 px-6 text-sm font-semibold bg-[#2c5282] hover:bg-[#234269] text-white rounded-lg gap-2 whitespace-nowrap"
+                className="h-10 px-6 text-sm font-semibold bg-primary hover:bg-primary-dark text-white rounded-lg gap-2 whitespace-nowrap"
               >
                 {saveIdentityMutation.isPending ? (
                   <Loader2 className="w-4 h-4 animate-spin" />
@@ -347,7 +347,7 @@ export const OrganizationIdentityPanel: React.FC = () => {
                       : 'Enregistrement...'
                     : isRTL
                       ? 'حفظ الهوية والشعار'
-                      : "Enregistrer l'identité"}
+                      :"Enregistrer l'identité"}
                 </span>
               </Button>
             </div>
@@ -356,10 +356,10 @@ export const OrganizationIdentityPanel: React.FC = () => {
       </form>
 
       {/* Section 2: Sovereign / Core Departments */}
-      <div className="pt-6 border-t border-slate-200 dark:border-slate-800 space-y-5">
+      <div className="pt-6 border-t border-slate-200 space-y-5">
         <div className="flex items-center gap-2">
-          <Building2 className="w-4 h-4 text-[#2c5282] dark:text-blue-400" />
-          <h3 className="text-base font-bold text-slate-900 dark:text-slate-100">
+          <Building2 className="w-4 h-4 text-primary" />
+          <h3 className="text-base font-bold text-slate-900">
             {isRTL ? 'المصالح الوظيفية الرئيسية' : 'Départements fonctionnels principaux'}
           </h3>
         </div>
@@ -367,7 +367,7 @@ export const OrganizationIdentityPanel: React.FC = () => {
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
           {/* RH Department */}
           <div className="space-y-2">
-            <Label htmlFor="org-rh-dept" className="text-sm font-semibold text-slate-900 dark:text-slate-100">
+            <Label htmlFor="org-rh-dept" className="text-sm font-semibold text-slate-900">
               {isRTL ? 'مصلحة الموارد البشرية (RH)' : 'Ressources Humaines (RH)'}
             </Label>
             <Select
@@ -377,7 +377,7 @@ export const OrganizationIdentityPanel: React.FC = () => {
             >
               <SelectTrigger
                 id="org-rh-dept"
-                className="h-10 text-sm border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 rounded-lg"
+                className="h-10 text-sm border-slate-300 bg-white rounded-lg"
               >
                 <SelectValue placeholder={isRTL ? 'اختر المصلحة...' : 'Sélectionner...'} />
               </SelectTrigger>
@@ -396,8 +396,8 @@ export const OrganizationIdentityPanel: React.FC = () => {
 
           {/* Bureau d'Ordre */}
           <div className="space-y-2">
-            <Label htmlFor="org-bo-dept" className="text-sm font-semibold text-slate-900 dark:text-slate-100">
-              {isRTL ? 'مكتب الضبط (BO)' : "Bureau d'Ordre (BO)"}
+            <Label htmlFor="org-bo-dept" className="text-sm font-semibold text-slate-900">
+              {isRTL ? 'مكتب الضبط (BO)' :"Bureau d'Ordre (BO)"}
             </Label>
             <Select
               value={selectedBoId}
@@ -406,7 +406,7 @@ export const OrganizationIdentityPanel: React.FC = () => {
             >
               <SelectTrigger
                 id="org-bo-dept"
-                className="h-10 text-sm border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 rounded-lg"
+                className="h-10 text-sm border-slate-300 bg-white rounded-lg"
               >
                 <SelectValue placeholder={isRTL ? 'اختر المصلحة...' : 'Sélectionner...'} />
               </SelectTrigger>
@@ -425,7 +425,7 @@ export const OrganizationIdentityPanel: React.FC = () => {
 
           {/* Bureau Directeur */}
           <div className="space-y-2">
-            <Label htmlFor="org-dir-dept" className="text-sm font-semibold text-slate-900 dark:text-slate-100">
+            <Label htmlFor="org-dir-dept" className="text-sm font-semibold text-slate-900">
               {isRTL ? 'الإدارة العامة (Direction)' : 'Direction Générale'}
             </Label>
             <Select
@@ -435,7 +435,7 @@ export const OrganizationIdentityPanel: React.FC = () => {
             >
               <SelectTrigger
                 id="org-dir-dept"
-                className="h-10 text-sm border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 rounded-lg"
+                className="h-10 text-sm border-slate-300 bg-white rounded-lg"
               >
                 <SelectValue placeholder={isRTL ? 'اختر المصلحة...' : 'Sélectionner...'} />
               </SelectTrigger>
@@ -459,7 +459,7 @@ export const OrganizationIdentityPanel: React.FC = () => {
             variant="outline"
             onClick={() => saveDepartmentsMutation.mutate()}
             disabled={saveDepartmentsMutation.isPending || deptsLoading}
-            className="h-10 px-5 text-sm font-semibold border-[#2c5282] dark:border-blue-500 text-[#2c5282] dark:text-blue-300 hover:bg-blue-50 dark:hover:bg-blue-950/40 rounded-lg gap-2 whitespace-nowrap"
+            className="h-10 px-5 text-sm font-semibold border-primary text-primary hover:bg-blue-50 rounded-lg gap-2 whitespace-nowrap"
           >
             {saveDepartmentsMutation.isPending ? (
               <Loader2 className="w-4 h-4 animate-spin" />
