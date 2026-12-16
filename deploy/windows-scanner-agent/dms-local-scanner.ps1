@@ -15,6 +15,22 @@ $Prefix = "http://127.0.0.1:$Port/"
 
 Add-Type -AssemblyName System.Drawing
 
+$AgentLogDir = Join-Path $env:LOCALAPPDATA 'DMS-Local-Scanner'
+$AgentLogFile = Join-Path $AgentLogDir 'agent.log'
+
+function Write-AgentLog {
+    param([string]$Message)
+    try {
+        if (-not (Test-Path -LiteralPath $AgentLogDir)) {
+            New-Item -ItemType Directory -Path $AgentLogDir -Force | Out-Null
+        }
+        $line = '{0} [{1}] {2}' -f (Get-Date -Format 'yyyy-MM-dd HH:mm:ss'), $PID, $Message
+        Add-Content -LiteralPath $AgentLogFile -Value $line -Encoding UTF8 -ErrorAction SilentlyContinue
+    } catch {}
+}
+
+Write-AgentLog "Agent starting on $Prefix"
+
 function Add-CorsHeaders {
     param(
         [Parameter(Mandatory = $true)]$Response
@@ -81,24 +97,53 @@ function Get-WiaPropertySafe {
 }
 
 function Get-WiaScanners {
-    $dm = New-Object -ComObject WIA.DeviceManager -ErrorAction Stop
     $devices = New-Object System.Collections.ArrayList
     $idx = 0
+    $scannerSeen = $false
+    try {
+        $dm = New-Object -ComObject WIA.DeviceManager -ErrorAction Stop
+    } catch {
+        Write-AgentLog "WIA.DeviceManager unavailable: $($_.Exception.Message)"
+        return ,$devices.ToArray()
+    }
+
     foreach ($d in $dm.DeviceInfos) {
-        # Type 1 = Scanner (also allow Type 0/unspecified if it exposes Name/DeviceID)
-        if ($d.Type -eq 1) {
-            $name = Get-WiaPropertySafe -DeviceInfo $d -PropName 'Name' -Fallback 'Windows WIA Scanner'
+        try {
+            # Include EVERY WIA device (Type 1 = scanner, but all-in-one units like
+            # EPSON L3210 may report Type 2/other while still exposing scan items).
+            $wiaType = 0
+            try { $wiaType = [int]$d.Type } catch {}
+            $name = Get-WiaPropertySafe -DeviceInfo $d -PropName 'Name' -Fallback 'Windows WIA Device'
             $manufacturer = Get-WiaPropertySafe -DeviceInfo $d -PropName 'Manufacturer' -Fallback ''
-            $description = Get-WiaPropertySafe -DeviceInfo $d -PropName 'Description' -Fallback 'WIA Scanner'
+            $description = Get-WiaPropertySafe -DeviceInfo $d -PropName 'Description' -Fallback 'WIA Device'
+
+            # Prefer real scanners (Type 1) for the default selection
+            $isDefault = ($wiaType -eq 1 -and -not $scannerSeen)
+            if ($wiaType -eq 1) { $scannerSeen = $true }
+
             $null = $devices.Add([PSCustomObject]@{
                 id           = [string]$d.DeviceID
                 name         = $name
                 manufacturer = $manufacturer
                 type         = $description
+                wiaType      = $wiaType
+                isScanner    = ($wiaType -eq 1)
                 source       = 'usb-local'
-                isDefault    = ($idx -eq 0)
+                isDefault    = $isDefault
             })
             $idx++
+        } catch {
+            Write-AgentLog "Skipping WIA device enumeration error: $($_.Exception.Message)"
+        }
+    }
+
+    if ($devices.Count -eq 0) {
+        Write-AgentLog 'No WIA devices reported by DeviceManager (is stisvc running?)'
+    } else {
+        Write-AgentLog "WIA devices enumerated: $($devices.Count)"
+        # If no Type-1 scanner exists, mark the first device as default anyway
+        if (-not $scannerSeen -and $devices.Count -gt 0) {
+            $devices[0].isDefault = $true
         }
     }
     return ,$devices.ToArray()
@@ -350,13 +395,17 @@ function Invoke-WiaScan {
     $device = $null
     $matchedInfo = $null
 
+    # Prefer Type-1 (scanner) devices; fall back to any WIA device that may
+    # still expose scannable Items (all-in-one units like EPSON L3210).
+    $fallbackInfo = $null
     foreach ($devInfo in $dm.DeviceInfos) {
-        if ($devInfo.Type -ne 1) { continue }
-        if ([string]::IsNullOrWhiteSpace($DeviceId) -or ($devInfo.DeviceID -eq $DeviceId)) {
-            $matchedInfo = $devInfo
-            break
-        }
+        if (-not [string]::IsNullOrWhiteSpace($DeviceId) -and ($devInfo.DeviceID -ne $DeviceId)) { continue }
+        $devType = 0
+        try { $devType = [int]$devInfo.Type } catch {}
+        if ($devType -eq 1) { $matchedInfo = $devInfo; break }
+        if ($null -eq $fallbackInfo) { $fallbackInfo = $devInfo }
     }
+    if ($null -eq $matchedInfo) { $matchedInfo = $fallbackInfo }
 
     if ($null -eq $matchedInfo) {
         throw [System.Exception]::new('SCANNER_NOT_FOUND')
@@ -513,7 +562,7 @@ try {
                 continue
             }
 
-            if ($method -eq 'GET' -and $path -eq '/devices') {
+            if ($method -eq 'GET' -and ($path -eq '/devices' -or $path -eq '/scanners')) {
                 $scanners = Get-WiaScanners
                 Send-JsonResponse -Response $response -StatusCode 200 -Payload @{
                     success = $true
@@ -577,6 +626,7 @@ try {
             }
         } catch {
             $mapped = Map-WiaException -Exception $_.Exception
+            Write-AgentLog "Request $method $path failed [$($mapped.Code)] $($mapped.Status): $($_.Exception.Message)"
             Send-JsonResponse -Response $response -StatusCode $mapped.Status -Payload @{
                 success = $false
                 code    = $mapped.Code
