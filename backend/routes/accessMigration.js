@@ -183,6 +183,14 @@ function rewriteHtmlDocument(html) {
     (_match, ws, attr, quote, rest) => `${ws}${attr}=${quote}${PROXY_PREFIX}/${rest}${quote}`
   );
 
+  // JS-side navigations / form actions / fetch calls using root-relative URLs
+  // (e.g. `form.action = "/convert/..."`, `fetch("/api/...")`) are not HTML
+  // attributes, so rewrite them explicitly.
+  out = out.replace(
+    /((?:\.action|\.href|location(?:\.href)?|window\.location|fetch\(\s*)\s*=\s*|fetch\(\s*)(["'])\/(?!\/|api\/admin\/access-migration(?:\/|$))([^"']*)\2/gi,
+    (_match, pre, quote, rest) => `${pre}${quote}${PROXY_PREFIX}/${rest}${quote}`
+  );
+
   return out;
 }
 

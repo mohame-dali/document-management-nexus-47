@@ -27,6 +27,8 @@ const AccessMigrationPage: React.FC = () => {
   const [sessionState, setSessionState] = useState<'initializing' | 'ready' | 'error'>('initializing');
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [iframeKey, setIframeKey] = useState<number>(0);
+  const [iframeLoading, setIframeLoading] = useState<boolean>(true);
+  const iframeRef = useRef<HTMLIFrameElement | null>(null);
 
   // Scheduled Access <-> MongoDB sync state
   const [syncConfig, setSyncConfig] = useState({
@@ -270,6 +272,7 @@ const AccessMigrationPage: React.FC = () => {
 
   const handleRefresh = () => {
     if (sessionState === 'ready') {
+      setIframeLoading(true);
       setIframeKey((prev) => prev + 1);
     } else {
       void initMigrationSession();
@@ -669,12 +672,33 @@ const AccessMigrationPage: React.FC = () => {
       )}
 
       {sessionState === 'ready' && (
-        <iframe
-          key={iframeKey}
-          src="/api/admin/access-migration/"
-          title={isFr ? 'Convertisseur Access vers MongoDB' : 'استيراد من Access'}
-          className="w-full min-h-[820px] rounded-xl border border-slate-300 bg-white"
-        />
+        <div className="relative w-full">
+          {iframeLoading && (
+            <div className="absolute inset-0 z-10 flex flex-col items-center justify-center gap-3 rounded-xl border border-slate-300 bg-white p-8 text-center">
+              <Loader2 className="w-8 h-8 animate-spin text-primary" />
+              <p className="text-sm font-medium text-slate-700">
+                {isFr
+                  ? 'Chargement du convertisseur Access...'
+                  : 'جاري تحميل أداة التحويل من Access...'}
+              </p>
+            </div>
+          )}
+          <iframe
+            key={iframeKey}
+            ref={iframeRef}
+            src="/api/admin/access-migration/"
+            title={isFr ? 'Convertisseur Access vers MongoDB' : 'استيراد من Access'}
+            onLoad={() => {
+              setIframeLoading(false);
+              try {
+                iframeRef.current?.contentWindow?.scrollTo(0, 0);
+              } catch {
+                /* cross-origin safety — same origin here, ignore */
+              }
+            }}
+            className="w-full min-h-[820px] rounded-xl border border-slate-300 bg-white"
+          />
+        </div>
       )}
     </div>
   );

@@ -1,4 +1,4 @@
-from flask import Flask, render_template, request, redirect, url_for, flash, jsonify
+from flask import Flask, render_template, render_template_string, request, redirect, url_for, flash, jsonify
 import os
 import shutil
 import pandas as pd
@@ -119,6 +119,15 @@ try:
         r'^https?://(localhost|127\.0\.0\.1)(:\d+)?$',
         r'^https?://192\.168\.1\.161(:\d+)?$',
     ], supports_credentials=True)
+except ImportError:
+    pass
+
+# Honour X-Forwarded-Prefix sent by the Express reverse proxy
+# (/api/admin/access-migration) so url_for() generates correctly prefixed URLs
+# — including URLs built inside JavaScript (e.g. form.action assignments).
+try:
+    from werkzeug.middleware.proxy_fix import ProxyFix
+    app.wsgi_app = ProxyFix(app.wsgi_app, x_prefix=1)
 except ImportError:
     pass
 
@@ -1657,6 +1666,45 @@ if _is_reloader_child or _is_production:
     SYNC_THREAD = threading.Thread(target=sync_daemon, daemon=True)
     SYNC_THREAD.start()
     logger.info("Sync daemon thread started")
+
+# Generic error handler: ALWAYS return a complete styled HTML page (never an
+# empty body) so the admin iframe shows a clear error instead of a blank page.
+from werkzeug.exceptions import HTTPException
+
+@app.errorhandler(Exception)
+def handle_unexpected_error(e):
+    if isinstance(e, HTTPException):
+        # Let standard HTTP errors (404/405/...) keep their default responses
+        return e
+    logger.exception("Unhandled application error")
+    return render_template_string(ERROR_PAGE_HTML, error_message=str(e)), 500
+
+ERROR_PAGE_HTML = """<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>خطأ في التحويل</title>
+  <style>
+    body { margin: 0; font-family: system-ui, -apple-system, 'Segoe UI', Tahoma, sans-serif; background: #f8fafc; color: #0f172a; display: flex; align-items: center; justify-content: center; min-height: 100vh; padding: 24px; }
+    .card { max-width: 620px; width: 100%; background: #ffffff; border: 1px solid #fecaca; border-radius: 14px; padding: 28px; box-shadow: 0 4px 20px rgba(15, 23, 42, 0.06); }
+    .badge { display: inline-block; background: #fef2f2; color: #b91c1c; border: 1px solid #fecaca; font-size: 12px; font-weight: 700; padding: 4px 10px; border-radius: 6px; margin-bottom: 14px; }
+    h1 { margin: 0 0 10px; font-size: 20px; color: #1e293b; }
+    p { margin: 0 0 12px; font-size: 14px; line-height: 1.65; color: #334155; }
+    .err { background: #fef2f2; border: 1px solid #fecaca; border-radius: 8px; padding: 10px 14px; font-size: 13px; color: #991b1b; direction: ltr; text-align: left; word-break: break-all; margin-top: 8px; }
+    .btn { margin-top: 14px; display: inline-block; background: #2c5282; color: #ffffff; border: none; border-radius: 8px; padding: 10px 18px; font-size: 14px; font-weight: 600; cursor: pointer; text-decoration: none; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <div class="badge">500 — Erreur serveur</div>
+    <h1>حدث خطأ أثناء عملية التحويل</h1>
+    <p>Une erreur inattendue s'est produite pendant la conversion Access → MongoDB. Veuillez réessayer ou contacter l'administrateur.</p>
+    <div class="err">{{ error_message }}</div>
+    <a class="btn" href="{{ url_for('index') }}">العودة إلى البداية / Retour au début</a>
+  </div>
+</body>
+</html>"""
 
 if __name__ == '__main__':
     if not os.path.exists(app.config['UPLOAD_FOLDER']):
