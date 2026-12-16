@@ -4,6 +4,8 @@ import api from '../apiService';
 
 const TOKEN_STORAGE_KEY = 'token';
 const USER_STORAGE_KEY = 'user';
+export const REMEMBERED_USERNAME_STORAGE_KEY = 'dms-remembered-username';
+const LEGACY_REMEMBERED_USERNAME_KEY = 'rememberedUsername';
 
 export const getAuthToken = (): string | null => {
   try {
@@ -63,11 +65,37 @@ export const initializeAuth = (): string | null => {
   return token;
 };
 
+export const getRememberedUsername = (): string | null => {
+  try {
+    return (
+      localStorage.getItem(REMEMBERED_USERNAME_STORAGE_KEY) ||
+      localStorage.getItem(LEGACY_REMEMBERED_USERNAME_KEY)
+    );
+  } catch {
+    return null;
+  }
+};
+
+export const saveRememberedUsername = (username: string | null): void => {
+  try {
+    const trimmed = username?.trim();
+    if (trimmed) {
+      localStorage.setItem(REMEMBERED_USERNAME_STORAGE_KEY, trimmed);
+    } else {
+      localStorage.removeItem(REMEMBERED_USERNAME_STORAGE_KEY);
+      localStorage.removeItem(LEGACY_REMEMBERED_USERNAME_KEY);
+    }
+  } catch (error) {
+    console.error('Failed to update remembered username:', error);
+  }
+};
+
 export const clearAllAuthData = (): void => {
   try {
     localStorage.removeItem(TOKEN_STORAGE_KEY);
     localStorage.removeItem(USER_STORAGE_KEY);
     localStorage.removeItem('ai_chat_history_v1');
+    // Explicitly preserve REMEMBERED_USERNAME_STORAGE_KEY / rememberedUsername across logout
     for (let i = localStorage.length - 1; i >= 0; i--) {
       const key = localStorage.key(i);
       if (key && key.startsWith('ai_chat_history_v1_')) {

@@ -14,6 +14,7 @@ import { LogIn, ArrowLeft, AlertCircle, Eye, EyeOff, Lock } from 'lucide-react';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import LanguageSwitcher from '@/components/common/LanguageSwitcher';
 import { getDefaultLandingRoute } from '@/utils/roleUtils';
+import { getRememberedUsername, saveRememberedUsername } from '../services/auth/authStorage';
 
 const getFormSchema = (t: (key: string) => string) => z.object({
   username: z.string().min(1, t('login.usernameRequired')),
@@ -52,11 +53,10 @@ const LoginPage = () => {
   const [loginError, setLoginError] = useState<string | null>(null);
   const [attemptState, setAttemptState] = useState<LoginAttemptState | null>(null);
   const [nowTs, setNowTs] = useState<number>(() => Date.now());
-  const [rememberMe, setRememberMe] = useState(false);
+  const savedUsername = typeof window !== 'undefined' ? getRememberedUsername() || '' : '';
+  const [rememberMe, setRememberMe] = useState<boolean>(() => Boolean(savedUsername));
   const [showPassword, setShowPassword] = useState(false);
 
-  const savedUsername = typeof window !== 'undefined' ? localStorage.getItem('dms-remembered-username') || '' : '';
-  
   const form = useForm<FormValues>({
     resolver: zodResolver(getFormSchema(t)),
     defaultValues: {
@@ -71,10 +71,8 @@ const LoginPage = () => {
   useEffect(() => {
     console.log('LoginPage mounted, clearing form and error state');
 
-    const storedUsername = localStorage.getItem('dms-remembered-username');
-    if (storedUsername) {
-      setRememberMe(true);
-    }
+    const storedUsername = getRememberedUsername();
+    setRememberMe(Boolean(storedUsername));
     
     // Always reset form and clear errors on mount (preserving remembered username if present)
     form.reset({
@@ -147,9 +145,9 @@ const LoginPage = () => {
       form.clearErrors();
 
       if (rememberMe) {
-        localStorage.setItem('dms-remembered-username', data.username);
+        saveRememberedUsername(data.username);
       } else {
-        localStorage.removeItem('dms-remembered-username');
+        saveRememberedUsername(null);
       }
       
       await login(data.username, data.password);
@@ -285,15 +283,16 @@ const LoginPage = () => {
             ) : null}
 
             <Form {...form}>
-              <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
+              <form method="post" autoComplete="on" onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
                 <FormField
                   control={form.control}
                   name="username"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel className="text-xs font-medium text-slate-800">{t('login.username')}</FormLabel>
+                      <FormLabel htmlFor="username" className="text-xs font-medium text-slate-800">{t('login.username')}</FormLabel>
                       <FormControl>
                         <Input 
+                          id="username"
                           placeholder={t('login.enterUsername')}
                           {...field} 
                           name="username"
@@ -312,10 +311,11 @@ const LoginPage = () => {
                   name="password"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel className="text-xs font-medium text-slate-800">{t('login.password')}</FormLabel>
-                      <FormControl>
-                        <div className="relative">
+                      <FormLabel htmlFor="password" className="text-xs font-medium text-slate-800">{t('login.password')}</FormLabel>
+                      <div className="relative">
+                        <FormControl>
                           <Input 
+                            id="password"
                             type={showPassword ?"text" :"password"} 
                             placeholder={t('login.enterPassword')}
                             {...field} 
@@ -323,16 +323,16 @@ const LoginPage = () => {
                             className="text-start pe-10"
                             autoComplete="current-password"
                           />
-                          <button
-                            type="button"
-                            onClick={() => setShowPassword(!showPassword)}
-                            className="absolute end-3 top-1/2 -translate-y-1/2 text-slate-700 hover:text-gray-700 focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-primary focus-visible:ring-offset-1 p-1 rounded"
-                            aria-label={showPassword ? t('login.hidePassword') : t('login.showPassword')}
-                          >
-                            {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
-                          </button>
-                        </div>
-                      </FormControl>
+                        </FormControl>
+                        <button
+                          type="button"
+                          onClick={() => setShowPassword(!showPassword)}
+                          className="absolute end-3 top-1/2 -translate-y-1/2 text-slate-700 hover:text-gray-700 focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-primary focus-visible:ring-offset-1 p-1 rounded"
+                          aria-label={showPassword ? t('login.hidePassword') : t('login.showPassword')}
+                        >
+                          {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                        </button>
+                      </div>
                       <FormMessage className="text-xs text-destructive" />
                     </FormItem>
                   )}
