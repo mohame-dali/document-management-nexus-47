@@ -1932,5 +1932,14 @@
   "dashboard.dbHealth.collection.users": "المستخدمون",
   "dashboard.dbHealth.collection.departments": "المصالح والأقسام",
   "dashboard.dbHealth.collection.auditlogs": "سجلات التدقيق",
-  "dashboard.dbHealth.collection.semanticindexes": "الفهارس الدلالية (RAG)"
+  "dashboard.dbHealth.collection.semanticindexes": "الفهارس الدلالية (RAG)",
+  "users.accessSheet.title": "بطاقة حساب مستخدم للولوج إلى النظام",
+  "users.accessSheet.description": "بطاقة الولوج إلى النظام للطباعة وتسليمها للمستخدم.",
+  "users.accessSheet.descriptionCreated": "تم إنشاء الحساب. اطبع هذه البطاقة الآن: لن يمكن عرض كلمة المرور لاحقاً.",
+  "users.accessSheet.tooltip": "طباعة بطاقة الدخول / Fiche de connexion",
+  "users.accessSheet.print": "طباعة البطاقة",
+  "users.accessSheet.copy": "نسخ البيانات",
+  "users.accessSheet.close": "إغلاق",
+  "users.accessSheet.copySuccess": "تم نسخ بيانات الحساب",
+  "users.accessSheet.copyError": "تعذر نسخ البيانات"
 }
