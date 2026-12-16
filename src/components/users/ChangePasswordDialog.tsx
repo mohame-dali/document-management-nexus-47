@@ -16,17 +16,20 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Eye, EyeOff, Key } from 'lucide-react';
+import { cacheUserAccessPassword } from '@/components/users/UserAccessSheetDialog';
 
 interface ChangePasswordDialogProps {
   user: User;
   open: boolean;
   onOpenChange: (open: boolean) => void;
+  onPasswordChanged?: (user: User, newPassword: string) => void;
 }
 
 const ChangePasswordDialog: React.FC<ChangePasswordDialogProps> = ({
   user,
   open,
-  onOpenChange
+  onOpenChange,
+  onPasswordChanged
 }) => {
   const [newPassword, setNewPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
@@ -37,8 +40,11 @@ const ChangePasswordDialog: React.FC<ChangePasswordDialogProps> = ({
   const updatePasswordMutation = useMutation({
     mutationFn: () => updateUserPassword(user._id, newPassword),
     onSuccess: () => {
+      const savedPassword = newPassword;
+      cacheUserAccessPassword(user, savedPassword);
       toast.success('تم تحديث كلمة المرور بنجاح');
       handleClose();
+      onPasswordChanged?.(user, savedPassword);
     },
     onError: (error: unknown) => {
       console.error('Error updating password:', error);

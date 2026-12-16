@@ -70,7 +70,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { toast } from 'sonner';
 import { formatLongDate } from '@/utils/formatDate';
 import ChangePasswordDialog from '@/components/users/ChangePasswordDialog';
-import UserAccessSheetDialog from '@/components/users/UserAccessSheetDialog';
+import UserAccessSheetDialog, { cacheUserAccessPassword } from '@/components/users/UserAccessSheetDialog';
 import { useLocalStorageState } from '@/hooks/useLocalStorageState';
 import { TableSkeleton } from '@/components/ui/TableSkeleton';
 import { EmptyState } from '@/components/ui/empty-state';
@@ -89,7 +89,7 @@ const UsersPage: React.FC = () => {
   const [userToPermanentDelete, setUserToPermanentDelete] = useState<string | null>(null);
   const [showPermanentDeleteDialog, setShowPermanentDeleteDialog] = useState(false);
   const [passwordDialogUser, setPasswordDialogUser] = useState<User | null>(null);
-  const [accessSheetUser, setAccessSheetUser] = useState<User | null>(null);
+  const [accessSheetState, setAccessSheetState] = useState<{ user: User; password?: string | null } | null>(null);
   const [showDeleted, setShowDeleted] = useState(false);
 
   // Filter & Search states with persistence
@@ -901,7 +901,7 @@ const UsersPage: React.FC = () => {
                               type="button"
                               variant="outline"
                               size="icon"
-                              onClick={() => setAccessSheetUser(user)}
+                              onClick={() => setAccessSheetState({ user, password: null })}
                               aria-label={t('users.accessSheet.printAction', 'طباعة بطاقة الدخول / Fiche de connexion')}
                               className="h-8 w-8 xl:h-9 xl:w-9 p-0 border-border hover:bg-gray-100 text-slate-900 rounded shrink-0"
                               title={t('users.accessSheet.printAction', 'طباعة بطاقة الدخول / Fiche de connexion')}
@@ -1192,14 +1192,19 @@ const UsersPage: React.FC = () => {
           user={passwordDialogUser}
           open={Boolean(passwordDialogUser)}
           onOpenChange={(open) => !open && setPasswordDialogUser(null)}
+          onPasswordChanged={(updatedUser, savedPassword) => {
+            cacheUserAccessPassword(updatedUser, savedPassword);
+            setAccessSheetState({ user: updatedUser, password: savedPassword });
+          }}
         />
       )}
 
       {/* Printable User Access Sheet */}
       <UserAccessSheetDialog
-        open={Boolean(accessSheetUser)}
-        onOpenChange={(open) => !open && setAccessSheetUser(null)}
-        user={accessSheetUser}
+        open={Boolean(accessSheetState)}
+        onOpenChange={(open) => !open && setAccessSheetState(null)}
+        user={accessSheetState?.user ?? null}
+        initialPassword={accessSheetState?.password ?? null}
       />
     </div>
   );

@@ -17,7 +17,52 @@ import { getOrganizationSettings } from '@/services/organizationSettingsService'
 import { updateUserPassword } from '@/services/userService';
 import { getPhotoUrl } from '@/services/hr/personnelApi';
 
-const tempPasswordKey = (user: User) => `dms_temp_pwd_${user._id || user.username}`;
+type AccessSheetUserRef = Pick<User, '_id'> & { username?: string | null };
+
+const normalizeUsername = (username?: string | null): string =>
+  typeof username === 'string' ? username.trim().toLowerCase() : '';
+
+export const cacheUserAccessPassword = (
+  user: AccessSheetUserRef | null | undefined,
+  plainPassword?: string | null
+): void => {
+  if (!user || !plainPassword) return;
+  try {
+    if (user._id) {
+      sessionStorage.setItem(`dms_temp_pwd_${user._id}`, plainPassword);
+    }
+    const normalized = normalizeUsername(user.username);
+    if (normalized) {
+      sessionStorage.setItem(`dms_temp_pwd_${normalized}`, plainPassword);
+    }
+  } catch {
+    /* storage unavailable */
+  }
+};
+
+export const getCachedUserAccessPassword = (
+  user: AccessSheetUserRef | null | undefined
+): string | null => {
+  if (!user) return null;
+  try {
+    if (user._id) {
+      const byId = sessionStorage.getItem(`dms_temp_pwd_${user._id}`);
+      if (byId) return byId;
+    }
+    const normalized = normalizeUsername(user.username);
+    if (normalized) {
+      const byNormalized = sessionStorage.getItem(`dms_temp_pwd_${normalized}`);
+      if (byNormalized) return byNormalized;
+    }
+    if (user.username && user.username !== normalized) {
+      const byRawUsername = sessionStorage.getItem(`dms_temp_pwd_${user.username}`);
+      if (byRawUsername) return byRawUsername;
+    }
+  } catch {
+    /* storage unavailable */
+  }
+  return null;
+};
 
 const escapeHtml = (value: string): string =>
   value.replace(/[&<>"']/g, (ch) => {
@@ -85,20 +130,11 @@ const UserAccessSheetDialog: React.FC<UserAccessSheetDialogProps> = ({
   useEffect(() => {
     if (!open || !user) return;
     if (initialPassword) {
-      try {
-        sessionStorage.setItem(tempPasswordKey(user), initialPassword);
-      } catch {
-        /* storage unavailable */
-      }
+      cacheUserAccessPassword(user, initialPassword);
       setSessionPassword(initialPassword);
       return;
     }
-    try {
-      const cached = sessionStorage.getItem(tempPasswordKey(user));
-      setSessionPassword(cached || null);
-    } catch {
-      setSessionPassword(null);
-    }
+    setSessionPassword(getCachedUserAccessPassword(user));
   }, [open, user, initialPassword]);
 
   useEffect(() => {
@@ -177,11 +213,7 @@ const UserAccessSheetDialog: React.FC<UserAccessSheetDialogProps> = ({
     setPasswordBusy(true);
     try {
       await updateUserPassword(user._id, pwd);
-      try {
-        sessionStorage.setItem(tempPasswordKey(user), pwd);
-      } catch {
-        /* storage unavailable */
-      }
+      cacheUserAccessPassword(user, pwd);
       setSessionPassword(pwd);
       setCustomPassword('');
       toast.success(t('users.accessSheet.passwordSet', 'تم تعيين كلمة المرور الجديدة'));

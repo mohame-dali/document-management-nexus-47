@@ -32,6 +32,7 @@ import {
   getRoleArabicLabel,
 } from '@/utils/credentialsGenerator';
 import { generateUserAccessPdf } from '@/utils/userAccessPdfGenerator';
+import { cacheUserAccessPassword } from '@/components/users/UserAccessSheetDialog';
 import {
   Key,
   Copy,
@@ -152,6 +153,10 @@ export const InlineCreateUserModal: React.FC<InlineCreateUserModalProps> = ({
       queryClient.invalidateQueries({ queryKey: ['personnel-en-attente'] });
       queryClient.invalidateQueries({ queryKey: ['users'] });
       queryClient.invalidateQueries({ queryKey: ['organization-chart'] });
+
+      if (newUser) {
+        cacheUserAccessPassword(newUser, password.trim());
+      }
 
       toast.success(`تم إنشاء حساب المستخدم (${username}) وربطه بنجاح`);
 
