@@ -41,7 +41,8 @@ import {
   Loader2,
   AlertCircle,
   Lock,
-  Unlock
+  Unlock,
+  Printer
 } from 'lucide-react';
 import { Navigate, useNavigate } from 'react-router-dom';
 import { useAuth } from '@/contexts/AuthContext';
@@ -69,6 +70,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { toast } from 'sonner';
 import { formatLongDate } from '@/utils/formatDate';
 import ChangePasswordDialog from '@/components/users/ChangePasswordDialog';
+import UserAccessSheetDialog from '@/components/users/UserAccessSheetDialog';
 import { useLocalStorageState } from '@/hooks/useLocalStorageState';
 import { TableSkeleton } from '@/components/ui/TableSkeleton';
 import { EmptyState } from '@/components/ui/empty-state';
@@ -87,6 +89,7 @@ const UsersPage: React.FC = () => {
   const [userToPermanentDelete, setUserToPermanentDelete] = useState<string | null>(null);
   const [showPermanentDeleteDialog, setShowPermanentDeleteDialog] = useState(false);
   const [passwordDialogUser, setPasswordDialogUser] = useState<User | null>(null);
+  const [accessSheetUser, setAccessSheetUser] = useState<User | null>(null);
   const [showDeleted, setShowDeleted] = useState(false);
 
   // Filter & Search states with persistence
@@ -956,6 +959,19 @@ const UsersPage: React.FC = () => {
                               )
                             )}
                             
+                            {/* Printable access sheet */}
+                            <Button
+                              type="button"
+                              variant="outline"
+                              size="icon"
+                              onClick={() => setAccessSheetUser(user)}
+                              aria-label={t('users.accessSheet.tooltip')}
+                              title={t('users.accessSheet.tooltip')}
+                              className="h-11 w-11 min-w-[44px] min-h-[44px] border-border hover:bg-gray-100 text-slate-900 rounded"
+                            >
+                              <Printer className="h-4 w-4" />
+                            </Button>
+
                             {/* Toggle active status */}
                             {canMutateTargetStatusOrDelete() && (
                               <Button 
@@ -1172,6 +1188,12 @@ const UsersPage: React.FC = () => {
           onOpenChange={(open) => !open && setPasswordDialogUser(null)}
         />
       )}
+
+      <UserAccessSheetDialog
+        open={Boolean(accessSheetUser)}
+        onOpenChange={(open) => !open && setAccessSheetUser(null)}
+        user={accessSheetUser}
+      />
     </div>
   );
 };

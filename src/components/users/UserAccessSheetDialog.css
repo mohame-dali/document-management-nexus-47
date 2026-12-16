@@ -1,0 +1,41 @@
+/* Print copy lives directly under <body>; it is never shown on screen. */
+.user-access-sheet-print-area {
+  display: none;
+}
+
+@page user-access-sheet {
+  size: A4 portrait;
+  margin: 14mm;
+}
+
+@media print {
+  body.user-access-sheet-print-active {
+    background: #ffffff !important;
+    overflow: visible !important;
+    height: auto !important;
+  }
+
+  body.user-access-sheet-print-active > :not(.user-access-sheet-print-area) {
+    display: none !important;
+  }
+
+  body.user-access-sheet-print-active > .user-access-sheet-print-area {
+    display: block !important;
+    page: user-access-sheet;
+    position: static !important;
+    width: 100% !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    background: #ffffff !important;
+    color: #0f172a !important;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+
+  body.user-access-sheet-print-active > .user-access-sheet-print-area .user-access-sheet {
+    border-color: #0f172a !important;
+    box-shadow: none !important;
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+}

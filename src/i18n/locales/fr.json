@@ -1932,7 +1932,16 @@
   "dashboard.dbHealth.collection.users": "Utilisateurs",
   "dashboard.dbHealth.collection.departments": "Départements",
   "dashboard.dbHealth.collection.auditlogs": "Journaux d'audit",
-  "dashboard.dbHealth.collection.semanticindexes": "Index sémantiques (RAG)"
+  "dashboard.dbHealth.collection.semanticindexes": "Index sémantiques (RAG)",
+  "users.accessSheet.title": "Fiche de compte utilisateur",
+  "users.accessSheet.description": "Fiche d'accès au système à imprimer et à remettre à l'utilisateur.",
+  "users.accessSheet.descriptionCreated": "Compte créé. Imprimez cette fiche maintenant : le mot de passe ne pourra plus être affiché ensuite.",
+  "users.accessSheet.tooltip": "طباعة بطاقة الدخول / Fiche de connexion",
+  "users.accessSheet.print": "Imprimer la fiche",
+  "users.accessSheet.copy": "Copier les données",
+  "users.accessSheet.close": "Fermer",
+  "users.accessSheet.copySuccess": "Données du compte copiées",
+  "users.accessSheet.copyError": "Impossible de copier les données"
 }
 
 

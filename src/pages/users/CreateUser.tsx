@@ -11,6 +11,8 @@ import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import { Upload, ArrowRight, UserPlus, X, Image as ImageIcon } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import UserForm, { UserFormData } from '@/components/users/UserForm';
+import UserAccessSheetDialog from '@/components/users/UserAccessSheetDialog';
+import type { User } from '@/types';
 
 const CreateUser: React.FC = () => {
   const navigate = useNavigate();
@@ -18,6 +20,7 @@ const CreateUser: React.FC = () => {
   const { currentUser } = useAuth();
   const [photoFile, setPhotoFile] = useState<File | null>(null);
   const [previewUrl, setPreviewUrl] = useState<string>('');
+  const [accessSheet, setAccessSheet] = useState<{ user: User; password?: string } | null>(null);
   
   const canCreateUsers = currentUser?.role === 'Admin';
 
@@ -57,7 +60,7 @@ const CreateUser: React.FC = () => {
         hasPersonnel: Boolean(personnelId),
       };
     },
-    onSuccess: (result) => {
+    onSuccess: (result, variables) => {
       // Invalider les caches requis
       queryClient.invalidateQueries({ queryKey: ['users'] });
       queryClient.invalidateQueries({ queryKey: ['personnels-for-user-form'] });
@@ -72,7 +75,11 @@ const CreateUser: React.FC = () => {
         toast.success('تم إنشاء المستخدم بنجاح');
       }
 
-      navigate('/dashboard/admin/users');
+      if (result.newUser?.username) {
+        setAccessSheet({ user: result.newUser, password: variables.password });
+      } else {
+        navigate('/dashboard/admin/users');
+      }
     },
     onError: (error: unknown) => {
       console.error('Error creating user:', error);
@@ -260,6 +267,18 @@ const CreateUser: React.FC = () => {
               ? currentUser.activeDepartment
               : ''
         }
+      />
+
+      <UserAccessSheetDialog
+        open={Boolean(accessSheet)}
+        onOpenChange={(open) => {
+          if (!open) {
+            setAccessSheet(null);
+            navigate('/dashboard/admin/users');
+          }
+        }}
+        user={accessSheet?.user || null}
+        password={accessSheet?.password}
       />
     </div>
   );
