@@ -131,6 +131,8 @@ const allowedOrigins = new Set<string>([
   'http://localhost:5173',
   'http://127.0.0.1:3000',
   'http://127.0.0.1:5173',
+  'http://192.168.1.161',
+  'https://192.168.1.161',
 ]);
 for (const envOrigin of [
   process.env.CLIENT_URL,
@@ -142,7 +144,7 @@ for (const envOrigin of [
     allowedOrigins.add(envOrigin.trim().replace(/\/+$/, ''));
   }
 }
-for (const rawList of [process.env.CORS_ORIGINS, process.env.ALLOWED_ORIGINS]) {
+for (const rawList of [process.env.CORS_ORIGINS, process.env.CORS_ORIGIN, process.env.ALLOWED_ORIGINS]) {
   if (rawList && typeof rawList === 'string') {
     for (const item of rawList.split(',')) {
       const trimmed = item.trim().replace(/\/+$/, '');
@@ -152,13 +154,25 @@ for (const rawList of [process.env.CORS_ORIGINS, process.env.ALLOWED_ORIGINS]) {
 }
 
 function isOriginAllowed(origin: string | undefined, requestHost?: string): boolean {
+  // No Origin header (same-origin, curl, server-to-server) or the literal
+  // "null" origin sent by sandboxed/proxied iframes (e.g. Access Migration).
+  // All API routes remain protected by JWT/cookie auth regardless.
   if (!origin) return true;
   const normalized = origin.trim().replace(/\/+$/, '');
+  if (normalized === 'null') return true;
   if (allowedOrigins.has(normalized)) return true;
   if (requestHost) {
+    // Exact same-host origin: http(s)://<Host header>
+    if (normalized === `http://${requestHost}` || normalized === `https://${requestHost}`) {
+      return true;
+    }
     try {
       const parsed = new URL(normalized);
       if (parsed.host === requestHost) return true;
+      // Same hostname regardless of port/scheme (LAN/IP deployments, e.g. the
+      // Access Migration iframe served behind a reverse proxy on another port).
+      const requestHostname = requestHost.split(':')[0];
+      if (parsed.hostname === requestHostname) return true;
     } catch {
       return false;
     }
@@ -248,7 +262,13 @@ const globalLimiter = rateLimit({
   standardHeaders: true,
   legacyHeaders: false,
   skip: (req: express.Request) => {
-    if (req.method !== 'GET') return false;
+    // High-volume chunked archive imports (Admin-only routes) are exempt so
+    // sequential PDF batches / large JSON uploads never hit HTTP 429.
+    const reqUrl = String(req.originalUrl || '');
+    const isArchiveImport =
+      reqUrl.includes('/admin/upload-courrier-pdfs') ||
+      reqUrl.includes('/admin/import-documents-json');
+    if (req.method !== 'GET' && !isArchiveImport) return false;
     if ((req as express.Request & { user?: unknown }).user) return true;
 
     let token: string | null = null;
@@ -341,6 +361,9 @@ app.use('/api', (req: express.Request, _res: express.Response, next: express.Nex
 // Real backend routes (used when MongoDB is connected)
 try {
   app.use('/api/auth', require('./backend/routes/auth'));
+  // Scheduled Access <-> MongoDB sync control (Admin-only). Mounted before the
+  // generic access-migration iframe proxy so /sync/* routes are never intercepted.
+  app.use('/api/access-migration', require('./backend/routes/accessMigration').syncRouter);
   app.use('/api/admin/access-migration', require('./backend/routes/accessMigration'));
   app.use('/api/admin', require('./backend/routes/adminRoutes'));
   app.use('/api/dashboard', require('./backend/routes/dashboardRoutes'));

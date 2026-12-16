@@ -19,7 +19,7 @@ import { useDirection } from '@/i18n/useDirection';
 import {
   ArchiveTargetCollection,
   CourrierDirection,
-  importDocumentsJson,
+  importDocumentsJsonFile,
   JsonArchiveImportResult,
   PdfBatchUploadResult,
   uploadCourrierPdfs,
@@ -38,7 +38,9 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 
-const MAX_JSON_BATCH_PREVIEW = 2000;
+const MAX_PDF_FILES = 10000;
+const PDF_UPLOAD_BATCH_SIZE = 100;
+const JSON_PREVIEW_MAX_BYTES = 30 * 1024 * 1024; // skip client-side parse above 30 MB
 const PRESET_YEARS = ['2022', '2023', '2024', '2025', '2026'];
 
 function formatBytes(bytes: number): string {
@@ -90,6 +92,7 @@ export const ArchiveImportPanel: React.FC = () => {
   const [selectedPdfFiles, setSelectedPdfFiles] = useState<File[]>([]);
   const [isUploadingPdfs, setIsUploadingPdfs] = useState<boolean>(false);
   const [pdfUploadProgress, setPdfUploadProgress] = useState<number>(0);
+  const [pdfBatchInfo, setPdfBatchInfo] = useState<{ current: number; total: number } | null>(null);
   const [pdfResult, setPdfResult] = useState<PdfBatchUploadResult | null>(null);
 
   // ── Bloc B : Import JSON (incomingdocuments / outgoingdocuments) ───────
@@ -97,10 +100,13 @@ export const ArchiveImportPanel: React.FC = () => {
   const [targetCollection, setTargetCollection] =
     useState<ArchiveTargetCollection>('incomingdocuments');
   const [skipDuplicates, setSkipDuplicates] = useState<boolean>(true);
+  const [jsonFile, setJsonFile] = useState<File | null>(null);
   const [jsonFileName, setJsonFileName] = useState<string>('');
+  const [jsonIsLargeFile, setJsonIsLargeFile] = useState<boolean>(false);
   const [parsedDocuments, setParsedDocuments] = useState<Record<string, unknown>[]>([]);
   const [jsonParseError, setJsonParseError] = useState<string | null>(null);
   const [isImportingJson, setIsImportingJson] = useState<boolean>(false);
+  const [jsonUploadProgress, setJsonUploadProgress] = useState<number>(0);
   const [jsonResult, setJsonResult] = useState<JsonArchiveImportResult | null>(null);
 
   const isYearValid = /^\d{4}$/.test(pdfYear.trim());
@@ -126,7 +132,7 @@ export const ArchiveImportPanel: React.FC = () => {
 
   const handleSelectPdfFiles = (event: React.ChangeEvent<HTMLInputElement>) => {
     const fileList = event.target.files ? Array.from(event.target.files) : [];
-    const pdfOnly = fileList.filter((f) => f.name.toLowerCase().endsWith('.pdf'));
+    let pdfOnly = fileList.filter((f) => f.name.toLowerCase().endsWith('.pdf'));
     const rejectedCount = fileList.length - pdfOnly.length;
     if (rejectedCount > 0) {
       toast.warning(
@@ -134,6 +140,14 @@ export const ArchiveImportPanel: React.FC = () => {
           ? `تم استبعاد ${rejectedCount} ملف(ات) غير PDF.`
           : `${rejectedCount} fichier(s) non-PDF ignoré(s).`
       );
+    }
+    if (pdfOnly.length > MAX_PDF_FILES) {
+      toast.warning(
+        isRTL
+          ? `تم حصر الاختيار في ${MAX_PDF_FILES.toLocaleString()} ملف — اختر ملفات أقل ثم أعد المحاولة للبقية.`
+          : `Sélection limitée à ${MAX_PDF_FILES.toLocaleString()} fichiers — réduisez la sélection pour le reste.`
+      );
+      pdfOnly = pdfOnly.slice(0, MAX_PDF_FILES);
     }
     setSelectedPdfFiles(pdfOnly);
     setPdfResult(null);
@@ -160,41 +174,85 @@ export const ArchiveImportPanel: React.FC = () => {
       return;
     }
 
-    if (selectedPdfFiles.length > 500) {
+    if (selectedPdfFiles.length > MAX_PDF_FILES) {
       toast.error(
         isRTL
-          ? 'الحد الأقصى للدفعة الواحدة هو 500 ملف PDF.'
-          : 'La limite maximale par envoi est de 500 fichiers PDF.'
+          ? `الحد الأقصى هو ${MAX_PDF_FILES.toLocaleString()} ملف PDF.`
+          : `La limite maximale est de ${MAX_PDF_FILES.toLocaleString()} fichiers PDF.`
       );
       return;
     }
 
     try {
       setIsUploadingPdfs(true);
-      setPdfUploadProgress(5);
-      const res = await uploadCourrierPdfs(
-        {
-          files: selectedPdfFiles,
-          year: cleanYear,
-          direction: pdfDirection,
-          overwrite: pdfOverwrite,
-        },
-        (percent) => setPdfUploadProgress(percent)
-      );
-      setPdfUploadProgress(100);
-      setPdfResult(res);
+      setPdfUploadProgress(0);
+      setPdfBatchInfo(null);
 
-      if (res.errors.length > 0) {
+      // Upload sequentially in batches of PDF_UPLOAD_BATCH_SIZE to stay under
+      // browser/proxy request limits for selections of 5,000+ files.
+      const totalFiles = selectedPdfFiles.length;
+      const totalBatches = Math.ceil(totalFiles / PDF_UPLOAD_BATCH_SIZE);
+      const aggregate: PdfBatchUploadResult = {
+        success: true,
+        year: cleanYear,
+        direction: pdfDirection,
+        targetDirectory: '',
+        savedCount: 0,
+        skippedCount: 0,
+        linkedDocumentsCount: 0,
+        savedFiles: [],
+        skippedFiles: [],
+        errors: [],
+      };
+      let filesProcessed = 0;
+
+      for (let batchIdx = 0; batchIdx < totalBatches; batchIdx++) {
+        const batch = selectedPdfFiles.slice(
+          batchIdx * PDF_UPLOAD_BATCH_SIZE,
+          (batchIdx + 1) * PDF_UPLOAD_BATCH_SIZE
+        );
+        setPdfBatchInfo({ current: batchIdx + 1, total: totalBatches });
+
+        const res = await uploadCourrierPdfs(
+          {
+            files: batch,
+            year: cleanYear,
+            direction: pdfDirection,
+            overwrite: pdfOverwrite,
+          },
+          (percent) => {
+            const batchFraction =
+              (batchIdx + Math.min(100, Math.max(0, percent)) / 100) / totalBatches;
+            setPdfUploadProgress(Math.round(batchFraction * 100));
+          }
+        );
+
+        aggregate.savedCount += res.savedCount || 0;
+        aggregate.skippedCount += res.skippedCount || 0;
+        aggregate.linkedDocumentsCount += res.linkedDocumentsCount || 0;
+        aggregate.savedFiles.push(...(res.savedFiles || []));
+        aggregate.skippedFiles.push(...(res.skippedFiles || []));
+        aggregate.errors.push(...(res.errors || []));
+        if (res.targetDirectory) aggregate.targetDirectory = res.targetDirectory;
+        filesProcessed += batch.length;
+        setPdfUploadProgress(Math.round((filesProcessed / totalFiles) * 100));
+      }
+
+      setPdfUploadProgress(100);
+      setPdfBatchInfo(null);
+      setPdfResult(aggregate);
+
+      if (aggregate.errors.length > 0) {
         toast.warning(
           isRTL
-            ? `تم حفظ ${res.savedCount} ملف(ات) مع ${res.errors.length} خطأ.`
-            : `${res.savedCount} PDF enregistré(s), ${res.errors.length} erreur(s).`
+            ? `تم حفظ ${aggregate.savedCount} ملف(ات) مع ${aggregate.errors.length} خطأ عبر ${totalBatches} دفعة.`
+            : `${aggregate.savedCount} PDF enregistré(s), ${aggregate.errors.length} erreur(s) sur ${totalBatches} lot(s).`
         );
       } else {
         toast.success(
           isRTL
-            ? `تم رفع وحفظ ${res.savedCount} ملف PDF في ${res.targetDirectory}.`
-            : `${res.savedCount} fichier(s) PDF enregistré(s) dans ${res.targetDirectory}.`
+            ? `تم رفع وحفظ ${aggregate.savedCount} ملف PDF في ${aggregate.targetDirectory || ''}.`
+            : `${aggregate.savedCount} fichier(s) PDF enregistré(s) dans ${aggregate.targetDirectory}.`
         );
       }
     } catch (error) {
@@ -206,6 +264,7 @@ export const ArchiveImportPanel: React.FC = () => {
       );
     } finally {
       setIsUploadingPdfs(false);
+      setPdfBatchInfo(null);
     }
   };
 
@@ -213,6 +272,7 @@ export const ArchiveImportPanel: React.FC = () => {
     setSelectedPdfFiles([]);
     setPdfResult(null);
     setPdfUploadProgress(0);
+    setPdfBatchInfo(null);
     if (pdfInputRef.current) {
       pdfInputRef.current.value = '';
     }
@@ -222,14 +282,27 @@ export const ArchiveImportPanel: React.FC = () => {
     const file = event.target.files?.[0];
     setJsonResult(null);
     setJsonParseError(null);
+    setJsonIsLargeFile(false);
+    setJsonUploadProgress(0);
 
     if (!file) {
+      setJsonFile(null);
       setJsonFileName('');
       setParsedDocuments([]);
       return;
     }
 
+    setJsonFile(file);
     setJsonFileName(file.name);
+
+    // Large archives: skip the client-side parse entirely (a 500 MB JSON.parse
+    // would freeze the tab) — the server parses + inserts it in chunks.
+    if (file.size > JSON_PREVIEW_MAX_BYTES) {
+      setJsonIsLargeFile(true);
+      setParsedDocuments([]);
+      return;
+    }
+
     try {
       const text = await file.text();
       const rawParsed: unknown = JSON.parse(text);
@@ -247,6 +320,8 @@ export const ArchiveImportPanel: React.FC = () => {
       }
 
       if (!Array.isArray(records)) {
+        setJsonFile(null);
+        setJsonFileName('');
         setParsedDocuments([]);
         setJsonParseError(
           isRTL
@@ -262,6 +337,8 @@ export const ArchiveImportPanel: React.FC = () => {
       );
 
       if (objectRecords.length === 0) {
+        setJsonFile(null);
+        setJsonFileName('');
         setParsedDocuments([]);
         setJsonParseError(
           isRTL ? 'ملف JSON لا يحتوي على أي سجل صالح.' : 'Aucun enregistrement valide trouvé dans le JSON.'
@@ -271,6 +348,8 @@ export const ArchiveImportPanel: React.FC = () => {
 
       setParsedDocuments(objectRecords);
     } catch (err) {
+      setJsonFile(null);
+      setJsonFileName('');
       setParsedDocuments([]);
       setJsonParseError(
         isRTL
@@ -281,7 +360,7 @@ export const ArchiveImportPanel: React.FC = () => {
   };
 
   const handleImportJson = async () => {
-    if (parsedDocuments.length === 0) {
+    if (!jsonFile) {
       toast.error(
         isRTL
           ? 'يرجى اختيار ملف JSON صالح يحتوي على سجلات.'
@@ -290,22 +369,19 @@ export const ArchiveImportPanel: React.FC = () => {
       return;
     }
 
-    if (parsedDocuments.length > MAX_JSON_BATCH_PREVIEW) {
-      toast.error(
-        isRTL
-          ? `يتجاوز الملف الحد الأقصى للدفعة (${MAX_JSON_BATCH_PREVIEW} سجل). يرجى تقسيمه.`
-          : `Le fichier dépasse la limite de ${MAX_JSON_BATCH_PREVIEW} enregistrements par lot.`
-      );
-      return;
-    }
-
     try {
       setIsImportingJson(true);
-      const res = await importDocumentsJson({
+      setJsonUploadProgress(0);
+      // Always upload the raw .json file (multipart) — the server parses and
+      // inserts it in chunks of 500, so files up to 500 MB+ are supported
+      // without a giant JSON body serialized in the browser.
+      const res = await importDocumentsJsonFile({
+        file: jsonFile,
         targetCollection,
-        documents: parsedDocuments,
         skipDuplicates,
+        onUploadProgress: (percent) => setJsonUploadProgress(percent),
       });
+      setJsonUploadProgress(100);
       setJsonResult(res);
 
       if (res.errors.length > 0) {
@@ -330,14 +406,18 @@ export const ArchiveImportPanel: React.FC = () => {
       );
     } finally {
       setIsImportingJson(false);
+      setJsonUploadProgress(0);
     }
   };
 
   const handleClearJson = () => {
+    setJsonFile(null);
     setJsonFileName('');
+    setJsonIsLargeFile(false);
     setParsedDocuments([]);
     setJsonParseError(null);
     setJsonResult(null);
+    setJsonUploadProgress(0);
     if (jsonInputRef.current) {
       jsonInputRef.current.value = '';
     }
@@ -501,7 +581,9 @@ export const ArchiveImportPanel: React.FC = () => {
         {/* File Picker */}
         <div className="space-y-2.5">
           <Label htmlFor="archive-pdf-files" className="text-sm font-semibold text-slate-900">
-            {isRTL ? 'اختيار ملفات PDF (متعددة — حتى 500 ملف)' : 'Sélection multiple de fichiers .pdf (max 500)'}
+            {isRTL
+              ? 'اختيار ملفات PDF (متعددة — حتى 10,000 ملف مع رفع تلقائي على دفعات)'
+              : 'Sélection multiple de fichiers .pdf (jusqu’à 10 000 fichiers, envoi automatique par lots)'}
           </Label>
           <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5">
             <Input
@@ -545,7 +627,15 @@ export const ArchiveImportPanel: React.FC = () => {
         {isUploadingPdfs && (
           <div className="space-y-1.5">
             <div className="flex items-center justify-between text-xs font-semibold text-slate-700">
-              <span>{isRTL ? 'جاري رفع والتحقق من ملفات PDF...' : 'Envoi et validation %PDF- en cours...'}</span>
+              <span>
+                {pdfBatchInfo
+                  ? isRTL
+                    ? `جاري رفع الدفعة ${pdfBatchInfo.current} من ${pdfBatchInfo.total} — ${selectedPdfFiles.length.toLocaleString()} ملف`
+                    : `Envoi du lot ${pdfBatchInfo.current}/${pdfBatchInfo.total} — ${selectedPdfFiles.length.toLocaleString()} fichiers`
+                  : isRTL
+                    ? 'جاري رفع والتحقق من ملفات PDF...'
+                    : 'Envoi et validation %PDF- en cours...'}
+              </span>
               <span dir="ltr">{pdfUploadProgress}%</span>
             </div>
             <Progress value={pdfUploadProgress} className="h-2" />
@@ -715,7 +805,9 @@ export const ArchiveImportPanel: React.FC = () => {
         {/* JSON File Input */}
         <div className="space-y-2.5">
           <Label htmlFor="archive-json-file" className="text-sm font-semibold text-slate-900">
-            {isRTL ? 'اختيار ملف JSON (.json)' : 'Sélectionner un fichier .json'}
+            {isRTL
+              ? 'اختيار ملف JSON (.json — حتى 500 Mo، معالجة على الخادم على دفعات)'
+              : 'Sélectionner un fichier .json (jusqu’à 500 Mo, import par lots côté serveur)'}
           </Label>
           <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5">
             <Input
@@ -748,21 +840,25 @@ export const ArchiveImportPanel: React.FC = () => {
             </div>
           )}
 
-          {parsedDocuments.length > 0 && (
+          {jsonIsLargeFile && (
+            <div className="rounded-lg border border-blue-200 bg-blue-50 p-3 text-xs text-blue-900 flex items-center gap-2">
+              <Info className="h-4 w-4 shrink-0" />
+              <span>
+                {isRTL
+                  ? `ملف كبير (${formatBytes(jsonFile?.size || 0)}) — سيتم رفعه واستيراده على الخادم على دفعات من 500 سجل دون معاينة محلية.`
+                  : `Fichier volumineux (${formatBytes(jsonFile?.size || 0)}) — import par lots de 500 côté serveur, sans aperçu local.`}
+              </span>
+            </div>
+          )}
+
+          {parsedDocuments.length > 0 && !jsonIsLargeFile && (
             <div className="rounded-lg border border-slate-200 bg-white p-4 space-y-3">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <span className="text-xs font-bold text-slate-900">
                   {isRTL
-                    ? `عدد السجلات المكتشفة: ${parsedDocuments.length} سجل`
-                    : `Nombre d'enregistrements détectés : ${parsedDocuments.length}`}
+                    ? `عدد السجلات المكتشفة: ${parsedDocuments.length.toLocaleString()} سجل`
+                    : `Nombre d'enregistrements détectés : ${parsedDocuments.length.toLocaleString()}`}
                 </span>
-                {parsedDocuments.length > MAX_JSON_BATCH_PREVIEW && (
-                  <Badge variant="destructive" className="text-xs">
-                    {isRTL
-                      ? `يتجاوز الحد الأقصى (${MAX_JSON_BATCH_PREVIEW})`
-                      : `Dépasse le max (${MAX_JSON_BATCH_PREVIEW})`}
-                  </Badge>
-                )}
               </div>
 
               <div className="space-y-2">
@@ -802,15 +898,25 @@ export const ArchiveImportPanel: React.FC = () => {
           )}
         </div>
 
+        {isImportingJson && (
+          <div className="space-y-1.5">
+            <div className="flex items-center justify-between text-xs font-semibold text-slate-700">
+              <span>
+                {isRTL
+                  ? 'جاري رفع ملف JSON واستيراده على دفعات...'
+                  : 'Envoi et import du JSON par lots...'}
+              </span>
+              <span dir="ltr">{jsonUploadProgress}%</span>
+            </div>
+            <Progress value={jsonUploadProgress} className="h-2" />
+          </div>
+        )}
+
         <div className="flex justify-end">
           <Button
             type="button"
             onClick={handleImportJson}
-            disabled={
-              isImportingJson ||
-              parsedDocuments.length === 0 ||
-              parsedDocuments.length > MAX_JSON_BATCH_PREVIEW
-            }
+            disabled={isImportingJson || !jsonFile}
             className="h-10 px-5 text-sm font-semibold bg-primary hover:bg-primary-dark text-white rounded-lg gap-2"
           >
             {isImportingJson ? (

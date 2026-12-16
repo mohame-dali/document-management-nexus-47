@@ -87,6 +87,12 @@ function isSameOriginBrowserRequest(req) {
 
   const origin = req.headers.origin;
   if (origin) {
+    // "null" is sent by browsers for opaque origins (sandboxed/proxied iframes).
+    // Safe to allow here: the proxy cookie is SameSite=Strict, HMAC-signed and
+    // path-scoped, so it cannot be attached to genuine cross-site requests.
+    if (origin.trim().toLowerCase() === 'null') {
+      return true;
+    }
     try {
       return new URL(origin).host.toLowerCase() === expectedHost;
     } catch {
@@ -220,8 +226,8 @@ function buildUnavailableHtml() {
   <div class="card">
     <div class="badge">503 — Service Unavailable</div>
     <h1>خدمة التحويل المحلية (Python / Flask) غير مشغّلة</h1>
-    <p>تعذّر الاتصال بمحول قواعد بيانات Access المحلي على العنوان <code>127.0.0.1:5000</code>.</p>
-    <p>Le service local de conversion Python (<code>127.0.0.1:5000</code>) n'est pas démarré ou est inaccessible.</p>
+    <p>تعذّر الاتصال بمحول قواعد بيانات Access المحلي على العنوان <code>127.0.0.1:5005</code>.</p>
+    <p>Le service local de conversion Python (<code>127.0.0.1:5005</code>) n'est pas démarré ou est inaccessible.</p>
     <button class="btn" type="button" onclick="window.location.reload()">إعادة المحاولة / Réessayer</button>
   </div>
 </body>
@@ -260,7 +266,7 @@ router.post('/session', protect, authorize('Admin'), (req, res) => {
 });
 
 /**
- * Admin-only reverse proxy for /api/admin/access-migration/* -> http://127.0.0.1:5000/*
+ * Admin-only reverse proxy for /api/admin/access-migration/* -> http://127.0.0.1:5005/*
  */
 router.use(async (req, res) => {
   let authorized = false;
@@ -456,7 +462,7 @@ router.use(async (req, res) => {
         if (!res.headersSent) {
           res.status(502).json({
             success: false,
-            message: 'Error reading response from local Python converter service (127.0.0.1:5000)',
+            message: 'Error reading response from local Python converter service (127.0.0.1:5005)',
           });
         }
       });
@@ -489,7 +495,7 @@ router.use(async (req, res) => {
       success: false,
       code: 'ACCESS_CONVERTER_UNAVAILABLE',
       message:
-        "Le service local de conversion Python (127.0.0.1:5000) n'est pas démarré ou est inaccessible.",
+        "Le service local de conversion Python (127.0.0.1:5005) n'est pas démarré ou est inaccessible.",
     });
   });
 

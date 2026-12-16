@@ -19,8 +19,11 @@ const {
 const { enqueueDocumentProcessing } = require('../services/documentProcessingQueue');
 
 const MAX_JSON_IMPORT_BATCH = 2000;
-const MAX_PDF_UPLOAD_BATCH = 500;
-const MAX_PDF_FILE_SIZE_BYTES = 50 * 1024 * 1024; // 50 MB per PDF
+const MAX_PDF_UPLOAD_BATCH = 2000;
+const MAX_PDF_FILE_SIZE_BYTES = 100 * 1024 * 1024; // 100 MB per PDF
+const JSON_FILE_MAX_BYTES = 500 * 1024 * 1024; // 500 MB .json archive file
+const JSON_IMPORT_CHUNK_SIZE = 500;
+const MAX_IMPORT_ERRORS = 500;
 
 const ALLOWED_COLLECTIONS = new Set(['incomingdocuments', 'outgoingdocuments']);
 const ALLOWED_DIRECTIONS = new Set(['Incoming-Doc', 'Outgoing-Doc']);
@@ -322,7 +325,48 @@ function uploadArchivePdfsMiddleware(req, res, next) {
         }
         if (err.code === 'LIMIT_FILE_SIZE') {
           return next(
-            new ErrorResponse('Un fichier PDF dépasse la taille maximale autorisée (50 Mo).', 413)
+            new ErrorResponse('Un fichier PDF dépasse la taille maximale autorisée (100 Mo).', 413)
+          );
+        }
+      }
+      return next(err);
+    }
+    return next();
+  });
+}
+
+// Multer instance for large .json archive uploads (single file, up to 500 MB)
+const archiveJsonMulter = multer({
+  storage: multer.diskStorage({
+    destination: (_req, _file, cb) => {
+      try {
+        cb(null, getImportTempDir());
+      } catch (err) {
+        cb(err);
+      }
+    },
+    filename: (_req, _file, cb) => {
+      const unique = `${Date.now()}-${Math.round(Math.random() * 1e9)}`;
+      cb(null, `archive-json-${unique}.tmp`);
+    },
+  }),
+  limits: {
+    files: 1,
+    fileSize: JSON_FILE_MAX_BYTES,
+  },
+}).single('file');
+
+function uploadArchiveJsonMiddleware(req, res, next) {
+  archiveJsonMulter(req, res, (err) => {
+    if (err) {
+      removeFileSafe(req.file?.path);
+      if (err instanceof multer.MulterError) {
+        if (err.code === 'LIMIT_FILE_COUNT' || err.code === 'LIMIT_UNEXPECTED_FILE') {
+          return next(new ErrorResponse('Un seul fichier JSON est autorisé par requête.', 400));
+        }
+        if (err.code === 'LIMIT_FILE_SIZE') {
+          return next(
+            new ErrorResponse('Le fichier JSON dépasse la taille maximale autorisée (500 Mo).', 413)
           );
         }
       }
@@ -763,8 +807,362 @@ function createArchiveImportHandlers(deps = {}) {
     }
   }
 
+  /**
+   * POST /api/admin/import-documents-json-file (multipart, field "file")
+   * Imports a large .json archive (up to 500 MB) in chunks of 500 documents
+   * with bulk duplicate prefetch + insertMany(ordered:false).
+   */
+  async function importDocumentsJsonFile(req, res, next) {
+    const uploadedFile = req.file;
+    try {
+      if (req.user?.role !== 'Admin') {
+        return res.status(403).json({
+          success: false,
+          message: 'Accès strictement réservé aux administrateurs.',
+        });
+      }
+
+      if (!isDbConnectedFn()) {
+        return res.status(503).json({
+          success: false,
+          message: 'Base de données MongoDB déconnectée.',
+        });
+      }
+
+      if (!uploadedFile || !uploadedFile.path) {
+        return res.status(400).json({
+          success: false,
+          message: 'Aucun fichier JSON fourni.',
+        });
+      }
+
+      const rawTarget =
+        typeof req.body?.targetCollection === 'string'
+          ? req.body.targetCollection.trim().toLowerCase()
+          : '';
+      if (!ALLOWED_COLLECTIONS.has(rawTarget)) {
+        return res.status(400).json({
+          success: false,
+          message:
+            "Collection cible invalide. Utilisez 'incomingdocuments' ou 'outgoingdocuments'.",
+        });
+      }
+
+      const skipDuplicates =
+        req.body?.skipDuplicates === true ||
+        String(req.body?.skipDuplicates || '').toLowerCase() === 'true';
+
+      const Model = rawTarget === 'incomingdocuments' ? IncomingModel : OutgoingModel;
+      const docType = rawTarget === 'incomingdocuments' ? 'incoming' : 'outgoing';
+      const courrierRoot = resolveRootFn({ ensureDir: false });
+
+      // Read + parse the archive file from disk (single in-memory copy)
+      let records = null;
+      try {
+        const rawText = await fs.promises.readFile(uploadedFile.path, 'utf8');
+        const rawParsed = JSON.parse(rawText);
+        if (Array.isArray(rawParsed)) {
+          records = rawParsed;
+        } else if (rawParsed && typeof rawParsed === 'object') {
+          const obj = rawParsed;
+          if (Array.isArray(obj.data)) records = obj.data;
+          else if (Array.isArray(obj.documents)) records = obj.documents;
+        }
+      } catch (parseErr) {
+        return res.status(400).json({
+          success: false,
+          message: `Fichier JSON invalide : ${parseErr?.message || 'erreur de parsing'}`,
+        });
+      }
+
+      if (!Array.isArray(records) || records.length === 0) {
+        return res.status(400).json({
+          success: false,
+          message:
+            'Le fichier JSON doit contenir un tableau de documents ou un objet avec data/documents.',
+        });
+      }
+
+      let insertedCount = 0;
+      let skippedCount = 0;
+      let missingPdfCount = 0;
+      const errors = [];
+      const maxSerialByYear = new Map();
+      const pushError = (entry) => {
+        if (errors.length < MAX_IMPORT_ERRORS) errors.push(entry);
+      };
+
+      // Process the archive in chunks to keep memory + event loop responsive
+      for (let chunkStart = 0; chunkStart < records.length; chunkStart += JSON_IMPORT_CHUNK_SIZE) {
+        const chunk = records.slice(chunkStart, chunkStart + JSON_IMPORT_CHUNK_SIZE);
+        const chunkDocs = [];
+        const chunkMeta = [];
+
+        for (let i = 0; i < chunk.length; i++) {
+          const idx = chunkStart + i;
+          const normalizedResult = normalizeArchiveDocument(chunk[i], rawTarget);
+          if (!normalizedResult.valid) {
+            pushError({ index: idx, message: normalizedResult.error });
+            continue;
+          }
+          const docData = normalizedResult.doc;
+          // Assign _id upfront so bulk inserts return predictable ids for OCR enqueue
+          if (!docData._id) {
+            docData._id = new mongoose.Types.ObjectId();
+          }
+          const hasPdfRef = Boolean(docData.scannedDocument && String(docData.scannedDocument).trim());
+          const pdfExists = hasPdfRef ? isCourrierFilePresent(docData.scannedDocument, courrierRoot) : true;
+          if (hasPdfRef && !pdfExists) missingPdfCount += 1;
+          chunkDocs.push(docData);
+          chunkMeta.push({ idx, hasPdfRef, pdfExists });
+        }
+
+        if (chunkDocs.length === 0) continue;
+
+        // ── Bulk duplicate prefetch (same semantics as the per-doc checks) ──
+        let docsToInsert = chunkDocs;
+        let metaToInsert = chunkMeta;
+        if (skipDuplicates) {
+          try {
+            const ids = [];
+            const corrNums = new Set();
+            const serialNums = new Set();
+            const years = new Set();
+            for (const d of chunkDocs) {
+              if (d._id) ids.push(d._id);
+              if (typeof d.correspondenceNumber === 'string' && d.correspondenceNumber.trim()) {
+                corrNums.add(d.correspondenceNumber);
+              }
+              if (Number.isFinite(d.serialNumber) && Number.isInteger(d.year)) {
+                serialNums.add(d.serialNumber);
+                years.add(d.year);
+              }
+            }
+
+            const orConds = [];
+            if (ids.length) orConds.push({ _id: { $in: ids } });
+            if (corrNums.size) {
+              orConds.push({
+                correspondenceNumber: { $in: Array.from(corrNums) },
+                isDeleted: { $ne: true },
+              });
+            }
+            if (serialNums.size && years.size) {
+              orConds.push({
+                serialNumber: { $in: Array.from(serialNums) },
+                year: { $in: Array.from(years) },
+                isDeleted: { $ne: true },
+              });
+            }
+
+            const existing = orConds.length
+              ? await Model.find({ $or: orConds })
+                  .select('_id correspondenceNumber serialNumber year isDeleted')
+                  .limit(10000)
+                  .lean()
+              : [];
+
+            const existingIds = new Set(
+              existing.filter((e) => e && e._id).map((e) => String(e._id))
+            );
+            const corrMap = new Map();
+            const serialSet = new Set();
+            for (const e of existing) {
+              if (e && typeof e.correspondenceNumber === 'string' && e.correspondenceNumber) {
+                const key = e.correspondenceNumber;
+                if (!corrMap.has(key)) corrMap.set(key, []);
+                corrMap.get(key).push(e.year);
+              }
+              if (
+                e &&
+                Number.isFinite(e.serialNumber) &&
+                Number.isInteger(e.year)
+              ) {
+                serialSet.add(`${e.serialNumber}|${e.year}`);
+              }
+            }
+
+            const keepIdx = [];
+            for (let di = 0; di < chunkDocs.length; di++) {
+              const d = chunkDocs[di];
+              let isDup = false;
+
+              if (d._id && existingIds.has(String(d._id))) isDup = true;
+
+              if (
+                !isDup &&
+                typeof d.correspondenceNumber === 'string' &&
+                d.correspondenceNumber.trim()
+              ) {
+                const entries = corrMap.get(d.correspondenceNumber) || [];
+                if (entries.length > 0) {
+                  const candYearInt = Number.isInteger(d.year);
+                  isDup = !candYearInt || entries.some((y) => y === d.year);
+                }
+              }
+
+              if (
+                !isDup &&
+                Number.isFinite(d.serialNumber) &&
+                Number.isInteger(d.year)
+              ) {
+                isDup = serialSet.has(`${d.serialNumber}|${d.year}`);
+              }
+
+              if (isDup) {
+                skippedCount += 1;
+              } else {
+                keepIdx.push(di);
+              }
+            }
+            docsToInsert = keepIdx.map((i) => chunkDocs[i]);
+            metaToInsert = keepIdx.map((i) => chunkMeta[i]);
+          } catch (dupErr) {
+            console.warn(
+              '[AdminArchiveImport] Préfiltre doublons impossible, insertion directe :',
+              dupErr.message
+            );
+          }
+        }
+
+        if (docsToInsert.length === 0) continue;
+
+        // ── Bulk insert chunk ──
+        let insertedDocs = [];
+        try {
+          insertedDocs = await Model.insertMany(docsToInsert, { ordered: false });
+          insertedCount += Array.isArray(insertedDocs) ? insertedDocs.length : docsToInsert.length;
+        } catch (bulkErr) {
+          const partial = Array.isArray(bulkErr?.insertedDocs)
+            ? bulkErr.insertedDocs
+            : [];
+          const nInserted =
+            partial.length ||
+            (bulkErr?.result && typeof bulkErr.result.nInserted === 'number'
+              ? bulkErr.result.nInserted
+              : 0) ||
+            (bulkErr?.writeErrors && Array.isArray(bulkErr.writeErrors)
+              ? Math.max(0, docsToInsert.length - bulkErr.writeErrors.length)
+              : 0);
+          insertedCount += nInserted;
+
+          if (skipDuplicates && bulkErr && bulkErr.code === 11000) {
+            // Duplicate-key bulk error: treat remaining as skipped where possible
+            skippedCount += Math.max(0, docsToInsert.length - nInserted);
+          } else {
+            const writeErrors = Array.isArray(bulkErr?.writeErrors) ? bulkErr.writeErrors : [];
+            if (writeErrors.length > 0) {
+              for (const we of writeErrors.slice(0, MAX_IMPORT_ERRORS)) {
+                pushError({
+                  index: chunkStart,
+                  message: we?.errmsg || we?.message || 'Erreur bulk insert.',
+                });
+              }
+            } else {
+              pushError({
+                index: chunkStart,
+                message: bulkErr?.message || 'Erreur lors de l’insertion groupée.',
+              });
+            }
+          }
+          // Best-effort: enqueue OCR for docs we know were inserted
+          insertedDocs = partial.length
+            ? partial
+            : docsToInsert.slice(0, nInserted);
+        }
+
+        // Track serial counters + enqueue OCR for inserted docs with PDFs
+        const insertedIdSet = new Set(
+          (Array.isArray(insertedDocs) ? insertedDocs : []).map((d) => String(d?._id || d?.id || ''))
+        );
+        for (let di = 0; di < docsToInsert.length; di++) {
+          const d = docsToInsert[di];
+          const meta = metaToInsert[di];
+          const wasInserted = insertedIdSet.has(String(d._id));
+
+          if (Number.isInteger(d.year) && Number.isFinite(d.serialNumber)) {
+            const prevMax = maxSerialByYear.get(d.year) || 0;
+            if (d.serialNumber > prevMax) maxSerialByYear.set(d.year, d.serialNumber);
+          }
+
+          if (
+            wasInserted &&
+            meta &&
+            meta.hasPdfRef &&
+            meta.pdfExists &&
+            (!d.ocrText || !String(d.ocrText).trim()) &&
+            d._id
+          ) {
+            try {
+              enqueueFn({
+                docType,
+                documentId: String(d._id),
+                reason: 'archive-json-file-import',
+              });
+            } catch (_) {
+              // Non-blocking
+            }
+          }
+        }
+      }
+
+      for (const [yearVal, maxSerial] of maxSerialByYear.entries()) {
+        try {
+          await syncCounterFn(yearVal, docType, maxSerial);
+        } catch (counterErr) {
+          console.warn(
+            `[AdminArchiveImport] Impossible de synchroniser le compteur ${docType}:${yearVal}:`,
+            counterErr.message
+          );
+        }
+      }
+
+      try {
+        await AuditLogModel.create({
+          action: 'admin_documents_json_import',
+          entityType: 'system',
+          entityId: rawTarget,
+          userId: req.user._id,
+          userDetails: {
+            username: req.user.username,
+            role: req.user.role,
+          },
+          details: {
+            targetCollection: rawTarget,
+            importMode: 'json-file',
+            totalReceived: records.length,
+            insertedCount,
+            skippedCount,
+            missingPdfCount,
+            errorCount: errors.length,
+            skipDuplicates,
+            fileName: uploadedFile.originalname || null,
+            fileSizeBytes: uploadedFile.size || null,
+          },
+          ipAddress: req.ip || req.headers?.['x-forwarded-for'] || 'unknown',
+        });
+      } catch (auditErr) {
+        console.error('[AdminArchiveImport] Échec AuditLog JSON file import:', auditErr.message);
+      }
+
+      return res.status(200).json({
+        success: true,
+        targetCollection: rawTarget,
+        insertedCount,
+        skippedCount,
+        missingPdfCount,
+        errors,
+      });
+    } catch (err) {
+      return next(err);
+    } finally {
+      removeFileSafe(uploadedFile?.path);
+    }
+  }
+
   return {
     importDocumentsJson,
+    importDocumentsJsonFile,
     uploadCourrierPdfs,
   };
 }
@@ -774,11 +1172,15 @@ const defaultHandlers = createArchiveImportHandlers();
 module.exports = {
   MAX_JSON_IMPORT_BATCH,
   MAX_PDF_UPLOAD_BATCH,
+  JSON_FILE_MAX_BYTES,
+  JSON_IMPORT_CHUNK_SIZE,
   normalizeArchiveDocument,
   sanitizePdfFilename,
   normalizeScannedDocumentPath,
   uploadArchivePdfsMiddleware,
+  uploadArchiveJsonMiddleware,
   createArchiveImportHandlers,
   importDocumentsJson: defaultHandlers.importDocumentsJson,
+  importDocumentsJsonFile: defaultHandlers.importDocumentsJsonFile,
   uploadCourrierPdfs: defaultHandlers.uploadCourrierPdfs,
 };

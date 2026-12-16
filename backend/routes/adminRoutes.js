@@ -8,8 +8,10 @@ const {
 } = require('../controllers/dashboardController');
 const {
   importDocumentsJson,
+  importDocumentsJsonFile,
   uploadCourrierPdfs,
   uploadArchivePdfsMiddleware,
+  uploadArchiveJsonMiddleware,
 } = require('../controllers/adminArchiveImportController');
 
 /**
@@ -78,6 +80,21 @@ router.get('/collections/:name/export', protect, authorize('Admin'), exportAdmin
  * @access Private/Admin
  */
 router.post('/import-documents-json', protect, authorize('Admin'), importDocumentsJson);
+
+/**
+ * POST /api/admin/import-documents-json-file
+ * Import d'un fichier .json volumineux (jusqu'à 500 Mo) en multipart/form-data,
+ * traité côté serveur par lots de 500 documents (bulkWrite) sans passer par
+ * express.json ni une sérialisation JS côté navigateur.
+ * @access Private/Admin
+ */
+router.post(
+  '/import-documents-json-file',
+  protect,
+  authorize('Admin'),
+  uploadArchiveJsonMiddleware,
+  importDocumentsJsonFile
+);
 
 /**
  * POST /api/admin/upload-courrier-pdfs

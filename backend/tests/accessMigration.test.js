@@ -279,7 +279,7 @@ test('accessMigration proxy enforces Admin RBAC, issues scoped cookie, rewrites 
     assert.equal(downJsonRes.status, 503);
     const downPayload = await downJsonRes.json();
     assert.equal(downPayload.success, false);
-    assert.match(downPayload.message, /127\.0\.0\.1:5000/);
+    assert.match(downPayload.message, /127\.0\.0\.1:5005/);
 
     const downHtmlRes = await fetch(`${baseUrl}/api/admin/access-migration/`, {
       headers: {
@@ -289,7 +289,7 @@ test('accessMigration proxy enforces Admin RBAC, issues scoped cookie, rewrites 
     });
     assert.equal(downHtmlRes.status, 503);
     const downHtml = await downHtmlRes.text();
-    assert.match(downHtml, /127\.0\.0\.1:5000/);
+    assert.match(downHtml, /127\.0\.0\.1:5005/);
   } finally {
     delete process.env.ACCESS_CONVERTER_URL;
     if (originalReadyStateDescriptor) {

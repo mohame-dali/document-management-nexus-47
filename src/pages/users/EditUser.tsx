@@ -7,9 +7,11 @@ import { useAuth } from '@/contexts/AuthContext';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
 import { Avatar, AvatarImage, AvatarFallback } from '@/components/ui/avatar';
-import { AlertCircle, Upload, ArrowRight, User as UserIcon, Info, Shield } from 'lucide-react';
+import { AlertCircle, Upload, ArrowRight, User as UserIcon, Info, Shield, Printer } from 'lucide-react';
 import { formatLongDate } from '@/utils/formatDate';
 import UserForm, { UserFormData } from '@/components/users/UserForm';
+import UserAccessSheetDialog from '@/components/users/UserAccessSheetDialog';
+import { User } from '@/types';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Department } from '@/types';
@@ -20,6 +22,8 @@ const EditUser: React.FC = () => {
   const queryClient = useQueryClient();
   const { currentUser } = useAuth();
   const [photoFile, setPhotoFile] = useState<File | null>(null);
+  const [accessSheet, setAccessSheet] = useState<{ user: User; password?: string } | null>(null);
+  const [navigateAfterSheet, setNavigateAfterSheet] = useState(false);
   
   const isAdmin = currentUser?.role === 'Admin';
 
@@ -39,11 +43,20 @@ const EditUser: React.FC = () => {
   
   const updateMutation = useMutation({
     mutationFn: (data: UserFormData) => id ? updateUser(id, data) : Promise.reject('No user ID provided'),
-    onSuccess: () => {
+    onSuccess: (_result, variables) => {
       queryClient.invalidateQueries({ queryKey: ['users'] });
       queryClient.invalidateQueries({ queryKey: ['users', id] });
       queryClient.invalidateQueries({ queryKey: ['organization-chart'] });
       toast.success('تم تحديث المستخدم بنجاح');
+
+      // If a new password was submitted, show the printable access sheet first;
+      // navigation happens when the sheet is closed.
+      const submittedPassword = variables?.password;
+      if (submittedPassword && user) {
+        setAccessSheet({ user, password: submittedPassword });
+        setNavigateAfterSheet(true);
+        return;
+      }
       navigate('/dashboard/admin/users');
     },
     onError: (error: unknown) => {
@@ -169,13 +182,27 @@ const EditUser: React.FC = () => {
           </div>
         </div>
 
-        <Link 
-          to="/dashboard/admin/users" 
-          className="inline-flex items-center gap-2 h-11 px-5 bg-white border border-border hover:bg-gray-100 text-foreground text-base font-medium rounded transition-colors w-fit"
-        >
-          <ArrowRight className="h-4 w-4" />
-          <span>العودة للمستخدمين</span>
-        </Link>
+        <div className="flex items-center gap-2 flex-wrap">
+          <Button
+            type="button"
+            variant="outline"
+            onClick={() => {
+              setAccessSheet({ user });
+              setNavigateAfterSheet(false);
+            }}
+            className="inline-flex items-center gap-2 h-11 px-5 bg-white border border-border hover:bg-gray-100 text-foreground text-base font-medium rounded"
+          >
+            <Printer className="h-4 w-4" />
+            <span>بطاقة الدخول</span>
+          </Button>
+          <Link
+            to="/dashboard/admin/users"
+            className="inline-flex items-center gap-2 h-11 px-5 bg-white border border-border hover:bg-gray-100 text-foreground text-base font-medium rounded transition-colors w-fit"
+          >
+            <ArrowRight className="h-4 w-4" />
+            <span>العودة للمستخدمين</span>
+          </Link>
+        </div>
       </div>
 
       {/* User Photo Section */}
@@ -323,6 +350,21 @@ const EditUser: React.FC = () => {
               ? currentUser.activeDepartment
               : ''
         }
+      />
+
+      {/* Printable access sheet (password may have been set during this edit) */}
+      <UserAccessSheetDialog
+        open={Boolean(accessSheet)}
+        onOpenChange={(open) => {
+          if (!open) {
+            const shouldNavigate = navigateAfterSheet;
+            setAccessSheet(null);
+            setNavigateAfterSheet(false);
+            if (shouldNavigate) navigate('/dashboard/admin/users');
+          }
+        }}
+        user={accessSheet?.user ?? null}
+        initialPassword={accessSheet?.password ?? null}
       />
     </div>
   );

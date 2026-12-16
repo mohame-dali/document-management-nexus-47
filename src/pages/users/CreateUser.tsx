@@ -11,6 +11,8 @@ import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import { Upload, ArrowRight, UserPlus, X, Image as ImageIcon } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import UserForm, { UserFormData } from '@/components/users/UserForm';
+import UserAccessSheetDialog from '@/components/users/UserAccessSheetDialog';
+import { User } from '@/types';
 
 const CreateUser: React.FC = () => {
   const navigate = useNavigate();
@@ -18,6 +20,7 @@ const CreateUser: React.FC = () => {
   const { currentUser } = useAuth();
   const [photoFile, setPhotoFile] = useState<File | null>(null);
   const [previewUrl, setPreviewUrl] = useState<string>('');
+  const [createdAccessSheet, setCreatedAccessSheet] = useState<{ user: User; password?: string } | null>(null);
   
   const canCreateUsers = currentUser?.role === 'Admin';
 
@@ -55,6 +58,7 @@ const CreateUser: React.FC = () => {
       return {
         newUser,
         hasPersonnel: Boolean(personnelId),
+        plainPassword: data.password,
       };
     },
     onSuccess: (result) => {
@@ -72,7 +76,8 @@ const CreateUser: React.FC = () => {
         toast.success('تم إنشاء المستخدم بنجاح');
       }
 
-      navigate('/dashboard/admin/users');
+      // Open the printable access sheet; navigation happens when it closes.
+      setCreatedAccessSheet({ user: result.newUser, password: result.plainPassword });
     },
     onError: (error: unknown) => {
       console.error('Error creating user:', error);
@@ -260,6 +265,19 @@ const CreateUser: React.FC = () => {
               ? currentUser.activeDepartment
               : ''
         }
+      />
+
+      {/* Printable access sheet shown right after successful creation */}
+      <UserAccessSheetDialog
+        open={Boolean(createdAccessSheet)}
+        onOpenChange={(open) => {
+          if (!open) {
+            setCreatedAccessSheet(null);
+            navigate('/dashboard/admin/users');
+          }
+        }}
+        user={createdAccessSheet?.user ?? null}
+        initialPassword={createdAccessSheet?.password ?? null}
       />
     </div>
   );

@@ -110,6 +110,18 @@ app = Flask(__name__)
 app.config['UPLOAD_FOLDER'] = 'uploads'
 app.config['SECRET_KEY'] = os.environ.get('SECRET_KEY', 'dgdgdgkdgkdgkgd')
 
+# CORS: the converter is normally reached through the Express reverse proxy
+# (same-origin), but allow direct calls from the local backend / LAN frontend
+# so form submissions and sync API calls are never blocked.
+try:
+    from flask_cors import CORS
+    CORS(app, origins=[
+        r'^https?://(localhost|127\.0\.0\.1)(:\d+)?$',
+        r'^https?://192\.168\.1\.161(:\d+)?$',
+    ], supports_credentials=True)
+except ImportError:
+    pass
+
 # MongoDB connection
 MONGODB_URI = os.environ.get('MONGODB_URI', 'mongodb://localhost:27017/')
 MONGODB_DB = os.environ.get('MONGODB_DB', 'document-management')
