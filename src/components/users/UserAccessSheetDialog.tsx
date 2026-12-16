@@ -255,7 +255,23 @@ const UserAccessSheetDialog: React.FC<UserAccessSheetDialogProps> = ({
       data.password ? `كلمة المرور الأولية: ${data.password}` : '',
     ].filter(Boolean);
     try {
-      await navigator.clipboard.writeText(lines.join('\n'));
+      const text = lines.join('\n');
+      if (navigator.clipboard && window.isSecureContext) {
+        await navigator.clipboard.writeText(text);
+      } else {
+        const textarea = document.createElement('textarea');
+        textarea.value = text;
+        textarea.style.position = 'fixed';
+        textarea.style.opacity = '0';
+        // Inside the dialog so its focus trap does not block the selection.
+        const host = document.querySelector('[role="dialog"]') || document.body;
+        host.appendChild(textarea);
+        textarea.focus();
+        textarea.select();
+        const copied = document.execCommand('copy');
+        host.removeChild(textarea);
+        if (!copied) throw new Error('execCommand copy failed');
+      }
       toast.success(t('users.accessSheet.copySuccess'));
     } catch {
       toast.error(t('users.accessSheet.copyError'));
