@@ -1043,11 +1043,11 @@ const IncomingDocumentsPage: React.FC = () => {
           /* TABULAR VIEW (AdminLTE style, 8h/day professional ergonomics) */
           <div className="rounded-xl border border-slate-300 bg-white overflow-hidden shadow-xs min-w-0">
             <div className="w-full overflow-x-auto custom-scrollbar">
-              <table className="w-full text-start border-collapse text-xs xl:text-sm">
+              <table className="w-full text-start border-collapse text-[12px] xl:text-[13px]">
               <thead>
                 <tr className="bg-slate-200 border-b-2 border-slate-300 text-black font-bold">
                   {canOrganizeDocuments && (
-                    <th className="py-2 xl:py-3 ps-2.5 xl:ps-4 pe-1 w-[40px] text-center">
+                    <th className="py-2 ps-2 xl:ps-3 pe-1 w-[36px] text-center">
                       <Checkbox
                         checked={allVisibleSelected}
                         onCheckedChange={toggleSelectAllVisible}
@@ -1056,67 +1056,67 @@ const IncomingDocumentsPage: React.FC = () => {
                     </th>
                   )}
                   <th
-                    className="p-0 font-bold text-xs xl:text-sm w-[115px] whitespace-nowrap"
+                    className="p-0 font-bold text-[11px] xl:text-xs w-[105px] 2xl:w-[115px] whitespace-nowrap"
                     aria-sort={sortField === 'serialNumber' ? (sortDirection === 'asc' ? 'ascending' : 'descending') : 'none'}
                   >
                     <button
                       type="button"
                       onClick={() => handleTableSort('serialNumber')}
-                      className="w-full min-h-[40px] xl:min-h-[44px] px-2.5 py-2 xl:px-4 xl:py-3 flex items-center gap-1.5 font-bold text-xs xl:text-sm text-start hover:bg-slate-200 select-none transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-inset"
+                      className="w-full min-h-[36px] xl:min-h-[40px] px-2 py-1.5 xl:px-3 xl:py-2 flex items-center gap-1 font-bold text-[11px] xl:text-xs text-start hover:bg-slate-200 select-none transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-inset"
                     >
                       <span>{t('incoming.table.serialNumber')}</span>
-                      {sortField === 'serialNumber' && sortDirection === 'asc' && <ChevronUp className="w-4 h-4 text-primary" />}
-                      {sortField === 'serialNumber' && sortDirection === 'desc' && <ChevronDown className="w-4 h-4 text-primary" />}
-                      {sortField !== 'serialNumber' && <ChevronsUpDown className="w-4 h-4 text-slate-700" />}
+                      {sortField === 'serialNumber' && sortDirection === 'asc' && <ChevronUp className="w-3.5 h-3.5 text-primary" />}
+                      {sortField === 'serialNumber' && sortDirection === 'desc' && <ChevronDown className="w-3.5 h-3.5 text-primary" />}
+                      {sortField !== 'serialNumber' && <ChevronsUpDown className="w-3.5 h-3.5 text-slate-700" />}
                     </button>
                   </th>
                   <th
-                    className="p-0 font-bold text-xs xl:text-sm w-[125px] whitespace-nowrap"
+                    className="p-0 font-bold text-[11px] xl:text-xs w-[110px] 2xl:w-[125px] whitespace-nowrap"
                     aria-sort={sortField === 'arrivalDate' ? (sortDirection === 'asc' ? 'ascending' : 'descending') : 'none'}
                   >
                     <button
                       type="button"
                       onClick={() => handleTableSort('arrivalDate')}
-                      className="w-full min-h-[40px] xl:min-h-[44px] px-2.5 py-2 xl:px-4 xl:py-3 flex items-center gap-1.5 font-bold text-xs xl:text-sm text-start hover:bg-slate-200 select-none transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-inset"
+                      className="w-full min-h-[36px] xl:min-h-[40px] px-2 py-1.5 xl:px-3 xl:py-2 flex items-center gap-1 font-bold text-[11px] xl:text-xs text-start hover:bg-slate-200 select-none transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-inset"
                     >
                       <span>{t('incoming.table.arrivalDate')}</span>
-                      {sortField === 'arrivalDate' && sortDirection === 'asc' && <ChevronUp className="w-4 h-4 text-primary" />}
-                      {sortField === 'arrivalDate' && sortDirection === 'desc' && <ChevronDown className="w-4 h-4 text-primary" />}
-                      {sortField !== 'arrivalDate' && <ChevronsUpDown className="w-4 h-4 text-slate-700" />}
+                      {sortField === 'arrivalDate' && sortDirection === 'asc' && <ChevronUp className="w-3.5 h-3.5 text-primary" />}
+                      {sortField === 'arrivalDate' && sortDirection === 'desc' && <ChevronDown className="w-3.5 h-3.5 text-primary" />}
+                      {sortField !== 'arrivalDate' && <ChevronsUpDown className="w-3.5 h-3.5 text-slate-700" />}
                     </button>
                   </th>
                   <th
-                    className="p-0 font-bold text-xs xl:text-sm min-w-[200px] max-w-[320px]"
+                    className="p-0 font-bold text-[11px] xl:text-xs min-w-[175px] max-w-[240px] xl:max-w-[300px] 2xl:max-w-[340px]"
                     aria-sort={sortField === 'subject' ? (sortDirection === 'asc' ? 'ascending' : 'descending') : 'none'}
                   >
                     <button
                       type="button"
                       onClick={() => handleTableSort('subject')}
-                      className="w-full min-h-[40px] xl:min-h-[44px] px-2.5 py-2 xl:px-4 xl:py-3 flex items-center gap-1.5 font-bold text-xs xl:text-sm text-start hover:bg-slate-200 select-none transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-inset"
+                      className="w-full min-h-[36px] xl:min-h-[40px] px-2 py-1.5 xl:px-3 xl:py-2 flex items-center gap-1 font-bold text-[11px] xl:text-xs text-start hover:bg-slate-200 select-none transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-inset"
                     >
                       <span>{t('incoming.table.subjectAndType')}</span>
-                      {sortField === 'subject' && sortDirection === 'asc' && <ChevronUp className="w-4 h-4 text-primary" />}
-                      {sortField === 'subject' && sortDirection === 'desc' && <ChevronDown className="w-4 h-4 text-primary" />}
-                      {sortField !== 'subject' && <ChevronsUpDown className="w-4 h-4 text-slate-700" />}
+                      {sortField === 'subject' && sortDirection === 'asc' && <ChevronUp className="w-3.5 h-3.5 text-primary" />}
+                      {sortField === 'subject' && sortDirection === 'desc' && <ChevronDown className="w-3.5 h-3.5 text-primary" />}
+                      {sortField !== 'subject' && <ChevronsUpDown className="w-3.5 h-3.5 text-slate-700" />}
                     </button>
                   </th>
-                  <th className="px-2.5 py-2 xl:px-4 xl:py-3 font-bold text-xs xl:text-sm text-start min-w-[130px] max-w-[180px] whitespace-nowrap">{t('incoming.table.source')}</th>
+                  <th className="px-2 py-1.5 xl:px-3 xl:py-2 font-bold text-[11px] xl:text-xs text-start min-w-[115px] max-w-[150px] 2xl:min-w-[130px] 2xl:max-w-[180px] whitespace-nowrap">{t('incoming.table.source')}</th>
                   <th
-                    className="p-0 font-bold text-xs xl:text-sm whitespace-nowrap"
+                    className="p-0 font-bold text-[11px] xl:text-xs min-w-[135px] whitespace-nowrap"
                     aria-sort={sortField === 'status' ? (sortDirection === 'asc' ? 'ascending' : 'descending') : 'none'}
                   >
                     <button
                       type="button"
                       onClick={() => handleTableSort('status')}
-                      className="w-full min-h-[40px] xl:min-h-[44px] px-2.5 py-2 xl:px-4 xl:py-3 flex items-center gap-1.5 font-bold text-xs xl:text-sm text-start hover:bg-slate-200 select-none transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-inset"
+                      className="w-full min-h-[36px] xl:min-h-[40px] px-2 py-1.5 xl:px-3 xl:py-2 flex items-center gap-1 font-bold text-[11px] xl:text-xs text-start hover:bg-slate-200 select-none transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-inset"
                     >
                       <span>{t('incoming.table.status')}</span>
-                      {sortField === 'status' && sortDirection === 'asc' && <ChevronUp className="w-4 h-4 text-primary" />}
-                      {sortField === 'status' && sortDirection === 'desc' && <ChevronDown className="w-4 h-4 text-primary" />}
-                      {sortField !== 'status' && <ChevronsUpDown className="w-4 h-4 text-slate-700" />}
+                      {sortField === 'status' && sortDirection === 'asc' && <ChevronUp className="w-3.5 h-3.5 text-primary" />}
+                      {sortField === 'status' && sortDirection === 'desc' && <ChevronDown className="w-3.5 h-3.5 text-primary" />}
+                      {sortField !== 'status' && <ChevronsUpDown className="w-3.5 h-3.5 text-slate-700" />}
                     </button>
                   </th>
-                  <th className="sticky end-0 z-20 bg-slate-200 px-2.5 py-2 xl:px-4 xl:py-3 font-bold text-xs xl:text-sm text-center whitespace-nowrap border-s border-slate-300 rtl:shadow-[4px_0_8px_-4px_rgba(15,23,42,0.12)] ltr:shadow-[-4px_0_8px_-4px_rgba(15,23,42,0.12)]">{t('incoming.table.actions')}</th>
+                  <th className="sticky end-0 z-20 bg-slate-200 px-2 py-1.5 xl:px-3 xl:py-2 font-bold text-[11px] xl:text-xs text-center whitespace-nowrap border-s border-slate-300 rtl:shadow-[4px_0_8px_-4px_rgba(15,23,42,0.12)] ltr:shadow-[-4px_0_8px_-4px_rgba(15,23,42,0.12)]">{t('incoming.table.actions')}</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-300 bg-white">
@@ -1129,13 +1129,13 @@ const IncomingDocumentsPage: React.FC = () => {
                   return (
                     <tr 
                       key={doc._id}
-                      className={`group border-b border-slate-300 odd:bg-white even:bg-slate-50 hover:bg-blue-50 transition-colors duration-150 min-h-[56px] xl:min-h-[64px] ${
+                      className={`group border-b border-slate-300 odd:bg-white even:bg-slate-50 hover:bg-blue-50 transition-colors duration-150 min-h-[50px] xl:min-h-[56px] ${
                         isSelected ? '!bg-blue-50' : ''
                       } ${priority.rowAccentClasses}`}
                     >
                       {canOrganizeDocuments && (
                         <td
-                          className="py-2 xl:py-3 ps-2.5 xl:ps-4 pe-1 w-[40px] text-center align-middle"
+                          className="py-2 ps-2 xl:ps-3 pe-1 w-[36px] text-center align-middle"
                           onClick={(e) => e.stopPropagation()}
                         >
                           <Checkbox
@@ -1146,9 +1146,9 @@ const IncomingDocumentsPage: React.FC = () => {
                         </td>
                       )}
                       {/* Serial Number & Year + External Correspondence Reference */}
-                      <td className="px-2.5 py-2 xl:px-4 xl:py-3 w-[115px] whitespace-nowrap tabular-nums">
+                      <td className="px-2 py-2 xl:px-3 xl:py-2.5 w-[105px] 2xl:w-[115px] whitespace-nowrap tabular-nums">
                         <div className="space-y-1">
-                          <div className="flex items-center gap-1.5">
+                          <div className="flex items-center gap-1">
                             <span
                               className={`w-2 h-2 rounded-full flex-shrink-0 ${
                                 priority.level === 'very-urgent'
@@ -1158,13 +1158,13 @@ const IncomingDocumentsPage: React.FC = () => {
                                     : 'bg-primary'
                               }`}
                             />
-                            <span className="font-mono text-xs xl:text-sm font-bold text-black tabular-nums tracking-tight whitespace-nowrap">
+                            <span className="font-mono text-[12px] xl:text-[13px] font-bold text-black tabular-nums tracking-tight whitespace-nowrap">
                               <bdi dir="ltr">#{highlightMatch(String(doc.serialNumber), searchQuery)} / {doc.year}</bdi>
                             </span>
                             <CopyReferenceButton value={serialLabel} />
                           </div>
                           {doc.correspondenceNumber && (
-                            <div className="flex items-center gap-1 ps-3.5 text-xs font-medium text-black font-mono tabular-nums">
+                            <div className="flex items-center gap-1 ps-3 text-[11px] xl:text-xs font-medium text-black font-mono tabular-nums">
                               <span>
                                 <bdi dir="ltr">{doc.correspondenceNumber}</bdi>
                               </span>
@@ -1178,21 +1178,21 @@ const IncomingDocumentsPage: React.FC = () => {
                       </td>
 
                       {/* Arrival Date */}
-                      <td className="px-2.5 py-2 xl:px-4 xl:py-3 w-[125px] whitespace-nowrap text-xs xl:text-[13px] text-black font-semibold tabular-nums">
-                        <div className="flex items-center gap-1.5">
+                      <td className="px-2 py-2 xl:px-3 xl:py-2.5 w-[110px] 2xl:w-[125px] whitespace-nowrap text-[12px] xl:text-[13px] text-black font-semibold tabular-nums">
+                        <div className="flex items-center gap-1">
                           <Clock className="h-3.5 w-3.5 text-black flex-shrink-0" />
                           <bdi dir={isFr ? 'ltr' : 'rtl'}>{formatLongDate(doc.arrivalDate, isFr ? 'fr' : 'ar')}</bdi>
                         </div>
                       </td>
 
                       {/* Subject, Document Type, Priority & Due-Date Cues */}
-                      <td className="px-2.5 py-2 xl:px-4 xl:py-3 min-w-[200px] max-w-[320px]">
-                        <div className="space-y-1.5">
-                          <div className="flex items-start justify-between gap-2">
+                      <td className="px-2 py-2 xl:px-3 xl:py-2.5 min-w-[175px] max-w-[240px] xl:max-w-[300px] 2xl:max-w-[340px]">
+                        <div className="space-y-1">
+                          <div className="flex items-start justify-between gap-1.5">
                             <button
                               type="button"
                               onClick={() => handleView(doc._id)}
-                              className="text-start font-bold text-xs xl:text-sm text-black hover:text-primary cursor-pointer leading-relaxed line-clamp-2 transition-colors duration-200 rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                              className="text-start font-bold text-[12px] xl:text-[13px] text-black hover:text-primary cursor-pointer leading-snug line-clamp-2 transition-colors duration-200 rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
                               title={doc.subject}
                             >
                               {highlightMatch(doc.subject, searchQuery)}
@@ -1207,20 +1207,20 @@ const IncomingDocumentsPage: React.FC = () => {
                             />
                           </div>
 
-                          <div className="flex items-center gap-1.5 flex-wrap">
-                            <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-bold ${priority.pillClasses}`}>
+                          <div className="flex items-center gap-1 flex-wrap">
+                            <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] xl:text-xs font-bold ${priority.pillClasses}`}>
                               {priority.level !== 'normal' && <AlertTriangle className="h-3 w-3 shrink-0" />}
                               {priority.label}
                             </span>
 
                             {doc.typeDocument && (
-                              <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-slate-100 text-black border border-slate-300">
+                              <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] xl:text-xs font-semibold bg-slate-100 text-black border border-slate-300">
                                 {doc.typeDocument}
                               </span>
                             )}
 
                             {doc.activity && (
-                              <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-blue-50 text-primary border border-blue-300">
+                              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] xl:text-xs font-semibold bg-blue-50 text-primary border border-blue-300">
                                 <Bookmark className="h-3 w-3" />
                                 {doc.activity}
                               </span>
@@ -1228,7 +1228,7 @@ const IncomingDocumentsPage: React.FC = () => {
 
                             {(urgency || doc.dateActivity) && (
                               <span
-                                className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold tabular-nums ${
+                                className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] xl:text-xs font-semibold tabular-nums ${
                                   urgency
                                     ? urgency.badgeColor
                                     : 'bg-slate-100 text-slate-600 border border-slate-300'
@@ -1246,9 +1246,9 @@ const IncomingDocumentsPage: React.FC = () => {
                       </td>
 
                       {/* Source */}
-                      <td className="px-2.5 py-2 xl:px-4 xl:py-3 min-w-[130px] max-w-[180px]">
-                        <div className="flex items-center gap-1.5 text-xs xl:text-sm font-semibold text-black min-w-0">
-                          <Building2 className="h-4 w-4 text-black flex-shrink-0" />
+                      <td className="px-2 py-2 xl:px-3 xl:py-2.5 min-w-[115px] max-w-[150px] 2xl:min-w-[130px] 2xl:max-w-[180px]">
+                        <div className="flex items-center gap-1.5 text-[12px] xl:text-[13px] font-semibold text-black min-w-0">
+                          <Building2 className="h-3.5 w-3.5 text-black flex-shrink-0" />
                           <span className="truncate" title={doc.source || t('incoming.source.unspecified')}>
                             {highlightMatch(doc.source || t('incoming.source.unspecified'), searchQuery)}
                           </span>
@@ -1256,28 +1256,28 @@ const IncomingDocumentsPage: React.FC = () => {
                       </td>
 
                       {/* Follow-up / Answer Status */}
-                      <td className="px-2.5 py-2 xl:px-4 xl:py-3 whitespace-nowrap">
+                      <td className="px-2 py-2 xl:px-3 xl:py-2.5 min-w-[135px] whitespace-nowrap">
                         <div className="flex flex-col gap-1">
                           {isAnswerDeleted(doc) ? (
-                            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-amber-50 text-amber-900 border border-amber-300 w-fit">
-                              <AlertTriangle className="h-3.5 w-3.5 text-amber-600" />
+                            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] xl:text-xs font-semibold bg-amber-50 text-amber-900 border border-amber-300 w-fit">
+                              <AlertTriangle className="h-3 w-3 text-amber-600 shrink-0" />
                               {t('incoming.status.answerInTrash')}
                             </span>
                           ) : doc.answer ? (
-                            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-800 border border-emerald-300 w-fit">
-                              <CheckCircle2 className="h-3.5 w-3.5 text-emerald-600" />
+                            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] xl:text-xs font-semibold bg-emerald-50 text-emerald-800 border border-emerald-300 w-fit">
+                              <CheckCircle2 className="h-3 w-3 text-emerald-600 shrink-0" />
                               {t('incoming.status.answered')}
                             </span>
                           ) : (
-                            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold bg-amber-50 text-amber-900 border border-amber-300 w-fit">
-                              <Clock className="h-3.5 w-3.5 text-amber-700" />
+                            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] xl:text-xs font-bold bg-amber-50 text-amber-900 border border-amber-300 w-fit">
+                              <Clock className="h-3 w-3 text-amber-700 shrink-0" />
                               {t('incoming.status.pending')}
                             </span>
                           )}
 
                           {doc.responsibleUser && typeof doc.responsibleUser === 'object' && (
-                            <span className="text-xs font-medium text-black flex items-center gap-1">
-                              <Users className="h-3 w-3 text-black" />
+                            <span className="text-[11px] xl:text-xs font-medium text-black flex items-center gap-1">
+                              <Users className="h-3 w-3 text-black shrink-0" />
                               {t('incoming.responsible.label', { name: doc.responsibleUser.username })}
                             </span>
                           )}
@@ -1292,7 +1292,7 @@ const IncomingDocumentsPage: React.FC = () => {
 
                       {/* Actions: 2 primary actions + ... menu (sticky end-0) */}
                       <td
-                        className={`sticky end-0 z-10 px-2.5 py-2 xl:px-4 xl:py-3 whitespace-nowrap text-center border-s border-slate-300 rtl:shadow-[4px_0_8px_-4px_rgba(15,23,42,0.12)] ltr:shadow-[-4px_0_8px_-4px_rgba(15,23,42,0.12)] transition-colors duration-150 ${
+                        className={`sticky end-0 z-10 px-2 py-2 xl:px-3 xl:py-2.5 whitespace-nowrap text-center border-s border-slate-300 rtl:shadow-[4px_0_8px_-4px_rgba(15,23,42,0.12)] ltr:shadow-[-4px_0_8px_-4px_rgba(15,23,42,0.12)] transition-colors duration-150 ${
                           isSelected
                             ? 'bg-blue-50'
                             : idx % 2 === 0
@@ -1308,7 +1308,7 @@ const IncomingDocumentsPage: React.FC = () => {
                             size="sm"
                             onClick={() => handleView(doc._id)}
                             title={t('incoming.actions.viewTooltip')}
-                            className="h-8 px-2 text-xs gap-1 font-semibold rounded-md text-primary border-blue-300 bg-blue-50 hover:bg-blue-100 transition-colors duration-200 whitespace-nowrap shrink-0"
+                            className="h-7 px-2 xl:h-8 text-[11px] xl:text-xs gap-1 font-semibold rounded-md text-primary border-blue-300 bg-blue-50 hover:bg-blue-100 transition-colors duration-200 whitespace-nowrap shrink-0"
                           >
                             <Eye className="h-3.5 w-3.5 shrink-0" />
                             <span>{t('incoming.actions.view')}</span>
@@ -1323,10 +1323,10 @@ const IncomingDocumentsPage: React.FC = () => {
                               onClick={() => setResponseDoc(doc)}
                               title={t('incoming.actions.processTooltip')}
                               aria-label={t('incoming.actions.processTooltip')}
-                              className="h-8 px-2 text-xs gap-1 font-bold rounded-md text-foreground border-gold bg-amber-50 hover:bg-gold transition-colors duration-200 whitespace-nowrap shrink-0"
+                              className="h-7 px-2 xl:h-8 text-[11px] xl:text-xs gap-1 font-bold rounded-md text-foreground border-gold bg-amber-50 hover:bg-gold transition-colors duration-200 whitespace-nowrap shrink-0"
                             >
                               <MessageSquare className="h-3.5 w-3.5 text-foreground shrink-0" />
-                              <span className="hidden xl:inline">{t('incoming.actions.process')}</span>
+                              <span className="hidden 2xl:inline">{t('incoming.actions.process')}</span>
                             </Button>
                           ) : (
                             <Button
@@ -1336,10 +1336,10 @@ const IncomingDocumentsPage: React.FC = () => {
                               onClick={() => setPreviewDoc(doc)}
                               title={t('incoming.actions.previewTooltip')}
                               aria-label={t('incoming.actions.previewTooltip')}
-                              className="h-8 px-2 text-xs gap-1 font-semibold rounded-md text-amber-800 border-amber-300 bg-amber-50 hover:bg-amber-100 transition-colors duration-200 whitespace-nowrap shrink-0"
+                              className="h-7 px-2 xl:h-8 text-[11px] xl:text-xs gap-1 font-semibold rounded-md text-amber-800 border-amber-300 bg-amber-50 hover:bg-amber-100 transition-colors duration-200 whitespace-nowrap shrink-0"
                             >
                               <FileText className="h-3.5 w-3.5 shrink-0" />
-                              <span className="hidden xl:inline">{t('incoming.actions.preview')}</span>
+                              <span className="hidden 2xl:inline">{t('incoming.actions.preview')}</span>
                             </Button>
                           )}
 

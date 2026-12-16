@@ -34,8 +34,8 @@ const FolderStatusPill: React.FC<FolderStatusPillProps> = ({
 
   const sizeClasses =
     size === 'md'
-      ? 'px-2.5 py-1 text-xs'
-      : 'px-2 py-0.5 text-xs';
+      ? 'px-2 py-0.5 text-[11px] xl:text-xs'
+      : 'px-2 py-0.5 text-[11px] xl:text-xs';
 
   if (hasFolder && folderName) {
     if (canEdit && onClick) {

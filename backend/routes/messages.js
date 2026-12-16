@@ -18,6 +18,10 @@ const {
 } = require('../controllers/messages');
 const { protect } = require('../middleware/auth');
 const { upload } = require('../middleware/upload');
+const {
+  normalizeUploadedFilename,
+  getFilenameQueryVariants,
+} = require('../utils/fileSecurity');
 
 const router = express.Router();
 
@@ -64,12 +68,16 @@ function isUserAuthorizedForMessage(message, user) {
 
 function findMatchingAttachmentSubdoc(message, safeName) {
   if (!Array.isArray(message?.attachments)) return null;
-  const lowerSafe = safeName.toLowerCase();
+  const variants = getFilenameQueryVariants(safeName);
+  const lowerVariants = new Set(variants.map((v) => v.toLowerCase()));
   return (
-    message.attachments.find((att) => att?.filename === safeName) ||
-    message.attachments.find((att) => path.basename(String(att?.path || '')) === safeName) ||
-    message.attachments.find((att) => att?.originalName === safeName) ||
-    message.attachments.find((att) => String(att?.filename || '').toLowerCase() === lowerSafe) ||
+    message.attachments.find((att) => variants.includes(att?.filename)) ||
+    message.attachments.find((att) => variants.includes(path.basename(String(att?.path || '')))) ||
+    message.attachments.find((att) => variants.includes(att?.originalName)) ||
+    message.attachments.find((att) =>
+      att?.originalName ? variants.includes(normalizeUploadedFilename(att.originalName)) : false
+    ) ||
+    message.attachments.find((att) => lowerVariants.has(String(att?.filename || '').toLowerCase())) ||
     null
   );
 }
@@ -94,12 +102,16 @@ router.get('/attachments/:filename', async (req, res) => {
     }
 
     // 1. Chercher en priorité un message correspondant auquel l'utilisateur est autorisé
-    const escapedName = safeName.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    const nameVariants = getFilenameQueryVariants(safeName);
+    const pathRegexes = nameVariants.map((variant) => {
+      const escaped = variant.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+      return { 'attachments.path': { $regex: `(?:^|[/\\\\])${escaped}$`, $options: 'i' } };
+    });
     const nameMatchQuery = {
       $or: [
-        { 'attachments.filename': safeName },
-        { 'attachments.originalName': safeName },
-        { 'attachments.path': { $regex: `(?:^|[/\\\\])${escapedName}$`, $options: 'i' } }
+        { 'attachments.filename': { $in: nameVariants } },
+        { 'attachments.originalName': { $in: nameVariants } },
+        ...pathRegexes
       ]
     };
 
@@ -127,6 +139,7 @@ router.get('/attachments/:filename', async (req, res) => {
       if (!anyMatching) {
         return res.status(404).json({
           success: false,
+          notFound: true,
           error: 'الملف أو الرسالة غير موجودة'
         });
       }
@@ -140,7 +153,14 @@ router.get('/attachments/:filename', async (req, res) => {
     }
 
     const matchedAttachment = findMatchingAttachmentSubdoc(authorizedMessage, safeName);
-    const allowedRoots = Array.from(new Set([UPLOAD_DIR, LEGACY_UPLOAD_DIR]));
+    const allowedRoots = Array.from(
+      new Set([
+        UPLOAD_DIR,
+        LEGACY_UPLOAD_DIR,
+        path.resolve(process.cwd(), 'uploads', 'attachments'),
+        path.resolve(process.cwd(), 'backend', 'uploads', 'attachments'),
+      ])
+    );
     const isConfinedToAllowedRoot = (candidate) => {
       const resolved = path.resolve(candidate);
       return allowedRoots.some((root) => resolved.startsWith(root + path.sep));
@@ -151,7 +171,7 @@ router.get('/attachments/:filename', async (req, res) => {
         [
           matchedAttachment?.filename ? path.basename(String(matchedAttachment.filename)) : null,
           matchedAttachment?.path ? path.basename(String(matchedAttachment.path)) : null,
-          safeName,
+          ...nameVariants,
         ].filter(Boolean)
       )
     );
@@ -160,11 +180,19 @@ router.get('/attachments/:filename', async (req, res) => {
 
     // Cas 0 : chemin exact stocké en base, strictement confiné dans les dossiers autorisés
     if (matchedAttachment?.path) {
-      const dbPathCandidate = path.isAbsolute(matchedAttachment.path)
-        ? path.resolve(matchedAttachment.path)
-        : path.resolve(baseUploadDir, matchedAttachment.path);
-      if (isConfinedToAllowedRoot(dbPathCandidate) && fs.existsSync(dbPathCandidate) && fs.statSync(dbPathCandidate).isFile()) {
-        resolvedFilePath = dbPathCandidate;
+      const dbPathCandidates = path.isAbsolute(matchedAttachment.path)
+        ? [path.resolve(matchedAttachment.path)]
+        : [
+            path.resolve(baseUploadDir, matchedAttachment.path),
+            path.resolve(path.dirname(baseUploadDir), matchedAttachment.path),
+            path.resolve(__dirname, '..', matchedAttachment.path),
+            path.resolve(process.cwd(), matchedAttachment.path),
+          ];
+      for (const dbPathCandidate of dbPathCandidates) {
+        if (isConfinedToAllowedRoot(dbPathCandidate) && fs.existsSync(dbPathCandidate) && fs.statSync(dbPathCandidate).isFile()) {
+          resolvedFilePath = dbPathCandidate;
+          break;
+        }
       }
     }
 
@@ -208,11 +236,15 @@ router.get('/attachments/:filename', async (req, res) => {
     if (!resolvedFilePath) {
       return res.status(404).json({
         success: false,
+        notFound: true,
         error: 'الملف غير موجود'
       });
     }
 
-    const ext = path.extname(matchedAttachment?.originalName || resolvedFilePath).toLowerCase();
+    const normalizedOriginalName = matchedAttachment?.originalName
+      ? normalizeUploadedFilename(matchedAttachment.originalName)
+      : '';
+    const ext = path.extname(normalizedOriginalName || resolvedFilePath).toLowerCase();
     const resolvedMime =
       (matchedAttachment?.mimetype && matchedAttachment.mimetype !== 'application/octet-stream'
         ? matchedAttachment.mimetype
@@ -220,8 +252,10 @@ router.get('/attachments/:filename', async (req, res) => {
       MIME_BY_EXT[ext] ||
       'application/octet-stream';
 
-    const displayName = path.basename(
-      String(matchedAttachment?.originalName || matchedAttachment?.filename || path.basename(resolvedFilePath))
+    const displayName = normalizeUploadedFilename(
+      path.basename(
+        String(normalizedOriginalName || matchedAttachment?.filename || path.basename(resolvedFilePath))
+      )
     );
     const asciiFallbackName = displayName.replace(/[^\x20-\x7E]/g, '_').replace(/["\\]/g, '_') || `attachment${ext}`;
 

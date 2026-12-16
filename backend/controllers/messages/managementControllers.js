@@ -3,7 +3,7 @@ const mongoose = require('mongoose');
 const Message = require('../../models/Message');
 const User = require('../../models/User');
 const ErrorResponse = require('../../utils/errorResponse');
-const { removeFileSafe } = require('../../utils/fileSecurity');
+const { removeFileSafe, normalizeUploadedFilename } = require('../../utils/fileSecurity');
 
 function cleanupUploadedFiles(files) {
   if (!Array.isArray(files)) return;
@@ -124,7 +124,7 @@ exports.sendMessage = async (req, res, next) => {
     if (hasFiles) {
       attachments = req.files.map(file => ({
         filename: file.filename,               // ✅ nom réel sur disque (msg-xxx.ext)
-        originalName: file.originalname,       // ✅ nom lisible (logo.webp)
+        originalName: normalizeUploadedFilename(file.originalname || file.originalName || ''), // ✅ nom lisible UTF-8
         path: file.path.replace(/\\/g, '/'),
         size: file.size,
         mimetype: file.mimetype

@@ -17,6 +17,8 @@ interface AuthenticatedAttachmentImageProps {
   onDownloadFallback?: () => void;
   downloadLabel?: string;
   retryLabel?: string;
+  missingLabel?: string;
+  forbiddenLabel?: string;
 }
 
 function resolveImageMime(diskName: string, headerType?: string, declaredMime?: string): string {
@@ -42,9 +44,11 @@ const AuthenticatedAttachmentImage: React.FC<AuthenticatedAttachmentImageProps> 
   onDownloadFallback,
   downloadLabel = 'Download',
   retryLabel = 'Retry',
+  missingLabel = 'File unavailable',
+  forbiddenLabel = 'Access denied',
 }) => {
   const [src, setSrc] = useState<string | null>(null);
-  const [failed, setFailed] = useState(false);
+  const [errorKind, setErrorKind] = useState<'not-found' | 'forbidden' | 'transient' | null>(null);
   const [retryCount, setRetryCount] = useState(0);
 
   useEffect(() => {
@@ -53,11 +57,11 @@ const AuthenticatedAttachmentImage: React.FC<AuthenticatedAttachmentImageProps> 
     const controller = new AbortController();
 
     if (!diskName) {
-      setFailed(true);
+      setErrorKind('not-found');
       return;
     }
 
-    setFailed(false);
+    setErrorKind(null);
     setSrc(null);
 
     api
@@ -76,7 +80,7 @@ const AuthenticatedAttachmentImage: React.FC<AuthenticatedAttachmentImageProps> 
           rawType.includes('text/html') ||
           rawType.includes('application/json')
         ) {
-          setFailed(true);
+          setErrorKind('transient');
           return;
         }
         const safeMime = resolveImageMime(diskName, headerType, mimetype);
@@ -89,7 +93,14 @@ const AuthenticatedAttachmentImage: React.FC<AuthenticatedAttachmentImageProps> 
       .catch((err) => {
         if (!active) return;
         if (err?.name === 'AbortError' || err?.code === 'ERR_CANCELED') return;
-        setFailed(true);
+        const status = err?.response?.status;
+        if (status === 404) {
+          setErrorKind('not-found');
+        } else if (status === 403) {
+          setErrorKind('forbidden');
+        } else {
+          setErrorKind('transient');
+        }
       });
 
     return () => {
@@ -101,38 +112,52 @@ const AuthenticatedAttachmentImage: React.FC<AuthenticatedAttachmentImageProps> 
     };
   }, [diskName, mimetype, retryCount]);
 
-  if (failed) {
+  if (errorKind) {
+    const isPermanent = errorKind === 'not-found' || errorKind === 'forbidden';
+    const permanentHint = errorKind === 'forbidden' ? forbiddenLabel : missingLabel;
     return (
-      <div className="flex items-center justify-between gap-2 p-2.5 rounded-lg bg-slate-100 border border-slate-200 text-xs text-slate-700">
-        <span className="truncate font-medium max-w-[140px]" title={alt}>
-          {alt}
-        </span>
-        <div className="flex items-center gap-1 shrink-0">
-          <button
-            type="button"
-            onClick={(e) => {
-              e.stopPropagation();
-              setRetryCount((c) => c + 1);
-            }}
-            className="px-2 py-1 rounded bg-white border border-slate-200 hover:bg-slate-50 text-[11px] font-medium"
-          >
-            {retryLabel}
-          </button>
-          {onDownloadFallback && (
+      <div
+        className="flex items-center justify-between gap-2 p-2.5 rounded-lg bg-slate-100 border border-slate-200 text-xs text-slate-700"
+        title={isPermanent ? `${alt} — ${permanentHint}` : alt}
+      >
+        <div className="min-w-0 flex-1">
+          <p className="truncate font-medium max-w-[160px]" title={alt}>
+            {alt}
+          </p>
+          {isPermanent && (
+            <p className="text-[11px] text-slate-500 truncate mt-0.5">
+              {permanentHint}
+            </p>
+          )}
+        </div>
+        {!isPermanent && (
+          <div className="flex items-center gap-1 shrink-0">
             <button
               type="button"
               onClick={(e) => {
                 e.stopPropagation();
-                onDownloadFallback();
+                setRetryCount((c) => c + 1);
               }}
-              aria-label={downloadLabel}
-              className="p-1.5 rounded bg-blue-600 text-white hover:bg-blue-700"
-              title={downloadLabel}
+              className="px-2 py-1 rounded bg-white border border-slate-200 hover:bg-slate-50 text-[11px] font-medium"
             >
-              <Download className="h-3 w-3" />
+              {retryLabel}
             </button>
-          )}
-        </div>
+            {onDownloadFallback && (
+              <button
+                type="button"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  onDownloadFallback();
+                }}
+                aria-label={downloadLabel}
+                className="p-1.5 rounded bg-blue-600 text-white hover:bg-blue-700"
+                title={downloadLabel}
+              >
+                <Download className="h-3 w-3" />
+              </button>
+            )}
+          </div>
+        )}
       </div>
     );
   }
@@ -147,7 +172,7 @@ const AuthenticatedAttachmentImage: React.FC<AuthenticatedAttachmentImageProps> 
       alt={alt}
       className={className}
       onClick={onClick}
-      onError={() => setFailed(true)}
+      onError={() => setErrorKind('transient')}
     />
   );
 };
@@ -239,6 +264,8 @@ const AttachmentsList: React.FC<AttachmentsListProps> = ({
   };
 
   const retryLabel = language === 'fr' ? 'Réessayer' : 'إعادة المحاولة';
+  const missingLabel = language === 'fr' ? 'Fichier introuvable sur le serveur' : 'الملف غير متوفر على الخادم';
+  const forbiddenLabel = language === 'fr' ? 'Accès refusé' : 'غير مصرح بالوصول';
   const downloadLabel = t('common.download');
 
   const cardSurfaceClass =
@@ -266,6 +293,8 @@ const AttachmentsList: React.FC<AttachmentsListProps> = ({
                   onDownloadFallback={() => handleDownload(img, globalIndex, false)}
                   downloadLabel={downloadLabel}
                   retryLabel={retryLabel}
+                  missingLabel={missingLabel}
+                  forbiddenLabel={forbiddenLabel}
                 />
               </div>
             );
@@ -291,6 +320,8 @@ const AttachmentsList: React.FC<AttachmentsListProps> = ({
                 onDownloadFallback={() => handleDownload(img, globalIndex, false)}
                 downloadLabel={downloadLabel}
                 retryLabel={retryLabel}
+                missingLabel={missingLabel}
+                forbiddenLabel={forbiddenLabel}
               />
             );
           })()}

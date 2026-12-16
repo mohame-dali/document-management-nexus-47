@@ -164,10 +164,23 @@ export const downloadAttachment = async (attachment: MessageAttachmentItem, open
       responseType: 'blob',
     });
 
-    const contentType = response.headers['content-type'];
-    const blob = new Blob([response.data], {
-      type: typeof contentType === 'string' && contentType ? contentType : 'application/octet-stream',
-    });
+    const contentType = String(response.headers['content-type'] || '').toLowerCase();
+    const rawBlob = response.data instanceof Blob
+      ? response.data
+      : new Blob([response.data], { type: contentType || 'application/octet-stream' });
+    const effectiveType = (rawBlob.type || contentType).toLowerCase();
+    if (
+      rawBlob.size === 0 ||
+      effectiveType.includes('application/json') ||
+      effectiveType.includes('text/html')
+    ) {
+      throw new Error('تعذر تحميل الملف المرفق');
+    }
+    const blob = rawBlob.type
+      ? rawBlob
+      : new Blob([rawBlob], {
+          type: contentType || 'application/octet-stream',
+        });
     const blobUrl = window.URL.createObjectURL(blob);
 
     // Nom de fichier à sauvegarder pour l'utilisateur (préférer originalName s'il existe)

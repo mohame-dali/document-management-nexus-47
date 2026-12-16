@@ -3,6 +3,7 @@ const mongoose = require('mongoose');
 const Message = require('../../models/Message');
 const ErrorResponse = require('../../utils/errorResponse');
 const { sanitizeSearchQuery } = require('../../utils/regexUtils');
+const { normalizeUploadedFilename } = require('../../utils/fileSecurity');
 
 // Helper to format messages with read status and recipient info
 const formatMessages = (messages, userId) => {
@@ -38,7 +39,14 @@ const formatMessages = (messages, userId) => {
     }
     
     messageObj.recipientCount = messageObj.recipients ? messageObj.recipients.length : 0;
-    
+
+    if (Array.isArray(messageObj.attachments)) {
+      messageObj.attachments = messageObj.attachments.map(att => ({
+        ...att,
+        originalName: att?.originalName ? normalizeUploadedFilename(att.originalName) : att?.originalName,
+      }));
+    }
+
     return messageObj;
   });
 };

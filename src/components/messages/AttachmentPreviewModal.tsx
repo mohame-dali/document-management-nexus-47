@@ -62,6 +62,7 @@ export const AttachmentPreviewModal: React.FC<AttachmentPreviewModalProps> = ({
   const [isLoading, setIsLoading] = useState<boolean>(false);
   const [isDownloading, setIsDownloading] = useState<boolean>(false);
   const [error, setError] = useState<string | null>(null);
+  const [errorStatus, setErrorStatus] = useState<number | null>(null);
   const [retryTick, setRetryTick] = useState<number>(0);
 
   const tRef = useRef(t);
@@ -84,6 +85,7 @@ export const AttachmentPreviewModal: React.FC<AttachmentPreviewModalProps> = ({
       });
       setIsLoading(false);
       setError(null);
+      setErrorStatus(null);
       return;
     }
 
@@ -118,6 +120,7 @@ export const AttachmentPreviewModal: React.FC<AttachmentPreviewModalProps> = ({
 
     setIsLoading(true);
     setError(null);
+    setErrorStatus(null);
 
     const fetchFile = async () => {
       try {
@@ -164,16 +167,32 @@ export const AttachmentPreviewModal: React.FC<AttachmentPreviewModalProps> = ({
         });
       } catch (err: unknown) {
         if (!active) return;
-        const errObj = err as { name?: string; code?: string; message?: string };
+        const errObj = err as { name?: string; code?: string; message?: string; response?: { status?: number } };
         if (errObj?.name === 'AbortError' || errObj?.code === 'ERR_CANCELED') {
           return;
         }
         console.error('Erreur chargement aperçu pièce jointe:', err);
-        setError(
-          err instanceof Error && err.message
-            ? err.message
-            : tRef.current('messages.attachmentLoadError')
-        );
+        const status = errObj?.response?.status ?? null;
+        setErrorStatus(status);
+        if (status === 404) {
+          setError(
+            isFr
+              ? 'Fichier introuvable sur le serveur (supprimé ou déplacé).'
+              : 'الملف غير موجود على الخادم (ربما تم حذفه أو نقله).'
+          );
+        } else if (status === 403) {
+          setError(
+            isFr
+              ? "Vous n'êtes pas autorisé à accéder à cette pièce jointe."
+              : 'غير مصرح لك بالوصول إلى هذه القطعة المرفقة.'
+          );
+        } else {
+          setError(
+            err instanceof Error && err.message
+              ? err.message
+              : tRef.current('messages.attachmentLoadError')
+          );
+        }
       } finally {
         if (active) setIsLoading(false);
       }
@@ -215,17 +234,35 @@ export const AttachmentPreviewModal: React.FC<AttachmentPreviewModalProps> = ({
         responseType: 'blob',
         timeout: 30000,
       });
-      const contentType = String(response.headers?.['content-type'] || '');
+      const contentType = String(response.headers?.['content-type'] || '').toLowerCase();
       const blob =
         response.data instanceof Blob
           ? response.data
           : new Blob([response.data], { type: contentType || 'application/octet-stream' });
+      const effectiveType = (blob.type || contentType).toLowerCase();
+      if (
+        blob.size === 0 ||
+        effectiveType.includes('text/html') ||
+        effectiveType.includes('application/json')
+      ) {
+        throw new Error(tRef.current('messages.attachmentLoadError'));
+      }
       const tempUrl = URL.createObjectURL(blob);
       triggerBlobDownload(tempUrl);
       setTimeout(() => URL.revokeObjectURL(tempUrl), 10000);
-    } catch (err) {
+    } catch (err: unknown) {
       console.error('Erreur téléchargement pièce jointe:', err);
-      setError(tRef.current('messages.attachmentLoadError'));
+      const status = (err as { response?: { status?: number } })?.response?.status ?? null;
+      setErrorStatus(status);
+      if (status === 404) {
+        setError(
+          isFr
+            ? 'Fichier introuvable sur le serveur (supprimé ou déplacé).'
+            : 'الملف غير موجود على الخادم (ربما تم حذفه أو نقله).'
+        );
+      } else {
+        setError(tRef.current('messages.attachmentLoadError'));
+      }
     } finally {
       setIsDownloading(false);
     }
@@ -237,7 +274,7 @@ export const AttachmentPreviewModal: React.FC<AttachmentPreviewModalProps> = ({
     }
   };
 
-  const canOfferDownload = Boolean(blobUrl || fileUrl || localBlob);
+  const canOfferDownload = Boolean((blobUrl || fileUrl || localBlob) && errorStatus !== 404 && errorStatus !== 403);
 
   return (
     <Dialog open={isOpen} onOpenChange={(open) => !open && onClose()}>
@@ -315,30 +352,32 @@ export const AttachmentPreviewModal: React.FC<AttachmentPreviewModalProps> = ({
                 {t('messages.attachmentLoadError')}
               </p>
               <p className="text-xs text-slate-700 max-w-sm">{error}</p>
-              <div className="flex flex-wrap items-center justify-center gap-2 mt-2">
-                <Button
-                  type="button"
-                  variant="outline"
-                  size="sm"
-                  onClick={() => setRetryTick((c) => c + 1)}
-                  className="h-9 px-3 text-xs gap-1.5"
-                >
-                  <RefreshCw className="h-3.5 w-3.5" />
-                  <span>{isFr ? 'Réessayer' : 'إعادة المحاولة'}</span>
-                </Button>
-                {canOfferDownload && (
+              {errorStatus !== 404 && errorStatus !== 403 && (
+                <div className="flex flex-wrap items-center justify-center gap-2 mt-2">
                   <Button
                     type="button"
+                    variant="outline"
                     size="sm"
-                    disabled={isDownloading}
-                    onClick={handleDownload}
-                    className="h-9 px-3 text-xs gap-1.5 bg-primary hover:bg-primary-dark text-white"
+                    onClick={() => setRetryTick((c) => c + 1)}
+                    className="h-9 px-3 text-xs gap-1.5"
                   >
-                    <Download className="h-3.5 w-3.5" />
-                    <span>{t('common.download')}</span>
+                    <RefreshCw className="h-3.5 w-3.5" />
+                    <span>{isFr ? 'Réessayer' : 'إعادة المحاولة'}</span>
                   </Button>
-                )}
-              </div>
+                  {canOfferDownload && (
+                    <Button
+                      type="button"
+                      size="sm"
+                      disabled={isDownloading}
+                      onClick={handleDownload}
+                      className="h-9 px-3 text-xs gap-1.5 bg-primary hover:bg-primary-dark text-white"
+                    >
+                      <Download className="h-3.5 w-3.5" />
+                      <span>{t('common.download')}</span>
+                    </Button>
+                  )}
+                </div>
+              )}
             </div>
           )}
 

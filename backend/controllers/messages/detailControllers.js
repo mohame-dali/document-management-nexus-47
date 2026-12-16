@@ -2,6 +2,7 @@
 const mongoose = require('mongoose');
 const Message = require('../../models/Message');
 const ErrorResponse = require('../../utils/errorResponse');
+const { normalizeUploadedFilename } = require('../../utils/fileSecurity');
 
 // @desc    Get single message
 // @route   GET /api/messages/:id
@@ -76,6 +77,13 @@ exports.getMessage = async (req, res, next) => {
     );
     messageObj.isRead = recipient ? recipient.read : true;
     messageObj.isSender = isSender;
+
+    if (Array.isArray(messageObj.attachments)) {
+      messageObj.attachments = messageObj.attachments.map(att => ({
+        ...att,
+        originalName: att?.originalName ? normalizeUploadedFilename(att.originalName) : att?.originalName,
+      }));
+    }
 
     res.status(200).json({
       success: true,
