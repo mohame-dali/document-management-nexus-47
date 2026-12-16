@@ -57,6 +57,20 @@ export class ErrorBoundary extends Component<Props, State> {
               نعتذر عن هذا الخطأ. لقد واجه التطبيق مشكلة غير متوقعة. يرجى إعادة تحميل الصفحة للمتابعة.
             </p>
 
+            {this.state.error &&
+              /removeChild|insertBefore|appendChild/i.test(this.state.error.message || '') && (
+                <div className="mb-6 rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-start">
+                  <p className="text-xs font-semibold text-amber-900 mb-1">
+                    ترجمة المتصفح التلقائية قد تكون سبب هذا الخطأ
+                  </p>
+                  <p className="text-xs text-amber-800 leading-relaxed">
+                    يبدو أن مترجم الصفحة المدمج في المتصفح (Microsoft Edge / Google Chrome) يعترض على
+                    تحديث الواجهة. يرجى تعطيل الترجمة التلقائية للصفحة (أيقونة <span dir="ltr" className="font-bold">aあ</span>)
+                    من شريط العنوان ثم إعادة تحميل الصفحة.
+                  </p>
+                </div>
+              )}
+
             {this.state.error && (
               <details className="text-left bg-slate-100 p-3 rounded-lg text-xs text-slate-700 mb-6 max-h-40 overflow-auto border border-slate-200">
                 <summary className="cursor-pointer font-medium text-slate-600 text-start mb-1">

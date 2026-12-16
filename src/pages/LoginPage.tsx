@@ -210,7 +210,7 @@ const LoginPage = () => {
       <div className="container mx-auto px-4 py-4 flex justify-between items-center">
         <Link to="/" className="inline-flex items-center text-xs font-medium text-primary hover:text-primary-dark transition-colors duration-200">
           <ArrowLeft className="h-4 w-4 me-1.5 rtl:rotate-180" />
-          {t('login.backToHome')}
+          <span>{t('login.backToHome')}</span>
         </Link>
       </div>
       
@@ -367,12 +367,12 @@ const LoginPage = () => {
                   ) : isLockoutActiveForCurrentUser ? (
                     <>
                       <Lock className="w-4 h-4 me-2" />
-                      {isFr ? 'Connexion verrouillée' : 'تم تعليق الدخول مؤقتاً'}
+                      <span>{isFr ? 'Connexion verrouillée' : 'تم تعليق الدخول مؤقتاً'}</span>
                     </>
                   ) : (
                     <>
                       <LogIn className="w-4 h-4 me-2" />
-                      {t('login.submit')}
+                      <span>{t('login.submit')}</span>
                     </>
                   )}
                 </Button>
