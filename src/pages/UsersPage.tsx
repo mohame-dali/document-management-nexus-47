@@ -70,7 +70,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { toast } from 'sonner';
 import { formatLongDate } from '@/utils/formatDate';
 import ChangePasswordDialog from '@/components/users/ChangePasswordDialog';
-import UserAccessSheetDialog from '@/components/users/UserAccessSheetDialog';
+import UserAccessSheetDialog, { cacheUserAccessPassword } from '@/components/users/UserAccessSheetDialog';
 import { useLocalStorageState } from '@/hooks/useLocalStorageState';
 import { TableSkeleton } from '@/components/ui/TableSkeleton';
 import { EmptyState } from '@/components/ui/empty-state';
@@ -89,7 +89,7 @@ const UsersPage: React.FC = () => {
   const [userToPermanentDelete, setUserToPermanentDelete] = useState<string | null>(null);
   const [showPermanentDeleteDialog, setShowPermanentDeleteDialog] = useState(false);
   const [passwordDialogUser, setPasswordDialogUser] = useState<User | null>(null);
-  const [accessSheetUser, setAccessSheetUser] = useState<User | null>(null);
+  const [accessSheetState, setAccessSheetState] = useState<{ user: User; password?: string | null } | null>(null);
   const [showDeleted, setShowDeleted] = useState(false);
 
   // Filter & Search states with persistence
@@ -396,7 +396,7 @@ const UsersPage: React.FC = () => {
   }
 
   return (
-    <div className="w-full max-w-[1200px] mx-auto p-4 sm:p-6 lg:p-8 space-y-6">
+    <div className="w-full max-w-[1200px] min-w-0 mx-auto p-4 sm:p-6 lg:p-8 space-y-6">
       {/* 1. Header Section */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pb-4 border-b border-slate-300">
         <div>
@@ -625,20 +625,20 @@ const UsersPage: React.FC = () => {
       </div>
 
       {/* 3. Table Section */}
-      <div className="rounded-xl border border-slate-300 bg-white overflow-hidden shadow-xs">
-        <div className="overflow-x-auto custom-scrollbar">
+      <div className="min-w-0 rounded-xl border border-slate-300 bg-white overflow-hidden shadow-xs">
+        <div className="w-full overflow-x-auto custom-scrollbar">
           <Table className="w-full">
             <TableHeader className="bg-slate-100 border-b-2 border-slate-300">
               <TableRow className="hover:bg-transparent">
-                <TableHead className="text-start py-3 px-4 text-sm font-bold text-black w-16">{t('users.table.photo')}</TableHead>
+                <TableHead className="text-start py-2 px-2.5 xl:py-3 xl:px-4 text-xs xl:text-sm font-bold text-black w-14 xl:w-16">{t('users.table.photo')}</TableHead>
                 <TableHead
                   aria-sort={sortField === 'username' ? (sortDirection === 'asc' ? 'ascending' : 'descending') : 'none'}
-                  className="p-0 text-start text-sm font-bold text-black min-w-[160px]"
+                  className="p-0 text-start text-xs xl:text-sm font-bold text-black min-w-[140px] xl:min-w-[160px]"
                 >
                   <button
                     type="button"
                     onClick={() => handleSort('username')}
-                    className="w-full min-h-[44px] py-3 px-4 flex items-center gap-1.5 font-bold text-sm text-start text-black hover:bg-slate-200 select-none transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-inset"
+                    className="w-full min-h-[40px] xl:min-h-[44px] py-2 px-2.5 xl:py-3 xl:px-4 flex items-center gap-1.5 font-bold text-xs xl:text-sm text-start text-black hover:bg-slate-200 select-none transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-inset"
                   >
                     <span>{t('users.table.username')}</span>
                     {sortField === 'username' && sortDirection === 'asc' && <ChevronUp className="w-4 h-4 text-primary" />}
@@ -648,12 +648,12 @@ const UsersPage: React.FC = () => {
                 </TableHead>
                 <TableHead
                   aria-sort={sortField === 'role' ? (sortDirection === 'asc' ? 'ascending' : 'descending') : 'none'}
-                  className="p-0 text-start text-sm font-bold text-black min-w-[130px]"
+                  className="p-0 text-start text-xs xl:text-sm font-bold text-black min-w-[120px] xl:min-w-[130px]"
                 >
                   <button
                     type="button"
                     onClick={() => handleSort('role')}
-                    className="w-full min-h-[44px] py-3 px-4 flex items-center gap-1.5 font-bold text-sm text-start text-black hover:bg-slate-200 select-none transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-inset"
+                    className="w-full min-h-[40px] xl:min-h-[44px] py-2 px-2.5 xl:py-3 xl:px-4 flex items-center gap-1.5 font-bold text-xs xl:text-sm text-start text-black hover:bg-slate-200 select-none transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-inset"
                   >
                     <span>{t('users.table.role')}</span>
                     {sortField === 'role' && sortDirection === 'asc' && <ChevronUp className="w-4 h-4 text-primary" />}
@@ -663,12 +663,12 @@ const UsersPage: React.FC = () => {
                 </TableHead>
                 <TableHead
                   aria-sort={sortField === 'departments' ? (sortDirection === 'asc' ? 'ascending' : 'descending') : 'none'}
-                  className="p-0 text-start text-sm font-bold text-black min-w-[180px]"
+                  className="p-0 text-start text-xs xl:text-sm font-bold text-black min-w-[150px] xl:min-w-[180px]"
                 >
                   <button
                     type="button"
                     onClick={() => handleSort('departments')}
-                    className="w-full min-h-[44px] py-3 px-4 flex items-center gap-1.5 font-bold text-sm text-start text-black hover:bg-slate-200 select-none transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-inset"
+                    className="w-full min-h-[40px] xl:min-h-[44px] py-2 px-2.5 xl:py-3 xl:px-4 flex items-center gap-1.5 font-bold text-xs xl:text-sm text-start text-black hover:bg-slate-200 select-none transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-inset"
                   >
                     <span>{t('users.table.departments')}</span>
                     {sortField === 'departments' && sortDirection === 'asc' && <ChevronUp className="w-4 h-4 text-primary" />}
@@ -678,12 +678,12 @@ const UsersPage: React.FC = () => {
                 </TableHead>
                 <TableHead
                   aria-sort={sortField === 'createdAt' ? (sortDirection === 'asc' ? 'ascending' : 'descending') : 'none'}
-                  className="p-0 text-start text-sm font-bold text-black min-w-[140px]"
+                  className="p-0 text-start text-xs xl:text-sm font-bold text-black min-w-[125px] xl:min-w-[140px]"
                 >
                   <button
                     type="button"
                     onClick={() => handleSort('createdAt')}
-                    className="w-full min-h-[44px] py-3 px-4 flex items-center gap-1.5 font-bold text-sm text-start text-black hover:bg-slate-200 select-none transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-inset"
+                    className="w-full min-h-[40px] xl:min-h-[44px] py-2 px-2.5 xl:py-3 xl:px-4 flex items-center gap-1.5 font-bold text-xs xl:text-sm text-start text-black hover:bg-slate-200 select-none transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-inset"
                   >
                     <span>{t('users.table.createdAt')}</span>
                     {sortField === 'createdAt' && sortDirection === 'asc' && <ChevronUp className="w-4 h-4 text-primary" />}
@@ -693,12 +693,12 @@ const UsersPage: React.FC = () => {
                 </TableHead>
                 <TableHead
                   aria-sort={sortField === 'isActive' ? (sortDirection === 'asc' ? 'ascending' : 'descending') : 'none'}
-                  className="p-0 text-start text-sm font-bold text-black min-w-[120px]"
+                  className="p-0 text-start text-xs xl:text-sm font-bold text-black min-w-[110px] xl:min-w-[120px]"
                 >
                   <button
                     type="button"
                     onClick={() => handleSort('isActive')}
-                    className="w-full min-h-[44px] py-3 px-4 flex items-center gap-1.5 font-bold text-sm text-start text-black hover:bg-slate-200 select-none transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-inset"
+                    className="w-full min-h-[40px] xl:min-h-[44px] py-2 px-2.5 xl:py-3 xl:px-4 flex items-center gap-1.5 font-bold text-xs xl:text-sm text-start text-black hover:bg-slate-200 select-none transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-inset"
                   >
                     <span>{t('users.table.status')}</span>
                     {sortField === 'isActive' && sortDirection === 'asc' && <ChevronUp className="w-4 h-4 text-primary" />}
@@ -706,7 +706,7 @@ const UsersPage: React.FC = () => {
                     {sortField !== 'isActive' && <ChevronsUpDown className="w-4 h-4 text-slate-700" />}
                   </button>
                 </TableHead>
-                <TableHead className="text-center py-3 px-4 text-sm font-bold text-black min-w-[140px]">{t('users.table.actions')}</TableHead>
+                <TableHead className="sticky end-0 z-20 bg-slate-100 border-s border-slate-300 rtl:shadow-[4px_0_8px_-4px_rgba(15,23,42,0.12)] ltr:shadow-[-4px_0_8px_-4px_rgba(15,23,42,0.12)] text-center py-2 px-2.5 xl:py-3 xl:px-4 text-xs xl:text-sm font-bold text-black min-w-[125px] xl:min-w-[150px] whitespace-nowrap">{t('users.table.actions')}</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -738,13 +738,13 @@ const UsersPage: React.FC = () => {
                     key={user._id} 
                     className={
                       user.isDeleted
-                        ? 'bg-red-50 hover:bg-red-100 transition-colors border-b border-red-300 opacity-85'
-                        : 'hover:bg-blue-50 transition-colors border-b border-slate-300'
+                        ? 'group bg-red-50 hover:bg-red-100 transition-colors border-b border-red-300'
+                        : 'group hover:bg-blue-50 transition-colors border-b border-slate-300'
                     }
                   >
                     {/* Photo */}
-                    <TableCell className="text-start py-3 px-4 align-middle text-sm">
-                      <Avatar className="h-10 w-10 rounded-full border border-slate-300 overflow-hidden bg-slate-50">
+                    <TableCell className="text-start py-2 px-2.5 xl:py-3 xl:px-4 align-middle text-xs xl:text-sm">
+                      <Avatar className="h-9 w-9 xl:h-10 xl:w-10 rounded-full border border-slate-300 overflow-hidden bg-slate-50">
                         {user.photo ? (
                           <AvatarImage 
                             src={getPhotoUrl(user.photo)}
@@ -760,12 +760,12 @@ const UsersPage: React.FC = () => {
                     </TableCell>
 
                     {/* Username */}
-                    <TableCell className="text-start py-3 px-4 align-middle text-sm font-bold text-black">
+                    <TableCell className="text-start py-2 px-2.5 xl:py-3 xl:px-4 align-middle text-xs xl:text-sm font-bold text-black">
                       {user.username}
                     </TableCell>
 
                     {/* Role */}
-                    <TableCell className="text-start py-3 px-4 align-middle text-sm">
+                    <TableCell className="text-start py-2 px-2.5 xl:py-3 xl:px-4 align-middle text-xs xl:text-sm">
                       {user.role === 'Director' ? (
                         /* Strict WCAG AA: gold background MUST have dark text #1a202c */
                         <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold bg-gold text-foreground border border-amber-400">
@@ -791,7 +791,7 @@ const UsersPage: React.FC = () => {
                     </TableCell>
 
                     {/* Departments */}
-                    <TableCell className="text-start py-3 px-4 align-middle text-sm">
+                    <TableCell className="text-start py-2 px-2.5 xl:py-3 xl:px-4 align-middle text-xs xl:text-sm">
                       {user.departments && user.departments.length > 0 ? (
                         <div className="flex flex-wrap gap-1.5 max-w-[220px]">
                           {user.departments.map(dept => (
@@ -809,12 +809,12 @@ const UsersPage: React.FC = () => {
                     </TableCell>
 
                     {/* Created Date */}
-                    <TableCell className="text-start py-3 px-4 align-middle text-sm text-black tabular-nums">
+                    <TableCell className="text-start py-2 px-2.5 xl:py-3 xl:px-4 align-middle text-xs xl:text-sm text-black tabular-nums whitespace-nowrap">
                       <bdi dir="rtl" className="tabular-nums">{formatLongDate(user.createdAt, 'ar')}</bdi>
                     </TableCell>
 
                     {/* Status */}
-                    <TableCell className="text-start py-3 px-4 align-middle text-sm">
+                    <TableCell className="text-start py-2 px-2.5 xl:py-3 xl:px-4 align-middle text-xs xl:text-sm">
                       {user.isDeleted ? (
                         <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-bold bg-red-100 text-red-800 border border-red-300">
                           <span className="w-1.5 h-1.5 rounded-full bg-red-600"></span>
@@ -845,11 +845,17 @@ const UsersPage: React.FC = () => {
                     </TableCell>
 
                     {/* Actions */}
-                    <TableCell className="py-3 px-4 align-middle text-sm">
-                      <div className="flex items-center justify-center gap-1.5">
+                    <TableCell
+                      className={`sticky end-0 z-10 border-s border-slate-300 rtl:shadow-[4px_0_8px_-4px_rgba(15,23,42,0.12)] ltr:shadow-[-4px_0_8px_-4px_rgba(15,23,42,0.12)] py-2 px-2.5 xl:py-3 xl:px-4 align-middle text-xs xl:text-sm ${
+                        user.isDeleted
+                          ? 'bg-red-50 group-hover:bg-red-100'
+                          : 'bg-white group-hover:bg-blue-50'
+                      }`}
+                    >
+                      <div className="flex items-center justify-center gap-1">
                         {user.isDeleted ? (
                           canManageUsers && user.role !== 'Admin' && (
-                            <div className="flex items-center justify-center gap-1.5 flex-wrap">
+                            <div className="flex items-center justify-center gap-1 flex-wrap">
                               <Button
                                 type="button"
                                 variant="outline"
@@ -858,14 +864,14 @@ const UsersPage: React.FC = () => {
                                 disabled={restoreMutation.isPending || permanentDeleteMutation.isPending}
                                 aria-label={t('users.restore.button', 'Restaurer')}
                                 title={t('users.restore.button', 'Restaurer')}
-                                className="h-11 min-h-[44px] px-3.5 border-emerald-300 bg-emerald-50 text-emerald-800 hover:bg-emerald-100 hover:border-emerald-400 rounded font-semibold inline-flex items-center gap-1.5"
+                                className="h-8 px-2 text-xs gap-1 border-emerald-300 bg-emerald-50 text-emerald-800 hover:bg-emerald-100 hover:border-emerald-400 rounded font-semibold inline-flex items-center"
                               >
                                 {restoreMutation.isPending && restoreMutation.variables === user._id ? (
-                                  <Loader2 className="h-4 w-4 animate-spin" />
+                                  <Loader2 className="h-3.5 w-3.5 animate-spin" />
                                 ) : (
-                                  <RotateCcw className="h-4 w-4" />
+                                  <RotateCcw className="h-3.5 w-3.5" />
                                 )}
-                                <span>{t('users.restore.button', 'Restaurer')}</span>
+                                <span className="hidden xl:inline">{t('users.restore.button', 'Restaurer')}</span>
                               </Button>
                               {currentUser?._id !== user._id && (
                                 <Button
@@ -876,14 +882,14 @@ const UsersPage: React.FC = () => {
                                   disabled={restoreMutation.isPending || permanentDeleteMutation.isPending}
                                   aria-label={t('users.permanentDelete.button', 'حذف نهائي')}
                                   title={t('users.permanentDelete.button', 'حذف نهائي')}
-                                  className="h-11 min-h-[44px] px-3.5 border-red-300 bg-red-50 text-red-700 hover:bg-red-100 hover:border-red-400 rounded font-semibold inline-flex items-center gap-1.5"
+                                  className="h-8 px-2 text-xs gap-1 border-red-300 bg-red-50 text-red-700 hover:bg-red-100 hover:border-red-400 rounded font-semibold inline-flex items-center"
                                 >
                                   {permanentDeleteMutation.isPending && userToPermanentDelete === user._id ? (
-                                    <Loader2 className="h-4 w-4 animate-spin text-red-600" />
+                                    <Loader2 className="h-3.5 w-3.5 animate-spin text-red-600" />
                                   ) : (
-                                    <Trash2 className="h-4 w-4 text-red-600" />
+                                    <Trash2 className="h-3.5 w-3.5 text-red-600" />
                                   )}
-                                  <span>{t('users.permanentDelete.button', 'حذف نهائي')}</span>
+                                  <span className="hidden xl:inline">{t('users.permanentDelete.button', 'حذف نهائي')}</span>
                                 </Button>
                               )}
                             </div>
@@ -895,12 +901,12 @@ const UsersPage: React.FC = () => {
                               type="button"
                               variant="outline"
                               size="icon"
-                              onClick={() => setAccessSheetUser(user)}
+                              onClick={() => setAccessSheetState({ user, password: null })}
                               aria-label={t('users.accessSheet.printAction', 'طباعة بطاقة الدخول / Fiche de connexion')}
-                              className="h-11 w-11 min-w-[44px] min-h-[44px] border-border hover:bg-gray-100 text-slate-900 rounded"
+                              className="h-8 w-8 xl:h-9 xl:w-9 p-0 border-border hover:bg-gray-100 text-slate-900 rounded shrink-0"
                               title={t('users.accessSheet.printAction', 'طباعة بطاقة الدخول / Fiche de connexion')}
                             >
-                              <Printer className="h-4 w-4" />
+                              <Printer className="h-3.5 w-3.5 xl:h-4 xl:w-4" />
                             </Button>
 
                             {/* 1-click Admin unlock for locked accounts */}
@@ -913,14 +919,14 @@ const UsersPage: React.FC = () => {
                                 disabled={unlockMutation.isPending && unlockMutation.variables === user._id}
                                 aria-label={t('users.unlock.button')}
                                 title={t('users.unlock.tooltip')}
-                                className="h-11 min-h-[44px] px-3 border-amber-300 bg-amber-50 text-amber-900 hover:bg-amber-100 rounded font-semibold inline-flex items-center gap-1.5 whitespace-nowrap"
+                                className="h-8 px-2 text-xs gap-1 border-amber-300 bg-amber-50 text-amber-900 hover:bg-amber-100 rounded font-semibold inline-flex items-center whitespace-nowrap"
                               >
                                 {unlockMutation.isPending && unlockMutation.variables === user._id ? (
-                                  <Loader2 className="h-4 w-4 animate-spin" />
+                                  <Loader2 className="h-3.5 w-3.5 animate-spin" />
                                 ) : (
-                                  <Unlock className="h-4 w-4" />
+                                  <Unlock className="h-3.5 w-3.5" />
                                 )}
-                                <span>{t('users.unlock.button')}</span>
+                                <span className="hidden xl:inline">{t('users.unlock.button')}</span>
                               </Button>
                             )}
 
@@ -933,10 +939,10 @@ const UsersPage: React.FC = () => {
                                       variant="outline" 
                                       size="icon"
                                       aria-label={t('users.menu.editOptions')}
-                                      className="h-11 w-11 min-w-[44px] min-h-[44px] border-border hover:bg-gray-100 text-slate-900 rounded"
+                                      className="h-8 w-8 xl:h-9 xl:w-9 p-0 border-border hover:bg-gray-100 text-slate-900 rounded shrink-0"
                                       title={t('users.menu.editOptions')}
                                     >
-                                      <Edit className="h-4 w-4" />
+                                      <Edit className="h-3.5 w-3.5 xl:h-4 xl:w-4" />
                                     </Button>
                                   </DropdownMenuTrigger>
                                   <DropdownMenuContent align="end" className="w-48 text-start">
@@ -964,10 +970,10 @@ const UsersPage: React.FC = () => {
                                   size="icon"
                                   onClick={() => navigate(`/dashboard/admin/users/edit/${user._id}`)}
                                   aria-label={t('users.menu.edit')}
-                                  className="h-11 w-11 min-w-[44px] min-h-[44px] border-border hover:bg-gray-100 text-slate-900 rounded"
+                                  className="h-8 w-8 xl:h-9 xl:w-9 p-0 border-border hover:bg-gray-100 text-slate-900 rounded shrink-0"
                                   title={t('users.menu.edit')}
                                 >
-                                  <Edit className="h-4 w-4" />
+                                  <Edit className="h-3.5 w-3.5 xl:h-4 xl:w-4" />
                                 </Button>
                               )
                             )}
@@ -980,14 +986,14 @@ const UsersPage: React.FC = () => {
                                 onClick={() => handleToggleActivation(user)}
                                 disabled={toggleActivationMutation.isPending}
                                 aria-label={user.isActive ? t('users.status.deactivate') : t('users.status.activate')}
-                                className={`h-11 w-11 min-w-[44px] min-h-[44px] border-border rounded transition-colors ${
+                                className={`h-8 w-8 xl:h-9 xl:w-9 p-0 border-border rounded transition-colors shrink-0 ${
                                   user.isActive ? 'hover:bg-amber-50 text-emerald-600' : 'hover:bg-emerald-50 text-red-500'
                                 }`}
                                 title={user.isActive ? t('users.status.deactivate') : t('users.status.activate')}
                               >
                                 {user.isActive ? 
-                                  <ToggleRight className="h-5 w-5" /> : 
-                                  <ToggleLeft className="h-5 w-5" />
+                                  <ToggleRight className="h-4 w-4 xl:h-5 xl:w-5" /> : 
+                                  <ToggleLeft className="h-4 w-4 xl:h-5 xl:w-5" />
                                 }
                               </Button>
                             )}
@@ -1000,10 +1006,10 @@ const UsersPage: React.FC = () => {
                                 onClick={() => handleDeleteClick(user._id)}
                                 disabled={deleteMutation.isPending}
                                 aria-label={t('users.delete.userLabel')}
-                                className="h-11 w-11 min-w-[44px] min-h-[44px] border-red-200 text-red-600 hover:bg-red-50 hover:border-red-300 rounded"
+                                className="h-8 w-8 xl:h-9 xl:w-9 p-0 border-red-200 text-red-600 hover:bg-red-50 hover:border-red-300 rounded shrink-0"
                                 title={t('users.delete.userLabel')}
                               >
-                                <Trash2 className="h-4 w-4" />
+                                <Trash2 className="h-3.5 w-3.5 xl:h-4 xl:w-4" />
                               </Button>
                             )}
                           </>
@@ -1186,14 +1192,19 @@ const UsersPage: React.FC = () => {
           user={passwordDialogUser}
           open={Boolean(passwordDialogUser)}
           onOpenChange={(open) => !open && setPasswordDialogUser(null)}
+          onPasswordChanged={(updatedUser, savedPassword) => {
+            cacheUserAccessPassword(updatedUser, savedPassword);
+            setAccessSheetState({ user: updatedUser, password: savedPassword });
+          }}
         />
       )}
 
       {/* Printable User Access Sheet */}
       <UserAccessSheetDialog
-        open={Boolean(accessSheetUser)}
-        onOpenChange={(open) => !open && setAccessSheetUser(null)}
-        user={accessSheetUser}
+        open={Boolean(accessSheetState)}
+        onOpenChange={(open) => !open && setAccessSheetState(null)}
+        user={accessSheetState?.user ?? null}
+        initialPassword={accessSheetState?.password ?? null}
       />
     </div>
   );

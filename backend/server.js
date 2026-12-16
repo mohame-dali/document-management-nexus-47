@@ -372,6 +372,7 @@ app.use('/api/users', users);
 app.use('/api/departments', departments);
 app.use('/api/incoming-documents', incomingDocuments);
 app.use('/api/outgoing-documents', outgoingDocuments);
+app.use('/api/documents', require('./routes/documentOcrQueue'));
 app.use('/api/folders', folders);
 app.use('/api/messages', messages);
 app.use('/api/document-options', documentOptions);
@@ -408,6 +409,30 @@ app.use('/api/search', require('./routes/globalSearchRoutes'));
 startIndexRetryScheduler();
 startBackupScheduler();
 startCleanupScheduler();
+
+// File OCR persistante (MongoDB) : récupérer les jobs interrompus et démarrer le worker
+try {
+  const ocrQueue = require('./jobs/ocrQueue');
+  const { mongoose: ocrMongoose } = require('./config/db');
+  const startOcrWorkerWhenReady = () => {
+    ocrQueue.recoverStaleProcessingJobs()
+      .catch((e) => console.warn('[OcrQueue] Recovery notice:', e.message))
+      .finally(() => {
+        try { ocrQueue.startOcrWorker(); } catch (err) {
+          console.warn('[OcrQueue] Worker non démarré:', err.message);
+        }
+      });
+  };
+  if (ocrMongoose && ocrMongoose.connection && ocrMongoose.connection.readyState === 1) {
+    startOcrWorkerWhenReady();
+  } else if (ocrMongoose && ocrMongoose.connection) {
+    ocrMongoose.connection.once('connected', startOcrWorkerWhenReady);
+  } else {
+    startOcrWorkerWhenReady();
+  }
+} catch (err) {
+  console.warn('[OcrQueue] File OCR non démarrée:', err.message);
+}
 
 // Cron quotidien à 8h pour le rattrapage des notifications d'activité
 try {

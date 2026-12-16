@@ -15,9 +15,11 @@ import {
   Images,
   RefreshCw,
   Upload,
+  Download,
 } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { useQueryClient } from '@tanstack/react-query';
+import { toast } from 'sonner';
 import { Progress } from '@/components/ui/progress';
 import {
   Dialog,
@@ -32,11 +34,13 @@ import { useDirection } from '@/i18n/useDirection';
 import {
   ScanStage,
   LiveThumbnail,
-  LocalScannerAgentStatus,
+  ScannerDevice,
+  ScannerSourceType,
   LOCAL_SCANNER_AGENT_URL,
   getScanStageLabel,
   getScannerStatus,
-  checkLocalScannerAgent,
+  listAllScanners,
+  downloadWindowsScannerAgent,
 } from '@/services/scannerService';
 import { FormScanSettings } from '@/utils/scannerPreferences';
 import ScannerWorkstationSettings from '@/components/scanner/ScannerWorkstationSettings';
@@ -63,12 +67,12 @@ interface ScannerTabProps {
   liveThumbnails?: LiveThumbnail[];
   scannerStatus?: ScannerStatus | null;
   loadingScannerStatus?: boolean;
-  handleStartScan: (localDeviceId?: string) => void;
+  handleStartScan: (localDeviceId?: string, deviceSource?: ScannerSourceType) => void;
   onRemoveScan?: () => void;
   scanStage?: ScanStage | null;
   scanPage?: number;
   onCancelScan?: () => void;
-  onRescan?: (localDeviceId?: string) => void;
+  onRescan?: (localDeviceId?: string, deviceSource?: ScannerSourceType) => void;
   onUseScan?: () => void;
   isScanAttached?: boolean;
   onSwitchToUpload?: () => void;
@@ -105,10 +109,13 @@ const ScannerTab: React.FC<ScannerTabProps> = ({
   const lang: 'fr' | 'ar' = language === 'ar' ? 'ar' : 'fr';
 
   const [refreshedStatus, setRefreshedStatus] = useState<ScannerStatus | null>(null);
-  const [localAgentStatus, setLocalAgentStatus] = useState<LocalScannerAgentStatus | null>(null);
-  const [selectedLocalDeviceId, setSelectedLocalDeviceId] = useState<string>('');
-  const [loadingLocalAgent, setLoadingLocalAgent] = useState(true);
+  const [discoveredLocalDevices, setDiscoveredLocalDevices] = useState<ScannerDevice[]>([]);
+  const [discoveredNetworkDevices, setDiscoveredNetworkDevices] = useState<ScannerDevice[]>([]);
+  const [isLocalAgentReachable, setIsLocalAgentReachable] = useState(false);
+  const [selectedDeviceKey, setSelectedDeviceKey] = useState<string>('');
+  const [loadingDevices, setLoadingDevices] = useState(true);
   const [isCheckingScanner, setIsCheckingScanner] = useState(false);
+  const [isDownloadingAgent, setIsDownloadingAgent] = useState(false);
   const [noScannerAlertVisible, setNoScannerAlertVisible] = useState(false);
   const [isWorkstationSettingsOpen, setIsWorkstationSettingsOpen] = useState(false);
 
@@ -118,65 +125,85 @@ const ScannerTab: React.FC<ScannerTabProps> = ({
     return lang === 'ar' ? arDefault : frDefault;
   };
 
-  const probeLocalAgent = async (): Promise<LocalScannerAgentStatus> => {
-    setLoadingLocalAgent(true);
+  const toDeviceKey = (dev: ScannerDevice) => `${dev.source || 'network'}::${dev.id}`;
+
+  const discoverScanners = async (refresh = false) => {
+    setLoadingDevices(true);
     try {
-      const local = await checkLocalScannerAgent();
-      setLocalAgentStatus(local);
-      if (local.available && local.devices.length > 0) {
-        setSelectedLocalDeviceId((prev) => {
-          if (prev && local.devices.some((d) => d.id === prev)) return prev;
-          return local.selectedDevice?.id || local.devices[0]?.id || '';
+      const merged = await listAllScanners({ refresh });
+      setDiscoveredLocalDevices(merged.localDevices);
+      setDiscoveredNetworkDevices(merged.networkDevices);
+      setIsLocalAgentReachable(merged.localAgentAvailable);
+      if (merged.devices.length > 0) {
+        setSelectedDeviceKey((prev) => {
+          if (prev && merged.devices.some((d) => toDeviceKey(d) === prev)) return prev;
+          const preferred = merged.devices.find((d) => d.isDefault) || merged.devices[0];
+          return preferred ? toDeviceKey(preferred) : '';
         });
       }
-      return local;
+      return merged;
     } finally {
-      setLoadingLocalAgent(false);
+      setLoadingDevices(false);
     }
   };
 
   useEffect(() => {
-    probeLocalAgent();
+    void discoverScanners(false);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   const effectiveStatus = refreshedStatus ?? scannerStatus;
   const rawDeviceId = effectiveStatus?.data?.deviceId ?? effectiveStatus?.deviceId;
   const isServerScannerConfigured = Boolean(rawDeviceId && rawDeviceId !== 'Not selected');
-  const localDevices = localAgentStatus?.devices || [];
-  const isLocalAgentReachable = Boolean(localAgentStatus?.available);
-  const isLocalAgentReady = isLocalAgentReachable && localDevices.length > 0;
-  const isScannerConfigured = isLocalAgentReady || isServerScannerConfigured;
-  const activeLocalDevice =
-    localDevices.find((d) => d.id === selectedLocalDeviceId) || localDevices[0];
-  const activeDeviceLabel = isLocalAgentReady
-    ? activeLocalDevice?.name || (lang === 'ar' ? 'ماسح محلي (USB)' : 'Scanner local (USB)')
-    : isServerScannerConfigured
-      ? String(rawDeviceId)
-      : isLocalAgentReachable
-        ? lang === 'ar'
-          ? 'الوكيل المحلي متصل — لا يوجد ماسح USB'
-          : 'Agent local connecté — aucun scanner USB'
-        : t.scannerNotConfigured || tr('scanner.notConfigured', 'Scanner non configuré', 'الماسح الضوئي غير مهيأ');
+
+  // Merge discovered local USB + network devices, preserving server status fallback if /api/scan/devices hasn't returned it
+  const mergedDevices: ScannerDevice[] = React.useMemo(() => {
+    const list: ScannerDevice[] = [...discoveredLocalDevices, ...discoveredNetworkDevices];
+    if (
+      isServerScannerConfigured &&
+      typeof rawDeviceId === 'string' &&
+      !discoveredNetworkDevices.some((d) => d.id === rawDeviceId)
+    ) {
+      list.push({
+        id: rawDeviceId,
+        name: rawDeviceId,
+        source: 'network',
+        isDefault: discoveredLocalDevices.length === 0,
+      });
+    }
+    return list;
+  }, [discoveredLocalDevices, discoveredNetworkDevices, isServerScannerConfigured, rawDeviceId]);
+
+  const activeDevice =
+    mergedDevices.find((d) => toDeviceKey(d) === selectedDeviceKey) || mergedDevices[0] || null;
+  const isLocalAgentReady = discoveredLocalDevices.length > 0;
+  const isScannerConfigured = mergedDevices.length > 0;
+
+  const activeDeviceLabel = activeDevice
+    ? activeDevice.name
+    : isLocalAgentReachable
+      ? lang === 'ar'
+        ? 'الوكيل المحلي متصل — لا يوجد ماسح USB'
+        : 'Agent local connecté — aucun scanner USB'
+      : t.scannerNotConfigured || tr('scanner.notConfigured', 'Scanner non configuré', 'الماسح الضوئي غير مهيأ');
+
   const isEffectiveLoading =
-    (!isLocalAgentReady && !isServerScannerConfigured && (loadingScannerStatus || loadingLocalAgent)) ||
-    isCheckingScanner;
+    (!isScannerConfigured && (loadingScannerStatus || loadingDevices)) || isCheckingScanner;
 
   const refreshScannerState = async (): Promise<boolean> => {
     setIsCheckingScanner(true);
     try {
-      const [localResult, serverResult] = await Promise.allSettled([
-        probeLocalAgent(),
+      const [mergedResult, serverStatusResult] = await Promise.allSettled([
+        discoverScanners(true),
         getScannerStatus(),
       ]);
 
-      const localReady =
-        localResult.status === 'fulfilled' &&
-        localResult.value.available &&
-        localResult.value.devices.length > 0;
+      const hasDevices =
+        mergedResult.status === 'fulfilled' && mergedResult.value.devices.length > 0;
 
       let serverReady = false;
-      if (serverResult.status === 'fulfilled') {
-        const latest = serverResult.value;
+      if (serverStatusResult.status === 'fulfilled') {
+        const latest = serverStatusResult.value;
         setRefreshedStatus(latest as ScannerStatus);
         queryClient.setQueryData(['scannerStatus'], latest);
         await queryClient.invalidateQueries({ queryKey: ['scannerStatus'] });
@@ -184,7 +211,7 @@ const ScannerTab: React.FC<ScannerTabProps> = ({
         serverReady = Boolean(latestDeviceId && latestDeviceId !== 'Not selected');
       }
 
-      const ready = localReady || serverReady;
+      const ready = hasDevices || serverReady;
       setNoScannerAlertVisible(!ready);
       return ready;
     } catch {
@@ -192,6 +219,27 @@ const ScannerTab: React.FC<ScannerTabProps> = ({
       return false;
     } finally {
       setIsCheckingScanner(false);
+    }
+  };
+
+  const handleDownloadWindowsAgent = async () => {
+    if (isDownloadingAgent) return;
+    setIsDownloadingAgent(true);
+    try {
+      await downloadWindowsScannerAgent();
+      toast.success(
+        lang === 'ar'
+          ? 'تم تنزيل أداة ماسح USB للويندوز. فك الضغط وشغّل install-scanner-agent.bat ثم اضغط تحديث.'
+          : 'Agent USB Windows téléchargé. Extrayez l’archive, lancez install-scanner-agent.bat puis actualisez.'
+      );
+    } catch {
+      toast.error(
+        lang === 'ar'
+          ? 'تعذر تنزيل أداة ماسح USB للويندوز.'
+          : 'Impossible de télécharger l’agent USB Windows.'
+      );
+    } finally {
+      setIsDownloadingAgent(false);
     }
   };
 
@@ -203,18 +251,30 @@ const ScannerTab: React.FC<ScannerTabProps> = ({
     }
 
     const ready = await refreshScannerState();
-    if (ready && !isLocalAgentReady) {
+    if (ready && activeDevice?.source !== 'usb-local') {
       navigate('/dashboard/scan');
     }
   };
 
   const triggerScan = () => {
-    handleStartScan(isLocalAgentReady ? activeLocalDevice?.id : undefined);
+    if (activeDevice?.source === 'usb-local') {
+      handleStartScan(activeDevice.id, 'usb-local');
+    } else if (activeDevice?.source === 'network') {
+      handleStartScan(undefined, 'network');
+    } else {
+      handleStartScan(undefined, undefined);
+    }
   };
 
   const triggerRescan = () => {
     if (onRescan) {
-      onRescan(isLocalAgentReady ? activeLocalDevice?.id : undefined);
+      if (activeDevice?.source === 'usb-local') {
+        onRescan(activeDevice.id, 'usb-local');
+      } else if (activeDevice?.source === 'network') {
+        onRescan(undefined, 'network');
+      } else {
+        onRescan(undefined, undefined);
+      }
     } else {
       triggerScan();
     }
@@ -279,42 +339,105 @@ const ScannerTab: React.FC<ScannerTabProps> = ({
     >
       {/* Top Studio Toolbar */}
       <div className="bg-zinc-900/95 border-b border-zinc-800 px-4 py-3 flex flex-wrap items-center justify-between gap-3">
-        {/* Device status pill + Config link */}
+        {/* Merged Scanner Selector / Status + Refresh + Windows USB Agent Helper */}
         <div className="flex items-center gap-2 min-w-0 flex-wrap">
-          <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-md bg-zinc-950 border border-zinc-800 text-xs">
-            <span
-              className={`h-2 w-2 rounded-full flex-shrink-0 ${
-                isEffectiveLoading
-                  ? 'bg-zinc-400 animate-pulse'
-                  : isScannerConfigured
-                    ? 'bg-emerald-400'
-                    : 'bg-amber-400'
-              }`}
-            />
-            <span className="text-zinc-300 truncate max-w-[240px]" title={activeDeviceLabel}>
-              {isEffectiveLoading
-                ? tr('scanner.checking', 'Vérification du scanner...', 'جاري التحقق من حالة الماسح الضوئي...')
-                : activeDeviceLabel}
-            </span>
-          </div>
+          {mergedDevices.length > 0 ? (
+            <div className="flex items-center gap-1.5 flex-wrap">
+              <Select
+                value={activeDevice ? toDeviceKey(activeDevice) : ''}
+                onValueChange={setSelectedDeviceKey}
+                disabled={scanning}
+              >
+                <SelectTrigger className="min-w-[230px] max-w-[320px] h-8 bg-zinc-950 border-zinc-700 text-zinc-100 text-xs">
+                  <div className="flex items-center gap-2 min-w-0 flex-1">
+                    <span className="h-2 w-2 rounded-full bg-emerald-400 flex-shrink-0" />
+                    <SelectValue />
+                  </div>
+                </SelectTrigger>
+                <SelectContent className="bg-zinc-900 border-zinc-700 text-zinc-100">
+                  {mergedDevices.map((dev) => {
+                    const isLocal = dev.source === 'usb-local';
+                    return (
+                      <SelectItem key={toDeviceKey(dev)} value={toDeviceKey(dev)}>
+                        <span className="inline-flex items-center gap-2">
+                          <span className="truncate max-w-[190px]">{dev.name}</span>
+                          <span
+                            className={`inline-flex items-center px-1.5 py-0.5 rounded text-[11px] font-medium border ${
+                              isLocal
+                                ? 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30'
+                                : 'bg-sky-500/15 text-sky-300 border-sky-500/30'
+                            }`}
+                          >
+                            {isLocal
+                              ? lang === 'ar'
+                                ? 'USB محلي'
+                                : 'USB local'
+                              : lang === 'ar'
+                                ? 'شبكة'
+                                : 'Réseau'}
+                          </span>
+                        </span>
+                      </SelectItem>
+                    );
+                  })}
+                </SelectContent>
+              </Select>
+            </div>
+          ) : (
+            <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-md bg-zinc-950 border border-zinc-800 text-xs">
+              <span
+                className={`h-2 w-2 rounded-full flex-shrink-0 ${
+                  isEffectiveLoading
+                    ? 'bg-zinc-400 animate-pulse'
+                    : isScannerConfigured
+                      ? 'bg-emerald-400'
+                      : 'bg-amber-400'
+                }`}
+              />
+              <span className="text-zinc-300 truncate max-w-[240px]" title={activeDeviceLabel}>
+                {isEffectiveLoading
+                  ? tr('scanner.checking', 'Vérification du scanner...', 'جاري التحقق من حالة الماسح الضوئي...')
+                  : activeDeviceLabel}
+              </span>
+            </div>
+          )}
 
-          {isLocalAgentReady && localDevices.length > 1 && (
-            <Select
-              value={activeLocalDevice?.id || ''}
-              onValueChange={setSelectedLocalDeviceId}
-              disabled={scanning}
+          <Button
+            type="button"
+            variant="ghost"
+            size="icon"
+            onClick={() => void refreshScannerState()}
+            disabled={scanning || isCheckingScanner}
+            title={tr('scanner.refreshStatus', "Actualiser l'état", 'تحديث قائمة الماسحات')}
+            aria-label={tr('scanner.refreshStatus', "Actualiser l'état", 'تحديث قائمة الماسحات')}
+            className="h-8 w-8 text-zinc-300 hover:text-white hover:bg-zinc-800 shrink-0"
+          >
+            <RefreshCw className={`h-3.5 w-3.5 ${isCheckingScanner || loadingDevices ? 'animate-spin' : ''}`} />
+          </Button>
+
+          {!isLocalAgentReachable && (
+            <Button
+              type="button"
+              variant="ghost"
+              size="sm"
+              onClick={handleDownloadWindowsAgent}
+              disabled={isDownloadingAgent}
+              title={
+                lang === 'ar'
+                  ? 'تنزيل أداة تشغيل ماسح USB المرتبط بجهاز Windows'
+                  : 'Télécharger l’agent local pour scanner USB Windows'
+              }
+              className="text-zinc-300 hover:text-white hover:bg-zinc-800 h-8 px-2.5 text-xs gap-1.5"
             >
-              <SelectTrigger className="w-[180px] h-8 bg-zinc-950 border-zinc-700 text-zinc-100 text-xs">
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent className="bg-zinc-900 border-zinc-700 text-zinc-100">
-                {localDevices.map((dev) => (
-                  <SelectItem key={dev.id} value={dev.id}>
-                    {dev.name}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
+              {isDownloadingAgent ? (
+                <Loader2 className="h-3.5 w-3.5 animate-spin" />
+              ) : (
+                <Download className="h-3.5 w-3.5 text-emerald-400" />
+              )}
+              <span className="hidden xl:inline">
+                {lang === 'ar' ? 'تثبيت أداة ماسح USB للويندوز' : 'Agent USB Windows'}
+              </span>
+            </Button>
           )}
 
           {(currentUser?.role === 'Admin' || currentUser?.role === 'AdminTuningDesk') && (
@@ -519,6 +642,24 @@ const ScannerTab: React.FC<ScannerTabProps> = ({
                     <RefreshCw className={`h-4 w-4 me-2 ${isCheckingScanner ? 'animate-spin' : ''}`} />
                     {tr('scanner.refreshStatus',"Actualiser l'état", 'تحديث الحالة')}
                   </Button>
+                  {!isLocalAgentReachable && (
+                    <Button
+                      type="button"
+                      variant="outline"
+                      onClick={handleDownloadWindowsAgent}
+                      disabled={isDownloadingAgent}
+                      className="border-emerald-500/40 bg-emerald-950/30 text-emerald-200 hover:bg-emerald-900/50 hover:text-white"
+                    >
+                      {isDownloadingAgent ? (
+                        <Loader2 className="h-4 w-4 me-2 animate-spin" />
+                      ) : (
+                        <Download className="h-4 w-4 me-2" />
+                      )}
+                      {lang === 'ar'
+                        ? 'تثبيت أداة ماسح USB للويندوز'
+                        : 'Télécharger Agent USB Windows'}
+                    </Button>
+                  )}
                   {onSwitchToUpload && (
                     <Button
                       type="button"

@@ -107,8 +107,52 @@ function isPathInsideDir(targetPath, baseDir) {
   return resolvedTarget.startsWith(resolvedBase + path.sep);
 }
 
+function normalizeUploadedFilename(rawName) {
+  if (typeof rawName !== 'string' || !rawName) return '';
+  for (let i = 0; i < rawName.length; i++) {
+    if (rawName.charCodeAt(i) > 0xff) {
+      return rawName;
+    }
+  }
+  if (!/[\x80-\xff]/.test(rawName)) {
+    return rawName;
+  }
+  try {
+    const decoded = Buffer.from(rawName, 'latin1').toString('utf8');
+    if (
+      decoded &&
+      decoded !== rawName &&
+      !decoded.includes('\uFFFD') &&
+      Buffer.from(decoded, 'utf8').toString('latin1') === rawName
+    ) {
+      return decoded;
+    }
+  } catch {
+    // Keep original if conversion fails
+  }
+  return rawName;
+}
+
+function getFilenameQueryVariants(rawName) {
+  const input = String(rawName || '');
+  const normalized = normalizeUploadedFilename(input);
+  const variants = new Set([input, normalized].filter(Boolean));
+  if (normalized) {
+    try {
+      const latin1Mojibake = Buffer.from(normalized, 'utf8').toString('latin1');
+      if (latin1Mojibake && latin1Mojibake !== normalized) {
+        variants.add(latin1Mojibake);
+      }
+    } catch {
+      // Ignore conversion errors
+    }
+  }
+  return Array.from(variants);
+}
+
 function sanitizeExtension(originalName) {
-  const base = path.basename(String(originalName || '')).replace(/\0/g, '').trim();
+  const normalized = normalizeUploadedFilename(String(originalName || ''));
+  const base = path.basename(normalized).replace(/\0/g, '').trim();
   const ext = path.extname(base).toLowerCase();
   if (!/^\.[a-z0-9]{1,10}$/.test(ext)) {
     return '';
@@ -473,6 +517,8 @@ module.exports = {
   CONTEXT_RULES,
   removeFileSafe,
   isPathInsideDir,
+  normalizeUploadedFilename,
+  getFilenameQueryVariants,
   sanitizeExtension,
   hasDangerousDoubleExtension,
   precheckFileFilter,

@@ -223,6 +223,71 @@ test('Internal Messaging & Trash End-to-End Workflows', async (t) => {
     assert.equal(createdPayloads[0].attachments[0].originalName, 'note.pdf');
   });
 
+  await t.test('sendMessage & getMessage decode Multer Latin-1 French/Arabic mojibake filenames to UTF-8', async () => {
+    const { normalizeUploadedFilename, getFilenameQueryVariants } = require('../utils/fileSecurity');
+    const frenchUtf8 = "Capture d'écran (2).png";
+    const frenchMojibake = Buffer.from(frenchUtf8, 'utf8').toString('latin1');
+    const arabicUtf8 = 'تقرير شهري.pdf';
+    const arabicMojibake = Buffer.from(arabicUtf8, 'utf8').toString('latin1');
+
+    assert.equal(normalizeUploadedFilename(frenchMojibake), frenchUtf8);
+    assert.equal(normalizeUploadedFilename(frenchUtf8), frenchUtf8);
+    assert.equal(normalizeUploadedFilename(arabicMojibake), arabicUtf8);
+    assert.equal(normalizeUploadedFilename(arabicUtf8), arabicUtf8);
+    assert.ok(getFilenameQueryVariants(frenchUtf8).includes(frenchMojibake));
+
+    const tempImg = path.join(tempDir, 'msg-french-screen.png');
+    fs.writeFileSync(tempImg, 'PNGDATA');
+
+    const req = {
+      user: { _id: SENDER_ID, activeDepartment: { _id: DEPT_ID } },
+      body: {
+        recipientIds: [String(RECIPIENT_ID)],
+        subject: 'Capture',
+        content: 'Voici la capture',
+      },
+      files: [
+        {
+          filename: 'msg-french-screen.png',
+          originalname: frenchMojibake,
+          path: tempImg,
+          size: 512,
+          mimetype: 'image/png',
+        },
+      ],
+    };
+    const res = makeRes();
+    const err = await runController(sendMessage, req, res);
+    assert.equal(err, null);
+    assert.equal(res.statusCode, 201);
+    assert.equal(createdPayloads[0].attachments[0].originalName, frenchUtf8);
+    assert.equal(res.body.data.attachments[0].originalName, frenchUtf8);
+
+    // Historical message stored with mojibake originalName is normalized when fetched
+    const legacyMsgId = new mongoose.Types.ObjectId();
+    const legacyDoc = attachDocMethods({
+      _id: legacyMsgId,
+      sender: { _id: SENDER_ID, username: 'sender' },
+      recipients: [{ user: { _id: RECIPIENT_ID, username: 'recipient' }, read: true }],
+      subject: 'Legacy',
+      content: 'Old attachment',
+      attachments: [{ filename: 'msg-old.png', originalName: frenchMojibake, mimetype: 'image/png' }],
+      deletedBy: [],
+      permanentlyDeletedBy: [],
+    });
+    store.set(String(legacyMsgId), legacyDoc);
+
+    const detailRes = makeRes();
+    const detailErr = await runController(
+      getMessage,
+      { user: { _id: SENDER_ID, role: 'User' }, params: { id: String(legacyMsgId) } },
+      detailRes
+    );
+    assert.equal(detailErr, null);
+    assert.equal(detailRes.statusCode, 200);
+    assert.equal(detailRes.body.data.attachments[0].originalName, frenchUtf8);
+  });
+
   await t.test('getConversation returns 400 on invalid target userId instead of CastError', async () => {
     const req = {
       user: { _id: SENDER_ID },

@@ -394,23 +394,23 @@ const DashboardPage: React.FC = () => {
               />
             </div>
           ) : (
-            <div className="overflow-x-auto">
+            <div className="w-full overflow-x-auto custom-scrollbar">
               <Table>
                 <TableHeader className="bg-slate-200">
                   <TableRow className="border-b-2 border-slate-300 hover:bg-transparent">
-                    <TableHead className="w-[120px] font-bold text-xs text-black whitespace-nowrap">
+                    <TableHead className="w-[115px] py-2 px-2.5 xl:py-3 xl:px-4 font-bold text-xs xl:text-sm text-black whitespace-nowrap">
                       {t('dashboard.executive.table.colReference')}
                     </TableHead>
-                    <TableHead className="font-bold text-xs text-black">
+                    <TableHead className="py-2 px-2.5 xl:py-3 xl:px-4 font-bold text-xs xl:text-sm text-black min-w-[180px] max-w-[320px]">
                       {t('dashboard.executive.table.colSubject')}
                     </TableHead>
-                    <TableHead className="w-[210px] font-bold text-xs text-black whitespace-nowrap">
+                    <TableHead className="min-w-[140px] max-w-[210px] py-2 px-2.5 xl:py-3 xl:px-4 font-bold text-xs xl:text-sm text-black whitespace-nowrap">
                       {t('dashboard.executive.table.colDepartment')}
                     </TableHead>
-                    <TableHead className="w-[140px] font-bold text-xs text-black whitespace-nowrap">
+                    <TableHead className="w-[125px] py-2 px-2.5 xl:py-3 xl:px-4 font-bold text-xs xl:text-sm text-black whitespace-nowrap">
                       {t('dashboard.executive.table.colArrivalDate')}
                     </TableHead>
-                    <TableHead className="w-[220px] font-bold text-xs text-black whitespace-nowrap">
+                    <TableHead className="min-w-[160px] xl:w-[220px] py-2 px-2.5 xl:py-3 xl:px-4 font-bold text-xs xl:text-sm text-black whitespace-nowrap">
                       {t('dashboard.executive.table.colStatus')}
                     </TableHead>
                   </TableRow>
@@ -435,18 +435,18 @@ const DashboardPage: React.FC = () => {
                           doc.urgencyStatus === 'urgent' && 'border-s-2 border-s-amber-500'
                         )}
                       >
-                        <TableCell className="py-3.5 align-middle whitespace-nowrap">
+                        <TableCell className="py-2 px-2.5 xl:py-3.5 xl:px-4 align-middle whitespace-nowrap">
                           <span className="inline-flex items-center px-2 py-0.5 rounded text-xs font-mono font-bold bg-blue-50 text-primary border border-blue-300 tabular-nums">
                             <bdi dir="ltr">#{doc.serialNumber}/{doc.year}</bdi>
                           </span>
                         </TableCell>
 
-                        <TableCell className="py-3.5 align-middle min-w-[220px] max-w-md">
-                          <p className="text-sm font-bold text-black line-clamp-1">
+                        <TableCell className="py-2 px-2.5 xl:py-3.5 xl:px-4 align-middle min-w-[180px] max-w-[320px]">
+                          <p className="text-xs xl:text-sm font-bold text-black line-clamp-1" title={doc.subject}>
                             {doc.subject}
                           </p>
                           {doc.activity && (
-                            <p className="text-xs font-medium text-black mt-0.5 line-clamp-1">
+                            <p className="text-xs font-medium text-black mt-0.5 line-clamp-1" title={doc.activity}>
                               {doc.activity}
                               {doc.dateActivity && (
                                 <span className="ms-1.5 tabular-nums">
@@ -457,8 +457,9 @@ const DashboardPage: React.FC = () => {
                           )}
                         </TableCell>
 
-                        <TableCell className="py-3.5 align-middle">
+                        <TableCell className="py-2 px-2.5 xl:py-3.5 xl:px-4 align-middle max-w-[210px]">
                           <span
+                            title={deptLabel}
                             className={cn(
                               'text-xs font-semibold line-clamp-1',
                               doc.departments.length > 0
@@ -470,7 +471,7 @@ const DashboardPage: React.FC = () => {
                           </span>
                         </TableCell>
 
-                        <TableCell className="py-3.5 align-middle text-xs font-semibold text-black tabular-nums whitespace-nowrap">
+                        <TableCell className="py-2 px-2.5 xl:py-3.5 xl:px-4 align-middle text-xs font-semibold text-black tabular-nums whitespace-nowrap">
                           {doc.arrivalDate ? (
                             <bdi dir="ltr">{formatShortDate(doc.arrivalDate)}</bdi>
                           ) : (

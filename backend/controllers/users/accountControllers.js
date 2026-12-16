@@ -108,16 +108,16 @@ exports.deactivateUser = async (req, res, next) => {
 // @access  Private/Admin/AdminDepartment
 exports.resetPassword = async (req, res, next) => {
   try {
-    // Validate that id is provided and is a valid ObjectId format
-    if (!req.params.id || req.params.id === 'undefined') {
-      return next(
-        new ErrorResponse('User ID is required and must be valid', 400)
-      );
-    }
-    
     if (!req.user || req.user.role !== 'Admin') {
       return next(
         new ErrorResponse('Not authorized to reset passwords', 403)
+      );
+    }
+
+    // Validate that id is provided and is a valid ObjectId format
+    if (!req.params.id || req.params.id === 'undefined' || !mongoose.Types.ObjectId.isValid(req.params.id)) {
+      return next(
+        new ErrorResponse('User ID is required and must be valid', 400)
       );
     }
 
@@ -131,9 +131,10 @@ exports.resetPassword = async (req, res, next) => {
     
     // Set new password (randomly generated strong password or from request)
     const passwordRegex = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d).{8,}$/;
-    let newPassword = req.body.newPassword;
+    const body = req.body || {};
+    let newPassword = typeof body.newPassword === 'string' ? body.newPassword : body.password;
     
-    if (newPassword) {
+    if (typeof newPassword === 'string' && newPassword.length > 0) {
       if (!passwordRegex.test(newPassword)) {
         return next(
           new ErrorResponse('Le mot de passe doit contenir au moins 8 caractères, une majuscule et un chiffre.', 400)
@@ -144,14 +145,21 @@ exports.resetPassword = async (req, res, next) => {
       newPassword = crypto.randomBytes(4).toString('hex') + 'Aa1!';
     }
     
-    // Hash password
+    // Hash password once (findByIdAndUpdate does not trigger pre('save'))
     const salt = await bcrypt.genSalt(10);
     const hashedPassword = await bcrypt.hash(newPassword, salt);
     
-    // Update user with new password
+    // Update user with new password, session invalidation timestamp, and unlocked counters
     await User.findByIdAndUpdate(
       req.params.id,
-      { password: hashedPassword },
+      {
+        $set: {
+          password: hashedPassword,
+          passwordChangedAt: new Date(),
+          failedLoginAttempts: 0,
+          lockUntil: null
+        }
+      },
       { new: true }
     );
     
@@ -212,6 +220,65 @@ exports.unlockUser = async (req, res, next) => {
     });
   } catch (err) {
     console.error('Unlock user error:', err);
+    next(err);
+  }
+};
+
+/**
+ * GET /api/users/me/favorites
+ * Returns the authenticated user's favorite folder IDs (MongoDB-synced).
+ */
+exports.getMyFavoriteFolders = async (req, res, next) => {
+  try {
+    const user = await User.findById(req.user._id).select('favoriteFolders').lean();
+    if (!user) {
+      return next(new ErrorResponse('User not found', 404));
+    }
+    return res.status(200).json({
+      success: true,
+      favoriteFolders: Array.isArray(user.favoriteFolders) ? user.favoriteFolders : [],
+    });
+  } catch (err) {
+    next(err);
+  }
+};
+
+/**
+ * PUT /api/users/me/favorites
+ * Replaces the authenticated user's favorite folder ID list.
+ * Body: { favoriteFolders: string[] }
+ */
+exports.updateMyFavoriteFolders = async (req, res, next) => {
+  try {
+    const raw = req.body?.favoriteFolders;
+    if (!Array.isArray(raw)) {
+      return next(new ErrorResponse('favoriteFolders must be an array of folder IDs', 400));
+    }
+
+    const ids = Array.from(
+      new Set(
+        raw
+          .filter((id) => typeof id === 'string' && id.trim().length > 0)
+          .map((id) => id.trim())
+          .slice(0, 500)
+      )
+    );
+
+    const user = await User.findByIdAndUpdate(
+      req.user._id,
+      { $set: { favoriteFolders: ids } },
+      { new: true, select: 'favoriteFolders' }
+    );
+
+    if (!user) {
+      return next(new ErrorResponse('User not found', 404));
+    }
+
+    return res.status(200).json({
+      success: true,
+      favoriteFolders: user.favoriteFolders || [],
+    });
+  } catch (err) {
     next(err);
   }
 };

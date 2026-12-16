@@ -192,9 +192,9 @@ export const PersonnelListPage: React.FC = () => {
   const awaitingAccountCount = personnelList.length - linkedOnPageCount;
 
   return (
-    <div className="space-y-3.5 text-start" dir={dir}>
+    <div className="min-w-0 space-y-3.5 text-start" dir={dir}>
       {/* Unified Operational Panel: Compact KPI + Actions + Filters + Table + Pagination */}
-      <div className="bg-white border border-slate-300 rounded-xl overflow-hidden shadow-xs">
+      <div className="min-w-0 bg-white border border-slate-300 rounded-xl overflow-hidden shadow-xs">
         {/* Compact Single-Row KPI Strip + Primary Actions */}
         <div className="px-4 py-2.5 border-b border-slate-300 flex flex-wrap items-center justify-between gap-3">
           <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-slate-700 tabular-nums">
@@ -327,26 +327,26 @@ export const PersonnelListPage: React.FC = () => {
         </div>
 
         {/* Tableau des données */}
-        <div className="overflow-x-auto max-h-[70vh] overflow-y-auto custom-scrollbar">
+        <div className="w-full overflow-x-auto max-h-[70vh] overflow-y-auto custom-scrollbar">
           <Table className="w-full">
             <TableHeader className="sticky top-0 z-20 bg-slate-50 border-b border-slate-300">
               <TableRow className="hover:bg-transparent">
-                <TableHead className="sticky start-0 z-30 bg-slate-50 text-start py-3 px-4 text-sm font-bold text-slate-800 min-w-[220px] border-e border-slate-300">
+                <TableHead className="sticky start-0 z-30 bg-slate-50 text-start py-2 px-2.5 xl:py-3 xl:px-4 text-xs xl:text-sm font-bold text-slate-800 min-w-[180px] xl:min-w-[220px] border-e border-slate-300">
                   {t('personnel.table.fullName')}
                 </TableHead>
-                <TableHead className="text-start py-3 px-4 text-sm font-bold text-slate-800 min-w-[130px]">
+                <TableHead className="text-start py-2 px-2.5 xl:py-3 xl:px-4 text-xs xl:text-sm font-bold text-slate-800 min-w-[110px] xl:min-w-[130px] whitespace-nowrap">
                   {t('personnel.table.cin')}
                 </TableHead>
-                <TableHead className="text-start py-3 px-4 text-sm font-bold text-slate-800 min-w-[180px]">
+                <TableHead className="text-start py-2 px-2.5 xl:py-3 xl:px-4 text-xs xl:text-sm font-bold text-slate-800 min-w-[140px] xl:min-w-[180px]">
                   {t('personnel.table.position')}
                 </TableHead>
-                <TableHead className="text-start py-3 px-4 text-sm font-bold text-slate-800 min-w-[180px]">
+                <TableHead className="text-start py-2 px-2.5 xl:py-3 xl:px-4 text-xs xl:text-sm font-bold text-slate-800 min-w-[140px] xl:min-w-[180px]">
                   {t('personnel.table.department')}
                 </TableHead>
-                <TableHead className="text-start py-3 px-4 text-sm font-bold text-slate-800 min-w-[180px]">
+                <TableHead className="text-start py-2 px-2.5 xl:py-3 xl:px-4 text-xs xl:text-sm font-bold text-slate-800 min-w-[140px] xl:min-w-[180px]">
                   {t('personnel.table.status')}
                 </TableHead>
-                <TableHead className="text-center py-3 px-4 text-sm font-bold text-slate-800 min-w-[160px]">
+                <TableHead className="sticky end-0 z-20 bg-slate-50 border-s border-slate-300 rtl:shadow-[4px_0_8px_-4px_rgba(15,23,42,0.12)] ltr:shadow-[-4px_0_8px_-4px_rgba(15,23,42,0.12)] text-center py-2 px-2.5 xl:py-3 xl:px-4 text-xs xl:text-sm font-bold text-slate-800 min-w-[145px] xl:min-w-[165px] whitespace-nowrap">
                   {t('common.actions')}
                 </TableHead>
               </TableRow>
@@ -421,18 +421,18 @@ export const PersonnelListPage: React.FC = () => {
                       style={{ minHeight: '64px' }}
                     >
                       {/* Nom complet */}
-                      <TableCell className="sticky start-0 z-10 bg-white group-hover:bg-slate-50 py-3 px-4 font-bold text-foreground text-sm border-e border-slate-300">
-                        <div className="flex items-center gap-3">
+                      <TableCell className="sticky start-0 z-10 bg-white group-hover:bg-slate-100 py-2 px-2.5 xl:py-3 xl:px-4 font-bold text-foreground text-xs xl:text-sm border-e border-slate-300 transition-colors">
+                        <div className="flex items-center gap-2.5">
                           <PersonnelAvatar
                             photo={p.photo}
                             nom={p.nom}
                             prenom={p.prenom}
                             size="sm"
                           />
-                          <div>
+                          <div className="min-w-0">
                             <Link
                               to={`/dashboard/hr/personnel/${p._id}/calendar`}
-                              className="hover:text-primary hover:underline transition-colors"
+                              className="hover:text-primary hover:underline transition-colors truncate block"
                               title={isRTL ? 'فتح التقويم السنوي وتخطيط الإجازات' : 'Ouvrir le calendrier annuel'}
                             >
                               {p.nom} {p.prenom}
@@ -447,15 +447,15 @@ export const PersonnelListPage: React.FC = () => {
                       </TableCell>
 
                       {/* CIN */}
-                      <TableCell className="py-3 px-4 text-sm font-mono tabular-nums text-slate-700">
+                      <TableCell className="py-2 px-2.5 xl:py-3 xl:px-4 text-xs xl:text-sm font-mono tabular-nums text-slate-700 whitespace-nowrap">
                         {p.cin || '—'}
                       </TableCell>
 
                       {/* Poste */}
-                      <TableCell className="py-3 px-4 text-sm text-slate-800">
+                      <TableCell className="py-2 px-2.5 xl:py-3 xl:px-4 text-xs xl:text-sm text-slate-800">
                         {p.poste ? (
                           <span className="flex items-center gap-1.5">
-                            <Briefcase className="w-4 h-4 text-slate-700 shrink-0" />
+                            <Briefcase className="w-3.5 h-3.5 xl:w-4 xl:h-4 text-slate-700 shrink-0" />
                             <span>{p.poste}</span>
                           </span>
                         ) : (
@@ -464,10 +464,10 @@ export const PersonnelListPage: React.FC = () => {
                       </TableCell>
 
                       {/* Département */}
-                      <TableCell className="py-3 px-4 text-sm text-slate-700">
+                      <TableCell className="py-2 px-2.5 xl:py-3 xl:px-4 text-xs xl:text-sm text-slate-700">
                         {deptName !== '—' ? (
                           <span className="inline-flex items-center gap-1.5 text-slate-700">
-                            <Building2 className="w-4 h-4 text-slate-700 shrink-0" />
+                            <Building2 className="w-3.5 h-3.5 xl:w-4 xl:h-4 text-slate-700 shrink-0" />
                             <span>{deptName}</span>
                           </span>
                         ) : (
@@ -476,7 +476,7 @@ export const PersonnelListPage: React.FC = () => {
                       </TableCell>
 
                       {/* Statut Badge + Compte utilisateur */}
-                      <TableCell className="py-3 px-4">
+                      <TableCell className="py-2 px-2.5 xl:py-3 xl:px-4">
                         <div className="flex flex-wrap items-center gap-1.5">
                           <PersonnelStatusBadge statut={p.statut} />
                           {hasLinkedAccount ? (
@@ -497,8 +497,8 @@ export const PersonnelListPage: React.FC = () => {
                       </TableCell>
 
                       {/* Actions */}
-                      <TableCell className="py-3 px-4 text-center">
-                        <div className="flex items-center justify-center gap-1.5">
+                      <TableCell className="sticky end-0 z-10 bg-white group-hover:bg-slate-100 border-s border-slate-300 rtl:shadow-[4px_0_8px_-4px_rgba(15,23,42,0.12)] ltr:shadow-[-4px_0_8px_-4px_rgba(15,23,42,0.12)] py-2 px-2.5 xl:py-3 xl:px-4 text-center transition-colors">
+                        <div className="flex items-center justify-center gap-1">
                           {/* التقويم السنوي والإجازات */}
                           <Button
                             variant="ghost"
@@ -506,9 +506,9 @@ export const PersonnelListPage: React.FC = () => {
                             onClick={() => navigate(`/dashboard/hr/personnel/${p._id}/calendar`)}
                             title={isRTL ? 'التقويم السنوي والإجازات' : 'Calendrier annuel & congés'}
                             aria-label={isRTL ? 'التقويم السنوي والإجازات' : 'Calendrier annuel & congés'}
-                            className="h-11 w-11 p-0 text-primary hover:text-primary-dark hover:bg-sky-50/90 rounded-lg"
+                            className="h-8 w-8 xl:h-9 xl:w-9 p-0 text-primary hover:text-primary-dark hover:bg-sky-50/90 rounded-lg shrink-0"
                           >
-                            <CalendarDays className="w-4 h-4" />
+                            <CalendarDays className="w-3.5 h-3.5 xl:w-4 xl:h-4" />
                           </Button>
 
                           {/* Voir détail */}
@@ -518,9 +518,9 @@ export const PersonnelListPage: React.FC = () => {
                             onClick={() => navigate(`/dashboard/hr/personnel/${p._id}`)}
                             title={t('personnel.actions.viewTooltip')}
                             aria-label={t('personnel.actions.viewTooltip')}
-                            className="h-11 w-11 p-0 text-slate-600 hover:text-primary hover:bg-blue-50 rounded-lg"
+                            className="h-8 w-8 xl:h-9 xl:w-9 p-0 text-slate-600 hover:text-primary hover:bg-blue-50 rounded-lg shrink-0"
                           >
-                            <Eye className="w-4 h-4" />
+                            <Eye className="w-3.5 h-3.5 xl:w-4 xl:h-4" />
                           </Button>
 
                           {/* Éditer */}
@@ -530,9 +530,9 @@ export const PersonnelListPage: React.FC = () => {
                             onClick={() => navigate(`/dashboard/hr/personnel/${p._id}/edit`)}
                             title={t('personnel.actions.editTooltip')}
                             aria-label={t('personnel.actions.editTooltip')}
-                            className="h-11 w-11 p-0 text-slate-600 hover:text-amber-600 hover:bg-amber-50 rounded-lg"
+                            className="h-8 w-8 xl:h-9 xl:w-9 p-0 text-slate-600 hover:text-amber-600 hover:bg-amber-50 rounded-lg shrink-0"
                           >
-                            <Edit className="w-4 h-4" />
+                            <Edit className="w-3.5 h-3.5 xl:w-4 xl:h-4" />
                           </Button>
 
                           {/* Création rapide de compte utilisateur (Admin uniquement si non lié) */}
@@ -546,9 +546,9 @@ export const PersonnelListPage: React.FC = () => {
                               }}
                               title={t('personnel.account.createAccountTooltip')}
                               aria-label={t('personnel.account.createAccountAria')}
-                              className="h-11 w-11 p-0 text-primary hover:bg-blue-50 border border-blue-300 rounded-lg"
+                              className="h-8 w-8 xl:h-9 xl:w-9 p-0 text-primary hover:bg-blue-50 border border-blue-300 rounded-lg shrink-0"
                             >
-                              <Key className="w-4 h-4 text-primary" />
+                              <Key className="w-3.5 h-3.5 xl:w-4 xl:h-4 text-primary" />
                             </Button>
                           )}
 
@@ -572,13 +572,13 @@ export const PersonnelListPage: React.FC = () => {
                                   ? t('personnel.actions.cannotDeleteActive')
                                   : t('personnel.actions.deleteTooltip')
                               }
-                              className={`h-11 w-11 p-0 rounded-lg ${
+                              className={`h-8 w-8 xl:h-9 xl:w-9 p-0 rounded-lg shrink-0 ${
                                 p.statut === 'actif'
                                   ? 'text-slate-300 cursor-not-allowed'
                                   : 'text-slate-600 hover:text-red-600 hover:bg-red-50'
                               }`}
                             >
-                              <Trash2 className="w-4 h-4" />
+                              <Trash2 className="w-3.5 h-3.5 xl:w-4 xl:h-4" />
                             </Button>
                           )}
                         </div>

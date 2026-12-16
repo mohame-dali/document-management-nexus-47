@@ -155,8 +155,8 @@ export const MessageBubble: React.FC<MessageBubbleProps> = ({
       <div
         className={`group relative max-w-[82%] sm:max-w-[70%] px-3.5 py-2.5 transition-colors duration-150 ${
           isOwnMessage
-            ? 'bg-blue-600 text-white rounded-2xl rounded-es-sm shadow-2xs'
-            : 'bg-white text-slate-900 border border-slate-200 rounded-2xl rounded-ee-sm shadow-2xs'
+            ? 'bg-[#1e293b] text-white rounded-2xl rounded-es-sm shadow-2xs'
+            : 'bg-white text-slate-800 border border-slate-200 rounded-2xl rounded-ee-sm shadow-2xs'
         }`}
       >
         {/* Per-user soft-delete button */}
@@ -201,8 +201,8 @@ export const MessageBubble: React.FC<MessageBubbleProps> = ({
           <div
             className={`flex items-center gap-1.5 flex-wrap mb-1.5 pb-1 border-b text-xs ${
               isOwnMessage
-                ? 'border-blue-500/60 text-blue-50'
-                : 'border-slate-100 text-slate-700'
+                ? 'border-white/20 text-slate-200'
+                : 'border-slate-100 text-slate-600'
             }`}
           >
             {message.priority === 'urgent' && (
@@ -244,7 +244,7 @@ export const MessageBubble: React.FC<MessageBubbleProps> = ({
         {/* Footer: timestamp + read receipt */}
         <div
           className={`flex items-center justify-end gap-1.5 mt-1.5 select-none ${
-            isOwnMessage ? 'text-blue-100' : 'text-slate-500'
+            isOwnMessage ? 'text-slate-300' : 'text-slate-400'
           }`}
         >
           <span className="text-[11px] font-medium tabular-nums">
@@ -253,7 +253,7 @@ export const MessageBubble: React.FC<MessageBubbleProps> = ({
           {isOwnMessage && (
             <span
               className={`text-xs font-semibold tracking-tighter tabular-nums ${
-                isRead ? 'text-emerald-200' : 'text-blue-200/80'
+                isRead ? 'text-emerald-300' : 'text-slate-400'
               }`}
               title={isRead ? t('messages.readStatus') : t('messages.sentStatus')}
             >

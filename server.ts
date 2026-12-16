@@ -89,6 +89,19 @@ try {
   const startDbSchedulers = () => {
     startBackupScheduler().catch((e: Error) => console.warn('[Backup Scheduler] Notice:', e.message));
     startIndexRetryScheduler();
+    // Persistent MongoDB-backed OCR queue: recover interrupted jobs and start worker
+    try {
+      const ocrQueue = require('./backend/jobs/ocrQueue');
+      ocrQueue.recoverStaleProcessingJobs()
+        .catch((e: Error) => console.warn('[OcrQueue] Recovery notice:', e.message))
+        .finally(() => {
+          try { ocrQueue.startOcrWorker(); } catch (e: unknown) {
+            console.warn('[OcrQueue] Worker non démarré:', (e as Error).message);
+          }
+        });
+    } catch (err: unknown) {
+      console.warn('[OcrQueue] File OCR non démarrée:', (err as Error).message);
+    }
   };
   mongoose.connection.on('connected', startDbSchedulers);
   if (mongoose.connection.readyState === 1) {
@@ -371,9 +384,73 @@ try {
   app.use('/api/departments', require('./backend/routes/departments'));
   app.use('/api/incoming-documents', require('./backend/routes/incomingDocuments'));
   app.use('/api/outgoing-documents', require('./backend/routes/outgoingDocuments'));
+  app.use('/api/documents', require('./backend/routes/documentOcrQueue'));
   app.use('/api/folders', require('./backend/routes/folders'));
   app.use('/api/messages', require('./backend/routes/messages'));
   app.use('/api/document-options', require('./backend/routes/documentOptions'));
+  // Authenticated download of the zero-dependency Windows USB scanner bridge
+  app.get(['/api/scanner/windows-agent.zip', '/api/scan/windows-agent.zip'], protect, (_req: express.Request, res: express.Response) => {
+    const agentDir = path.resolve(process.cwd(), 'deploy', 'windows-scanner-agent');
+    const allowedFiles = [
+      'dms-local-scanner.ps1',
+      'install-scanner-agent.bat',
+      'start-scanner-agent.vbs',
+      'README.md',
+    ];
+
+    try {
+      const filesToPack: Array<{ filePath: string; name: string }> = [];
+      for (const fileName of allowedFiles) {
+        const resolved = path.resolve(agentDir, fileName);
+        if (!resolved.startsWith(agentDir + path.sep)) {
+          return res.status(403).json({ success: false, message: 'Chemin non autorisé' });
+        }
+        if (fs.existsSync(resolved) && fs.statSync(resolved).isFile()) {
+          filesToPack.push({ filePath: resolved, name: fileName });
+        }
+      }
+
+      if (filesToPack.length === 0) {
+        return res.status(404).json({
+          success: false,
+          message: 'Fichiers de l’agent Windows introuvables sur le serveur.',
+        });
+      }
+
+      const archiver = require('archiver');
+      res.setHeader('Content-Type', 'application/zip');
+      res.setHeader('Content-Disposition', 'attachment; filename="dms-windows-scanner-agent.zip"');
+      res.setHeader('Cache-Control', 'no-store');
+
+      const archive = archiver('zip', { zlib: { level: 9 } });
+      archive.on('error', (err: Error) => {
+        console.error('[Windows Scanner Agent ZIP] Archive error:', err.message);
+        if (!res.headersSent) {
+          res.status(500).json({
+            success: false,
+            message: 'Impossible de générer l’archive de l’agent scanner Windows.',
+          });
+        } else {
+          res.end();
+        }
+      });
+
+      archive.pipe(res);
+      for (const entry of filesToPack) {
+        archive.file(entry.filePath, { name: entry.name });
+      }
+      archive.finalize();
+    } catch (err: unknown) {
+      console.error('[Windows Scanner Agent ZIP] Error:', (err as Error).message);
+      if (!res.headersSent) {
+        return res.status(500).json({
+          success: false,
+          message: 'Erreur lors de la préparation de l’agent scanner Windows.',
+        });
+      }
+    }
+  });
+
   app.use('/api/scan', require('./backend/routes/scan'));
   app.use('/api/serial-number', require('./backend/routes/serialNumber'));
   app.use('/api/templates', require('./backend/routes/templates'));

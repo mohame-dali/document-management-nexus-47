@@ -25,6 +25,8 @@ module.exports = {
   deactivateUser: accountControllers.deactivateUser,
   resetPassword: accountControllers.resetPassword,
   unlockUser: accountControllers.unlockUser,
+  getMyFavoriteFolders: accountControllers.getMyFavoriteFolders,
+  updateMyFavoriteFolders: accountControllers.updateMyFavoriteFolders,
   
   // Photo controllers
   uploadPhoto: photoControllers.uploadPhoto

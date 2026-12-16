@@ -30,7 +30,6 @@ import {
   Building2,
   History,
   BookOpen,
-  Contrast,
 } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import NotificationBell from '@/components/notifications/NotificationBell';
@@ -51,22 +50,6 @@ const Header = () => {
     [orgSettings?.logoAdministration]
   );
   const [logoLoadError, setLogoLoadError] = React.useState(false);
-  const [highContrast, setHighContrast] = React.useState<boolean>(() => {
-    try {
-      return localStorage.getItem('dms_high_contrast') === 'true';
-    } catch {
-      return false;
-    }
-  });
-
-  React.useEffect(() => {
-    document.documentElement.classList.toggle('high-contrast', highContrast);
-    try {
-      localStorage.setItem('dms_high_contrast', String(highContrast));
-    } catch {
-      // ignore storage errors
-    }
-  }, [highContrast]);
 
   React.useEffect(() => {
     setLogoLoadError(false);
@@ -152,23 +135,6 @@ const Header = () => {
       <div className="flex items-center gap-2 sm:gap-3 shrink-0">
         {/* Utility Controls Cluster */}
         <div className="flex items-center gap-1.5 sm:gap-2">
-          <Button
-            type="button"
-            variant="ghost"
-            size="sm"
-            onClick={() => setHighContrast((prev) => !prev)}
-            aria-pressed={highContrast}
-            aria-label={t('header.highContrast')}
-            title={t('header.highContrast')}
-            className={`h-9 sm:h-10 px-2.5 flex items-center gap-1.5 text-xs sm:text-sm font-semibold rounded-lg transition-colors whitespace-nowrap shrink-0 border ${
-              highContrast
-                ? 'bg-slate-950 text-white border-slate-950 hover:bg-slate-900 hover:text-white'
-                : 'text-slate-800 border-transparent hover:text-primary hover:bg-slate-100'
-            }`}
-          >
-            <Contrast className="w-4 h-4 shrink-0" />
-            <span className="hidden md:inline">{t('header.highContrast')}</span>
-          </Button>
           <LanguageSwitcher />
           <NotificationBell />
 

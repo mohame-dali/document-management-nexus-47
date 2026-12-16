@@ -3,7 +3,7 @@ import { Tabs, TabsContent } from '@/components/ui/tabs';
 import DocumentUploadWithOcr from '@/components/documents/DocumentUploadWithOcr';
 import ScannerTab from '@/components/documents/forms/ScannerTab';
 import DocumentTypeTabSelector from '@/components/documents/forms/DocumentTypeTabSelector';
-import { ScanStage, LiveThumbnail } from '@/services/scannerService';
+import { ScanStage, LiveThumbnail, ScannerSourceType } from '@/services/scannerService';
 import { ScanPreviewData } from '@/components/documents/forms/ScannedDocumentPreview';
 import { FormScanSettings } from '@/utils/scannerPreferences';
 import { OcrState } from '@/utils/ocrSubjectHelper';
@@ -24,12 +24,12 @@ interface AttachmentSectionProps {
   liveThumbnails?: LiveThumbnail[];
   scannerStatus?: Record<string, unknown> | null;
   loadingScannerStatus?: boolean;
-  handleStartScan: (localDeviceId?: string) => void;
+  handleStartScan: (localDeviceId?: string, deviceSource?: ScannerSourceType) => void;
   onRemoveScan?: () => void;
   scanStage?: ScanStage | null;
   scanPage?: number;
   onCancelScan?: () => void;
-  onRescan?: (localDeviceId?: string) => void;
+  onRescan?: (localDeviceId?: string, deviceSource?: ScannerSourceType) => void;
   onUseScan?: () => void;
   isScanAttached?: boolean;
 }

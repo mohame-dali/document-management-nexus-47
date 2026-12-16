@@ -1793,6 +1793,8 @@
   "messages.filterGroup": "جماعية",
   "messages.filterAria": "تصفية المحادثات",
   "messages.messengerTitle": "الرسائل",
+  "messages.pageTitle": "الرسائل الداخلية والمراسلات الفورية",
+  "messages.pageSubtitle": "محادثات فورية فردية وجماعية مع مستخدمي النظام ومرفقات الملفات",
   "messages.newConversationBtn": "محادثة جديدة",
   "messages.filterGroups": "المجموعات",
   "messages.searchByNameOrDept": "بحث بالاسم أو المصلحة...",

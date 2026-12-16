@@ -8,7 +8,7 @@ import {
 } from '@/services/messageService';
 import { getOrganizationSettings } from '@/services/organizationSettingsService';
 import { Button } from '@/components/ui/button';
-import { RefreshCw, AlertCircle } from 'lucide-react';
+import { MessageSquare, Plus, RefreshCw, AlertCircle } from 'lucide-react';
 import { EmptyState } from '@/components/ui/empty-state';
 import { toast } from 'sonner';
 import { Message, User } from '@/types';
@@ -592,10 +592,42 @@ const MessagesPage: React.FC = () => {
   return (
     <div
       dir={dir}
-      className="-my-1.5 sm:-my-2 md:-my-4 h-[calc(100vh-4.5rem)] min-h-[520px] flex flex-col text-start"
+      className="-my-1.5 sm:-my-2 md:-my-4 h-[calc(100vh-4.5rem)] min-h-[560px] flex flex-col bg-slate-50/60 text-start"
     >
+      {/* Unified DMS Page Header */}
+      <div className="shrink-0 bg-white border border-slate-200 rounded-xl shadow-sm px-4 sm:px-5 py-3.5 mb-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+        <div className="flex items-center gap-3 min-w-0">
+          <div className="w-10 h-10 rounded-xl bg-[#1e293b] text-white flex items-center justify-center shrink-0">
+            <MessageSquare className="h-5 w-5" />
+          </div>
+          <div className="min-w-0">
+            <div className="flex items-center gap-2 flex-wrap">
+              <h1 className="text-base sm:text-lg font-bold text-slate-900 truncate">
+                {t('messages.pageTitle')}
+              </h1>
+              {totalUnreadMessagesCount > 0 && (
+                <span className="inline-flex items-center justify-center min-w-[22px] h-[22px] px-1.5 rounded-full text-[11px] font-bold bg-[#1e293b] text-white tabular-nums">
+                  {totalUnreadMessagesCount}
+                </span>
+              )}
+            </div>
+            <p className="text-xs text-slate-500 truncate mt-0.5">
+              {t('messages.pageSubtitle')}
+            </p>
+          </div>
+        </div>
+        <Button
+          type="button"
+          onClick={() => setIsDirectoryOpen(true)}
+          className="h-10 px-4 text-sm font-semibold rounded-lg bg-[#1e293b] hover:bg-slate-800 text-white inline-flex items-center gap-2 whitespace-nowrap shrink-0"
+        >
+          <Plus className="h-4 w-4" />
+          <span>{t('messages.newConversationBtn')}</span>
+        </Button>
+      </div>
+
       {isError ? (
-        <div className="flex-1 flex items-center justify-center bg-white border border-slate-300 rounded-xl shadow-xs p-6">
+        <div className="flex-1 flex items-center justify-center bg-white border border-slate-200 rounded-xl shadow-sm p-6">
           <EmptyState
             icon={<AlertCircle className="h-6 w-6 text-rose-600" />}
             title={t('messages.error.title')}
@@ -605,7 +637,7 @@ const MessagesPage: React.FC = () => {
               <Button
                 type="button"
                 onClick={() => refetch()}
-                className="h-9 px-4 bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold rounded-lg inline-flex items-center gap-2"
+                className="h-9 px-4 bg-[#1e293b] hover:bg-slate-800 text-white text-xs font-semibold rounded-lg inline-flex items-center gap-2"
               >
                 <RefreshCw className="h-3.5 w-3.5" />
                 <span>{t('common.retry')}</span>
@@ -614,10 +646,10 @@ const MessagesPage: React.FC = () => {
           />
         </div>
       ) : (
-        <div className="flex-1 flex h-full min-h-0 border border-slate-300 rounded-xl overflow-hidden bg-white shadow-xs">
-          {/* Conversation Sidebar (w-full md:w-[350px]) */}
+        <div className="flex min-h-0 h-[calc(100vh-13rem)] min-h-[540px] rounded-xl border border-slate-200 bg-white shadow-sm overflow-hidden">
+          {/* Conversation Sidebar (w-full md:w-[320px] lg:w-[350px]) */}
           <aside
-            className={`w-full md:w-[350px] shrink-0 border-e border-slate-300 flex-col min-h-0 ${
+            className={`w-full md:w-[320px] lg:w-[350px] shrink-0 border-e border-slate-200 bg-slate-50/40 flex-col min-h-0 ${
               mobileShowThread ? 'hidden md:flex' : 'flex'
             }`}
           >

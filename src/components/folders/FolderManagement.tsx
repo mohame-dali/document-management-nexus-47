@@ -397,7 +397,7 @@ const FolderManagement: React.FC<FolderManagementProps> = ({ readOnly = false })
       t('folders.page.activeDepartmentFallback');
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-4 min-w-0">
       {/* 1. Single Clean Breadcrumb */}
       <PageBreadcrumb
         showHomeIcon
@@ -485,8 +485,8 @@ const FolderManagement: React.FC<FolderManagementProps> = ({ readOnly = false })
       </div>
 
       {/* 3. Master-Detail Split Workspace */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
-        <div className="lg:col-span-4">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start min-w-0">
+        <div className="lg:col-span-4 min-w-0">
           <FolderExplorerTree
             folders={folders}
             isLoading={isFoldersLoading}
@@ -524,7 +524,7 @@ const FolderManagement: React.FC<FolderManagementProps> = ({ readOnly = false })
           />
         </div>
 
-        <div className="lg:col-span-8">
+        <div className="lg:col-span-8 min-w-0">
           <FolderDetailPane
             folders={folders}
             selectedFolder={selectedFolder}

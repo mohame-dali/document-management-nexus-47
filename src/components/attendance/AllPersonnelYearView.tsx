@@ -236,25 +236,25 @@ export const AllPersonnelYearView: React.FC<AllPersonnelYearViewProps> = ({
           />
         </div>
       ) : (
-        <div className="rounded-xl border border-slate-300 bg-white overflow-hidden shadow-xs">
-          <div className="overflow-x-auto max-h-[650px]">
+        <div className="min-w-0 rounded-xl border border-slate-300 bg-white overflow-hidden shadow-xs">
+          <div className="w-full overflow-x-auto max-h-[650px] custom-scrollbar">
             <table className="w-full text-start text-xs border-collapse divide-y divide-slate-200">
             <thead className="sticky top-0 z-20 bg-slate-50 text-slate-600 font-bold">
               <tr>
                 <th
                   onClick={() => toggleSort('nom')}
-                  className="sticky start-0 z-30 bg-slate-50 py-3 px-3 cursor-pointer hover:bg-slate-100 whitespace-nowrap"
+                  className="sticky start-0 z-30 bg-slate-50 border-e border-slate-200 py-2 px-2.5 xl:py-3 xl:px-3 cursor-pointer hover:bg-slate-100 whitespace-nowrap"
                 >
                   <div className="flex items-center gap-1">
                     <span>{isRTL ? 'الموظف' : 'Employé'}</span>
                     <ArrowUpDown className="h-3 w-3 text-slate-700" />
                   </div>
                 </th>
-                <th className="py-3 px-3 whitespace-nowrap">{isRTL ? 'المصلحة' : 'Département'}</th>
-                <th className="py-3 px-3 text-center whitespace-nowrap">{isRTL ? 'الرصيد الأولي' : 'Solde initial'}</th>
+                <th className="py-2 px-2.5 xl:py-3 xl:px-3 whitespace-nowrap">{isRTL ? 'المصلحة' : 'Département'}</th>
+                <th className="py-2 px-2.5 xl:py-3 xl:px-3 text-center whitespace-nowrap">{isRTL ? 'الرصيد الأولي' : 'Solde initial'}</th>
                 <th
                   onClick={() => toggleSort('deduits')}
-                  className="py-3 px-3 text-center cursor-pointer hover:bg-slate-100 whitespace-nowrap"
+                  className="py-2 px-2.5 xl:py-3 xl:px-3 text-center cursor-pointer hover:bg-slate-100 whitespace-nowrap"
                 >
                   <div className="flex items-center justify-center gap-1">
                     <span>{isRTL ? 'المستهلك (خصم)' : 'Déduit'}</span>
@@ -263,19 +263,19 @@ export const AllPersonnelYearView: React.FC<AllPersonnelYearViewProps> = ({
                 </th>
                 <th
                   onClick={() => toggleSort('restant')}
-                  className="py-3 px-3 text-center cursor-pointer hover:bg-slate-100 whitespace-nowrap"
+                  className="py-2 px-2.5 xl:py-3 xl:px-3 text-center cursor-pointer hover:bg-slate-100 whitespace-nowrap"
                 >
                   <div className="flex items-center justify-center gap-1">
                     <span>{isRTL ? 'الرصيد المتبقي' : 'Solde restant'}</span>
                     <ArrowUpDown className="h-3 w-3 text-slate-700" />
                   </div>
                 </th>
-                <th className="py-3 px-3 text-center whitespace-nowrap">
+                <th className="py-2 px-2.5 xl:py-3 xl:px-3 text-center whitespace-nowrap">
                   {isRTL ? 'أيام الحضور الفعلية' : 'Jours présents'}
                 </th>
                 <th
                   onClick={() => toggleSort('taux')}
-                  className="py-3 px-3 text-center cursor-pointer hover:bg-slate-100 whitespace-nowrap"
+                  className="py-2 px-2.5 xl:py-3 xl:px-3 text-center cursor-pointer hover:bg-slate-100 whitespace-nowrap"
                 >
                   <div className="flex items-center justify-center gap-1">
                     <span>{isRTL ? 'نسبة الانضباط والحضور' : 'Assiduité'}</span>
@@ -291,37 +291,37 @@ export const AllPersonnelYearView: React.FC<AllPersonnelYearViewProps> = ({
 
                 return (
                   <tr key={p._id} className="group hover:bg-slate-50 transition-colors">
-                    <td className="sticky start-0 z-10 bg-white group-hover:bg-slate-50 py-2.5 px-3 whitespace-nowrap transition-colors">
+                    <td className="sticky start-0 z-10 bg-white group-hover:bg-slate-50 border-e border-slate-200 py-2 px-2.5 xl:py-2.5 xl:px-3 whitespace-nowrap transition-colors">
                       <div className="flex items-center gap-2.5">
                         <PersonnelAvatar photo={p.photo} nom={p.nom} prenom={p.prenom} size="sm" />
                         <div>
                           <div className="font-bold text-slate-900">
                             {p.nom} {p.prenom}
                           </div>
-                          <div className="text-[13px] text-slate-700 font-mono tabular-nums">
+                          <div className="text-xs text-slate-700 font-mono tabular-nums">
                             {p.poste || p.cin || '-'}
                           </div>
                         </div>
                       </div>
                     </td>
 
-                    <td className="py-2.5 px-3">
-                      <span className="inline-flex items-center px-2 py-0.5 rounded-md bg-slate-100 text-slate-700 border border-slate-200 text-[13px] whitespace-nowrap">
+                    <td className="py-2 px-2.5 xl:py-2.5 xl:px-3">
+                      <span className="inline-flex items-center px-2 py-0.5 rounded-md bg-slate-100 text-slate-700 border border-slate-200 text-xs whitespace-nowrap">
                         {getDepartmentName(p.activeDepartment)}
                       </span>
                     </td>
 
-                    <td className="py-2.5 px-3 text-center font-mono tabular-nums text-slate-700 whitespace-nowrap">
+                    <td className="py-2 px-2.5 xl:py-2.5 xl:px-3 text-center font-mono tabular-nums text-slate-700 whitespace-nowrap">
                       {item.soldeInitial} {isRTL ? 'يوماً' : 'j'}
                     </td>
 
-                    <td className="py-2.5 px-3 text-center whitespace-nowrap">
+                    <td className="py-2 px-2.5 xl:py-2.5 xl:px-3 text-center whitespace-nowrap">
                       <span className="font-bold text-amber-700 bg-amber-50 px-2 py-0.5 rounded-md border border-amber-200 font-mono tabular-nums">
                         {item.joursDeduits} {isRTL ? 'يوماً' : 'j'}
                       </span>
                     </td>
 
-                    <td className="py-2.5 px-3 text-center whitespace-nowrap">
+                    <td className="py-2 px-2.5 xl:py-2.5 xl:px-3 text-center whitespace-nowrap">
                       <span
                         className={`font-bold px-2 py-0.5 rounded-md border font-mono tabular-nums ${
                           item.soldeRestant > 10
@@ -335,11 +335,11 @@ export const AllPersonnelYearView: React.FC<AllPersonnelYearViewProps> = ({
                       </span>
                     </td>
 
-                    <td className="py-2.5 px-3 text-center font-mono tabular-nums text-emerald-700 font-semibold whitespace-nowrap">
+                    <td className="py-2 px-2.5 xl:py-2.5 xl:px-3 text-center font-mono tabular-nums text-emerald-700 font-semibold whitespace-nowrap">
                       {item.joursPresents} {isRTL ? 'يوم' : 'j'}
                     </td>
 
-                    <td className="py-2.5 px-3 text-center whitespace-nowrap">
+                    <td className="py-2 px-2.5 xl:py-2.5 xl:px-3 text-center whitespace-nowrap">
                       <div className="flex items-center justify-center gap-2">
                         <div className="w-16 bg-slate-200 rounded-full h-2 overflow-hidden">
                           <div

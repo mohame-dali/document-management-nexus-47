@@ -125,16 +125,16 @@ export const ConversationList: React.FC<ConversationListProps> = ({
   ];
 
   return (
-    <div className="h-full flex flex-col bg-white overflow-hidden select-none">
+    <div className="h-full flex flex-col bg-slate-50/40 overflow-hidden select-none">
       {/* Compact Sidebar Top Bar */}
-      <div className="px-3.5 pt-3.5 pb-2.5 border-b border-slate-300 space-y-2.5 shrink-0">
+      <div className="px-3.5 pt-3.5 pb-2.5 border-b border-slate-200 space-y-2.5 shrink-0">
         <div className="flex items-center justify-between gap-2">
           <div className="flex items-center gap-2 min-w-0">
             <h1 className="text-base font-bold text-slate-900 truncate">
               {t('messages.messengerTitle')}
             </h1>
             {totalUnreadMessagesCount > 0 && (
-              <span className="inline-flex items-center justify-center min-w-[20px] h-5 px-1.5 rounded-full text-[11px] font-bold bg-blue-600 text-white tabular-nums">
+              <span className="inline-flex items-center justify-center min-w-[20px] h-5 px-1.5 rounded-full text-[11px] font-bold bg-[#1e293b] text-white tabular-nums">
                 {totalUnreadMessagesCount}
               </span>
             )}
@@ -148,7 +148,7 @@ export const ConversationList: React.FC<ConversationListProps> = ({
                 disabled={isMarkingAllRead}
                 aria-label={t('messages.markAllAsRead')}
                 title={t('messages.markAllAsRead')}
-                className="h-8 w-8 inline-flex items-center justify-center rounded-lg text-slate-600 hover:bg-slate-100 hover:text-blue-600 transition-colors disabled:opacity-40"
+                className="h-8 w-8 inline-flex items-center justify-center rounded-lg text-slate-500 hover:bg-slate-200/70 hover:text-[#1e293b] transition-colors disabled:opacity-40"
               >
                 <MailCheck className="w-4 h-4" />
               </button>
@@ -171,7 +171,7 @@ export const ConversationList: React.FC<ConversationListProps> = ({
               <Button
                 type="button"
                 onClick={onNewConversation}
-                className="h-8 px-3 text-xs font-semibold rounded-lg bg-blue-600 hover:bg-blue-700 text-white inline-flex items-center gap-1.5 whitespace-nowrap shrink-0"
+                className="h-8 px-3 text-xs font-semibold rounded-lg bg-[#1e293b] hover:bg-slate-800 text-white inline-flex items-center gap-1.5 whitespace-nowrap shrink-0"
               >
                 <Plus className="h-3.5 w-3.5" />
                 <span>{t('messages.newConversationBtn')}</span>
@@ -187,7 +187,7 @@ export const ConversationList: React.FC<ConversationListProps> = ({
             placeholder={t('messages.searchByNameOrDept')}
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
-            className="h-9 text-xs text-start ps-9 pe-8 border-slate-200 focus:border-blue-500 focus:ring-1 focus:ring-blue-500/20 rounded-lg bg-slate-50 text-slate-900 placeholder:text-slate-600"
+            className="h-9 text-xs text-start ps-9 pe-8 border-slate-200 focus:border-[#1e293b] focus:ring-1 focus:ring-[#1e293b]/15 rounded-lg bg-white text-slate-900 placeholder:text-slate-500"
           />
           {searchTerm && (
             <button
@@ -218,18 +218,18 @@ export const ConversationList: React.FC<ConversationListProps> = ({
                   aria-pressed={isActive}
                   className={`flex-1 h-8 px-2.5 rounded-lg text-xs font-medium transition-colors duration-150 inline-flex items-center justify-center gap-1.5 whitespace-nowrap border ${
                     isActive
-                      ? 'bg-slate-900 text-white border-slate-900'
-                      : 'bg-slate-50 text-slate-700 border-slate-300 hover:bg-slate-100'
+                      ? 'bg-[#1e293b] text-white border-[#1e293b]'
+                      : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-100 hover:text-slate-900'
                   }`}
                 >
                   <span>{pill.label}</span>
                   <span
                     className={`px-1.5 py-0.2 rounded-full text-[11px] font-bold tabular-nums leading-tight ${
                       pill.isUnread && pill.count > 0 && !isActive
-                        ? 'bg-blue-600 text-white'
+                        ? 'bg-[#1e293b] text-white'
                         : isActive
                           ? 'bg-white/20 text-white'
-                          : 'bg-slate-200 text-slate-700'
+                          : 'bg-slate-200 text-slate-600'
                     }`}
                   >
                     {pill.count}
@@ -292,12 +292,12 @@ export const ConversationList: React.FC<ConversationListProps> = ({
                 key={conv.interlocutorId}
                 type="button"
                 onClick={() => onSelect(conv.interlocutorId)}
-                className={`w-full text-start p-2.5 flex items-start gap-3 rounded-xl border transition-colors duration-150 ${
+                className={`w-full text-start p-2.5 flex items-start gap-3 rounded-xl border border-s-[3px] transition-colors duration-150 ${
                   isSelected
-                    ? 'bg-blue-50 border-blue-200'
+                    ? 'bg-slate-900/[0.04] border-s-[#1e293b] border-y-slate-200 border-e-slate-200'
                     : hasUnread
-                      ? 'bg-slate-100 border-transparent hover:bg-slate-200'
-                      : 'border-transparent hover:bg-slate-50'
+                      ? 'bg-white border-transparent hover:bg-slate-100/80'
+                      : 'border-transparent hover:bg-slate-100/60'
                 }`}
               >
                 {/* Color-coded Department Avatar + Crisp Status Dot */}
@@ -347,7 +347,7 @@ export const ConversationList: React.FC<ConversationListProps> = ({
                     <span
                       className={`text-[11px] shrink-0 tabular-nums ${
                         hasUnread
-                          ? 'font-bold text-blue-600'
+                          ? 'font-bold text-[#1e293b]'
                           : 'font-medium text-slate-500'
                       }`}
                     >
@@ -393,7 +393,7 @@ export const ConversationList: React.FC<ConversationListProps> = ({
                     </p>
 
                     {hasUnread && (
-                      <span className="inline-flex items-center justify-center min-w-[20px] h-5 px-1.5 rounded-full text-[11px] font-bold bg-blue-600 text-white shrink-0 tabular-nums">
+                      <span className="inline-flex items-center justify-center min-w-[20px] h-5 px-1.5 rounded-full text-[11px] font-bold bg-[#1e293b] text-white shrink-0 tabular-nums">
                         {conv.unreadCount}
                       </span>
                     )}

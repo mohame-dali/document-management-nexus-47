@@ -27,6 +27,9 @@ router.route('/:id')
   .put(authorize('Admin'), updateDepartment)
   .delete(authorize('Admin'), deleteDepartment);
 
+// Toggle department active status (Admin only) - frontend sends { isActive }
+router.put('/:id/status', authorize('Admin'), updateDepartment);
+
 // Get users of a department
 router.get('/:id/users', authorize('Director', 'Admin', 'AdminDepartment'), getDepartmentUsers);
 

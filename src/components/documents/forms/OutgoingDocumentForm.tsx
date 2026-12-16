@@ -38,6 +38,7 @@ import { extractDeptMeta, isBureauOrdreUserAccount } from '@/utils/departmentSco
 import { formatDateTime } from '@/utils/formatDate';
 import { cn } from '@/lib/utils';
 import { toast } from 'sonner';
+import type { ScannerSourceType } from '@/services/scannerService';
 import { extractFromOcr } from '@/services/aiExtractionService';
 import OcrStatusPill from '@/components/documents/forms/OcrStatusPill';
 import OptionalArchiveFolderField from '@/components/documents/forms/OptionalArchiveFolderField';
@@ -127,8 +128,8 @@ const OutgoingDocumentForm: React.FC<OutgoingDocumentFormProps> = ({
     }
   }, [form.formState.errors]);
 
-  const handleStartScan = (localDeviceId?: string) => {
-    startScan(scanTemporaryDocumentMutation, localDeviceId);
+  const handleStartScan = (localDeviceId?: string, deviceSource?: ScannerSourceType) => {
+    startScan(scanTemporaryDocumentMutation, localDeviceId, deviceSource);
   };
 
   const handleOcrComplete = (extractedText: string, file: File) => {

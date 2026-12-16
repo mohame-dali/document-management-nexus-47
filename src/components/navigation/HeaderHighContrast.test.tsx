@@ -1,6 +1,6 @@
 import React from 'react';
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { render, screen, fireEvent } from '@testing-library/react';
+import { render, screen } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import Header from './Header';
@@ -71,37 +71,28 @@ function renderHeader() {
   );
 }
 
-describe('Header High-Contrast Toggle', () => {
+describe('Header (high-contrast toggle removed)', () => {
   beforeEach(() => {
     vi.clearAllMocks();
     localStorage.clear();
     document.documentElement.classList.remove('high-contrast');
   });
 
-  it('toggles high-contrast class on documentElement and persists to localStorage', () => {
+  it('does not render the high-contrast toggle and keeps the default theme', () => {
     renderHeader();
 
-    const toggleBtn = screen.getByRole('button', { name: 'header.highContrast' });
-    expect(toggleBtn).toHaveAttribute('aria-pressed', 'false');
+    expect(
+      screen.queryByRole('button', { name: 'header.highContrast' })
+    ).not.toBeInTheDocument();
     expect(document.documentElement.classList.contains('high-contrast')).toBe(false);
-
-    fireEvent.click(toggleBtn);
-    expect(toggleBtn).toHaveAttribute('aria-pressed', 'true');
-    expect(document.documentElement.classList.contains('high-contrast')).toBe(true);
-    expect(localStorage.getItem('dms_high_contrast')).toBe('true');
-
-    fireEvent.click(toggleBtn);
-    expect(toggleBtn).toHaveAttribute('aria-pressed', 'false');
-    expect(document.documentElement.classList.contains('high-contrast')).toBe(false);
-    expect(localStorage.getItem('dms_high_contrast')).toBe('false');
   });
 
-  it('initializes active when dms_high_contrast is stored as true', () => {
-    localStorage.setItem('dms_high_contrast', 'true');
+  it('still renders the remaining header controls', () => {
     renderHeader();
 
-    const toggleBtn = screen.getByRole('button', { name: 'header.highContrast' });
-    expect(toggleBtn).toHaveAttribute('aria-pressed', 'true');
-    expect(document.documentElement.classList.contains('high-contrast')).toBe(true);
+    expect(screen.getByTestId('global-search')).toBeInTheDocument();
+    expect(screen.getByTestId('language-switcher')).toBeInTheDocument();
+    expect(screen.getByTestId('notification-bell')).toBeInTheDocument();
+    expect(screen.getByTestId('personnel-avatar')).toBeInTheDocument();
   });
 });

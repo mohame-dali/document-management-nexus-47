@@ -12,7 +12,9 @@ const {
   deactivateUser,
   resetPassword,
   unlockUser,
-  uploadPhoto
+  uploadPhoto,
+  getMyFavoriteFolders,
+  updateMyFavoriteFolders
 } = require('../controllers/users');
 const { getOnlineUsers, heartbeat } = require('../controllers/users/onlineControllers');
 const { updateUserPassword } = require('../controllers/auth/passwordController');
@@ -28,6 +30,10 @@ router.use(protect);
 // Online presence routes
 router.get('/online', getOnlineUsers);
 router.post('/heartbeat', heartbeat);
+
+// Current-user favorites (must precede /:id routes)
+router.get('/me/favorites', getMyFavoriteFolders);
+router.put('/me/favorites', updateMyFavoriteFolders);
 
 // IMPORTANT: Place specific routes BEFORE parameterized routes
 // Messaging route - accessible to ALL authenticated users for cross-role messaging

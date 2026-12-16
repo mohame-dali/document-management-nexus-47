@@ -10,7 +10,7 @@ import { Avatar, AvatarImage, AvatarFallback } from '@/components/ui/avatar';
 import { AlertCircle, Upload, ArrowRight, User as UserIcon, Info, Shield, Printer } from 'lucide-react';
 import { formatLongDate } from '@/utils/formatDate';
 import UserForm, { UserFormData } from '@/components/users/UserForm';
-import UserAccessSheetDialog from '@/components/users/UserAccessSheetDialog';
+import UserAccessSheetDialog, { cacheUserAccessPassword } from '@/components/users/UserAccessSheetDialog';
 import { User } from '@/types';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
@@ -43,17 +43,19 @@ const EditUser: React.FC = () => {
   
   const updateMutation = useMutation({
     mutationFn: (data: UserFormData) => id ? updateUser(id, data) : Promise.reject('No user ID provided'),
-    onSuccess: (_result, variables) => {
+    onSuccess: (updatedUser, variables) => {
       queryClient.invalidateQueries({ queryKey: ['users'] });
       queryClient.invalidateQueries({ queryKey: ['users', id] });
       queryClient.invalidateQueries({ queryKey: ['organization-chart'] });
       toast.success('تم تحديث المستخدم بنجاح');
 
-      // If a new password was submitted, show the printable access sheet first;
+      // If a new password was submitted, cache it and show the printable access sheet first;
       // navigation happens when the sheet is closed.
       const submittedPassword = variables?.password;
       if (submittedPassword && user) {
-        setAccessSheet({ user, password: submittedPassword });
+        const targetUser = updatedUser || user;
+        cacheUserAccessPassword(targetUser, submittedPassword);
+        setAccessSheet({ user: targetUser, password: submittedPassword });
         setNavigateAfterSheet(true);
         return;
       }
@@ -61,9 +63,11 @@ const EditUser: React.FC = () => {
     },
     onError: (error: unknown) => {
       console.error('Error updating user:', error);
-      const errorMsg = error && typeof error === 'object' && 'response' in error && (error as { response?: { data?: { error?: string } } }).response?.data?.error
-        ? (error as { response?: { data?: { error?: string } } }).response!.data!.error!
-        : 'فشل في تحديث المستخدم';
+      const errData =
+        error && typeof error === 'object' && 'response' in error
+          ? (error as { response?: { data?: { message?: string; error?: string } } }).response?.data
+          : undefined;
+      const errorMsg = errData?.message || errData?.error || 'فشل في تحديث المستخدم';
       toast.error(errorMsg);
     }
   });

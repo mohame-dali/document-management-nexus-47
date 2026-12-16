@@ -21,6 +21,7 @@ import { getErrorMessage } from '@/utils/errorMessages';
 import {
   ScanStage,
   LiveThumbnail,
+  ScannerSourceType,
   createScanId,
   getScanJobStatus,
   getScanPageThumbnailBlob,
@@ -33,6 +34,7 @@ import {
   checkLocalScannerAgent,
   scanFromLocalAgent,
 } from '@/services/scannerService';
+import { extractOcrFromServer } from '@/services/documentOcrService';
 import { FormScanSettings } from '@/utils/scannerPreferences';
 
 interface ScanMutationRunner {
@@ -249,7 +251,7 @@ const EditIncomingDocumentForm: React.FC<EditIncomingDocumentFormProps> = ({
     toast.info(getScannerErrorMessage({ response: { data: { code: 'SCAN_CANCELLED' } } }, translate, lang));
   };
 
-  const handleStartScan = async (localDeviceId?: string) => {
+  const handleStartScan = async (localDeviceId?: string, deviceSource?: ScannerSourceType) => {
     if (scanning) return;
 
     if (
@@ -279,13 +281,21 @@ const EditIncomingDocumentForm: React.FC<EditIncomingDocumentFormProps> = ({
     setScanPage(0);
     setScanProgress(getScanStageProgress('detecting', 0));
 
-    const localAgent = await checkLocalScannerAgent();
-    if (!isMountedRef.current || cancelledByUserRef.current || controller.signal.aborted) {
-      return;
+    let useLocalAgent = false;
+    let resolvedLocalDeviceId = localDeviceId;
+    if (deviceSource !== 'network') {
+      const localAgent = await checkLocalScannerAgent();
+      if (!isMountedRef.current || cancelledByUserRef.current || controller.signal.aborted) {
+        return;
+      }
+      useLocalAgent =
+        deviceSource === 'usb-local'
+          ? Boolean(localAgent.available || localDeviceId)
+          : Boolean(localAgent.available && (localAgent.devices.length > 0 || localDeviceId));
+      if (!resolvedLocalDeviceId) {
+        resolvedLocalDeviceId = localAgent.selectedDevice?.id;
+      }
     }
-
-    const useLocalAgent =
-      localAgent.available && (localAgent.devices.length > 0 || Boolean(localDeviceId));
 
     if (useLocalAgent) {
       const localScanId = `local-agent-${scanId}`;
@@ -296,7 +306,7 @@ const EditIncomingDocumentForm: React.FC<EditIncomingDocumentFormProps> = ({
         setScanProgress(getScanStageProgress('scanning', 1));
 
         const localResult = await scanFromLocalAgent({
-          deviceId: localDeviceId || localAgent.selectedDevice?.id,
+          deviceId: resolvedLocalDeviceId,
           format: scanSettings.format,
           resolution: scanSettings.resolution,
           colorMode: scanSettings.colorMode,
@@ -311,12 +321,18 @@ const EditIncomingDocumentForm: React.FC<EditIncomingDocumentFormProps> = ({
         if (!isMountedRef.current) return;
 
         localScanIdRef.current = localScanId;
+        const shouldRunBgOcr =
+          scanSettings.autoOcr !== 'false' &&
+          !localResult.ocrText &&
+          localResult.file.type === 'application/pdf';
+
         const normalized: ScanResultData = {
           scanId: localScanId,
           fileName: localResult.fileName,
           format: localResult.format,
           pageCount: localResult.pageCount,
           ocrText: localResult.ocrText,
+          ocrStatus: shouldRunBgOcr ? 'processing' : 'completed',
           localFile: localResult.file,
         };
 
@@ -329,6 +345,26 @@ const EditIncomingDocumentForm: React.FC<EditIncomingDocumentFormProps> = ({
         setIsScanAttached(true);
         setSelectedFiles([localResult.file]);
         toast.success(getScanStageLabel('done', 0, translate, lang));
+
+        if (shouldRunBgOcr) {
+          extractOcrFromServer(localResult.file)
+            .then((ocrText) => {
+              if (!isMountedRef.current) return;
+              setScanResult((prev) =>
+                prev && prev.scanId === localScanId
+                  ? { ...prev, ocrText, ocrStatus: 'completed' }
+                  : prev
+              );
+            })
+            .catch(() => {
+              if (!isMountedRef.current) return;
+              setScanResult((prev) =>
+                prev && prev.scanId === localScanId
+                  ? { ...prev, ocrStatus: 'failed' }
+                  : prev
+              );
+            });
+        }
       } catch (error: unknown) {
         scanAbortRef.current = null;
         activeScanIdRef.current = null;

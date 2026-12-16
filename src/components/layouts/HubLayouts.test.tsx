@@ -169,13 +169,16 @@ describe('HubLayouts Completeness & RBAC', () => {
     expect(screen.queryByText('sidebar.setupGuide')).not.toBeInTheDocument();
   });
 
-  it('MailHubLayout exposes Scanner tab to AdminTuningDesk and hides it from User', async () => {
+  it('MailHubLayout no longer exposes the Scanner tab (scan lives in the page toolbar only)', async () => {
     mockUseAuth.mockReturnValue({
       currentUser: { _id: 'u3', role: 'AdminTuningDesk' },
     });
 
     const { unmount } = renderWithHub(<MailHubLayout />, '/dashboard/mail/incoming');
-    expect(screen.getByText('sidebar.scanner')).toBeInTheDocument();
+    expect(screen.queryByText('sidebar.scanner')).not.toBeInTheDocument();
+    expect(screen.getByText('sidebar.incomingDocuments')).toBeInTheDocument();
+    expect(screen.getByText('sidebar.outgoingDocuments')).toBeInTheDocument();
+    expect(screen.getByText('sidebar.advancedSearch')).toBeInTheDocument();
     unmount();
 
     mockUseAuth.mockReturnValue({

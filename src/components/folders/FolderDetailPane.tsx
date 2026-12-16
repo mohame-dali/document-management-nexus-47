@@ -225,7 +225,7 @@ const FolderDetailPane: React.FC<FolderDetailPaneProps> = ({
   // 1. Quick Classification Mode
   if (viewMode === 'classify') {
     return (
-      <div className="space-y-4">
+      <div className="space-y-4 min-w-0">
         <div className="bg-white border border-slate-300 rounded-xl p-4 sm:p-5 shadow-xs flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-3">
             <div className="w-10 h-10 rounded-lg bg-amber-50 border border-amber-300 flex items-center justify-center text-amber-700 shrink-0">
@@ -411,7 +411,7 @@ const FolderDetailPane: React.FC<FolderDetailPaneProps> = ({
   const totalInFolder = incomingList.length + outgoingList.length;
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-4 min-w-0">
       {/* Folder Path + Header Card */}
       <div className="bg-white border border-slate-300 rounded-xl p-4 sm:p-5 shadow-xs space-y-3.5">
         {/* Ancestor Path */}
@@ -675,20 +675,20 @@ const FolderDetailPane: React.FC<FolderDetailPaneProps> = ({
             )}
           </div>
         ) : (
-          <div className="overflow-x-auto">
-            <table className="w-full text-sm border-collapse">
+          <div className="w-full overflow-x-auto custom-scrollbar">
+            <table className="w-full text-xs xl:text-sm border-collapse">
               <thead>
                 <tr className="border-b border-slate-300 bg-slate-100 text-xs font-bold text-slate-600">
-                  <th className="py-2.5 px-4 text-start whitespace-nowrap">
+                  <th className="px-2.5 py-2 xl:px-4 xl:py-3 text-start w-[115px] whitespace-nowrap">
                     {t('folders.explorer.colRef')}
                   </th>
-                  <th className="py-2.5 px-4 text-start">
+                  <th className="px-2.5 py-2 xl:px-4 xl:py-3 text-start min-w-[200px] max-w-[320px]">
                     {t('folders.explorer.colSubject')}
                   </th>
-                  <th className="py-2.5 px-4 text-start whitespace-nowrap">
+                  <th className="px-2.5 py-2 xl:px-4 xl:py-3 text-start w-[125px] whitespace-nowrap">
                     {t('folders.explorer.colDate')}
                   </th>
-                  <th className="py-2.5 px-4 text-end whitespace-nowrap">
+                  <th className="sticky end-0 z-20 bg-slate-100 px-2.5 py-2 xl:px-4 xl:py-3 text-end whitespace-nowrap border-s border-slate-300 rtl:shadow-[4px_0_8px_-4px_rgba(15,23,42,0.12)] ltr:shadow-[-4px_0_8px_-4px_rgba(15,23,42,0.12)]">
                     {t('folders.explorer.colActions')}
                   </th>
                 </tr>
@@ -704,9 +704,9 @@ const FolderDetailPane: React.FC<FolderDetailPaneProps> = ({
                   return (
                     <tr
                       key={`${direction}-${doc._id}`}
-                      className="hover:bg-slate-100 transition-colors"
+                      className="group hover:bg-slate-100 transition-colors"
                     >
-                      <td className="py-3 px-4 align-middle whitespace-nowrap">
+                      <td className="px-2.5 py-2 xl:px-4 xl:py-3 align-middle w-[115px] whitespace-nowrap">
                         <div className="flex items-center gap-1.5">
                           <span
                             className={cn(
@@ -727,7 +727,7 @@ const FolderDetailPane: React.FC<FolderDetailPaneProps> = ({
                         </div>
                       </td>
 
-                      <td className="py-3 px-4 align-middle max-w-md">
+                      <td className="px-2.5 py-2 xl:px-4 xl:py-3 align-middle min-w-[200px] max-w-[320px]">
                         <button
                           type="button"
                           onClick={() =>
@@ -735,26 +735,26 @@ const FolderDetailPane: React.FC<FolderDetailPaneProps> = ({
                               ? onPreviewDocument(doc, direction)
                               : navigate(`/dashboard/mail/${direction}/${doc._id}`)
                           }
-                          className="font-semibold text-slate-900 hover:text-primary text-start line-clamp-1 transition-colors"
+                          className="font-semibold text-xs xl:text-sm text-slate-900 hover:text-primary text-start line-clamp-2 transition-colors"
                           title={doc.subject}
                         >
                           {doc.subject}
                         </button>
                         {counterpart && (
-                          <p className="text-xs text-slate-500 truncate mt-0.5">
+                          <p className="text-xs text-slate-500 truncate mt-0.5" title={counterpart}>
                             {counterpart}
                           </p>
                         )}
                       </td>
 
-                      <td className="py-3 px-4 align-middle whitespace-nowrap text-xs text-slate-600 tabular-nums">
+                      <td className="px-2.5 py-2 xl:px-4 xl:py-3 align-middle w-[125px] whitespace-nowrap text-xs text-slate-600 tabular-nums">
                         <span className="inline-flex items-center gap-1.5">
                           <Calendar className="h-3.5 w-3.5 shrink-0" />
                           <bdi dir={dir}>{formatLongDate(dateStr, locale)}</bdi>
                         </span>
                       </td>
 
-                      <td className="py-3 px-4 align-middle whitespace-nowrap">
+                      <td className="sticky end-0 z-10 bg-white group-hover:bg-slate-100 px-2.5 py-2 xl:px-4 xl:py-3 align-middle whitespace-nowrap border-s border-slate-300 rtl:shadow-[4px_0_8px_-4px_rgba(15,23,42,0.12)] ltr:shadow-[-4px_0_8px_-4px_rgba(15,23,42,0.12)] transition-colors">
                         <div className="flex items-center justify-end gap-1">
                           {doc.scannedDocument && (
                             <Button

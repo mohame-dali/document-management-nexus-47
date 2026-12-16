@@ -187,17 +187,17 @@ const SearchResults: React.FC<SearchResultsProps> = ({
       {/* Main Results Display */}
       {viewMode === 'table' ? (
         /* TABULAR VIEW - Professional AdminLTE Data Table */
-        <div className="rounded-xl border border-slate-300 bg-white overflow-hidden shadow-xs">
-          <div className="overflow-x-auto">
-            <table className="w-full text-start border-collapse text-base">
+        <div className="rounded-xl border border-slate-300 bg-white overflow-hidden shadow-xs min-w-0">
+          <div className="w-full overflow-x-auto custom-scrollbar">
+            <table className="w-full text-start border-collapse text-xs xl:text-sm">
             <thead>
               <tr className="bg-slate-100 border-b border-slate-300 text-foreground">
-                <th className="py-3.5 px-4 font-semibold text-sm">{isFr ? 'Type' : 'النوع'}</th>
-                <th className="py-3.5 px-4 font-semibold text-sm">{isFr ? 'N° / Année' : 'الرقم / السنة'}</th>
-                <th className="py-3.5 px-4 font-semibold text-sm">{isFr ? 'Objet' : 'الموضوع'}</th>
-                <th className="py-3.5 px-4 font-semibold text-sm">{isFr ? 'Source / Service' : 'الجهة / المصدر'}</th>
-                <th className="py-3.5 px-4 font-semibold text-sm">{isFr ? 'Date' : 'التاريخ'}</th>
-                <th className="py-3.5 px-4 font-semibold text-sm text-center">{isFr ? 'Actions' : 'الإجراءات'}</th>
+                <th className="px-2.5 py-2 xl:px-4 xl:py-3 font-semibold text-xs xl:text-sm whitespace-nowrap">{isFr ? 'Type' : 'النوع'}</th>
+                <th className="px-2.5 py-2 xl:px-4 xl:py-3 font-semibold text-xs xl:text-sm w-[115px] whitespace-nowrap">{isFr ? 'N° / Année' : 'الرقم / السنة'}</th>
+                <th className="px-2.5 py-2 xl:px-4 xl:py-3 font-semibold text-xs xl:text-sm min-w-[200px] max-w-[320px]">{isFr ? 'Objet' : 'الموضوع'}</th>
+                <th className="px-2.5 py-2 xl:px-4 xl:py-3 font-semibold text-xs xl:text-sm min-w-[130px] max-w-[180px] whitespace-nowrap">{isFr ? 'Source / Service' : 'الجهة / المصدر'}</th>
+                <th className="px-2.5 py-2 xl:px-4 xl:py-3 font-semibold text-xs xl:text-sm w-[125px] whitespace-nowrap">{isFr ? 'Date' : 'التاريخ'}</th>
+                <th className="sticky end-0 z-20 bg-slate-100 px-2.5 py-2 xl:px-4 xl:py-3 font-semibold text-xs xl:text-sm text-center whitespace-nowrap border-s border-slate-300 rtl:shadow-[4px_0_8px_-4px_rgba(15,23,42,0.12)] ltr:shadow-[-4px_0_8px_-4px_rgba(15,23,42,0.12)]">{isFr ? 'Actions' : 'الإجراءات'}</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-300 bg-white">
@@ -208,50 +208,53 @@ const SearchResults: React.FC<SearchResultsProps> = ({
                   <tr 
                     key={`in-${doc._id}`}
                     ref={isLast ? lastElementRef : null}
-                    className="hover:bg-slate-100 transition-colors duration-150"
+                    className="group bg-white hover:bg-slate-100 transition-colors duration-150"
                   >
-                    <td className="py-3.5 px-4 whitespace-nowrap">
+                    <td className="px-2.5 py-2 xl:px-4 xl:py-3 whitespace-nowrap">
                       <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-blue-50 text-primary border border-blue-200">
                         <FileInput className="h-3 w-3" />
                         واردة
                       </span>
                     </td>
-                    <td className="py-3.5 px-4 font-bold text-foreground whitespace-nowrap tabular-nums">
+                    <td className="px-2.5 py-2 xl:px-4 xl:py-3 w-[115px] font-bold text-foreground whitespace-nowrap tabular-nums">
                       #{doc.serialNumber} / {doc.year}
                     </td>
-                    <td className="py-3.5 px-4 text-slate-700 font-medium leading-relaxed max-w-xs md:max-w-md">
-                      <div className="line-clamp-2">{doc.subject}</div>
+                    <td className="px-2.5 py-2 xl:px-4 xl:py-3 text-slate-700 font-medium leading-relaxed min-w-[200px] max-w-[320px]">
+                      <div className="line-clamp-2" title={doc.subject}>{doc.subject}</div>
                       {doc.typeDocument && (
                         <span className="text-xs text-slate-700 block mt-0.5">
                           {doc.typeDocument}
                         </span>
                       )}
                     </td>
-                    <td className="py-3.5 px-4 text-slate-700 whitespace-nowrap">
-                      {doc.source || '-'}
+                    <td className="px-2.5 py-2 xl:px-4 xl:py-3 text-slate-700 min-w-[130px] max-w-[180px]">
+                      <span className="truncate block" title={doc.source || '-'}>{doc.source || '-'}</span>
                     </td>
-                    <td className="py-3.5 px-4 text-slate-700 whitespace-nowrap tabular-nums">
+                    <td className="px-2.5 py-2 xl:px-4 xl:py-3 w-[125px] text-slate-700 whitespace-nowrap tabular-nums">
                       <bdi dir="ltr">{formatDate(doc.arrivalDate)}</bdi>
                     </td>
-                    <td className="py-3.5 px-4 whitespace-nowrap text-center">
-                      <div className="flex items-center justify-center gap-2">
+                    <td className="sticky end-0 z-10 bg-white group-hover:bg-slate-100 px-2.5 py-2 xl:px-4 xl:py-3 whitespace-nowrap text-center border-s border-slate-300 rtl:shadow-[4px_0_8px_-4px_rgba(15,23,42,0.12)] ltr:shadow-[-4px_0_8px_-4px_rgba(15,23,42,0.12)] transition-colors duration-150">
+                      <div className="flex items-center justify-center gap-1">
                         <Button
                           type="button"
                           variant="outline"
-                          size="default"
+                          size="sm"
                           onClick={() => handleOpenPreview(doc, 'incoming')}
-                          className="h-11 px-3 text-sm font-semibold border-gold bg-amber-50 text-warning-text hover:bg-gold rounded-lg transition-colors duration-150 flex items-center gap-1.5"
+                          title="معاينة"
+                          aria-label="معاينة"
+                          className="h-8 px-2 text-xs gap-1 font-semibold border-gold bg-amber-50 text-warning-text hover:bg-gold rounded-lg transition-colors duration-150 flex items-center whitespace-nowrap shrink-0"
                         >
-                          <Eye className="h-4 w-4" />
-                          <span>معاينة</span>
+                          <Eye className="h-3.5 w-3.5 shrink-0" />
+                          <span className="hidden xl:inline">معاينة</span>
                         </Button>
                         <Button
                           type="button"
-                          size="default"
+                          size="sm"
                           onClick={() => navigate(`/dashboard/incoming-documents/${doc._id}`)}
-                          className="h-11 px-3 text-sm font-semibold bg-primary hover:bg-primary-dark text-white rounded-lg transition-colors duration-150 flex items-center gap-1.5"
+                          title="فتح"
+                          className="h-8 px-2 text-xs gap-1 font-semibold bg-primary hover:bg-primary-dark text-white rounded-lg transition-colors duration-150 flex items-center whitespace-nowrap shrink-0"
                         >
-                          <ExternalLink className="h-4 w-4" />
+                          <ExternalLink className="h-3.5 w-3.5 shrink-0" />
                           <span>فتح</span>
                         </Button>
                       </div>
@@ -268,50 +271,53 @@ const SearchResults: React.FC<SearchResultsProps> = ({
                   <tr 
                     key={`out-${doc._id}`}
                     ref={isLast ? lastElementRef : null}
-                    className="hover:bg-slate-100 transition-colors duration-150"
+                    className="group bg-white hover:bg-slate-100 transition-colors duration-150"
                   >
-                    <td className="py-3.5 px-4 whitespace-nowrap">
+                    <td className="px-2.5 py-2 xl:px-4 xl:py-3 whitespace-nowrap">
                       <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
                         <FileOutput className="h-3 w-3" />
                         صادرة
                       </span>
                     </td>
-                    <td className="py-3.5 px-4 font-bold text-foreground whitespace-nowrap tabular-nums">
+                    <td className="px-2.5 py-2 xl:px-4 xl:py-3 w-[115px] font-bold text-foreground whitespace-nowrap tabular-nums">
                       #{doc.serialNumber} / {doc.year}
                     </td>
-                    <td className="py-3.5 px-4 text-slate-700 font-medium leading-relaxed max-w-xs md:max-w-md">
-                      <div className="line-clamp-2">{doc.subject}</div>
+                    <td className="px-2.5 py-2 xl:px-4 xl:py-3 text-slate-700 font-medium leading-relaxed min-w-[200px] max-w-[320px]">
+                      <div className="line-clamp-2" title={doc.subject}>{doc.subject}</div>
                       {doc.typeDocument && (
                         <span className="text-xs text-slate-700 block mt-0.5">
                           {doc.typeDocument}
                         </span>
                       )}
                     </td>
-                    <td className="py-3.5 px-4 text-slate-700 whitespace-nowrap">
-                      {sourceName || '-'}
+                    <td className="px-2.5 py-2 xl:px-4 xl:py-3 text-slate-700 min-w-[130px] max-w-[180px]">
+                      <span className="truncate block" title={sourceName || '-'}>{sourceName || '-'}</span>
                     </td>
-                    <td className="py-3.5 px-4 text-slate-700 whitespace-nowrap tabular-nums">
+                    <td className="px-2.5 py-2 xl:px-4 xl:py-3 w-[125px] text-slate-700 whitespace-nowrap tabular-nums">
                       <bdi dir="ltr">{formatDate(doc.issueDate)}</bdi>
                     </td>
-                    <td className="py-3.5 px-4 whitespace-nowrap text-center">
-                      <div className="flex items-center justify-center gap-2">
+                    <td className="sticky end-0 z-10 bg-white group-hover:bg-slate-100 px-2.5 py-2 xl:px-4 xl:py-3 whitespace-nowrap text-center border-s border-slate-300 rtl:shadow-[4px_0_8px_-4px_rgba(15,23,42,0.12)] ltr:shadow-[-4px_0_8px_-4px_rgba(15,23,42,0.12)] transition-colors duration-150">
+                      <div className="flex items-center justify-center gap-1">
                         <Button
                           type="button"
                           variant="outline"
-                          size="default"
+                          size="sm"
                           onClick={() => handleOpenPreview(doc, 'outgoing')}
-                          className="h-11 px-3 text-sm font-semibold border-gold bg-amber-50 text-warning-text hover:bg-gold rounded-lg transition-colors duration-150 flex items-center gap-1.5"
+                          title="معاينة"
+                          aria-label="معاينة"
+                          className="h-8 px-2 text-xs gap-1 font-semibold border-gold bg-amber-50 text-warning-text hover:bg-gold rounded-lg transition-colors duration-150 flex items-center whitespace-nowrap shrink-0"
                         >
-                          <Eye className="h-4 w-4" />
-                          <span>معاينة</span>
+                          <Eye className="h-3.5 w-3.5 shrink-0" />
+                          <span className="hidden xl:inline">معاينة</span>
                         </Button>
                         <Button
                           type="button"
-                          size="default"
+                          size="sm"
                           onClick={() => navigate(`/dashboard/outgoing-documents/${doc._id}`)}
-                          className="h-11 px-3 text-sm font-semibold bg-primary hover:bg-primary-dark text-white rounded-lg transition-colors duration-150 flex items-center gap-1.5"
+                          title="فتح"
+                          className="h-8 px-2 text-xs gap-1 font-semibold bg-primary hover:bg-primary-dark text-white rounded-lg transition-colors duration-150 flex items-center whitespace-nowrap shrink-0"
                         >
-                          <ExternalLink className="h-4 w-4" />
+                          <ExternalLink className="h-3.5 w-3.5 shrink-0" />
                           <span>فتح</span>
                         </Button>
                       </div>

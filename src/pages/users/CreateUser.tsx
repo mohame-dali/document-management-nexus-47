@@ -11,7 +11,7 @@ import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import { Upload, ArrowRight, UserPlus, X, Image as ImageIcon } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import UserForm, { UserFormData } from '@/components/users/UserForm';
-import UserAccessSheetDialog from '@/components/users/UserAccessSheetDialog';
+import UserAccessSheetDialog, { cacheUserAccessPassword } from '@/components/users/UserAccessSheetDialog';
 import { User } from '@/types';
 
 const CreateUser: React.FC = () => {
@@ -76,7 +76,10 @@ const CreateUser: React.FC = () => {
         toast.success('تم إنشاء المستخدم بنجاح');
       }
 
-      // Open the printable access sheet; navigation happens when it closes.
+      // Cache initial password consistently and open the printable access sheet.
+      if (result.plainPassword && result.newUser) {
+        cacheUserAccessPassword(result.newUser, result.plainPassword);
+      }
       setCreatedAccessSheet({ user: result.newUser, password: result.plainPassword });
     },
     onError: (error: unknown) => {

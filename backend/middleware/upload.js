@@ -6,6 +6,7 @@ const {
   precheckFileFilter,
   validateUploadedFile,
   removeFileSafe,
+  normalizeUploadedFilename,
 } = require('../utils/fileSecurity');
 const { resolveCourrierRoot, isPathInsideRoot } = require('../utils/documentHelper');
 
@@ -104,6 +105,9 @@ const templateStorage = multer.diskStorage({
 
 function makeFileFilter(context) {
   return (req, file, cb) => {
+    if (file && typeof file.originalname === 'string') {
+      file.originalname = normalizeUploadedFilename(file.originalname);
+    }
     const check = precheckFileFilter(file, context);
     if (!check.valid) {
       req.fileValidationError = check.message;
@@ -136,6 +140,9 @@ function createSecureMulter(multerInstance, context) {
         }
         try {
           for (const file of files) {
+            if (file && typeof file.originalname === 'string') {
+              file.originalname = normalizeUploadedFilename(file.originalname);
+            }
             await validateUploadedFile(file.path, context, file.originalname);
           }
           return next();
@@ -273,6 +280,9 @@ exports.uploadDocument = (req, res, next) => {
     }
     if (req.file) {
       try {
+        if (typeof req.file.originalname === 'string') {
+          req.file.originalname = normalizeUploadedFilename(req.file.originalname);
+        }
         await validateUploadedFile(req.file.path, 'document', req.file.originalname);
       } catch (secErr) {
         removeFileSafe(req.file.path);

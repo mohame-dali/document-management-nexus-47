@@ -1793,6 +1793,8 @@
   "messages.filterGroup": "Groupées",
   "messages.filterAria": "Filtrer les conversations",
   "messages.messengerTitle": "Messagerie",
+  "messages.pageTitle": "Messagerie interne et correspondance instantanée",
+  "messages.pageSubtitle": "Conversations instantanées individuelles et de groupe avec les utilisateurs du système et pièces jointes",
   "messages.newConversationBtn": "Nouveau",
   "messages.filterGroups": "Groupes",
   "messages.searchByNameOrDept": "Rechercher par nom ou service...",

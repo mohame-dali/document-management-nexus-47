@@ -333,7 +333,7 @@ const DepartmentsPage: React.FC = () => {
   }
 
   return (
-    <div className="w-full max-w-[1200px] mx-auto p-4 sm:p-6 lg:p-8 space-y-6">
+    <div className="w-full max-w-[1200px] min-w-0 mx-auto p-4 sm:p-6 lg:p-8 space-y-6">
       {/* 1. Header Section */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pb-4 border-b border-border">
         <div>
@@ -486,16 +486,16 @@ const DepartmentsPage: React.FC = () => {
       </div>
 
       {/* 3. Table Section */}
-      <div className="rounded-xl border border-slate-300 bg-white overflow-hidden shadow-xs">
-        <div className="overflow-x-auto">
+      <div className="min-w-0 rounded-xl border border-slate-300 bg-white overflow-hidden shadow-xs">
+        <div className="w-full overflow-x-auto custom-scrollbar">
           <Table className="w-full">
             <TableHeader className="bg-slate-100 border-b-2 border-slate-300">
               <TableRow className="hover:bg-transparent">
-                <TableHead className="text-start py-3 px-4 text-sm font-bold text-black min-w-[200px]">اسم المصلحة</TableHead>
-                <TableHead className="text-start py-3 px-4 text-sm font-bold text-black min-w-[280px]">الوصف والاختصاصات</TableHead>
-                <TableHead className="text-start py-3 px-4 text-sm font-bold text-black min-w-[130px]">الحالة</TableHead>
-                <TableHead className="text-start py-3 px-4 text-sm font-bold text-black min-w-[140px]">تاريخ الإنشاء</TableHead>
-                <TableHead className="text-center py-3 px-4 text-sm font-bold text-black min-w-[160px]">الإجراءات</TableHead>
+                <TableHead className="text-start py-2 px-2.5 xl:py-3 xl:px-4 text-xs xl:text-sm font-bold text-black min-w-[170px] xl:min-w-[200px]">اسم المصلحة</TableHead>
+                <TableHead className="text-start py-2 px-2.5 xl:py-3 xl:px-4 text-xs xl:text-sm font-bold text-black min-w-[200px] max-w-[320px]">الوصف والاختصاصات</TableHead>
+                <TableHead className="text-start py-2 px-2.5 xl:py-3 xl:px-4 text-xs xl:text-sm font-bold text-black min-w-[110px] xl:min-w-[130px] whitespace-nowrap">الحالة</TableHead>
+                <TableHead className="text-start py-2 px-2.5 xl:py-3 xl:px-4 text-xs xl:text-sm font-bold text-black min-w-[125px] xl:min-w-[140px] whitespace-nowrap">تاريخ الإنشاء</TableHead>
+                <TableHead className="sticky end-0 z-20 bg-slate-100 border-s border-slate-300 rtl:shadow-[4px_0_8px_-4px_rgba(15,23,42,0.12)] ltr:shadow-[-4px_0_8px_-4px_rgba(15,23,42,0.12)] text-center py-2 px-2.5 xl:py-3 xl:px-4 text-xs xl:text-sm font-bold text-black min-w-[140px] xl:min-w-[160px] whitespace-nowrap">الإجراءات</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -533,22 +533,22 @@ const DepartmentsPage: React.FC = () => {
                   return (
                     <TableRow 
                       key={department._id} 
-                      className="hover:bg-blue-50 transition-colors border-b border-slate-300"
+                      className="group hover:bg-blue-50 transition-colors border-b border-slate-300"
                     >
                       {/* Name */}
-                      <TableCell className="text-start py-3 px-4 align-middle text-sm text-black">
-                        <div className="flex items-center gap-2.5">
-                          <div className="w-8 h-8 rounded bg-primary/10 text-primary flex items-center justify-center shrink-0">
-                            <Building className="h-4 w-4" />
+                      <TableCell className="text-start py-2 px-2.5 xl:py-3 xl:px-4 align-middle text-xs xl:text-sm text-black">
+                        <div className="flex items-center gap-2">
+                          <div className="w-7 h-7 xl:w-8 xl:h-8 rounded bg-primary/10 text-primary flex items-center justify-center shrink-0">
+                            <Building className="h-3.5 w-3.5 xl:h-4 xl:w-4" />
                           </div>
-                          <div className="flex flex-wrap items-center gap-2">
-                            <span className="font-bold text-sm text-black">
+                          <div className="flex flex-wrap items-center gap-1.5">
+                            <span className="font-bold text-xs xl:text-sm text-black">
                               {department.name}
                             </span>
                             {/* Badge doré pour Bureau Directeur ou Bureau d'Ordre ou Département RH */}
                             {isBureauDirecteur && (
                               <span 
-                                className="inline-flex items-center gap-1 px-2.5 py-0.5 text-xs font-bold text-foreground bg-gold border border-amber-400 rounded-[0.25rem] shadow-none select-none"
+                                className="inline-flex items-center gap-1 px-2 py-0.5 text-xs font-bold text-foreground bg-gold border border-amber-400 rounded-[0.25rem] shadow-none select-none"
                               >
                                 <Award className="w-3.5 h-3.5 shrink-0" />
                                 <span>Bureau Directeur</span>
@@ -556,7 +556,7 @@ const DepartmentsPage: React.FC = () => {
                             )}
                             {isBureauOrdre && (
                               <span 
-                                className="inline-flex items-center gap-1 px-2.5 py-0.5 text-xs font-bold text-foreground bg-gold border border-amber-400 rounded-[0.25rem] shadow-none select-none"
+                                className="inline-flex items-center gap-1 px-2 py-0.5 text-xs font-bold text-foreground bg-gold border border-amber-400 rounded-[0.25rem] shadow-none select-none"
                               >
                                 <Award className="w-3.5 h-3.5 shrink-0" />
                                 <span>Bureau d'Ordre</span>
@@ -564,7 +564,7 @@ const DepartmentsPage: React.FC = () => {
                             )}
                             {isRh && (
                               <span 
-                                className="inline-flex items-center gap-1 px-2.5 py-0.5 text-xs font-bold text-foreground bg-gold border border-amber-400 rounded-[0.25rem] shadow-none select-none"
+                                className="inline-flex items-center gap-1 px-2 py-0.5 text-xs font-bold text-foreground bg-gold border border-amber-400 rounded-[0.25rem] shadow-none select-none"
                               >
                                 <Users className="w-3.5 h-3.5 shrink-0" />
                                 <span>Département RH</span>
@@ -575,16 +575,16 @@ const DepartmentsPage: React.FC = () => {
                       </TableCell>
 
                       {/* Description */}
-                      <TableCell className="text-start py-3 px-4 align-middle text-sm text-black">
+                      <TableCell className="text-start py-2 px-2.5 xl:py-3 xl:px-4 align-middle text-xs xl:text-sm text-black max-w-[320px]">
                         {department.description ? (
-                          <span className="line-clamp-2 max-w-md">{department.description}</span>
+                          <span className="line-clamp-2 max-w-md" title={department.description}>{department.description}</span>
                         ) : (
                           <span className="text-black italic text-xs">لا يوجد وصف مسجل</span>
                         )}
                       </TableCell>
 
                       {/* Status */}
-                      <TableCell className="text-start py-3 px-4 align-middle text-sm">
+                      <TableCell className="text-start py-2 px-2.5 xl:py-3 xl:px-4 align-middle text-xs xl:text-sm whitespace-nowrap">
                         <span className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold ${
                           isActive 
                             ? 'bg-emerald-50 text-emerald-800 border border-emerald-200' 
@@ -596,25 +596,25 @@ const DepartmentsPage: React.FC = () => {
                       </TableCell>
 
                       {/* Created At */}
-                      <TableCell className="text-start py-3 px-4 align-middle text-sm text-black tabular-nums">
+                      <TableCell className="text-start py-2 px-2.5 xl:py-3 xl:px-4 align-middle text-xs xl:text-sm text-black tabular-nums whitespace-nowrap">
                         {department.createdAt ? (
                           <bdi dir="rtl" className="tabular-nums">{formatLongDate(department.createdAt, 'ar')}</bdi>
                         ) : 'غير مسجل'}
                       </TableCell>
 
                       {/* Actions: View, Edit, Deactivate/Activate, Delete, Bureau / RH assignment */}
-                      <TableCell className="py-3 px-4 align-middle text-sm">
-                        <div className="flex items-center justify-center gap-1.5">
+                      <TableCell className="sticky end-0 z-10 bg-white group-hover:bg-blue-50 border-s border-slate-300 rtl:shadow-[4px_0_8px_-4px_rgba(15,23,42,0.12)] ltr:shadow-[-4px_0_8px_-4px_rgba(15,23,42,0.12)] py-2 px-2.5 xl:py-3 xl:px-4 align-middle text-xs xl:text-sm">
+                        <div className="flex items-center justify-center gap-1">
                           {/* View Affiliated Users */}
                           <Button 
                             variant="outline" 
                             size="icon"
                             onClick={() => setSelectedDepartmentForView(department)}
                             aria-label={t('departments.actions.viewAria')}
-                            className="h-11 w-11 min-w-[44px] min-h-[44px] border-border hover:bg-blue-50 hover:text-primary text-slate-900 rounded transition-colors"
+                            className="h-8 w-8 xl:h-9 xl:w-9 p-0 border-border hover:bg-blue-50 hover:text-primary text-slate-900 rounded transition-colors shrink-0"
                             title={t('departments.actions.viewAria')}
                           >
-                            <Eye className="h-4 w-4" />
+                            <Eye className="h-3.5 w-3.5 xl:h-4 xl:w-4" />
                           </Button>
 
                           {/* Edit Department */}
@@ -625,10 +625,10 @@ const DepartmentsPage: React.FC = () => {
                                 size="icon"
                                 onClick={() => navigate(`/dashboard/departments/edit/${department._id}`)}
                                 aria-label={t('departments.actions.editAria')}
-                                className="h-11 w-11 min-w-[44px] min-h-[44px] border-border hover:bg-gray-100 text-slate-900 rounded transition-colors"
+                                className="h-8 w-8 xl:h-9 xl:w-9 p-0 border-border hover:bg-gray-100 text-slate-900 rounded transition-colors shrink-0"
                                 title={t('departments.actions.editAria')}
                               >
-                                <Edit className="h-4 w-4" />
+                                <Edit className="h-3.5 w-3.5 xl:h-4 xl:w-4" />
                               </Button>
 
                               {/* Toggle Status */}
@@ -638,15 +638,15 @@ const DepartmentsPage: React.FC = () => {
                                 onClick={() => handleToggleStatus(department)}
                                 disabled={toggleStatusMutation.isPending}
                                 aria-label={isActive ? t('departments.actions.deactivateAria') : t('departments.actions.activateAria')}
-                                className={`h-11 w-11 min-w-[44px] min-h-[44px] border-border rounded transition-colors ${
+                                className={`h-8 w-8 xl:h-9 xl:w-9 p-0 border-border rounded transition-colors shrink-0 ${
                                   isActive ? 'hover:bg-amber-50 text-emerald-600' : 'hover:bg-emerald-50 text-red-500'
                                 }`}
                                 title={isActive ? t('departments.actions.deactivateAria') : t('departments.actions.activateAria')}
                               >
                                 {isActive ? (
-                                  <ToggleRight className="h-5 w-5" />
+                                  <ToggleRight className="h-4 w-4 xl:h-5 xl:w-5" />
                                 ) : (
-                                  <ToggleLeft className="h-5 w-5" />
+                                  <ToggleLeft className="h-4 w-4 xl:h-5 xl:w-5" />
                                 )}
                               </Button>
 
@@ -657,10 +657,10 @@ const DepartmentsPage: React.FC = () => {
                                 onClick={() => handleDeleteClick(department._id)}
                                 disabled={deleteMutation.isPending}
                                 aria-label={t('departments.actions.deleteAria')}
-                                className="h-11 w-11 min-w-[44px] min-h-[44px] border-red-200 text-red-600 hover:bg-red-50 hover:border-red-300 rounded transition-colors"
+                                className="h-8 w-8 xl:h-9 xl:w-9 p-0 border-red-200 text-red-600 hover:bg-red-50 hover:border-red-300 rounded transition-colors shrink-0"
                                 title={t('departments.actions.deleteAria')}
                               >
-                                <Trash2 className="h-4 w-4" />
+                                <Trash2 className="h-3.5 w-3.5 xl:h-4 xl:w-4" />
                               </Button>
 
                               {/* Menu d'action rapide: Bureau Directeur / Bureau d'Ordre / Département RH */}
@@ -671,14 +671,14 @@ const DepartmentsPage: React.FC = () => {
                                     size="icon"
                                     disabled={setBureauMutation.isPending || setRhMutation.isPending}
                                     aria-label={t('departments.actions.assignUnitAria')}
-                                    className={`h-11 w-11 min-w-[44px] min-h-[44px] rounded transition-colors ${
+                                    className={`h-8 w-8 xl:h-9 xl:w-9 p-0 rounded transition-colors shrink-0 ${
                                       isMarked 
                                         ? 'bg-gold/20 border-amber-400 text-foreground hover:bg-gold/30' 
                                         : 'border-border hover:bg-gray-100 text-slate-900'
                                     }`}
                                     title={t('departments.actions.assignUnitAria')}
                                   >
-                                    <MoreVertical className="h-4 w-4" />
+                                    <MoreVertical className="h-3.5 w-3.5 xl:h-4 xl:w-4" />
                                   </Button>
                                 </DropdownMenuTrigger>
                                 <DropdownMenuContent align="end" className="w-60 text-start">

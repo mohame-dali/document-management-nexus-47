@@ -7,7 +7,6 @@ import {
   FolderOpen,
   FileInput,
   FileOutput,
-  ScanLine,
   Search,
   UserCheck,
   Users2,
@@ -52,13 +51,6 @@ export const MailHubLayout: React.FC = () => {
       label: t('sidebar.advancedSearch'),
       icon: Search,
       color: 'text-cyan-500',
-    },
-    {
-      to: '/dashboard/scan',
-      label: t('sidebar.scanner'),
-      icon: ScanLine,
-      color: 'text-indigo-600',
-      allowedRoles: ['Admin', 'AdminTuningDesk'],
     },
   ];
 

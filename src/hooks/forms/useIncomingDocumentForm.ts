@@ -17,6 +17,7 @@ import {
   ScanStage,
   OcrStatus,
   LiveThumbnail,
+  ScannerSourceType,
   createScanId,
   getScanJobStatus,
   getScanPageThumbnailBlob,
@@ -29,6 +30,7 @@ import {
   checkLocalScannerAgent,
   scanFromLocalAgent,
 } from '@/services/scannerService';
+import { extractOcrFromServer } from '@/services/documentOcrService';
 import {
   FormScanSettings,
   SCANNER_PREFERENCES_UPDATED_EVENT,
@@ -479,6 +481,9 @@ export const useIncomingDocumentForm = (
   useEffect(() => {
     if (scanData) {
       setScanResult(scanData);
+      if (scanData.localFile instanceof File) {
+        setSelectedFiles([scanData.localFile]);
+      }
       setIsScanAttached(true);
       setActiveTab('scan');
       applyOcrAutoFill(scanData);
@@ -613,7 +618,8 @@ export const useIncomingDocumentForm = (
 
   const handleStartScan = async (
     scanTemporaryDocumentMutation: ScanMutationRunner,
-    localDeviceId?: string
+    localDeviceId?: string,
+    deviceSource?: ScannerSourceType
   ) => {
     if (scanning) return;
 
@@ -646,14 +652,22 @@ export const useIncomingDocumentForm = (
     setScanPage(0);
     setScanProgress(getScanStageProgress('detecting', 0));
 
-    // Check Windows local USB scanner agent first (non-blocking 2.5s timeout)
-    const localAgent = await checkLocalScannerAgent();
-    if (!isMountedRef.current || cancelledByUserRef.current || controller.signal.aborted) {
-      return;
+    // Only probe local Windows USB agent if user didn't explicitly pick a network scanner
+    let useLocalAgent = false;
+    let resolvedLocalDeviceId = localDeviceId;
+    if (deviceSource !== 'network') {
+      const localAgent = await checkLocalScannerAgent();
+      if (!isMountedRef.current || cancelledByUserRef.current || controller.signal.aborted) {
+        return;
+      }
+      useLocalAgent =
+        deviceSource === 'usb-local'
+          ? Boolean(localAgent.available || localDeviceId)
+          : Boolean(localAgent.available && (localAgent.devices.length > 0 || localDeviceId));
+      if (!resolvedLocalDeviceId) {
+        resolvedLocalDeviceId = localAgent.selectedDevice?.id;
+      }
     }
-
-    const useLocalAgent =
-      localAgent.available && (localAgent.devices.length > 0 || Boolean(localDeviceId));
 
     if (useLocalAgent) {
       const localScanId = `local-agent-${scanId}`;
@@ -664,7 +678,7 @@ export const useIncomingDocumentForm = (
         setScanProgress(getScanStageProgress('scanning', 1));
 
         const localResult = await scanFromLocalAgent({
-          deviceId: localDeviceId || localAgent.selectedDevice?.id,
+          deviceId: resolvedLocalDeviceId,
           format: scanSettings.format,
           resolution: scanSettings.resolution,
           colorMode: scanSettings.colorMode,
@@ -679,12 +693,18 @@ export const useIncomingDocumentForm = (
         if (!isMountedRef.current) return;
 
         localScanIdRef.current = localScanId;
+        const shouldRunBgOcr =
+          scanSettings.autoOcr !== 'false' &&
+          !localResult.ocrText &&
+          localResult.file.type === 'application/pdf';
+
         const normalizedScan: ScanResultData = {
           scanId: localScanId,
           fileName: localResult.fileName,
           format: localResult.format,
           pageCount: localResult.pageCount,
           ocrText: localResult.ocrText,
+          ocrStatus: shouldRunBgOcr ? 'processing' : 'completed',
           localFile: localResult.file,
         };
 
@@ -700,6 +720,30 @@ export const useIncomingDocumentForm = (
 
         if (scanSettings.autoOcr !== 'false' && localResult.ocrText) {
           applyOcrAutoFill(normalizedScan);
+        } else if (shouldRunBgOcr) {
+          extractOcrFromServer(localResult.file)
+            .then((ocrText) => {
+              if (!isMountedRef.current) return;
+              const updated: ScanResultData = {
+                ...normalizedScan,
+                ocrText,
+                ocrStatus: 'completed',
+              };
+              setScanResult((prev) =>
+                prev && prev.scanId === localScanId
+                  ? { ...prev, ocrText, ocrStatus: 'completed' }
+                  : prev
+              );
+              applyOcrAutoFill(updated);
+            })
+            .catch(() => {
+              if (!isMountedRef.current) return;
+              setScanResult((prev) =>
+                prev && prev.scanId === localScanId
+                  ? { ...prev, ocrStatus: 'failed' }
+                  : prev
+              );
+            });
         }
       } catch (error: unknown) {
         scanAbortRef.current = null;

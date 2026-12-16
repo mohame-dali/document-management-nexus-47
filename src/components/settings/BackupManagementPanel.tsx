@@ -1056,40 +1056,40 @@ export const BackupManagementPanel: React.FC<BackupManagementPanelProps> = ({
             </p>
           </div>
         ) : (
-          <div className="overflow-x-auto">
+          <div className="w-full overflow-x-auto custom-scrollbar">
             <Table>
               <TableHeader>
                 <TableRow className="bg-slate-50">
-                  <TableHead className="text-start font-semibold text-slate-800">
+                  <TableHead className="text-start py-2 px-2.5 xl:py-3 xl:px-4 text-xs xl:text-sm font-semibold text-slate-800 whitespace-nowrap">
                     {isRTL ? 'التاريخ والوقت' : 'Date'}
                   </TableHead>
-                  <TableHead className="text-start font-semibold text-slate-800">
+                  <TableHead className="text-start py-2 px-2.5 xl:py-3 xl:px-4 text-xs xl:text-sm font-semibold text-slate-800 min-w-[180px] max-w-[260px]">
                     {isRTL ? 'اسم الملف' : 'Fichier'}
                   </TableHead>
-                  <TableHead className="text-start font-semibold text-slate-800">
+                  <TableHead className="text-start py-2 px-2.5 xl:py-3 xl:px-4 text-xs xl:text-sm font-semibold text-slate-800 whitespace-nowrap">
                     {isRTL ? 'النوع' : 'Type'}
                   </TableHead>
-                  <TableHead className="text-start font-semibold text-slate-800">
+                  <TableHead className="text-start py-2 px-2.5 xl:py-3 xl:px-4 text-xs xl:text-sm font-semibold text-slate-800 whitespace-nowrap">
                     {isRTL ? 'الحالة' : 'Statut'}
                   </TableHead>
-                  <TableHead className="text-start font-semibold text-slate-800">
+                  <TableHead className="text-start py-2 px-2.5 xl:py-3 xl:px-4 text-xs xl:text-sm font-semibold text-slate-800 whitespace-nowrap">
                     {isRTL ? 'الحجم' : 'Taille'}
                   </TableHead>
-                  <TableHead className="text-start font-semibold text-slate-800">
+                  <TableHead className="sticky end-0 z-20 bg-slate-50 border-s border-slate-300 rtl:shadow-[4px_0_8px_-4px_rgba(15,23,42,0.12)] ltr:shadow-[-4px_0_8px_-4px_rgba(15,23,42,0.12)] text-center py-2 px-2.5 xl:py-3 xl:px-4 text-xs xl:text-sm font-semibold text-slate-800 whitespace-nowrap">
                     {isRTL ? 'الإجراءات' : 'Actions'}
                   </TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
                 {filteredHistory.map((backup) => (
-                  <TableRow key={backup._id} className="hover:bg-slate-100">
-                    <TableCell className="text-xs sm:text-sm whitespace-nowrap tabular-nums text-slate-700">
+                  <TableRow key={backup._id} className="group hover:bg-slate-100">
+                    <TableCell className="py-2 px-2.5 xl:py-3 xl:px-4 text-xs xl:text-sm whitespace-nowrap tabular-nums text-slate-700">
                       <bdi dir={dir} className="tabular-nums">
                         {formatDateTime(backup.createdAt, isRTL ? 'ar' : 'fr')}
                       </bdi>
                     </TableCell>
                     <TableCell
-                      className="text-xs sm:text-sm max-w-[260px] font-mono text-slate-800"
+                      className="py-2 px-2.5 xl:py-3 xl:px-4 text-xs xl:text-sm max-w-[260px] font-mono text-slate-800"
                       title={backup.errorMessage || backup.fileName}
                     >
                       <div className="truncate">{backup.fileName}</div>
@@ -1099,7 +1099,7 @@ export const BackupManagementPanel: React.FC<BackupManagementPanelProps> = ({
                         </div>
                       )}
                     </TableCell>
-                    <TableCell>
+                    <TableCell className="py-2 px-2.5 xl:py-3 xl:px-4 whitespace-nowrap">
                       <Badge variant="outline" className="text-xs font-medium">
                         {backup.type === 'automatic'
                           ? isRTL
@@ -1110,18 +1110,18 @@ export const BackupManagementPanel: React.FC<BackupManagementPanelProps> = ({
                             : 'Manuel'}
                       </Badge>
                     </TableCell>
-                    <TableCell>{getStatusBadge(backup.status)}</TableCell>
-                    <TableCell className="text-xs sm:text-sm font-medium tabular-nums text-slate-800" dir="ltr">
+                    <TableCell className="py-2 px-2.5 xl:py-3 xl:px-4 whitespace-nowrap">{getStatusBadge(backup.status)}</TableCell>
+                    <TableCell className="py-2 px-2.5 xl:py-3 xl:px-4 text-xs xl:text-sm font-medium tabular-nums text-slate-800 whitespace-nowrap" dir="ltr">
                       {formatFileSize(backup.fileSize)}
                     </TableCell>
-                    <TableCell>
-                      <div className="flex items-center gap-1">
+                    <TableCell className="sticky end-0 z-10 bg-white group-hover:bg-slate-100 border-s border-slate-300 rtl:shadow-[4px_0_8px_-4px_rgba(15,23,42,0.12)] ltr:shadow-[-4px_0_8px_-4px_rgba(15,23,42,0.12)] py-2 px-2.5 xl:py-3 xl:px-4">
+                      <div className="flex items-center justify-center gap-1">
                         {backup.status === 'completed' && (
                           <Button
                             type="button"
                             variant="ghost"
                             size="icon"
-                            className="h-9 w-9 text-amber-600 hover:bg-amber-50 rounded-lg"
+                            className="h-8 w-8 xl:h-9 xl:w-9 p-0 text-amber-600 hover:bg-amber-50 rounded-lg shrink-0"
                             title={t('backup.actions.restoreAria')}
                             aria-label={t('backup.actions.restoreAria')}
                             onClick={() => {
@@ -1129,30 +1129,30 @@ export const BackupManagementPanel: React.FC<BackupManagementPanelProps> = ({
                               setRestoreDialogOpen(true);
                             }}
                           >
-                            <RotateCcw className="w-4 h-4" />
+                            <RotateCcw className="w-3.5 h-3.5 xl:w-4 xl:h-4" />
                           </Button>
                         )}
                         <Button
                           type="button"
                           variant="ghost"
                           size="icon"
-                          className="h-9 w-9 text-primary hover:bg-blue-50 rounded-lg"
+                          className="h-8 w-8 xl:h-9 xl:w-9 p-0 text-primary hover:bg-blue-50 rounded-lg shrink-0"
                           title={t('backup.actions.downloadAria')}
                           aria-label={t('backup.actions.downloadAria')}
                           onClick={() => handleDownloadClick(backup)}
                         >
-                          <Download className="w-4 h-4" />
+                          <Download className="w-3.5 h-3.5 xl:w-4 xl:h-4" />
                         </Button>
                         <Button
                           type="button"
                           variant="ghost"
                           size="icon"
-                          className="h-9 w-9 text-red-600 hover:bg-red-50 rounded-lg"
+                          className="h-8 w-8 xl:h-9 xl:w-9 p-0 text-red-600 hover:bg-red-50 rounded-lg shrink-0"
                           title={t('backup.actions.deleteAria')}
                           aria-label={t('backup.actions.deleteAria')}
                           onClick={() => setBackupToDelete(backup)}
                         >
-                          <Trash2 className="w-4 h-4" />
+                          <Trash2 className="w-3.5 h-3.5 xl:w-4 xl:h-4" />
                         </Button>
                       </div>
                     </TableCell>

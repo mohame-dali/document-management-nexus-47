@@ -2,7 +2,7 @@ import React, { useState, useEffect, useRef, useCallback, useMemo } from 'react'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
 import { useNavigate } from 'react-router-dom';
-import { Settings } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Settings } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import {
   Dialog,
@@ -15,7 +15,7 @@ import { useAuth } from '@/contexts/AuthContext';
 import { useDirection } from '@/i18n/useDirection';
 import { useLanguage } from '@/contexts/LanguageProvider';
 
-import ScannerSetup from '@/components/scanner/ScannerSetup';
+import ScannerSetup, { toScannerSelectionKey } from '@/components/scanner/ScannerSetup';
 import ScanSettingsComponent from '@/components/scanner/ScanSettings';
 import ScanResult, { ScanResultData } from '@/components/scanner/ScanResult';
 import RecentScans from '@/components/scanner/RecentScans';
@@ -29,11 +29,13 @@ import {
 import {
   ScanStage,
   LiveThumbnail,
+  ScannerDevice,
   getScannerStatus,
-  listScanners,
+  listAllScanners,
   selectScanner,
   scanDocument,
   scanTemporaryDocument,
+  scanFromLocalAgent,
   getRecentScans,
   createScanId,
   getScanJobStatus,
@@ -45,6 +47,7 @@ import {
   getScannerErrorCode,
   getScannerErrorMessage,
 } from '@/services/scannerService';
+import { extractOcrFromServer } from '@/services/documentOcrService';
 
 const BASE_SCAN_TIMEOUT_MS = 120000;
 
@@ -146,6 +149,16 @@ const ScanDocumentPage: React.FC = () => {
     }
     setIsWorkstationSettingsOpen(true);
   };
+
+  const handleBackToMail = () => {
+    // Return to the previous in-app page when possible; fall back to incoming mail.
+    const idx = (window.history.state as { idx?: number } | null)?.idx;
+    if (typeof idx === 'number' && idx > 0) {
+      navigate(-1);
+    } else {
+      navigate('/dashboard/mail/incoming');
+    }
+  };
   const [scanning, setScanning] = useState(false);
   const [progress, setProgress] = useState(0);
   const [scanStage, setScanStage] = useState<ScanStage | null>(null);
@@ -213,31 +226,55 @@ const ScanDocumentPage: React.FC = () => {
     queryFn: getScannerStatus,
   });
 
-  useEffect(() => {
-    const devId = statusData?.selectedDevice?.id || statusData?.data?.deviceId || statusData?.deviceId;
-    if (typeof devId === 'string' && devId && devId !== 'Not selected') {
-      setSelectedScanner(devId);
-    }
-  }, [statusData]);
-
-  // List available scanners (uses server cache on initial load)
+  // List available scanners concurrently (network + local USB Windows agent)
   const {
-    data: scannersData,
+    data: scannersResult,
     isLoading: isScannersLoading,
     isFetching: isScannersFetching,
   } = useQuery({
     queryKey: ['scanners'],
-    queryFn: () => listScanners({ refresh: false }),
+    queryFn: () => listAllScanners({ refresh: false }),
   });
+
+  const scannersData: ScannerDevice[] = useMemo(
+    () => scannersResult?.devices || [],
+    [scannersResult]
+  );
+
+  useEffect(() => {
+    const devId = statusData?.selectedDevice?.id || statusData?.data?.deviceId || statusData?.deviceId;
+    if (typeof devId === 'string' && devId && devId !== 'Not selected') {
+      setSelectedScanner((prev) => {
+        if (prev) return prev;
+        const matched = scannersData.find((d) => d.id === devId && d.source !== 'usb-local');
+        return matched ? toScannerSelectionKey(matched) : `network::${devId}`;
+      });
+    } else if (scannersData.length > 0) {
+      setSelectedScanner((prev) => {
+        if (prev && scannersData.some((d) => toScannerSelectionKey(d) === prev || d.id === prev)) {
+          return prev;
+        }
+        const preferred = scannersData.find((d) => d.isDefault) || scannersData[0];
+        return preferred ? toScannerSelectionKey(preferred) : '';
+      });
+    }
+  }, [statusData, scannersData]);
+
+  const activeSelectedDevice = useMemo(
+    () =>
+      scannersData.find((d) => toScannerSelectionKey(d) === selectedScanner) ||
+      scannersData.find((d) => d.id === selectedScanner) ||
+      null,
+    [scannersData, selectedScanner]
+  );
 
   const handleRefreshScanners = async () => {
     if (isScanning) return;
     setIsScanning(true);
     try {
-      const freshScanners = await listScanners({ refresh: true });
-      queryClient.setQueryData(['scanners'], freshScanners);
+      const freshResult = await listAllScanners({ refresh: true });
+      queryClient.setQueryData(['scanners'], freshResult);
     } catch (error: unknown) {
-      queryClient.setQueryData(['scanners'], []);
       toast.error(getScannerErrorMessage(error, translate, lang));
     } finally {
       if (isMountedRef.current) {
@@ -381,7 +418,7 @@ const ScanDocumentPage: React.FC = () => {
       scanAbortRef.current.abort();
       scanAbortRef.current = null;
     }
-    if (scanId) {
+    if (scanId && !scanId.startsWith('local-agent-')) {
       cancelScanJob(scanId).catch(() => {});
     }
     activeScanIdRef.current = null;
@@ -395,10 +432,15 @@ const ScanDocumentPage: React.FC = () => {
     );
   };
 
-  const handleScanDocument = (temporary = true) => {
+  const handleScanDocument = async (temporary = true) => {
     if (scanning) return;
 
-    if (scanResult?.scanId && typeof scanResult.scanId === 'string') {
+    if (
+      !scanResult?.localFile &&
+      scanResult?.scanId &&
+      typeof scanResult.scanId === 'string' &&
+      !scanResult.scanId.startsWith('local-agent-')
+    ) {
       deleteScan(scanResult.scanId).catch(() => {});
     }
 
@@ -406,12 +448,10 @@ const ScanDocumentPage: React.FC = () => {
     clearLiveThumbnails();
     const scanId = createScanId();
     const controller = new AbortController();
-    const thumbController = new AbortController();
 
     setLastTemporaryMode(temporary);
     activeScanIdRef.current = scanId;
     scanAbortRef.current = controller;
-    thumbAbortRef.current = thumbController;
     scanStartTimeRef.current = Date.now();
     maxPagesSeenRef.current = 1;
     cancelledByUserRef.current = false;
@@ -421,6 +461,109 @@ const ScanDocumentPage: React.FC = () => {
     setScanStage('detecting');
     setScanPage(0);
     setProgress(getScanStageProgress('detecting', 0));
+
+    // If a local Windows USB scanner is selected, route scan to http://127.0.0.1:17284/scan
+    const isLocalUsbSelected =
+      activeSelectedDevice?.source === 'usb-local' || selectedScanner.startsWith('usb-local::');
+
+    if (isLocalUsbSelected) {
+      const localScanId = `local-agent-${scanId}`;
+      const targetDeviceId =
+        activeSelectedDevice?.id || selectedScanner.replace(/^usb-local::/, '');
+      activeScanIdRef.current = localScanId;
+
+      try {
+        setScanStage('scanning');
+        setScanPage(1);
+        setProgress(getScanStageProgress('scanning', 1));
+
+        const localResult = await scanFromLocalAgent({
+          deviceId: targetDeviceId,
+          format: scanSettings.format,
+          resolution: scanSettings.resolution,
+          colorMode: scanSettings.colorMode,
+          documentSource: scanSettings.documentSource,
+          duplex: scanSettings.duplex === 'true',
+          paperSize: scanSettings.paperSize,
+          signal: controller.signal,
+        });
+
+        scanAbortRef.current = null;
+        activeScanIdRef.current = null;
+        if (!isMountedRef.current) return;
+
+        const shouldRunBgOcr =
+          scanSettings.autoOcr !== 'false' &&
+          !localResult.ocrText &&
+          localResult.file.type === 'application/pdf';
+
+        const normalized: ScanResultData = {
+          scanId: localScanId,
+          fileName: localResult.fileName,
+          format: localResult.format,
+          pageCount: localResult.pageCount,
+          documentType: scanSettings.documentType,
+          ocrText: localResult.ocrText,
+          ocrStatus: shouldRunBgOcr ? 'processing' : 'completed',
+          localFile: localResult.file,
+        };
+
+        setScanning(false);
+        setScanError(null);
+        setScanStage('done');
+        setScanPage(localResult.pageCount || 1);
+        setProgress(100);
+        setScanResult(normalized);
+        toast.success(translations.scanComplete || getScanStageLabel('done', 0, translate, lang));
+
+        if (shouldRunBgOcr) {
+          extractOcrFromServer(localResult.file)
+            .then((ocrText) => {
+              if (!isMountedRef.current) return;
+              setScanResult((prev) =>
+                prev && prev.scanId === localScanId
+                  ? { ...prev, ocrText, ocrStatus: 'completed' }
+                  : prev
+              );
+            })
+            .catch(() => {
+              if (!isMountedRef.current) return;
+              setScanResult((prev) =>
+                prev && prev.scanId === localScanId
+                  ? { ...prev, ocrStatus: 'failed' }
+                  : prev
+              );
+            });
+        }
+      } catch (error: unknown) {
+        scanAbortRef.current = null;
+        activeScanIdRef.current = null;
+        if (!isMountedRef.current) return;
+
+        const wasManualCancel = cancelledByUserRef.current;
+        cancelledByUserRef.current = false;
+        setScanning(false);
+        setProgress(0);
+
+        if (wasManualCancel || getScannerErrorCode(error) === 'SCAN_CANCELLED') {
+          setScanStage(null);
+          setScanError(null);
+          if (!wasManualCancel) {
+            toast.info(getScannerErrorMessage(error, translate, lang));
+          }
+          return;
+        }
+
+        const errMsg = getScannerErrorMessage(error, translate, lang);
+        setScanStage('error');
+        setScanError(errMsg);
+        toast.error(errMsg);
+      }
+      return;
+    }
+
+    const thumbController = new AbortController();
+    thumbAbortRef.current = thumbController;
 
     pollTimerRef.current = setInterval(async () => {
       if (!isMountedRef.current || activeScanIdRef.current !== scanId) {
@@ -501,7 +644,7 @@ const ScanDocumentPage: React.FC = () => {
 
   const handleDiscardScan = () => {
     const scanId = scanResult?.scanId;
-    if (typeof scanId === 'string' && scanId) {
+    if (!scanResult?.localFile && typeof scanId === 'string' && scanId && !scanId.startsWith('local-agent-')) {
       deleteScan(scanId).catch(() => {});
     }
     clearLiveThumbnails();
@@ -536,7 +679,23 @@ const ScanDocumentPage: React.FC = () => {
   return (
     <div className="container mx-auto p-4" dir={dir}>
       <div className="flex flex-wrap items-center justify-between gap-3 mb-6">
-        <h1 className="text-2xl font-bold">{translations.title}</h1>
+        <div className="flex items-center gap-3">
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            onClick={handleBackToMail}
+            className="gap-2 whitespace-nowrap"
+          >
+            {dir === 'rtl' ? <ArrowRight className="w-4 h-4" /> : <ArrowLeft className="w-4 h-4" />}
+            <span>
+              {lang === 'ar'
+                ? 'العودة إلى البريد'
+                : 'Retour au courrier'}
+            </span>
+          </Button>
+          <h1 className="text-2xl font-bold">{translations.title}</h1>
+        </div>
         <Button
           type="button"
           variant="outline"
@@ -558,14 +717,20 @@ const ScanDocumentPage: React.FC = () => {
           <ScannerSetup
             t={translations}
             selectedScanner={selectedScanner}
-            onSelectScanner={(deviceId) => {
-              setSelectedScanner(deviceId);
-              selectScannerMutation.mutate(deviceId);
+            onSelectScanner={(selectionKey, device) => {
+              setSelectedScanner(selectionKey);
+              if (device?.source === 'usb-local' || selectionKey.startsWith('usb-local::')) {
+                toast.success(translations.scannerSelected);
+              } else {
+                const rawId = device?.id || selectionKey.replace(/^network::/, '');
+                selectScannerMutation.mutate(rawId);
+              }
             }}
             onRefreshScanners={handleRefreshScanners}
-            scannersData={scannersData || []}
+            scannersData={scannersData}
             isScannersLoading={isScannersLoading || isScannersFetching || isScanning}
             isScanning={isScannersLoading || isScannersFetching || isScanning}
+            localAgentAvailable={Boolean(scannersResult?.localAgentAvailable)}
           />
 
           <ScanSettingsComponent

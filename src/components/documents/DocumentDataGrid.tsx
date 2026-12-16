@@ -91,8 +91,8 @@ const DocumentDataGrid: React.FC<DocumentDataGridProps> = ({ documents, type }) 
   }
 
   return (
-    <div className="relative" dir={dir}>
-      <div className="rounded-xl border border-slate-300 bg-white shadow-xs overflow-hidden">
+    <div className="relative min-w-0" dir={dir}>
+      <div className="rounded-xl border border-slate-300 bg-white shadow-xs overflow-hidden min-w-0">
         <Table>
           <DocumentTableHeader type={type} translations={translations} />
           <TableBody>

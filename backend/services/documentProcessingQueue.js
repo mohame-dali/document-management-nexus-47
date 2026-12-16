@@ -21,6 +21,15 @@ function getModelByType(docType) {
   return null;
 }
 
+// Lazy accessor — avoids a circular require with backend/jobs/ocrQueue.js
+function getOcrQueue() {
+  try {
+    return require('../jobs/ocrQueue');
+  } catch {
+    return null;
+  }
+}
+
 function buildJobKey(docType, documentId) {
   return `${docType}:${String(documentId)}`;
 }
@@ -240,15 +249,26 @@ function drainQueue() {
         console.log(
           `[DocQueue] ▶️ Traitement en arrière-plan (${job.docType}#${job.documentId}, reason=${job.reason || 'auto'})`
         );
+        // Persist 'processing' marker so the Mongo fallback worker skips this job
+        getOcrQueue()?.markOcrJobProcessing?.(job.docType, job.documentId);
         const result = await processDocumentExtractionAndIndexing(job);
         console.log(
           `[DocQueue] ✅ Terminé (${job.docType}#${job.documentId}, ocr=${result?.ocrStatus || 'n/a'}, indexed=${result?.isIndexed})`
         );
+        const ocrOk = !result || result.ocrStatus !== 'failed';
+        getOcrQueue()?.settleOcrJob?.(job.docType, job.documentId, {
+          success: ocrOk,
+          error: ocrOk ? null : result?.ocrError || 'OCR extraction failed',
+        });
       } catch (err) {
         console.error(
           `[DocQueue] ❌ Erreur (${job.docType}#${job.documentId}):`,
           err?.message || err
         );
+        getOcrQueue()?.settleOcrJob?.(job.docType, job.documentId, {
+          success: false,
+          error: err?.message || 'Unexpected processing error',
+        });
       } finally {
         activeKeys.delete(key);
         runningCount = Math.max(0, runningCount - 1);
@@ -320,6 +340,25 @@ function enqueueDocumentProcessing({
   queuedKeys.add(key);
   queue.push(jobPayload);
   setImmediate(drainQueue);
+
+  // Persist the job in MongoDB so it survives PM2 restarts — the persistent
+  // worker (jobs/ocrQueue.js) picks up anything still 'pending' on boot.
+  try {
+    Promise.resolve(
+      getOcrQueue()?.enqueueOcrJob?.({
+        docType,
+        documentId: cleanId,
+        language,
+        reason,
+        forceOcr,
+        forceIndex,
+      })
+    ).catch(() => {
+      /* persistence is best-effort; in-memory queue still works */
+    });
+  } catch {
+    /* persistence is best-effort; in-memory queue still works */
+  }
 
   return { enqueued: true, key };
 }

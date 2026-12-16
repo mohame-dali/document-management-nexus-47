@@ -187,9 +187,9 @@ export const ConversationThread: React.FC<ConversationThreadProps> = ({
 
   if (!conversation) {
     return (
-      <div className="h-full flex flex-col items-center justify-center p-6 text-center bg-slate-100">
+      <div className="h-full flex flex-col items-center justify-center p-6 text-center bg-slate-50/70">
         <div className="max-w-sm w-full flex flex-col items-center">
-          <div className="w-12 h-12 rounded-2xl bg-blue-50 border border-blue-300 text-blue-600 flex items-center justify-center mb-3.5">
+          <div className="w-12 h-12 rounded-2xl bg-slate-100 border border-slate-200 text-slate-500 flex items-center justify-center mb-3.5">
             <MessageSquare className="h-6 w-6" />
           </div>
           <h3 className="text-base font-bold text-slate-900 mb-1">
@@ -202,7 +202,7 @@ export const ConversationThread: React.FC<ConversationThreadProps> = ({
             <Button
               type="button"
               onClick={onNewMessage}
-              className="h-9 px-4 text-xs font-semibold rounded-lg bg-blue-600 hover:bg-blue-700 text-white inline-flex items-center gap-1.5 whitespace-nowrap"
+              className="h-9 px-4 text-xs font-semibold rounded-lg bg-[#1e293b] hover:bg-slate-800 text-white inline-flex items-center gap-1.5 whitespace-nowrap"
             >
               <Plus className="h-3.5 w-3.5" />
               <span>{t('messages.newConversationBtn')}</span>
@@ -293,9 +293,9 @@ export const ConversationThread: React.FC<ConversationThreadProps> = ({
     : '';
 
   return (
-    <div className="h-full flex flex-col bg-slate-100 overflow-hidden">
+    <div className="h-full flex flex-col bg-slate-50/70 overflow-hidden">
       {/* Crisp Thread Header */}
-      <div className="flex items-center justify-between gap-3 px-4 py-2.5 border-b border-slate-300 bg-white shrink-0">
+      <div className="flex items-center justify-between gap-3 h-16 px-5 border-b border-slate-200 bg-white shrink-0">
         <div className="flex items-center gap-3 min-w-0">
           {/* Mobile Back Button */}
           {onBack && (
@@ -401,8 +401,8 @@ export const ConversationThread: React.FC<ConversationThreadProps> = ({
             title={t('messages.sharedAttachments')}
             className={`relative h-9 px-2.5 inline-flex items-center justify-center gap-1.5 rounded-lg text-xs font-medium transition-colors ${
               showSharedAttachments
-                ? 'bg-indigo-50 text-indigo-700 border border-indigo-200'
-                : 'text-slate-600 hover:bg-indigo-50 hover:text-indigo-700'
+                ? 'bg-slate-100 text-slate-800 border border-slate-200'
+                : 'text-slate-500 hover:bg-slate-100 hover:text-slate-800'
             }`}
           >
             <Paperclip className="w-4 h-4" />
@@ -425,8 +425,8 @@ export const ConversationThread: React.FC<ConversationThreadProps> = ({
             title={t('messages.searchInThread')}
             className={`h-9 w-9 inline-flex items-center justify-center rounded-lg transition-colors ${
               showSearchBar
-                ? 'bg-blue-50 text-blue-700 border border-blue-200'
-                : 'text-slate-600 hover:bg-blue-50 hover:text-blue-700'
+                ? 'bg-slate-100 text-slate-800 border border-slate-200'
+                : 'text-slate-500 hover:bg-slate-100 hover:text-slate-800'
             }`}
           >
             <Search className="w-4 h-4" />
@@ -438,7 +438,7 @@ export const ConversationThread: React.FC<ConversationThreadProps> = ({
             disabled={isDeletingThread}
             aria-label={t('messages.deleteConversation')}
             title={t('messages.deleteConversation')}
-            className="h-9 w-9 inline-flex items-center justify-center rounded-lg text-slate-600 hover:bg-rose-50 hover:text-rose-600 transition-colors disabled:opacity-40"
+            className="h-9 w-9 inline-flex items-center justify-center rounded-lg text-slate-500 hover:bg-rose-50 hover:text-rose-600 transition-colors disabled:opacity-40"
           >
             <Trash2 className="w-4 h-4" />
           </button>
@@ -447,7 +447,7 @@ export const ConversationThread: React.FC<ConversationThreadProps> = ({
 
       {/* Collapsible Inline Search in Thread Bar */}
       {showSearchBar && (
-        <div className="px-4 py-2 border-b border-slate-300 bg-white flex items-center gap-2 shrink-0">
+        <div className="px-4 py-2 border-b border-slate-200 bg-white flex items-center gap-2 shrink-0">
           <Search className="w-4 h-4 text-slate-400 shrink-0" />
           <input
             ref={searchInputRef}
@@ -478,10 +478,10 @@ export const ConversationThread: React.FC<ConversationThreadProps> = ({
 
       {/* Collapsible Shared Attachments Drawer */}
       {showSharedAttachments && (
-        <div className="border-b border-slate-300 bg-white px-4 py-3 max-h-60 overflow-y-auto shrink-0">
+        <div className="border-b border-slate-200 bg-white px-4 py-3 max-h-60 overflow-y-auto shrink-0">
           <div className="flex items-center justify-between mb-2">
             <h3 className="text-xs font-bold text-slate-800 flex items-center gap-1.5 tabular-nums">
-              <Paperclip className="w-3.5 h-3.5 text-indigo-600" />
+              <Paperclip className="w-3.5 h-3.5 text-slate-500" />
               <span>{t('messages.sharedAttachments')}</span>
               <span className="text-slate-500 font-medium">
                 ({sharedAttachments.length})
@@ -517,7 +517,7 @@ export const ConversationThread: React.FC<ConversationThreadProps> = ({
                 return (
                   <div
                     key={itemKey}
-                    className="flex items-center justify-between gap-2 p-2 rounded-lg border border-slate-300 bg-slate-100"
+                    className="flex items-center justify-between gap-2 p-2 rounded-lg border border-slate-200 bg-slate-50"
                   >
                     <div className="flex items-center gap-2 min-w-0 flex-1">
                       {isPdf ? (
@@ -525,8 +525,8 @@ export const ConversationThread: React.FC<ConversationThreadProps> = ({
                           <FileText className="w-4 h-4 text-rose-600" />
                         </span>
                       ) : isImg ? (
-                        <span className="w-8 h-8 rounded-lg bg-blue-50 border border-blue-200 flex items-center justify-center shrink-0">
-                          <ImageIcon className="w-4 h-4 text-blue-600" />
+                        <span className="w-8 h-8 rounded-lg bg-slate-100 border border-slate-200 flex items-center justify-center shrink-0">
+                          <ImageIcon className="w-4 h-4 text-slate-600" />
                         </span>
                       ) : (
                         <span className="w-8 h-8 rounded-lg bg-slate-100 border border-slate-200 flex items-center justify-center shrink-0">
@@ -550,7 +550,7 @@ export const ConversationThread: React.FC<ConversationThreadProps> = ({
                         onClick={() => setPreviewAttachment({ url: att.path || diskName, name: displayName })}
                         aria-label={t('common.preview')}
                         title={t('common.preview')}
-                        className="h-7 w-7 inline-flex items-center justify-center rounded-md text-slate-600 hover:text-blue-600 hover:bg-white"
+                        className="h-7 w-7 inline-flex items-center justify-center rounded-md text-slate-500 hover:text-slate-800 hover:bg-white"
                       >
                         <Eye className="w-3.5 h-3.5" />
                       </button>
@@ -560,7 +560,7 @@ export const ConversationThread: React.FC<ConversationThreadProps> = ({
                         disabled={downloadingKey === itemKey}
                         aria-label={t('common.download')}
                         title={t('common.download')}
-                        className="h-7 w-7 inline-flex items-center justify-center rounded-md text-blue-600 hover:bg-blue-50"
+                        className="h-7 w-7 inline-flex items-center justify-center rounded-md text-[#1e293b] hover:bg-slate-100"
                       >
                         {downloadingKey === itemKey ? (
                           <Loader2 className="w-3.5 h-3.5 animate-spin" />
@@ -578,7 +578,7 @@ export const ConversationThread: React.FC<ConversationThreadProps> = ({
       )}
 
       {/* Messages Thread Scroll Area */}
-      <div className="flex-1 overflow-y-auto px-4 py-3 space-y-1.5">
+      <div className="flex-1 overflow-y-auto px-5 py-4 space-y-1">
         {visibleMessages.length === 0 ? (
           <div className="h-full flex flex-col items-center justify-center text-center py-10 px-4">
             <p className="text-xs text-slate-500 max-w-xs">
@@ -614,7 +614,7 @@ export const ConversationThread: React.FC<ConversationThreadProps> = ({
               <React.Fragment key={msg._id || msg.id || idx}>
                 {showTimeSeparator && (
                   <div className="flex items-center justify-center my-3 select-none">
-                    <span className="bg-white text-slate-600 border border-slate-300 text-[11px] px-3 py-1 rounded-full font-medium shadow-2xs tabular-nums">
+                    <span className="bg-slate-200/70 text-slate-600 text-[11px] px-3 py-0.5 rounded-full font-medium tabular-nums">
                       <bdi dir={labelDir}>{timeLabel}</bdi>
                     </span>
                   </div>

@@ -157,44 +157,44 @@ const AuditTable: React.FC<AuditTableProps> = ({ auditLogs, isLoading }) => {
 
   return (
     <div
-      className="rounded-xl border border-slate-300 bg-white shadow-xs overflow-hidden print:border-slate-300 print:shadow-none"
+      className="min-w-0 rounded-xl border border-slate-300 bg-white shadow-xs overflow-hidden print:border-slate-300 print:shadow-none"
       dir={dir}
     >
-      <div className="max-h-[640px] overflow-auto print:max-h-none print:overflow-visible">
+      <div className="w-full max-h-[640px] overflow-auto custom-scrollbar print:max-h-none print:overflow-visible">
         <Table>
           <TableHeader className="sticky top-0 z-10 bg-slate-100 border-b border-slate-200 print:static print:bg-slate-100">
             <TableRow className="hover:bg-transparent">
-              <TableHead className="text-start font-bold text-slate-800 py-3.5 px-4 whitespace-nowrap">
+              <TableHead className="text-start font-bold text-slate-800 py-2 px-2.5 xl:py-3.5 xl:px-4 text-xs xl:text-sm whitespace-nowrap">
                 <div className="flex items-center gap-1.5">
                   <Clock className="h-3.5 w-3.5 text-slate-500" />
                   {isAr ? 'الوقت والتاريخ' : 'Date et heure'}
                 </div>
               </TableHead>
-              <TableHead className="text-start font-bold text-slate-800 py-3.5 px-4 whitespace-nowrap">
+              <TableHead className="text-start font-bold text-slate-800 py-2 px-2.5 xl:py-3.5 xl:px-4 text-xs xl:text-sm whitespace-nowrap">
                 <div className="flex items-center gap-1.5">
                   <Activity className="h-3.5 w-3.5 text-slate-500" />
                   {isAr ? 'العملية' : 'Action'}
                 </div>
               </TableHead>
-              <TableHead className="text-start font-bold text-slate-800 py-3.5 px-4 whitespace-nowrap">
+              <TableHead className="text-start font-bold text-slate-800 py-2 px-2.5 xl:py-3.5 xl:px-4 text-xs xl:text-sm whitespace-nowrap">
                 <div className="flex items-center gap-1.5">
                   <FileText className="h-3.5 w-3.5 text-slate-500" />
                   {isAr ? 'نوع الكيان' : 'Entité'}
                 </div>
               </TableHead>
-              <TableHead className="text-start font-bold text-slate-800 py-3.5 px-4 whitespace-nowrap">
+              <TableHead className="text-start font-bold text-slate-800 py-2 px-2.5 xl:py-3.5 xl:px-4 text-xs xl:text-sm whitespace-nowrap">
                 <div className="flex items-center gap-1.5">
                   <User className="h-3.5 w-3.5 text-slate-500" />
                   {isAr ? 'المستخدم' : 'Utilisateur'}
                 </div>
               </TableHead>
-              <TableHead className="text-start font-bold text-slate-800 py-3.5 px-4 min-w-[260px]">
+              <TableHead className="text-start font-bold text-slate-800 py-2 px-2.5 xl:py-3.5 xl:px-4 text-xs xl:text-sm min-w-[200px] max-w-[320px]">
                 <div className="flex items-center gap-1.5">
                   <Shield className="h-3.5 w-3.5 text-slate-500" />
                   {isAr ? 'التفاصيل' : 'Détails'}
                 </div>
               </TableHead>
-              <TableHead className="text-start font-bold text-slate-800 py-3.5 px-4 whitespace-nowrap">
+              <TableHead className="text-start font-bold text-slate-800 py-2 px-2.5 xl:py-3.5 xl:px-4 text-xs xl:text-sm whitespace-nowrap">
                 {isAr ? 'عنوان IP' : 'Adresse IP'}
               </TableHead>
             </TableRow>
@@ -228,7 +228,7 @@ const AuditTable: React.FC<AuditTableProps> = ({ auditLogs, isLoading }) => {
                       : 'bg-slate-100'
                   } border-b border-slate-100`}
                 >
-                  <TableCell className="text-start py-3.5 px-4 align-top whitespace-nowrap">
+                  <TableCell className="text-start py-2 px-2.5 xl:py-3.5 xl:px-4 align-top whitespace-nowrap">
                     <div className="space-y-0.5 tabular-nums">
                       <div className="font-semibold text-xs text-slate-900">
                         <bdi dir="ltr">{formatShortDate(log.createdAt)}</bdi>
@@ -239,21 +239,21 @@ const AuditTable: React.FC<AuditTableProps> = ({ auditLogs, isLoading }) => {
                     </div>
                   </TableCell>
 
-                  <TableCell className="text-start py-3.5 px-4 align-top whitespace-nowrap">
+                  <TableCell className="text-start py-2 px-2.5 xl:py-3.5 xl:px-4 align-top whitespace-nowrap">
                     <Badge
                       variant="outline"
-                      className={`${getToneBadgeClasses(actionMeta.tone)} inline-flex items-center gap-1.5 font-medium px-2.5 py-1 text-xs`}
+                      className={`${getToneBadgeClasses(actionMeta.tone)} inline-flex items-center gap-1.5 font-medium px-2 py-0.5 xl:px-2.5 xl:py-1 text-xs`}
                     >
                       <ActionIcon className="h-3.5 w-3.5 shrink-0" />
                       <span>{isAr ? actionMeta.labelAr : actionMeta.labelFr}</span>
                     </Badge>
                   </TableCell>
 
-                  <TableCell className="text-start py-3.5 px-4 align-top whitespace-nowrap">
+                  <TableCell className="text-start py-2 px-2.5 xl:py-3.5 xl:px-4 align-top whitespace-nowrap">
                     <div className="flex flex-col items-start gap-1">
                       <Badge
                         variant="outline"
-                        className={`${getToneBadgeClasses(entityMeta.tone)} inline-flex items-center gap-1.5 font-medium px-2.5 py-1 text-xs`}
+                        className={`${getToneBadgeClasses(entityMeta.tone)} inline-flex items-center gap-1.5 font-medium px-2 py-0.5 xl:px-2.5 xl:py-1 text-xs`}
                       >
                         <EntityIcon className="h-3.5 w-3.5 shrink-0" />
                         <span>{isAr ? entityMeta.labelAr : entityMeta.labelFr}</span>
@@ -261,9 +261,9 @@ const AuditTable: React.FC<AuditTableProps> = ({ auditLogs, isLoading }) => {
                     </div>
                   </TableCell>
 
-                  <TableCell className="text-start py-3.5 px-4 align-top whitespace-nowrap">
+                  <TableCell className="text-start py-2 px-2.5 xl:py-3.5 xl:px-4 align-top whitespace-nowrap">
                     <div className="space-y-0.5">
-                      <div className="text-sm font-semibold text-slate-900">
+                      <div className="text-xs xl:text-sm font-semibold text-slate-900">
                         {log.userDetails?.username || (isAr ? 'مستخدم غير معروف' : 'Utilisateur inconnu')}
                       </div>
                       <div className="text-xs text-slate-500">
@@ -272,9 +272,9 @@ const AuditTable: React.FC<AuditTableProps> = ({ auditLogs, isLoading }) => {
                     </div>
                   </TableCell>
 
-                  <TableCell className="text-start py-3.5 px-4 align-top">
+                  <TableCell className="text-start py-2 px-2.5 xl:py-3.5 xl:px-4 align-top min-w-[200px] max-w-[320px]">
                     <div className="space-y-2 max-w-md">
-                      <p className="text-sm text-slate-800 leading-snug font-medium">
+                      <p className="text-xs xl:text-sm text-slate-800 leading-snug font-medium">
                         {summaryText}
                       </p>
 
@@ -318,7 +318,7 @@ const AuditTable: React.FC<AuditTableProps> = ({ auditLogs, isLoading }) => {
                     </div>
                   </TableCell>
 
-                  <TableCell className="text-start py-3.5 px-4 align-top whitespace-nowrap">
+                  <TableCell className="text-start py-2 px-2.5 xl:py-3.5 xl:px-4 align-top whitespace-nowrap">
                     <span
                       dir="ltr"
                       className="inline-block rounded bg-slate-100 px-2 py-1 text-xs font-mono text-slate-700 border border-slate-300 tabular-nums"

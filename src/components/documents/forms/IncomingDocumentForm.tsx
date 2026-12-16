@@ -36,6 +36,7 @@ import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { extractFromOcr, getAIErrorCode } from '@/services/aiExtractionService';
+import type { ScannerSourceType } from '@/services/scannerService';
 
 import { Department } from '@/types';
 import { FieldValues } from 'react-hook-form';
@@ -246,8 +247,8 @@ const IncomingDocumentForm: React.FC<IncomingDocumentFormProps> = ({
     }
   };
 
-  const handleScanStart = (localDeviceId?: string) => {
-    handleStartScan(scanTemporaryDocumentMutation, localDeviceId);
+  const handleScanStart = (localDeviceId?: string, deviceSource?: ScannerSourceType) => {
+    handleStartScan(scanTemporaryDocumentMutation, localDeviceId, deviceSource);
   };
 
   const handleOcrComplete = (extractedText: string, file: File) => {
