@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { useNavigate, Link, Navigate } from 'react-router-dom';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { createUserWithPhoto, deleteUser, permanentDeleteUser } from '@/services/userService';
+import { createUserWithPhoto, deleteUser, getUser, permanentDeleteUser } from '@/services/userService';
 import { getDepartments } from '@/services/departmentService';
 import { linkUserToPersonnel } from '@/services/hr/personnelApi';
 import { useAuth } from '@/contexts/AuthContext';
@@ -40,9 +40,11 @@ const CreateUser: React.FC = () => {
       const newUser = await createUserWithPhoto(userData, photoFile || undefined);
 
       // 3. Si un personnelId a été envoyé, lier le User à la fiche Personnel (avec rollback si échec)
+      let linkedPersonnel: unknown;
       if (personnelId && newUser?._id) {
         try {
-          await linkUserToPersonnel(personnelId, newUser._id);
+          const linkResult = await linkUserToPersonnel(personnelId, newUser._id);
+          linkedPersonnel = linkResult?.data?.personnel;
         } catch (linkError) {
           console.error('Error linking user to personnel, rolling back created user:', linkError);
           try {
@@ -57,10 +59,11 @@ const CreateUser: React.FC = () => {
 
       return {
         newUser,
+        linkedPersonnel,
         hasPersonnel: Boolean(personnelId),
       };
     },
-    onSuccess: (result, variables) => {
+    onSuccess: async (result, variables) => {
       // Invalider les caches requis
       queryClient.invalidateQueries({ queryKey: ['users'] });
       queryClient.invalidateQueries({ queryKey: ['personnels-for-user-form'] });
@@ -76,7 +79,19 @@ const CreateUser: React.FC = () => {
       }
 
       if (result.newUser?.username) {
-        setAccessSheet({ user: result.newUser, password: variables.password });
+        let sheetUser: User = result.newUser;
+        if (result.hasPersonnel) {
+          // Linking may change the departments: reload the account for the sheet.
+          try {
+            sheetUser = { ...sheetUser, ...(await getUser(result.newUser._id)) };
+          } catch (refreshError) {
+            console.error('Error refreshing created user for access sheet:', refreshError);
+          }
+          if (result.linkedPersonnel) {
+            sheetUser = { ...sheetUser, personnelId: result.linkedPersonnel as User['personnelId'] };
+          }
+        }
+        setAccessSheet({ user: sheetUser, password: variables.password });
       } else {
         navigate('/dashboard/admin/users');
       }
