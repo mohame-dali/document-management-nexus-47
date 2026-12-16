@@ -731,6 +731,7 @@ const ScanDocumentPage: React.FC = () => {
             isScannersLoading={isScannersLoading || isScannersFetching || isScanning}
             isScanning={isScannersLoading || isScannersFetching || isScanning}
             localAgentAvailable={Boolean(scannersResult?.localAgentAvailable)}
+            localAgentDiagnosticCode={scannersResult?.localAgentDiagnosticCode}
           />
 
           <ScanSettingsComponent

@@ -6,7 +6,11 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Skeleton } from '@/components/ui/skeleton';
 import { toast } from 'sonner';
 import { useLanguage } from '@/contexts/LanguageProvider';
-import { downloadWindowsScannerAgent, type ScannerDevice } from '@/services/scannerService';
+import {
+  downloadWindowsScannerAgent,
+  type LocalAgentDiagnosticCode,
+  type ScannerDevice,
+} from '@/services/scannerService';
 
 export type { ScannerDevice };
 
@@ -23,6 +27,7 @@ interface ScannerSetupProps {
   isScannersLoading: boolean;
   isScanning?: boolean;
   localAgentAvailable?: boolean;
+  localAgentDiagnosticCode?: LocalAgentDiagnosticCode;
 }
 
 const ScannerSetup: React.FC<ScannerSetupProps> = ({
@@ -34,6 +39,7 @@ const ScannerSetup: React.FC<ScannerSetupProps> = ({
   isScannersLoading,
   isScanning: isScanningProp,
   localAgentAvailable = false,
+  localAgentDiagnosticCode,
 }) => {
   const { language } = useLanguage();
   const isAr = language === 'ar';
@@ -164,6 +170,35 @@ const ScannerSetup: React.FC<ScannerSetupProps> = ({
             ? (t.searchingScanners || 'Recherche de scanners en cours...')
             : t.refreshScanners}
         </Button>
+
+        {localAgentDiagnosticCode === 'LOCAL_AGENT_BLOCKED_OR_OFFLINE' && (
+          <div className="rounded-md border border-amber-300 bg-amber-50 px-3 py-2.5 text-xs text-amber-900 space-y-1.5">
+            <p className="font-semibold">
+              {isAr
+                ? 'المتصفح يحظر الاتصال بالماسح الضوئي المحلي (HTTPS ← HTTP localhost)'
+                : 'Le navigateur bloque la connexion à l’agent scanner local (HTTPS → HTTP localhost)'}
+            </p>
+            <p className="text-amber-800">
+              {isAr
+                ? 'Agent المحلي يعمل على هذا الجهاز لكن المتصفح لا يسمح للصفحة الآمنة بالاتصال به. اسمح بالمحتوى غير الآمن لمرة واحدة:'
+                : 'L’agent local tourne sur ce PC, mais le navigateur refuse la requête depuis une page HTTPS. Autorisez le contenu non sécurisé une fois :'}
+            </p>
+            <ul className="list-disc ps-4 space-y-0.5 text-amber-800">
+              <li>
+                <span className="font-medium">Firefox :</span>{' '}
+                {isAr
+                  ? 'افتح about:config ثم عيّن security.mixed_content.block_active_content على false'
+                  : 'ouvrez about:config puis réglez security.mixed_content.block_active_content sur false'}
+              </li>
+              <li>
+                <span className="font-medium">Edge / Chrome :</span>{' '}
+                {isAr
+                  ? 'انقر أيقونة القفل بجانب العنوان ← إعدادات الموقع ← المحتوى غير الآمن ← سماح، ثم أعد تحميل الصفحة'
+                  : 'cliquez l’icône cadenas dans la barre d’adresse → Paramètres du site → Contenu non sécurisé → Autoriser, puis rechargez la page'}
+              </li>
+            </ul>
+          </div>
+        )}
 
         {!localAgentAvailable && (
           <div className="rounded-md border border-slate-200 bg-slate-50 px-3 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-700">

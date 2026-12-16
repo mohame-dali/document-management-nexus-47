@@ -29,6 +29,9 @@ export interface ScannerConfig {
 
 export type ScannerConnectionState = 'connected' | 'service_only' | 'offline';
 
+/** Diagnostic surfaced when the browser blocks/fails the HTTPS -> localhost agent call. */
+export type LocalAgentDiagnosticCode = 'LOCAL_AGENT_BLOCKED_OR_OFFLINE';
+
 export interface ScannerBridgeTestResult {
   state: ScannerConnectionState;
   reachable: boolean;
@@ -145,6 +148,7 @@ export interface LocalScannerAgentStatus {
   devices: LocalScannerDevice[];
   selectedDevice?: LocalScannerDevice;
   error?: string;
+  diagnosticCode?: LocalAgentDiagnosticCode;
 }
 
 export interface LocalScanOptions {
@@ -361,6 +365,7 @@ export interface MergedScannersResult {
   localAgentUrl: string;
   networkAvailable: boolean;
   networkError?: unknown;
+  localAgentDiagnosticCode?: LocalAgentDiagnosticCode;
 }
 
 // List available network scanners - Admin and AdminTuningDesk only
@@ -430,6 +435,7 @@ export const listAllScanners = async (
     localAgentUrl: localStatus.url,
     networkAvailable,
     networkError: networkSettled.status === 'rejected' ? networkSettled.reason : undefined,
+    localAgentDiagnosticCode: localStatus.diagnosticCode,
   };
 };
 
@@ -867,15 +873,51 @@ function normalizeLocalScannerDevice(raw: unknown, index: number): LocalScannerD
   };
 }
 
+const LOCAL_AGENT_HOST_ALTERNATES: Record<string, string> = {
+  '127.0.0.1': 'localhost',
+  localhost: '127.0.0.1',
+};
+
 /**
- * Probe local Windows USB scanner agent (default http://127.0.0.1:17284/devices).
- * Uses a fast 1.5s AbortController timeout so PCs without the agent never stall.
- * Never throws; always returns a structured availability status.
+ * Ordered list of local-agent base URLs to probe: the configured URL first,
+ * then the 127.0.0.1 <-> localhost twin (some browsers/PNA policies treat
+ * them differently when the page is served over HTTPS).
+ */
+function getLocalAgentProbeUrls(baseUrl: string): string[] {
+  const normalized = String(baseUrl || LOCAL_SCANNER_AGENT_URL).trim().replace(/\/+$/, '');
+  if (!/^https?:\/\/.+/i.test(normalized)) return [normalized];
+  try {
+    const u = new URL(normalized);
+    const altHost = LOCAL_AGENT_HOST_ALTERNATES[u.hostname.toLowerCase()];
+    if (altHost) {
+      const alt = `${u.protocol}//${altHost}${u.port ? `:${u.port}` : ''}`;
+      return normalized === alt ? [normalized] : [normalized, alt];
+    }
+  } catch {
+    // fall through
+  }
+  return [normalized];
+}
+
+function isLocalAgentNetworkError(err: unknown): boolean {
+  const e = err as { name?: string; message?: string };
+  return (
+    e?.name === 'TypeError' ||
+    /failed to fetch|networkerror|network request failed|load failed/i.test(String(e?.message || ''))
+  );
+}
+
+/**
+ * Probe local Windows USB scanner agent (default http://127.0.0.1:17284/devices,
+ * with automatic http://localhost:17284 fallback).
+ * Uses a fast 1.5s AbortController timeout per candidate so PCs without the
+ * agent never stall. Never throws; always returns a structured availability status.
  */
 export const checkLocalScannerAgent = async (
   baseUrl = LOCAL_SCANNER_AGENT_URL
 ): Promise<LocalScannerAgentStatus> => {
-  const normalizedUrl = String(baseUrl || LOCAL_SCANNER_AGENT_URL).trim().replace(/\/+$/, '');
+  const probeUrls = getLocalAgentProbeUrls(baseUrl);
+  const normalizedUrl = probeUrls[0];
   if (!/^https?:\/\/.+/i.test(normalizedUrl)) {
     return {
       available: false,
@@ -885,68 +927,83 @@ export const checkLocalScannerAgent = async (
     };
   }
 
-  const controller = new AbortController();
-  const timeoutId = setTimeout(() => controller.abort(), 1500);
+  const isHttpsPage =
+    typeof window !== 'undefined' && window.location?.protocol === 'https:';
 
-  try {
-    const response = await fetch(`${normalizedUrl}/devices`, {
-      method: 'GET',
-      headers: { Accept: 'application/json' },
-      cache: 'no-store',
-      signal: controller.signal,
-    });
+  let lastError = 'UNREACHABLE';
+  let lastNetworkFailure = false;
 
-    if (!response.ok) {
-      return {
-        available: false,
-        url: normalizedUrl,
-        devices: [],
-        error: `HTTP_${response.status}`,
-      };
-    }
-
-    let payload: unknown = null;
+  for (const candidateUrl of probeUrls) {
+    const controller = new AbortController();
+    const timeoutId = setTimeout(() => controller.abort(), 1500);
     try {
-      payload = await response.json();
-    } catch {
-      payload = [];
+      const response = await fetch(`${candidateUrl}/devices`, {
+        method: 'GET',
+        headers: { Accept: 'application/json' },
+        cache: 'no-store',
+        signal: controller.signal,
+      });
+
+      if (!response.ok) {
+        lastError = `HTTP_${response.status}`;
+        lastNetworkFailure = false;
+        continue;
+      }
+
+      let payload: unknown = null;
+      try {
+        payload = await response.json();
+      } catch {
+        payload = [];
+      }
+
+      const rawList: unknown[] = Array.isArray(payload)
+        ? payload
+        : payload && typeof payload === 'object'
+          ? Array.isArray((payload as { devices?: unknown[] }).devices)
+            ? (payload as { devices: unknown[] }).devices
+            : Array.isArray((payload as { data?: { devices?: unknown[] } | unknown[] }).data)
+              ? ((payload as { data: unknown[] }).data)
+              : Array.isArray((payload as { data?: { devices?: unknown[] } }).data?.devices)
+                ? ((payload as { data: { devices: unknown[] } }).data.devices)
+                : []
+          : [];
+
+      const devices = rawList
+        .map((item, idx) => normalizeLocalScannerDevice(item, idx))
+        .filter((item): item is LocalScannerDevice => Boolean(item));
+
+      const selectedDevice = devices.find((d) => d.isDefault) || devices[0];
+
+      return {
+        available: true,
+        url: candidateUrl,
+        devices,
+        selectedDevice,
+      };
+    } catch (err: unknown) {
+      const errObj = err as { name?: string; message?: string };
+      lastError = errObj?.name === 'AbortError' ? 'TIMEOUT' : errObj?.message || 'UNREACHABLE';
+      lastNetworkFailure = errObj?.name !== 'AbortError' && isLocalAgentNetworkError(err);
+      // A hard network failure (TypeError: Failed to fetch) on HTTPS pages usually
+      // means the browser blocked the private-network/mixed-content request — the
+      // localhost twin will almost certainly fail the same way, so stop early.
+      if (lastNetworkFailure && isHttpsPage) break;
+    } finally {
+      clearTimeout(timeoutId);
     }
-
-    const rawList: unknown[] = Array.isArray(payload)
-      ? payload
-      : payload && typeof payload === 'object'
-        ? Array.isArray((payload as { devices?: unknown[] }).devices)
-          ? (payload as { devices: unknown[] }).devices
-          : Array.isArray((payload as { data?: { devices?: unknown[] } | unknown[] }).data)
-            ? ((payload as { data: unknown[] }).data)
-            : Array.isArray((payload as { data?: { devices?: unknown[] } }).data?.devices)
-              ? ((payload as { data: { devices: unknown[] } }).data.devices)
-              : []
-        : [];
-
-    const devices = rawList
-      .map((item, idx) => normalizeLocalScannerDevice(item, idx))
-      .filter((item): item is LocalScannerDevice => Boolean(item));
-
-    const selectedDevice = devices.find((d) => d.isDefault) || devices[0];
-
-    return {
-      available: true,
-      url: normalizedUrl,
-      devices,
-      selectedDevice,
-    };
-  } catch (err: unknown) {
-    const errObj = err as { name?: string; message?: string };
-    return {
-      available: false,
-      url: normalizedUrl,
-      devices: [],
-      error: errObj?.name === 'AbortError' ? 'TIMEOUT' : errObj?.message || 'UNREACHABLE',
-    };
-  } finally {
-    clearTimeout(timeoutId);
   }
+
+  const blockedOrOffline: LocalAgentDiagnosticCode | undefined =
+    lastNetworkFailure && isHttpsPage ? 'LOCAL_AGENT_BLOCKED_OR_OFFLINE' : undefined;
+
+  return {
+    available: false,
+    url: normalizedUrl,
+    devices: [],
+    error: blockedOrOffline || lastError,
+    diagnosticCode: blockedOrOffline,
+  };
 };
 
 /**
@@ -979,25 +1036,50 @@ export const scanFromLocalAgent = async (
   try {
     const dpiValue = Number(options.resolution || 300);
     const sourceValue = options.documentSource || 'Flatbed';
-    const response = await fetch(`${normalizedUrl}/scan`, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        Accept: 'application/pdf, image/*, application/json',
-      },
-      body: JSON.stringify({
-        deviceId: options.deviceId,
-        format: requestedFormat,
-        dpi: dpiValue,
-        resolution: dpiValue,
-        colorMode: options.colorMode || 'Color',
-        source: sourceValue,
-        documentSource: sourceValue,
-        duplex: Boolean(options.duplex),
-        paperSize: options.paperSize || 'A4',
-      }),
-      signal: controller.signal,
-    });
+
+    // Probe 127.0.0.1 first, then the localhost twin — some HTTPS deployments
+    // block one loopback spelling but not the other (PNA/mixed-content rules).
+    const scanBaseCandidates = getLocalAgentProbeUrls(normalizedUrl);
+    let scanBaseUrl = scanBaseCandidates[0];
+    let response: Response | null = null;
+    let lastFetchError: unknown = null;
+
+    for (let i = 0; i < scanBaseCandidates.length; i++) {
+      const candidate = scanBaseCandidates[i];
+      try {
+        response = await fetch(`${candidate}/scan`, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            Accept: 'application/pdf, image/*, application/json',
+          },
+          body: JSON.stringify({
+            deviceId: options.deviceId,
+            format: requestedFormat,
+            dpi: dpiValue,
+            resolution: dpiValue,
+            colorMode: options.colorMode || 'Color',
+            source: sourceValue,
+            documentSource: sourceValue,
+            duplex: Boolean(options.duplex),
+            paperSize: options.paperSize || 'A4',
+          }),
+          signal: controller.signal,
+        });
+        scanBaseUrl = candidate;
+        break;
+      } catch (fetchErr) {
+        lastFetchError = fetchErr;
+        const isLast = i === scanBaseCandidates.length - 1;
+        if (isLast || !isLocalAgentNetworkError(fetchErr)) {
+          throw fetchErr;
+        }
+      }
+    }
+
+    if (!response) {
+      throw lastFetchError instanceof Error ? lastFetchError : new Error('LOCAL_AGENT_UNREACHABLE');
+    }
 
     if (!response.ok) {
       let errMsg = `HTTP ${response.status}`;
@@ -1064,7 +1146,7 @@ export const scanFromLocalAgent = async (
         blob = decodeBase64ToBlob(base64Candidate, resolvedMeta.mimeType);
       } else if (typeof inner.fileUrl === 'string' || typeof inner.downloadUrl === 'string') {
         const relOrAbs = String(inner.fileUrl || inner.downloadUrl);
-        const downloadTarget = new URL(relOrAbs, `${normalizedUrl}/`).toString();
+        const downloadTarget = new URL(relOrAbs, `${scanBaseUrl}/`).toString();
         const fileRes = await fetch(downloadTarget, { signal: controller.signal });
         if (!fileRes.ok) {
           throw new Error(`HTTP ${fileRes.status}`);

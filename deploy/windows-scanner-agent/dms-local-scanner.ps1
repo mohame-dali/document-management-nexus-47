@@ -31,6 +31,166 @@ function Write-AgentLog {
 
 Write-AgentLog "Agent starting on $Prefix"
 
+# --- NAPS2.Console.exe bridge (optional): exposes TWAIN-only drivers (e.g. EPSON) ---
+$Script:Naps2Exe = $null
+try {
+    $naps2Candidates = @(
+        $env:DMS_NAPS2_EXE,
+        (Join-Path $PSScriptRoot 'naps2\App\NAPS2.Console.exe'),
+        (Join-Path $env:ProgramFiles 'NAPS2\App\NAPS2.Console.exe'),
+        (Join-Path ${env:ProgramFiles(x86)} 'NAPS2\App\NAPS2.Console.exe'),
+        (Join-Path $env:LOCALAPPDATA 'Programs\NAPS2\App\NAPS2.Console.exe')
+    )
+    foreach ($cand in $naps2Candidates) {
+        if ($cand -and (Test-Path -LiteralPath $cand)) {
+            $Script:Naps2Exe = $cand
+            break
+        }
+    }
+} catch {}
+Write-AgentLog "NAPS2.Console.exe: $(if ($Script:Naps2Exe) { $Script:Naps2Exe } else { 'not found - WIA COM only' })"
+
+function Get-Naps2Devices {
+    param([Parameter(Mandatory = $true)][string]$Exe)
+    $devices = New-Object System.Collections.ArrayList
+    foreach ($drv in @('wia', 'twain')) {
+        try {
+            $output = & $Exe --listdevices --driver $drv --noprofile 2>$null
+            foreach ($line in @($output)) {
+                $name = ([string]$line).Trim()
+                if ([string]::IsNullOrWhiteSpace($name)) { continue }
+                if ($name -match '^(no devices|no scanner|aucun)') { continue }
+                $null = $devices.Add([PSCustomObject]@{
+                    id           = "naps2::$drv::$name"
+                    name         = $name
+                    manufacturer = ''
+                    type         = "NAPS2 ($drv)"
+                    driver       = $drv
+                    naps2        = $true
+                    isScanner    = $true
+                    source       = 'usb-local'
+                    isDefault    = $false
+                })
+            }
+        } catch {
+            Write-AgentLog "NAPS2 --listdevices ($drv) failed: $($_.Exception.Message)"
+        }
+    }
+    return ,$devices.ToArray()
+}
+
+function Get-AllLocalScanners {
+    $wia = @(Get-WiaScanners)
+    if (-not $Script:Naps2Exe) {
+        return ,$wia
+    }
+    $naps = @(Get-Naps2Devices -Exe $Script:Naps2Exe)
+    $result = New-Object System.Collections.ArrayList
+    $seenKeys = @{}
+    foreach ($d in @($naps) + @($wia)) {
+        $key = "$($d.source)::$($d.name)"
+        if ($seenKeys.ContainsKey($key)) { continue }
+        $seenKeys[$key] = $true
+        $null = $result.Add($d)
+    }
+    if ($result.Count -gt 0 -and -not ($result | Where-Object { $_.isDefault })) {
+        $result[0].isDefault = $true
+    }
+    return ,$result.ToArray()
+}
+
+function Invoke-Naps2Scan {
+    param(
+        [Parameter(Mandatory = $true)][string]$Exe,
+        [string]$DeviceId,
+        [int]$Dpi = 300,
+        [string]$ColorMode = 'Color',
+        [string]$Source = 'Flatbed',
+        [string]$Format = 'pdf'
+    )
+
+    $driver = $null
+    $deviceName = $null
+    if ($DeviceId -match '^naps2::([^:]+)::(.+)$') {
+        $driver = $Matches[1]
+        $deviceName = $Matches[2]
+    } elseif (-not [string]::IsNullOrWhiteSpace($DeviceId) -and $DeviceId -ne 'Not selected') {
+        $deviceName = $DeviceId
+    }
+
+    $bitdepth = switch -Regex ($ColorMode) {
+        'gray' { 'gray'; break }
+        'black|bw|mono' { 'bw'; break }
+        default { 'color' }
+    }
+    $isFeeder = ($Source -match 'feeder|adf')
+    $napsSource = if ($isFeeder) { 'feeder' } else { 'glass' }
+    $ext = switch -Regex ($Format.ToLower()) {
+        'jpeg|jpg' { 'jpg'; break }
+        'png' { 'png'; break }
+        default { 'pdf' }
+    }
+
+    $outDir = Join-Path $env:TEMP ("dms-scan-" + [guid]::NewGuid().ToString('N'))
+    $null = New-Item -ItemType Directory -Path $outDir -Force
+    $timestamp = (Get-Date).ToString('yyyyMMdd_HHmmss')
+    $outFile = Join-Path $outDir "scan_$timestamp.$ext"
+
+    $cliArgs = @('--noprofile', '-o', $outFile, '--dpi', [string]$Dpi, '--bitdepth', $bitdepth, '--source', $napsSource, '--pagesize', 'a4')
+    if ($driver) { $cliArgs += @('--driver', $driver) }
+    if ($deviceName) { $cliArgs += @('--device', $deviceName) }
+
+    Write-AgentLog "NAPS2 scan: driver=$driver device='$deviceName' dpi=$Dpi bitdepth=$bitdepth source=$napsSource out=$outFile"
+    & $Exe @cliArgs 2>&1 | Out-Null
+    $exitCode = $LASTEXITCODE
+
+    if ($exitCode -ne 0 -or -not (Test-Path -LiteralPath $outFile)) {
+        Remove-Item -LiteralPath $outDir -Recurse -Force -ErrorAction SilentlyContinue
+        throw [System.Exception]::new("NAPS2 scan failed (exit code $exitCode)")
+    }
+
+    $bytes = [System.IO.File]::ReadAllBytes($outFile)
+    Remove-Item -LiteralPath $outDir -Recurse -Force -ErrorAction SilentlyContinue
+
+    if ($null -eq $bytes -or $bytes.Length -eq 0) {
+        throw [System.Exception]::new('NAPS2 returned an empty scan file')
+    }
+
+    $mime = switch ($ext) { 'jpg' { 'image/jpeg' } 'png' { 'image/png' } default { 'application/pdf' } }
+    $pageCount = 1
+    if ($ext -eq 'pdf') {
+        $ascii = [System.Text.Encoding]::GetEncoding('ISO-8859-1').GetString($bytes)
+        $pageCount = ([regex]::Matches($ascii, '/Type\s*/Page[^s/]')).Count
+        if ($pageCount -lt 1) { $pageCount = 1 }
+    }
+
+    return @{
+        Bytes     = $bytes
+        Format    = $ext
+        MimeType  = $mime
+        FileName  = "scan_usb_$timestamp.$ext"
+        PageCount = $pageCount
+    }
+}
+
+function Invoke-LocalScan {
+    param(
+        [string]$DeviceId,
+        [int]$Dpi = 300,
+        [string]$ColorMode = 'Color',
+        [string]$Source = 'Flatbed',
+        [string]$Format = 'pdf'
+    )
+    if ($Script:Naps2Exe) {
+        try {
+            return (Invoke-Naps2Scan -Exe $Script:Naps2Exe -DeviceId $DeviceId -Dpi $Dpi -ColorMode $ColorMode -Source $Source -Format $Format)
+        } catch {
+            Write-AgentLog "NAPS2 scan failed, falling back to WIA COM: $($_.Exception.Message)"
+        }
+    }
+    return (Invoke-WiaScan -DeviceId $DeviceId -Dpi $Dpi -ColorMode $ColorMode -Source $Source -Format $Format)
+}
+
 function Add-CorsHeaders {
     param(
         [Parameter(Mandatory = $true)]$Response
@@ -547,7 +707,7 @@ try {
             }
 
             if ($method -eq 'GET' -and ($path -eq '/' -or $path -eq '/status' -or $path -eq '/health')) {
-                $scanners = Get-WiaScanners
+                $scanners = Get-AllLocalScanners
                 $firstId = if ($scanners.Count -gt 0) { $scanners[0].id } else { 'Not selected' }
                 Send-JsonResponse -Response $response -StatusCode 200 -Payload @{
                     success      = $true
@@ -563,7 +723,7 @@ try {
             }
 
             if ($method -eq 'GET' -and ($path -eq '/devices' -or $path -eq '/scanners')) {
-                $scanners = Get-WiaScanners
+                $scanners = Get-AllLocalScanners
                 Send-JsonResponse -Response $response -StatusCode 200 -Payload @{
                     success = $true
                     count   = $scanners.Count
@@ -594,7 +754,7 @@ try {
 
                 $reqFormat = if ($bodyObj -and $bodyObj.format) { [string]$bodyObj.format } else { 'pdf' }
 
-                $scanOutput = Invoke-WiaScan -DeviceId $reqDeviceId -Dpi $reqDpi -ColorMode $reqColor -Source $reqSource -Format $reqFormat
+                $scanOutput = Invoke-LocalScan -DeviceId $reqDeviceId -Dpi $reqDpi -ColorMode $reqColor -Source $reqSource -Format $reqFormat
 
                 $wantsRaw = ($request.Url.Query -match 'raw=1')
                 if ($wantsRaw) {
