@@ -108,16 +108,16 @@ exports.deactivateUser = async (req, res, next) => {
 // @access  Private/Admin/AdminDepartment
 exports.resetPassword = async (req, res, next) => {
   try {
-    // Validate that id is provided and is a valid ObjectId format
-    if (!req.params.id || req.params.id === 'undefined') {
-      return next(
-        new ErrorResponse('User ID is required and must be valid', 400)
-      );
-    }
-    
     if (!req.user || req.user.role !== 'Admin') {
       return next(
         new ErrorResponse('Not authorized to reset passwords', 403)
+      );
+    }
+
+    // Validate that id is provided and is a valid ObjectId format
+    if (!req.params.id || req.params.id === 'undefined' || !mongoose.Types.ObjectId.isValid(req.params.id)) {
+      return next(
+        new ErrorResponse('User ID is required and must be valid', 400)
       );
     }
 
@@ -131,9 +131,10 @@ exports.resetPassword = async (req, res, next) => {
     
     // Set new password (randomly generated strong password or from request)
     const passwordRegex = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d).{8,}$/;
-    let newPassword = req.body.newPassword;
+    const body = req.body || {};
+    let newPassword = typeof body.newPassword === 'string' ? body.newPassword : body.password;
     
-    if (newPassword) {
+    if (typeof newPassword === 'string' && newPassword.length > 0) {
       if (!passwordRegex.test(newPassword)) {
         return next(
           new ErrorResponse('Le mot de passe doit contenir au moins 8 caractères, une majuscule et un chiffre.', 400)
@@ -144,14 +145,21 @@ exports.resetPassword = async (req, res, next) => {
       newPassword = crypto.randomBytes(4).toString('hex') + 'Aa1!';
     }
     
-    // Hash password
+    // Hash password once (findByIdAndUpdate does not trigger pre('save'))
     const salt = await bcrypt.genSalt(10);
     const hashedPassword = await bcrypt.hash(newPassword, salt);
     
-    // Update user with new password
+    // Update user with new password, session invalidation timestamp, and unlocked counters
     await User.findByIdAndUpdate(
       req.params.id,
-      { password: hashedPassword },
+      {
+        $set: {
+          password: hashedPassword,
+          passwordChangedAt: new Date(),
+          failedLoginAttempts: 0,
+          lockUntil: null
+        }
+      },
       { new: true }
     );
     

@@ -58,6 +58,10 @@ const userSchema = new mongoose.Schema({
     type: Date,
     default: null
   },
+  passwordChangedAt: {
+    type: Date,
+    default: null
+  },
   createdAt: { 
     type: Date, 
     default: Date.now 
@@ -105,20 +109,53 @@ userSchema.pre('save', async function() {
     return;
   }
 
-  // Generate salt
+  // Generate salt and hash once
   const salt = await bcrypt.genSalt(10);
   this.password = await bcrypt.hash(this.password, salt);
+
+  // Record password change timestamp on existing users unless explicitly set
+  if (!this.isNew && !this.isModified('passwordChangedAt')) {
+    this.passwordChangedAt = new Date();
+  }
 });
 
 // Sign JWT and return
 userSchema.methods.getSignedJwtToken = function() {
   return jwt.sign(
-    { id: this._id }, 
+    { id: this._id, iatMs: Date.now() }, 
     process.env.JWT_SECRET || 'votre_secret_super_securise_123', 
     {
       expiresIn: process.env.JWT_EXPIRE || '30d' // Fallback si absent
     }
   );
+};
+
+// Check whether user changed password after the JWT was issued
+userSchema.methods.changedPasswordAfter = function(jwtPayloadOrTimestamp) {
+  if (!this.passwordChangedAt) {
+    return false;
+  }
+
+  const changedTimeMs = new Date(this.passwordChangedAt).getTime();
+  if (!Number.isFinite(changedTimeMs)) {
+    return false;
+  }
+
+  if (jwtPayloadOrTimestamp && typeof jwtPayloadOrTimestamp === 'object') {
+    if (typeof jwtPayloadOrTimestamp.iatMs === 'number') {
+      return jwtPayloadOrTimestamp.iatMs < changedTimeMs;
+    }
+    if (typeof jwtPayloadOrTimestamp.iat === 'number') {
+      return jwtPayloadOrTimestamp.iat < Math.floor(changedTimeMs / 1000);
+    }
+    return false;
+  }
+
+  if (typeof jwtPayloadOrTimestamp === 'number') {
+    return jwtPayloadOrTimestamp < Math.floor(changedTimeMs / 1000);
+  }
+
+  return false;
 };
 
 // Match user entered password to hashed password in database

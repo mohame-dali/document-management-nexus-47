@@ -63,9 +63,11 @@ const EditUser: React.FC = () => {
     },
     onError: (error: unknown) => {
       console.error('Error updating user:', error);
-      const errorMsg = error && typeof error === 'object' && 'response' in error && (error as { response?: { data?: { error?: string } } }).response?.data?.error
-        ? (error as { response?: { data?: { error?: string } } }).response!.data!.error!
-        : 'فشل في تحديث المستخدم';
+      const errData =
+        error && typeof error === 'object' && 'response' in error
+          ? (error as { response?: { data?: { message?: string; error?: string } } }).response?.data
+          : undefined;
+      const errorMsg = errData?.message || errData?.error || 'فشل في تحديث المستخدم';
       toast.error(errorMsg);
     }
   });

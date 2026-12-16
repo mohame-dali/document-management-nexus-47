@@ -41,6 +41,7 @@ const ChangePasswordDialog: React.FC<ChangePasswordDialogProps> = ({
     mutationFn: () => updateUserPassword(user._id, newPassword),
     onSuccess: () => {
       const savedPassword = newPassword;
+      queryClient.invalidateQueries({ queryKey: ['users'] });
       cacheUserAccessPassword(user, savedPassword);
       toast.success('تم تحديث كلمة المرور بنجاح');
       handleClose();
@@ -48,9 +49,11 @@ const ChangePasswordDialog: React.FC<ChangePasswordDialogProps> = ({
     },
     onError: (error: unknown) => {
       console.error('Error updating password:', error);
-      const errorMsg = error && typeof error === 'object' && 'response' in error && (error as { response?: { data?: { error?: string } } }).response?.data?.error
-        ? (error as { response?: { data?: { error?: string } } }).response!.data!.error!
-        : 'فشل في تحديث كلمة المرور';
+      const errData =
+        error && typeof error === 'object' && 'response' in error
+          ? (error as { response?: { data?: { message?: string; error?: string } } }).response?.data
+          : undefined;
+      const errorMsg = errData?.message || errData?.error || 'فشل في تحديث كلمة المرور';
       toast.error(errorMsg);
     }
   });
@@ -71,8 +74,13 @@ const ChangePasswordDialog: React.FC<ChangePasswordDialogProps> = ({
       return;
     }
     
-    if (newPassword.length < 6) {
-      toast.error('كلمة المرور يجب أن تكون 6 أحرف على الأقل');
+    if (newPassword.length < 8) {
+      toast.error('كلمة المرور يجب أن تكون 8 أحرف على الأقل');
+      return;
+    }
+
+    if (!/^(?=.*[a-z])(?=.*[A-Z])(?=.*\d).{8,}$/.test(newPassword)) {
+      toast.error('كلمة المرور يجب أن تحتوي على 8 أحرف على الأقل، تشمل حرفاً كبيراً وحرفاً صغيراً ورقماً');
       return;
     }
     
@@ -159,11 +167,11 @@ const ChangePasswordDialog: React.FC<ChangePasswordDialogProps> = ({
           <div className="text-sm text-slate-700 bg-slate-100 p-4 rounded-lg border border-slate-300 space-y-1">
             <p className="flex items-center gap-2 font-medium">
               <span className="w-1.5 h-1.5 rounded-full bg-primary inline-block"></span>
-              كلمة المرور يجب أن تتكون من 6 خانات على الأقل
+              كلمة المرور يجب أن تتكون من 8 خانات على الأقل
             </p>
             <p className="flex items-center gap-2 font-medium text-slate-700">
               <span className="w-1.5 h-1.5 rounded-full bg-slate-400 inline-block"></span>
-              يُفضل استخدام مزيج متوازن من الحروف والأرقام لضمان حماية أفضل
+              يجب أن تشمل حرفاً كبيراً وحرفاً صغيراً ورقماً على الأقل
             </p>
           </div>
 

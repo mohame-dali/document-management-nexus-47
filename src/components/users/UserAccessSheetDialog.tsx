@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { useQuery } from '@tanstack/react-query';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { Printer, Copy, Check, Building2, ShieldCheck, User as UserIcon, KeyRound, Dices, Loader2 } from 'lucide-react';
 import { toast } from 'sonner';
@@ -107,6 +107,7 @@ const UserAccessSheetDialog: React.FC<UserAccessSheetDialogProps> = ({
   initialPassword,
 }) => {
   const { t, i18n } = useTranslation();
+  const queryClient = useQueryClient();
   const isFr = i18n.language === 'fr';
   const [copied, setCopied] = useState(false);
   const [customPassword, setCustomPassword] = useState('');
@@ -210,12 +211,22 @@ const UserAccessSheetDialog: React.FC<UserAccessSheetDialogProps> = ({
       toast.error(t('users.accessSheet.passwordTooShort', 'كلمة المرور يجب أن تكون 8 أحرف على الأقل'));
       return;
     }
+    if (!/^(?=.*[a-z])(?=.*[A-Z])(?=.*\d).{8,}$/.test(pwd)) {
+      toast.error(
+        t(
+          'users.accessSheet.passwordComplexity',
+          'كلمة المرور يجب أن تحتوي على 8 أحرف على الأقل، تشمل حرفاً كبيراً وحرفاً صغيراً ورقماً'
+        )
+      );
+      return;
+    }
     setPasswordBusy(true);
     try {
       await updateUserPassword(user._id, pwd);
       cacheUserAccessPassword(user, pwd);
       setSessionPassword(pwd);
       setCustomPassword('');
+      queryClient.invalidateQueries({ queryKey: ['users'] });
       toast.success(t('users.accessSheet.passwordSet', 'تم تعيين كلمة المرور الجديدة'));
     } catch (err) {
       const msg = (err as { response?: { data?: { message?: string; error?: string } } })?.response?.data

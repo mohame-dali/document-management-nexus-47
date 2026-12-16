@@ -321,7 +321,31 @@ exports.updateUser = async (req, res, next) => {
       updateData.mustChangePassword = req.body.mustChangePassword;
     }
 
-    // Explicit whitelist for shared editable fields (never password, isDeleted, deletedAt, deletedBy, createdBy, lastSeen)
+    // Explicit whitelist for shared editable fields (never isDeleted, deletedAt, deletedBy, createdBy, lastSeen)
+    const requestedPassword =
+      typeof req.body.password === 'string' && req.body.password.trim().length > 0
+        ? req.body.password
+        : typeof req.body.newPassword === 'string' && req.body.newPassword.trim().length > 0
+          ? req.body.newPassword
+          : null;
+
+    if (requestedPassword !== null && req.user.role === 'Admin') {
+      const passwordRegex = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d).{8,}$/;
+      if (!passwordRegex.test(requestedPassword)) {
+        return next(
+          new ErrorResponse(
+            'Le mot de passe doit contenir au moins 8 caractères, une majuscule et un chiffre.',
+            400
+          )
+        );
+      }
+      // Assign plaintext password once; User pre('save') hashes via bcrypt
+      updateData.password = requestedPassword;
+      updateData.passwordChangedAt = new Date();
+      updateData.failedLoginAttempts = 0;
+      updateData.lockUntil = null;
+    }
+
     if (typeof req.body.username === 'string') {
       const trimmedUsername = req.body.username.trim();
       if (!trimmedUsername) {

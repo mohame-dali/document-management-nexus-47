@@ -68,6 +68,21 @@ exports.protect = async (req, res, next) => {
       return next(new ErrorResponse('Your account has been deactivated', 401));
     }
 
+    const passwordInvalidated =
+      typeof user.changedPasswordAfter === 'function'
+        ? user.changedPasswordAfter(decoded)
+        : Boolean(
+            user.passwordChangedAt &&
+              (typeof decoded.iatMs === 'number'
+                ? decoded.iatMs < new Date(user.passwordChangedAt).getTime()
+                : typeof decoded.iat === 'number' &&
+                  decoded.iat < Math.floor(new Date(user.passwordChangedAt).getTime() / 1000))
+          );
+
+    if (passwordInvalidated) {
+      return next(new ErrorResponse('User recently changed password! Please log in again.', 401));
+    }
+
     // Set the user on the request object
     req.user = user;
     
