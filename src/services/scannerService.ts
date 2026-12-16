@@ -42,9 +42,14 @@ export interface ScannerBridgeTestResult {
   endpointTested: string;
 }
 
+export type ScannerSourceType = 'network' | 'usb-local';
+
 export interface ScannerDevice {
   id: string;
   name: string;
+  manufacturer?: string;
+  type?: string;
+  source?: ScannerSourceType;
   isDefault?: boolean;
   isAvailable?: boolean;
 }
@@ -120,7 +125,7 @@ export interface LiveThumbnail {
 }
 
 export const LOCAL_SCANNER_AGENT_URL = String(
-  import.meta.env.VITE_LOCAL_SCANNER_AGENT_URL || 'http://127.0.0.1:9191'
+  import.meta.env.VITE_LOCAL_SCANNER_AGENT_URL || 'http://127.0.0.1:17284'
 )
   .trim()
   .replace(/\/+$/, '');
@@ -130,6 +135,7 @@ export interface LocalScannerDevice {
   name: string;
   manufacturer?: string;
   type?: string;
+  source: 'usb-local';
   isDefault?: boolean;
 }
 
@@ -347,7 +353,17 @@ export interface ListScannersOptions {
   refresh?: boolean;
 }
 
-// List available scanners - Admin and AdminTuningDesk only
+export interface MergedScannersResult {
+  devices: ScannerDevice[];
+  networkDevices: ScannerDevice[];
+  localDevices: ScannerDevice[];
+  localAgentAvailable: boolean;
+  localAgentUrl: string;
+  networkAvailable: boolean;
+  networkError?: unknown;
+}
+
+// List available network scanners - Admin and AdminTuningDesk only
 export const listScanners = async (
   options?: ListScannersOptions | boolean
 ): Promise<ScannerDevice[]> => {
@@ -355,7 +371,89 @@ export const listScanners = async (
   const response = await api.get('/scan/devices', {
     params: refresh ? { refresh: true } : undefined,
   });
-  return response.data?.data || response.data || [];
+  const raw = response.data?.data || response.data || [];
+  if (!Array.isArray(raw)) return [];
+  return raw.map((dev: ScannerDevice) => ({
+    ...dev,
+    source: dev.source || 'network',
+  }));
+};
+
+/**
+ * Concurrently discover BOTH server network scanners (/api/scan/devices)
+ * and local Windows USB scanners (http://127.0.0.1:17284/devices, 1.5s timeout).
+ */
+export const listAllScanners = async (
+  options?: ListScannersOptions | boolean
+): Promise<MergedScannersResult> => {
+  const [networkSettled, localSettled] = await Promise.allSettled([
+    listScanners(options),
+    checkLocalScannerAgent(),
+  ]);
+
+  const networkAvailable = networkSettled.status === 'fulfilled';
+  const networkDevices: ScannerDevice[] =
+    networkSettled.status === 'fulfilled' && Array.isArray(networkSettled.value)
+      ? networkSettled.value.map((d) => ({ ...d, source: 'network' as const }))
+      : [];
+
+  const localStatus: LocalScannerAgentStatus =
+    localSettled.status === 'fulfilled'
+      ? localSettled.value
+      : { available: false, url: LOCAL_SCANNER_AGENT_URL, devices: [] };
+
+  const localDevices: ScannerDevice[] = localStatus.devices.map((d) => ({
+    id: d.id,
+    name: d.name,
+    manufacturer: d.manufacturer,
+    type: d.type,
+    source: 'usb-local' as const,
+    isDefault: d.isDefault,
+    isAvailable: true,
+  }));
+
+  const merged: ScannerDevice[] = [];
+  const seen = new Set<string>();
+  for (const dev of [...localDevices, ...networkDevices]) {
+    const key = `${dev.source || 'network'}::${dev.id}`;
+    if (!seen.has(key)) {
+      seen.add(key);
+      merged.push(dev);
+    }
+  }
+
+  return {
+    devices: merged,
+    networkDevices,
+    localDevices,
+    localAgentAvailable: localStatus.available,
+    localAgentUrl: localStatus.url,
+    networkAvailable,
+    networkError: networkSettled.status === 'rejected' ? networkSettled.reason : undefined,
+  };
+};
+
+/**
+ * Download the zero-dependency Windows USB scanner bridge ZIP archive from the backend.
+ */
+export const downloadWindowsScannerAgent = async (): Promise<void> => {
+  const response = await api.get('/scanner/windows-agent.zip', {
+    responseType: 'blob',
+    timeout: 60000,
+  });
+  const blob =
+    response.data instanceof Blob
+      ? response.data
+      : new Blob([response.data], { type: 'application/zip' });
+  const blobUrl = URL.createObjectURL(blob);
+  const link = document.createElement('a');
+  link.href = blobUrl;
+  link.download = 'dms-windows-scanner-agent.zip';
+  link.style.display = 'none';
+  document.body.appendChild(link);
+  link.click();
+  document.body.removeChild(link);
+  setTimeout(() => URL.revokeObjectURL(blobUrl), 5000);
 };
 
 // Select a scanner - Admin and AdminTuningDesk only
@@ -751,7 +849,7 @@ function normalizeLocalScannerDevice(raw: unknown, index: number): LocalScannerD
   if (!raw) return null;
   if (typeof raw === 'string') {
     const trimmed = raw.trim();
-    return trimmed ? { id: trimmed, name: trimmed, isDefault: index === 0 } : null;
+    return trimmed ? { id: trimmed, name: trimmed, source: 'usb-local', isDefault: index === 0 } : null;
   }
   if (typeof raw !== 'object') return null;
   const obj = raw as Record<string, unknown>;
@@ -764,12 +862,14 @@ function normalizeLocalScannerDevice(raw: unknown, index: number): LocalScannerD
     name,
     manufacturer: typeof obj.manufacturer === 'string' ? obj.manufacturer : undefined,
     type: typeof obj.type === 'string' ? obj.type : undefined,
+    source: 'usb-local',
     isDefault: Boolean(obj.isDefault ?? obj.default ?? index === 0),
   };
 }
 
 /**
- * Probe local Windows USB scanner agent (default http://127.0.0.1:9191/devices).
+ * Probe local Windows USB scanner agent (default http://127.0.0.1:17284/devices).
+ * Uses a fast 1.5s AbortController timeout so PCs without the agent never stall.
  * Never throws; always returns a structured availability status.
  */
 export const checkLocalScannerAgent = async (
@@ -786,7 +886,7 @@ export const checkLocalScannerAgent = async (
   }
 
   const controller = new AbortController();
-  const timeoutId = setTimeout(() => controller.abort(), 2500);
+  const timeoutId = setTimeout(() => controller.abort(), 1500);
 
   try {
     const response = await fetch(`${normalizedUrl}/devices`, {
@@ -877,6 +977,8 @@ export const scanFromLocalAgent = async (
   }
 
   try {
+    const dpiValue = Number(options.resolution || 300);
+    const sourceValue = options.documentSource || 'Flatbed';
     const response = await fetch(`${normalizedUrl}/scan`, {
       method: 'POST',
       headers: {
@@ -886,9 +988,11 @@ export const scanFromLocalAgent = async (
       body: JSON.stringify({
         deviceId: options.deviceId,
         format: requestedFormat,
-        resolution: Number(options.resolution || 300),
+        dpi: dpiValue,
+        resolution: dpiValue,
         colorMode: options.colorMode || 'Color',
-        documentSource: options.documentSource || 'Flatbed',
+        source: sourceValue,
+        documentSource: sourceValue,
         duplex: Boolean(options.duplex),
         paperSize: options.paperSize || 'A4',
       }),
@@ -897,12 +1001,13 @@ export const scanFromLocalAgent = async (
 
     if (!response.ok) {
       let errMsg = `HTTP ${response.status}`;
+      let parsedData: { code?: string; message?: string; error?: string } | undefined;
       try {
         const text = await response.text();
         if (text) {
           try {
-            const parsedErr = JSON.parse(text) as { message?: string; error?: string };
-            errMsg = parsedErr.message || parsedErr.error || errMsg;
+            parsedData = JSON.parse(text) as { code?: string; message?: string; error?: string };
+            errMsg = parsedData.message || parsedData.error || errMsg;
           } catch {
             if (text.length < 300 && !text.trim().startsWith('<')) {
               errMsg = text.trim();
@@ -912,7 +1017,13 @@ export const scanFromLocalAgent = async (
       } catch {
         // Ignore parse failure
       }
-      throw new Error(errMsg);
+      const err = new Error(errMsg) as Error & {
+        response?: { status: number; data?: { code?: string; message?: string } };
+      };
+      if (parsedData) {
+        err.response = { status: response.status, data: parsedData };
+      }
+      throw err;
     }
 
     const contentType = (response.headers.get('content-type') || '').toLowerCase();
