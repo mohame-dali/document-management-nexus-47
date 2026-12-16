@@ -94,7 +94,6 @@ import { TableSkeleton } from '@/components/ui/TableSkeleton';
 import { Skeleton } from '@/components/ui/skeleton';
 import { EmptyState } from '@/components/ui/empty-state';
 import PageBreadcrumb from '@/components/common/PageBreadcrumb';
-import { exportToCsv } from '@/utils/exportCsv';
 
 const isAnswerDeleted = (doc: IncomingDocument) =>
   typeof doc.answer === 'object' && doc.answer !== null && Boolean(doc.answer.isDeleted);
@@ -677,19 +676,6 @@ const IncomingDocumentsPage: React.FC = () => {
             <span>{t('incoming.actions.exportPdf')}</span>
           </Button>
 
-          {/* Export Excel Button */}
-          <Button
-            type="button"
-            variant="outline"
-            onClick={() => exportToCsv('courriers-entrants.csv', documents as unknown as Record<string, unknown>[])}
-            disabled={documents.length === 0}
-            className="h-11 px-4 text-base font-semibold border-slate-300 text-primary hover:bg-slate-50 rounded-lg transition-colors duration-200 flex items-center gap-2 print:hidden"
-            title="تصدير Excel"
-          >
-            <Download className="h-4 w-4" />
-            <span>تصدير Excel</span>
-          </Button>
-
           {/* Refresh Button */}
           <Button
             type="button"
@@ -710,9 +696,10 @@ const IncomingDocumentsPage: React.FC = () => {
                 type="button"
                 variant="outline"
                 onClick={() => navigate('/dashboard/scan')}
-                className="h-11 px-4 text-base font-semibold border-slate-300 text-primary hover:bg-slate-50 rounded-lg transition-colors duration-200 flex items-center gap-2 print:hidden"
+                title={t('sidebar.scanner')}
+                className="h-11 px-4 text-base font-semibold border-indigo-300 bg-indigo-50 text-indigo-800 hover:bg-indigo-100 hover:text-indigo-900 rounded-lg shadow-xs transition-colors duration-200 flex items-center gap-2 print:hidden"
               >
-                <ScanLine className="h-4 w-4" />
+                <ScanLine className="h-4 w-4 shrink-0 text-indigo-700" />
                 <span>{t('sidebar.scanner')}</span>
               </Button>
               <Button

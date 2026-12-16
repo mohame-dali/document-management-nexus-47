@@ -101,7 +101,6 @@ import { usePdfExport } from '@/hooks/usePdfExport';
 import { TableSkeleton } from '@/components/ui/TableSkeleton';
 import { Skeleton } from '@/components/ui/skeleton';
 import PageBreadcrumb from '@/components/common/PageBreadcrumb';
-import { exportToCsv } from '@/utils/exportCsv';
 
 const OutgoingDocumentsPage: React.FC = () => {
   const { t, i18n } = useTranslation();
@@ -483,7 +482,7 @@ const OutgoingDocumentsPage: React.FC = () => {
               </div>
             </div>
 
-            <div className="flex items-center gap-3 w-full sm:w-auto flex-wrap sm:flex-nowrap justify-end print:hidden">
+            <div className="flex items-center gap-3 w-full sm:w-auto flex-wrap justify-end print:hidden">
               <Button
                 type="button"
                 variant="outline"
@@ -493,23 +492,11 @@ const OutgoingDocumentsPage: React.FC = () => {
                 className="h-11 px-4 text-base font-semibold border-slate-300 text-primary hover:bg-slate-50 rounded-lg transition-colors duration-200 shadow-xs flex items-center gap-2"
               >
                 {isExporting ? (
-                  <Loader2 className="h-4 w-4 animate-spin me-1" />
+                  <Loader2 className="h-4 w-4 animate-spin" />
                 ) : (
-                  <Download className="h-4 w-4 me-1" />
+                  <Download className="h-4 w-4" />
                 )}
                 <span>{t('outgoing.actions.exportPdf')}</span>
-              </Button>
-
-              <Button
-                type="button"
-                variant="outline"
-                onClick={() => exportToCsv('courriers-sortants.csv', documents as unknown as Record<string, unknown>[])}
-                disabled={documents.length === 0}
-                className="h-11 px-4 text-base font-semibold border-slate-300 text-primary hover:bg-slate-50 rounded-lg transition-colors duration-200 shadow-xs flex items-center gap-2"
-                title="تصدير Excel"
-              >
-                <Download className="h-4 w-4 me-1" />
-                <span>تصدير Excel</span>
               </Button>
 
               <Button
@@ -518,10 +505,10 @@ const OutgoingDocumentsPage: React.FC = () => {
                 onClick={() => refetch()}
                 disabled={isFetching}
                 title={t('outgoing.actions.refreshTooltip')}
-                className="h-11 px-4 text-base font-semibold border-slate-300 text-primary hover:bg-slate-50 rounded-lg transition-colors duration-200"
+                className="h-11 px-4 text-base font-semibold border-slate-300 text-primary hover:bg-slate-50 rounded-lg transition-colors duration-200 flex items-center gap-2"
               >
-                <RotateCcw className={`h-4 w-4 me-2 ${isFetching ? 'animate-spin' : ''}`} />
-                {t('common.refresh')}
+                <RotateCcw className={`h-4 w-4 ${isFetching ? 'animate-spin' : ''}`} />
+                <span>{t('common.refresh')}</span>
               </Button>
 
               {canAddDocuments && (
@@ -530,18 +517,19 @@ const OutgoingDocumentsPage: React.FC = () => {
                     type="button"
                     variant="outline"
                     onClick={() => navigate('/dashboard/scan')}
-                    className="h-11 px-4 text-base font-semibold border-slate-300 text-primary hover:bg-slate-50 rounded-lg transition-colors duration-200"
+                    title={t('sidebar.scanner')}
+                    className="h-11 px-4 text-base font-semibold border-indigo-300 bg-indigo-50 text-indigo-800 hover:bg-indigo-100 hover:text-indigo-900 rounded-lg shadow-xs transition-colors duration-200 flex items-center gap-2"
                   >
-                    <ScanLine className="h-4 w-4 me-2" />
-                    {t('sidebar.scanner')}
+                    <ScanLine className="h-4 w-4 shrink-0 text-indigo-700" />
+                    <span>{t('sidebar.scanner')}</span>
                   </Button>
                   <Button
                     type="button"
                     onClick={() => navigate('/dashboard/mail/outgoing/create')}
-                    className="h-11 px-5 text-base font-semibold bg-primary hover:bg-primary-dark text-white rounded-lg transition-colors duration-200 shadow-sm"
+                    className="h-11 px-5 text-base font-semibold bg-primary hover:bg-primary-dark text-white rounded-lg transition-colors duration-200 shadow-sm flex items-center gap-2"
                   >
-                    <PlusCircle className="h-5 w-5 me-2" />
-                    {t('outgoing.actions.create')}
+                    <PlusCircle className="h-5 w-5" />
+                    <span>{t('outgoing.actions.create')}</span>
                   </Button>
                 </>
               )}
