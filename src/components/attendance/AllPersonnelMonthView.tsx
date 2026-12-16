@@ -288,14 +288,14 @@ export const AllPersonnelMonthView: React.FC<AllPersonnelMonthViewProps> = ({
           />
         </div>
       ) : (
-        <div className="rounded-xl border border-slate-300 bg-white overflow-hidden shadow-xs">
-          <div className="overflow-x-auto max-h-[650px]">
+        <div className="min-w-0 rounded-xl border border-slate-300 bg-white overflow-hidden shadow-xs">
+          <div className="w-full overflow-x-auto max-h-[650px] custom-scrollbar">
             <table className="w-full text-start text-xs border-collapse divide-y divide-slate-200">
             <thead className="sticky top-0 z-20 bg-slate-50 text-slate-600 font-bold">
               <tr>
                 <th
                   onClick={() => toggleSort('nom')}
-                  className="sticky start-0 z-30 bg-slate-50 py-3 px-3 cursor-pointer hover:bg-slate-100 whitespace-nowrap"
+                  className="sticky start-0 z-30 bg-slate-50 border-e border-slate-200 py-2 px-2.5 xl:py-3 xl:px-3 cursor-pointer hover:bg-slate-100 whitespace-nowrap"
                 >
                   <div className="flex items-center gap-1">
                     <span>{isRTL ? 'الموظف' : 'Employé'}</span>
@@ -304,7 +304,7 @@ export const AllPersonnelMonthView: React.FC<AllPersonnelMonthViewProps> = ({
                 </th>
                 <th
                   onClick={() => toggleSort('dept')}
-                  className="py-3 px-3 cursor-pointer hover:bg-slate-100 whitespace-nowrap"
+                  className="py-2 px-2.5 xl:py-3 xl:px-3 cursor-pointer hover:bg-slate-100 whitespace-nowrap"
                 >
                   <div className="flex items-center gap-1">
                     <span>{isRTL ? 'المصلحة' : 'Département'}</span>
@@ -313,7 +313,7 @@ export const AllPersonnelMonthView: React.FC<AllPersonnelMonthViewProps> = ({
                 </th>
                 <th
                   onClick={() => toggleSort('presents')}
-                  className="py-3 px-3 text-center cursor-pointer hover:bg-slate-100 whitespace-nowrap"
+                  className="py-2 px-2.5 xl:py-3 xl:px-3 text-center cursor-pointer hover:bg-slate-100 whitespace-nowrap"
                 >
                   <div className="flex items-center justify-center gap-1">
                     <span>{isRTL ? 'أيام الحضور' : 'Jours présents'}</span>
@@ -322,17 +322,17 @@ export const AllPersonnelMonthView: React.FC<AllPersonnelMonthViewProps> = ({
                 </th>
                 <th
                   onClick={() => toggleSort('absents')}
-                  className="py-3 px-3 text-center cursor-pointer hover:bg-slate-100 whitespace-nowrap"
+                  className="py-2 px-2.5 xl:py-3 xl:px-3 text-center cursor-pointer hover:bg-slate-100 whitespace-nowrap"
                 >
                   <div className="flex items-center justify-center gap-1">
                     <span>{isRTL ? 'أيام الغياب' : 'Jours absents'}</span>
                     <ArrowUpDown className="h-3 w-3 text-slate-700" />
                   </div>
                 </th>
-                <th className="py-3 px-3 whitespace-nowrap">
+                <th className="py-2 px-2.5 xl:py-3 xl:px-3 whitespace-nowrap">
                   {isRTL ? 'تفاصيل أسباب الغياب خلال الشهر' : 'Détail des motifs'}
                 </th>
-                <th className="py-3 px-3 text-center whitespace-nowrap">
+                <th className="py-2 px-2.5 xl:py-3 xl:px-3 text-center whitespace-nowrap">
                   {isRTL ? 'نسبة الحضور' : 'Taux de présence'}
                 </th>
               </tr>
@@ -345,33 +345,33 @@ export const AllPersonnelMonthView: React.FC<AllPersonnelMonthViewProps> = ({
 
                 return (
                   <tr key={p._id} className="group hover:bg-slate-50 transition-colors">
-                    <td className="sticky start-0 z-10 bg-white group-hover:bg-slate-50 py-2.5 px-3 whitespace-nowrap transition-colors">
+                    <td className="sticky start-0 z-10 bg-white group-hover:bg-slate-50 border-e border-slate-200 py-2 px-2.5 xl:py-2.5 xl:px-3 whitespace-nowrap transition-colors">
                       <div className="flex items-center gap-2.5">
                         <PersonnelAvatar photo={p.photo} nom={p.nom} prenom={p.prenom} size="sm" />
                         <div>
                           <div className="font-bold text-slate-900">
                             {p.nom} {p.prenom}
                           </div>
-                          <div className="text-[13px] text-slate-700 font-mono tabular-nums">
+                          <div className="text-xs text-slate-700 font-mono tabular-nums">
                             {p.poste ? localizeRoleOrPoste(p.poste, uiLang) : p.cin || '-'}
                           </div>
                         </div>
                       </div>
                     </td>
 
-                    <td className="py-2.5 px-3">
-                      <span className="inline-flex items-center px-2 py-0.5 rounded-md bg-slate-100 text-slate-700 border border-slate-200 text-[13px] whitespace-nowrap">
+                    <td className="py-2 px-2.5 xl:py-2.5 xl:px-3">
+                      <span className="inline-flex items-center px-2 py-0.5 rounded-md bg-slate-100 text-slate-700 border border-slate-200 text-xs whitespace-nowrap">
                         {getDepartmentName(p.activeDepartment)}
                       </span>
                     </td>
 
-                    <td className="py-2.5 px-3 text-center whitespace-nowrap">
+                    <td className="py-2 px-2.5 xl:py-2.5 xl:px-3 text-center whitespace-nowrap">
                       <span className="font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-md border border-emerald-200 font-mono tabular-nums">
                         {item.joursPresents} {isRTL ? 'يوم' : 'j'}
                       </span>
                     </td>
 
-                    <td className="py-2.5 px-3 text-center whitespace-nowrap">
+                    <td className="py-2 px-2.5 xl:py-2.5 xl:px-3 text-center whitespace-nowrap">
                       <span
                         className={`font-bold px-2 py-0.5 rounded-md border font-mono tabular-nums ${
                           item.joursAbsents > 0
@@ -383,13 +383,13 @@ export const AllPersonnelMonthView: React.FC<AllPersonnelMonthViewProps> = ({
                       </span>
                     </td>
 
-                    <td className="py-2.5 px-3">
+                    <td className="py-2 px-2.5 xl:py-2.5 xl:px-3">
                       {item.parMotif && Object.keys(item.parMotif).length > 0 ? (
                         <div className="flex flex-wrap gap-1">
                           {Object.entries(item.parMotif).map(([code, count]) => (
                             <span
                               key={code}
-                              className="inline-flex items-center gap-1 text-[13px] bg-slate-100 text-slate-800 px-1.5 py-0.5 rounded-md border border-slate-200"
+                              className="inline-flex items-center gap-1 text-xs bg-slate-100 text-slate-800 px-1.5 py-0.5 rounded-md border border-slate-200"
                             >
                               <span>{getMotifLabel(code)}:</span>
                               <strong className="font-mono tabular-nums">{count}</strong>
@@ -397,11 +397,11 @@ export const AllPersonnelMonthView: React.FC<AllPersonnelMonthViewProps> = ({
                           ))}
                         </div>
                       ) : (
-                        <span className="text-slate-700 text-[13px]">-</span>
+                        <span className="text-slate-700 text-xs">-</span>
                       )}
                     </td>
 
-                    <td className="py-2.5 px-3 text-center whitespace-nowrap">
+                    <td className="py-2 px-2.5 xl:py-2.5 xl:px-3 text-center whitespace-nowrap">
                       <div className="flex items-center justify-center gap-1.5">
                         <div className="w-12 bg-slate-200 rounded-full h-2 overflow-hidden">
                           <div

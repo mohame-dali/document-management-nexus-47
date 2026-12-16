@@ -77,20 +77,20 @@ const DocumentTableRow: React.FC<DocumentTableRowProps> = ({
       onMouseLeave={onMouseLeave}
       onClick={handleRowClick}
     >
-      <TableCell className="font-medium text-start py-3.5 tabular-nums">
-        <div className="flex items-center gap-2.5 justify-end">
+      <TableCell className="font-medium text-start px-2.5 py-2 xl:px-4 xl:py-3 w-[115px] tabular-nums whitespace-nowrap">
+        <div className="flex items-center gap-2 justify-end">
           <div className="text-start">
-            <div className="font-mono font-bold text-sm text-slate-900 group-hover:text-primary transition-colors duration-200 tabular-nums whitespace-nowrap">
+            <div className="font-mono font-bold text-xs xl:text-sm text-slate-900 group-hover:text-primary transition-colors duration-200 tabular-nums whitespace-nowrap">
               <bdi dir="ltr">#{doc.serialNumber} / {doc.year}</bdi>
             </div>
           </div>
           <div className="flex-shrink-0 relative">
             {isIncomingDocument(doc) ? (
-              <div className="p-2 rounded-lg bg-blue-50 border border-blue-300 text-primary transition-colors duration-200">
+              <div className="p-1.5 xl:p-2 rounded-lg bg-blue-50 border border-blue-300 text-primary transition-colors duration-200">
                 <FileInput className="h-4 w-4" />
               </div>
             ) : (
-              <div className="p-2 rounded-lg bg-emerald-50 border border-emerald-300 text-emerald-700 transition-colors duration-200">
+              <div className="p-1.5 xl:p-2 rounded-lg bg-emerald-50 border border-emerald-300 text-emerald-700 transition-colors duration-200">
                 <FileOutput className="h-4 w-4" />
               </div>
             )}
@@ -108,9 +108,12 @@ const DocumentTableRow: React.FC<DocumentTableRowProps> = ({
         </div>
       </TableCell>
       
-      <TableCell className="text-start py-3.5">
-        <div className="max-w-[280px]">
-          <div className="font-medium text-sm text-slate-900 line-clamp-2 mb-1.5 text-start leading-relaxed group-hover:text-primary transition-colors duration-200">
+      <TableCell className="text-start px-2.5 py-2 xl:px-4 xl:py-3 min-w-[200px] max-w-[320px]">
+        <div>
+          <div
+            className="font-medium text-xs xl:text-sm text-slate-900 line-clamp-2 mb-1.5 text-start leading-relaxed group-hover:text-primary transition-colors duration-200"
+            title={doc.subject}
+          >
             {doc.subject}
           </div>
           <div className="flex gap-1.5 flex-wrap justify-end">
@@ -137,7 +140,7 @@ const DocumentTableRow: React.FC<DocumentTableRowProps> = ({
         </div>
       </TableCell>
       
-      <TableCell className="text-start py-3.5 tabular-nums">
+      <TableCell className="text-start px-2.5 py-2 xl:px-4 xl:py-3 w-[125px] whitespace-nowrap tabular-nums">
         <div className="inline-block text-xs font-medium text-slate-700 bg-slate-100 px-2.5 py-1 rounded-full border border-slate-300 tabular-nums">
           <bdi dir="ltr">
             {formatShortDate(isIncomingDocument(doc) ? doc.arrivalDate : doc.issueDate)}
@@ -145,8 +148,15 @@ const DocumentTableRow: React.FC<DocumentTableRowProps> = ({
         </div>
       </TableCell>
       
-      <TableCell className="text-start py-3.5">
-        <div className="text-sm max-w-[150px] truncate font-normal text-slate-600 group-hover:text-slate-900 transition-colors duration-200">
+      <TableCell className="text-start px-2.5 py-2 xl:px-4 xl:py-3 min-w-[130px] max-w-[180px]">
+        <div
+          className="text-xs xl:text-sm truncate font-normal text-slate-600 group-hover:text-slate-900 transition-colors duration-200"
+          title={
+            isIncomingDocument(doc)
+              ? doc.source || 'غير معروف'
+              : (doc as OutgoingDocument).source?.name || 'غير معروف'
+          }
+        >
           {isIncomingDocument(doc) 
             ? doc.source || 'غير معروف'
             : (doc as OutgoingDocument).source?.name || 'غير معروف'
@@ -156,7 +166,7 @@ const DocumentTableRow: React.FC<DocumentTableRowProps> = ({
       
       {/* Activity column for incoming documents */}
       {type === 'incoming' && (
-        <TableCell className="text-start py-3.5 tabular-nums">
+        <TableCell className="text-start px-2.5 py-2 xl:px-4 xl:py-3 tabular-nums">
           {isIncomingDocument(doc) && doc.activity ? (
             <div className="flex items-center gap-1.5 justify-end bg-blue-50 px-2.5 py-1 rounded-full border border-blue-300 inline-flex">
               <Activity className="h-3.5 w-3.5 text-primary" />
@@ -170,25 +180,25 @@ const DocumentTableRow: React.FC<DocumentTableRowProps> = ({
               )}
             </div>
           ) : (
-            <span className="text-slate-700 text-sm font-medium">-</span>
+            <span className="text-slate-700 text-xs xl:text-sm font-medium">-</span>
           )}
         </TableCell>
       )}
       
       {type === 'incoming' && (
-        <TableCell className="text-start py-3.5">
+        <TableCell className="text-start px-2.5 py-2 xl:px-4 xl:py-3">
           {isIncomingDocument(doc) && doc.responsibleUser && typeof doc.responsibleUser === 'object' ? (
             <div className="text-xs font-medium text-slate-700 bg-slate-100 px-2.5 py-1 rounded-full border border-slate-300 truncate inline-block">
               {doc.responsibleUser.username}
             </div>
           ) : (
-            <span className="text-slate-700 text-sm font-medium">-</span>
+            <span className="text-slate-700 text-xs xl:text-sm font-medium">-</span>
           )}
         </TableCell>
       )}
       
       {type === 'outgoing' && (
-        <TableCell className="text-start py-3.5">
+        <TableCell className="text-start px-2.5 py-2 xl:px-4 xl:py-3 min-w-[130px] max-w-[180px]">
           {!isIncomingDocument(doc) && (doc as OutgoingDocument).assignedTo && (doc as OutgoingDocument).assignedTo.length > 0 ? (
             <div className="flex gap-1.5 justify-end">
               <Badge variant="outline" className="text-xs max-w-[100px] truncate bg-purple-50/90 text-purple-800 border-purple-200/80 font-medium px-2.5 py-0.5 rounded-full">
@@ -201,12 +211,16 @@ const DocumentTableRow: React.FC<DocumentTableRowProps> = ({
               )}
             </div>
           ) : (
-            <span className="text-slate-700 text-sm font-medium">-</span>
+            <span className="text-slate-700 text-xs xl:text-sm font-medium">-</span>
           )}
         </TableCell>
       )}
       
-      <TableCell className="text-center py-3.5">
+      <TableCell
+        className={`sticky end-0 z-10 text-center px-2.5 py-2 xl:px-4 xl:py-3 border-s border-slate-300 rtl:shadow-[4px_0_8px_-4px_rgba(15,23,42,0.12)] ltr:shadow-[-4px_0_8px_-4px_rgba(15,23,42,0.12)] transition-colors duration-150 ${
+          index % 2 === 0 ? 'bg-white' : 'bg-slate-100'
+        } group-hover:bg-slate-100`}
+      >
         <div onClick={(e) => e.stopPropagation()} className="transition-transform duration-200">
           <DocumentActions doc={doc} type={type} translations={translations} />
         </div>

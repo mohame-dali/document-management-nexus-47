@@ -238,23 +238,23 @@ export const AllPersonnelWeekView: React.FC<AllPersonnelWeekViewProps> = ({
           />
         </div>
       ) : (
-        <div className="rounded-xl border border-slate-300 bg-white overflow-hidden shadow-xs">
-          <div className="overflow-x-auto max-h-[650px]">
+        <div className="min-w-0 rounded-xl border border-slate-300 bg-white overflow-hidden shadow-xs">
+          <div className="w-full overflow-x-auto max-h-[650px] custom-scrollbar">
             <table className="w-full text-start text-xs border-collapse divide-y divide-slate-200">
             <thead className="sticky top-0 z-20 bg-slate-50 text-slate-600 font-bold">
               <tr>
-                <th className="sticky start-0 z-30 bg-slate-50 py-3 px-3 min-w-[210px] whitespace-nowrap">
+                <th className="sticky start-0 z-30 bg-slate-50 border-e border-slate-200 py-2 px-2.5 xl:py-3 xl:px-3 min-w-[175px] xl:min-w-[210px] whitespace-nowrap">
                   {isRTL ? 'الموظف' : 'Employé'}
                 </th>
                 {weekDays.map((day) => (
                   <th
                     key={day.date}
-                    className={`py-2 px-2 text-center min-w-[110px] border-s border-slate-200 ${
+                    className={`py-2 px-1.5 xl:px-2 text-center min-w-[95px] xl:min-w-[110px] border-s border-slate-200 ${
                       day.isToday ? 'bg-primary/10 text-primary' : ''
                     }`}
                   >
                     <div className="font-bold">{day.dayName}</div>
-                    <div className="text-[13px] font-mono tabular-nums text-slate-700">{day.date}</div>
+                    <div className="text-xs font-mono tabular-nums text-slate-700">{day.date}</div>
                   </th>
                 ))}
               </tr>
@@ -262,14 +262,14 @@ export const AllPersonnelWeekView: React.FC<AllPersonnelWeekViewProps> = ({
             <tbody className="divide-y divide-slate-200 bg-white">
               {personnelList.map((p) => (
                 <tr key={p._id} className="group hover:bg-slate-50 transition-colors">
-                  <td className="sticky start-0 z-10 bg-white group-hover:bg-slate-50 py-2.5 px-3 transition-colors">
+                  <td className="sticky start-0 z-10 bg-white group-hover:bg-slate-50 border-e border-slate-200 py-2 px-2.5 xl:py-2.5 xl:px-3 transition-colors">
                     <div className="flex items-center gap-2.5">
                       <PersonnelAvatar photo={p.photo} nom={p.nom} prenom={p.prenom} size="sm" />
                       <div className="min-w-0">
                         <div className="font-bold text-slate-900 truncate">
                           {p.nom} {p.prenom}
                         </div>
-                        <div className="text-[13px] text-slate-700 truncate">
+                        <div className="text-xs text-slate-700 truncate">
                           {getDepartmentName(p.activeDepartment)}
                         </div>
                       </div>
@@ -306,13 +306,13 @@ export const AllPersonnelWeekView: React.FC<AllPersonnelWeekViewProps> = ({
 
             <tfoot className="bg-slate-50 border-t-2 border-slate-200 font-bold">
               <tr>
-                <td className="sticky start-0 z-10 bg-slate-50 py-3 px-3 text-xs text-slate-900">
+                <td className="sticky start-0 z-10 bg-slate-50 border-e border-slate-200 py-2 px-2.5 xl:py-3 xl:px-3 text-xs text-slate-900">
                   {isRTL ? 'إجمالي الحضور والغياب اليومي :' : 'Totaux journaliers :'}
                 </td>
                 {dailyTotals.map((tot, idx) => (
                   <td
                     key={weekDays[idx].date}
-                    className="py-2 px-1.5 text-center border-s border-slate-200 text-[13px]"
+                    className="py-2 px-1.5 text-center border-s border-slate-200 text-xs"
                   >
                     <div className="space-y-0.5 tabular-nums">
                       <div className="text-emerald-700 font-mono">
@@ -322,7 +322,7 @@ export const AllPersonnelWeekView: React.FC<AllPersonnelWeekViewProps> = ({
                         {isRTL ? 'غ' : 'A'}: {tot.absents}
                       </div>
                       {tot.unrecorded > 0 && (
-                        <div className="text-slate-700 font-mono text-[13px]">
+                        <div className="text-slate-700 font-mono text-xs">
                           {isRTL ? 'غ.م' : 'N.S'}: {tot.unrecorded}
                         </div>
                       )}

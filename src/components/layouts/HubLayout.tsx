@@ -68,7 +68,7 @@ export const HubLayout: React.FC<HubLayoutProps> = ({
   const Chevron = isRTL ? ChevronLeft : ChevronRight;
 
   return (
-    <div className="min-h-full bg-background" dir={isRTL ? 'rtl' : 'ltr'}>
+    <div className="min-h-full min-w-0 bg-background" dir={isRTL ? 'rtl' : 'ltr'}>
       {/* En-tête du hub */}
       <div className="bg-white border-b border-slate-300 shadow-xs scroll-mt-20 print:hidden">
         <div className={`px-5 sm:px-6 lg:px-8 ${compact ? 'pt-3.5' : 'pt-6'} pb-0 max-w-[1600px] mx-auto`}>
@@ -159,7 +159,7 @@ export const HubLayout: React.FC<HubLayoutProps> = ({
       {/* Contenu de l'onglet actif — avec animation fade+slide */}
       <div
         key={location.pathname}
-        className={`${compact ? 'px-4 sm:px-6 lg:px-8 py-3 sm:py-4' : 'p-5 sm:p-6 lg:p-8'} max-w-[1600px] mx-auto animate-fade-slide-in`}
+        className={`${compact ? 'px-4 sm:px-6 lg:px-8 py-3 sm:py-4' : 'p-5 sm:p-6 lg:p-8'} min-w-0 max-w-[1600px] mx-auto animate-fade-slide-in`}
       >
         <Outlet />
       </div>

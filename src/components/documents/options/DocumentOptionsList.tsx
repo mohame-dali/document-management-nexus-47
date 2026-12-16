@@ -228,7 +228,7 @@ export const DocumentOptionsList: React.FC<DocumentOptionsListProps> = ({
   };
 
   return (
-    <div dir={dir}>
+    <div dir={dir} className="min-w-0">
       {/* Toolbar: Concise Title + Inline Status/Count Strip + View Switcher */}
       <div className="px-4 sm:px-5 py-3.5 border-b border-slate-300 flex flex-wrap items-center justify-between gap-3">
         <div className="flex flex-wrap items-center gap-3">
@@ -434,17 +434,17 @@ export const DocumentOptionsList: React.FC<DocumentOptionsListProps> = ({
           )}
         </div>
       ) : viewMode === 'table' ? (
-        <div className="overflow-x-auto">
-          <table className="w-full text-start border-collapse text-sm">
+        <div className="w-full overflow-x-auto custom-scrollbar">
+          <table className="w-full text-start border-collapse text-xs xl:text-sm">
             <thead>
               <tr className="bg-slate-200 border-b-2 border-slate-300 text-black font-bold">
-                <th className="py-3 px-4 font-bold text-xs text-start text-black">قيمة الخيار</th>
-                <th className="py-3 px-4 font-bold text-xs text-start text-black">الفئة الإدارية</th>
-                <th className="py-3 px-4 font-bold text-xs text-start text-black">نوع المراسلة</th>
-                <th className="py-3 px-4 font-bold text-xs text-start text-black">الحالة</th>
-                <th className="py-3 px-4 font-bold text-xs text-start text-black">الإنشاء</th>
+                <th className="px-2.5 py-2 xl:px-4 xl:py-3 font-bold text-xs xl:text-sm text-start text-black min-w-[180px]">قيمة الخيار</th>
+                <th className="px-2.5 py-2 xl:px-4 xl:py-3 font-bold text-xs xl:text-sm text-start text-black whitespace-nowrap">الفئة الإدارية</th>
+                <th className="px-2.5 py-2 xl:px-4 xl:py-3 font-bold text-xs xl:text-sm text-start text-black whitespace-nowrap">نوع المراسلة</th>
+                <th className="px-2.5 py-2 xl:px-4 xl:py-3 font-bold text-xs xl:text-sm text-start text-black whitespace-nowrap">الحالة</th>
+                <th className="px-2.5 py-2 xl:px-4 xl:py-3 font-bold text-xs xl:text-sm text-start text-black whitespace-nowrap">الإنشاء</th>
                 {!readOnly && (
-                  <th className="py-3 px-4 font-bold text-xs text-center text-black">الإجراءات</th>
+                  <th className="sticky end-0 z-20 bg-slate-200 px-2.5 py-2 xl:px-4 xl:py-3 font-bold text-xs xl:text-sm text-center text-black whitespace-nowrap border-s border-slate-300 rtl:shadow-[4px_0_8px_-4px_rgba(15,23,42,0.12)] ltr:shadow-[-4px_0_8px_-4px_rgba(15,23,42,0.12)]">الإجراءات</th>
                 )}
               </tr>
             </thead>
@@ -452,15 +452,17 @@ export const DocumentOptionsList: React.FC<DocumentOptionsListProps> = ({
               {paginatedOptions.map((option) => (
                 <tr
                   key={option._id}
-                  className="border-b border-slate-300 hover:bg-blue-50 transition-colors"
+                  className="group border-b border-slate-300 bg-white hover:bg-blue-50 transition-colors"
                 >
                   {/* Option Value */}
-                  <td className="py-3.5 px-4 font-bold text-black text-sm">
-                    {highlightMatch(option.value, searchTerm)}
+                  <td className="px-2.5 py-2 xl:px-4 xl:py-3 font-bold text-black text-xs xl:text-sm min-w-[180px] max-w-[300px]">
+                    <span className="line-clamp-2" title={option.value}>
+                      {highlightMatch(option.value, searchTerm)}
+                    </span>
                   </td>
 
                   {/* Category */}
-                  <td className="py-3.5 px-4 whitespace-nowrap text-xs text-black">
+                  <td className="px-2.5 py-2 xl:px-4 xl:py-3 whitespace-nowrap text-xs text-black">
                     <span className="inline-flex items-center gap-1.5 font-semibold">
                       <span className="text-primary">
                         {getCategoryIcon(option.category)}
@@ -470,7 +472,7 @@ export const DocumentOptionsList: React.FC<DocumentOptionsListProps> = ({
                   </td>
 
                   {/* Document Type */}
-                  <td className="py-3.5 px-4 whitespace-nowrap">
+                  <td className="px-2.5 py-2 xl:px-4 xl:py-3 whitespace-nowrap">
                     <span
                       className={`inline-flex items-center px-2 py-0.5 rounded text-xs font-medium border ${
                         option.documentType === 'incoming'
@@ -485,7 +487,7 @@ export const DocumentOptionsList: React.FC<DocumentOptionsListProps> = ({
                   </td>
 
                   {/* Status */}
-                  <td className="py-3.5 px-4 whitespace-nowrap">
+                  <td className="px-2.5 py-2 xl:px-4 xl:py-3 whitespace-nowrap">
                     {option.isActive ? (
                       <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-xs font-semibold bg-emerald-50 text-emerald-800 border border-emerald-300">
                         <CheckCircle2 className="h-3 w-3 text-emerald-600" />
@@ -500,7 +502,7 @@ export const DocumentOptionsList: React.FC<DocumentOptionsListProps> = ({
                   </td>
 
                   {/* Created Date & Creator */}
-                  <td className="py-3.5 px-4 whitespace-nowrap text-xs text-black">
+                  <td className="px-2.5 py-2 xl:px-4 xl:py-3 whitespace-nowrap text-xs text-black">
                     <div className="flex flex-col gap-0.5">
                       <span className="flex items-center gap-1 tabular-nums font-medium">
                         <Clock className="h-3 w-3 text-black" />
@@ -517,8 +519,8 @@ export const DocumentOptionsList: React.FC<DocumentOptionsListProps> = ({
 
                   {/* Actions */}
                   {!readOnly && (
-                    <td className="py-3.5 px-4 whitespace-nowrap text-center">
-                      <div className="flex items-center justify-center gap-1.5">
+                    <td className="sticky end-0 z-10 bg-white group-hover:bg-blue-50 px-2.5 py-2 xl:px-4 xl:py-3 whitespace-nowrap text-center border-s border-slate-300 rtl:shadow-[4px_0_8px_-4px_rgba(15,23,42,0.12)] ltr:shadow-[-4px_0_8px_-4px_rgba(15,23,42,0.12)] transition-colors">
+                      <div className="flex items-center justify-center gap-1">
                         <Button
                           type="button"
                           variant="outline"
@@ -526,7 +528,8 @@ export const DocumentOptionsList: React.FC<DocumentOptionsListProps> = ({
                           onClick={() => onToggleActive(option._id, option.isActive)}
                           disabled={isLoading}
                           title={option.isActive ? 'تعطيل الخيار' : 'تفعيل الخيار'}
-                          className={`h-9 px-2.5 text-xs font-semibold rounded-md transition-colors ${
+                          aria-label={option.isActive ? 'تعطيل الخيار' : 'تفعيل الخيار'}
+                          className={`h-8 px-2 text-xs gap-1 font-semibold rounded-md transition-colors whitespace-nowrap shrink-0 ${
                             option.isActive
                               ? 'border-slate-300 text-black hover:bg-slate-100'
                               : 'border-emerald-300 text-emerald-700 bg-emerald-50 hover:bg-emerald-100'
@@ -534,13 +537,13 @@ export const DocumentOptionsList: React.FC<DocumentOptionsListProps> = ({
                         >
                           {option.isActive ? (
                             <>
-                              <EyeOff className="h-3.5 w-3.5 me-1" />
-                              تعطيل
+                              <EyeOff className="h-3.5 w-3.5 shrink-0" />
+                              <span className="hidden xl:inline">تعطيل</span>
                             </>
                           ) : (
                             <>
-                              <Eye className="h-3.5 w-3.5 me-1" />
-                              تفعيل
+                              <Eye className="h-3.5 w-3.5 shrink-0" />
+                              <span className="hidden xl:inline">تفعيل</span>
                             </>
                           )}
                         </Button>
@@ -552,10 +555,11 @@ export const DocumentOptionsList: React.FC<DocumentOptionsListProps> = ({
                           onClick={() => onEdit(option)}
                           disabled={isLoading}
                           title="تعديل هذا الخيار"
-                          className="h-9 px-2.5 text-xs font-semibold border-amber-300 bg-amber-50 text-amber-900 hover:bg-amber-100 rounded-md"
+                          aria-label="تعديل هذا الخيار"
+                          className="h-8 px-2 text-xs gap-1 font-semibold border-amber-300 bg-amber-50 text-amber-900 hover:bg-amber-100 rounded-md whitespace-nowrap shrink-0"
                         >
-                          <Edit3 className="h-3.5 w-3.5 me-1" />
-                          تعديل
+                          <Edit3 className="h-3.5 w-3.5 shrink-0" />
+                          <span>تعديل</span>
                         </Button>
 
                         <Button
@@ -566,10 +570,10 @@ export const DocumentOptionsList: React.FC<DocumentOptionsListProps> = ({
                           disabled={isLoading}
                           title="حذف هذا الخيار"
                           aria-label="حذف هذا الخيار"
-                          className="h-9 px-2.5 text-xs font-semibold border-red-200 text-red-700 hover:bg-red-50 rounded-md"
+                          className="h-8 px-2 text-xs gap-1 font-semibold border-red-200 text-red-700 hover:bg-red-50 rounded-md whitespace-nowrap shrink-0"
                         >
-                          <Trash2 className="h-3.5 w-3.5 me-1" />
-                          حذف
+                          <Trash2 className="h-3.5 w-3.5 shrink-0" />
+                          <span className="hidden xl:inline">حذف</span>
                         </Button>
                       </div>
                     </td>

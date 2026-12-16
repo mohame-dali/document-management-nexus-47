@@ -405,32 +405,32 @@ export const RHStagesPage: React.FC = () => {
             }
           />
         ) : (
-          <div className="overflow-x-auto max-h-[650px]">
+          <div className="w-full overflow-x-auto max-h-[650px] custom-scrollbar">
             <Table>
               <TableHeader className="sticky top-0 z-20 bg-slate-50 border-b border-slate-200">
                 <TableRow className="hover:bg-transparent border-slate-200">
-                  <TableHead className="sticky start-0 z-30 bg-slate-50 text-start py-3 px-4 font-bold text-slate-800 text-xs whitespace-nowrap">
+                  <TableHead className="sticky start-0 z-30 bg-slate-50 border-e border-slate-200 text-start py-2 px-2.5 xl:py-3 xl:px-4 font-bold text-slate-800 text-xs xl:text-sm whitespace-nowrap">
                     {isRTL ? 'الموظف' : 'Employé'}
                   </TableHead>
-                  <TableHead className="text-start py-3 px-4 font-bold text-slate-800 text-xs whitespace-nowrap">
+                  <TableHead className="text-start py-2 px-2.5 xl:py-3 xl:px-4 font-bold text-slate-800 text-xs xl:text-sm min-w-[180px] max-w-[280px]">
                     {isRTL ? 'موضوع التربص' : 'Sujet'}
                   </TableHead>
-                  <TableHead className="text-start py-3 px-4 font-bold text-slate-800 text-xs whitespace-nowrap">
+                  <TableHead className="text-start py-2 px-2.5 xl:py-3 xl:px-4 font-bold text-slate-800 text-xs xl:text-sm whitespace-nowrap">
                     {isRTL ? 'مكان التربص / الدولة' : 'Lieu / Pays'}
                   </TableHead>
-                  <TableHead className="text-start py-3 px-4 font-bold text-slate-800 text-xs whitespace-nowrap">
+                  <TableHead className="text-start py-2 px-2.5 xl:py-3 xl:px-4 font-bold text-slate-800 text-xs xl:text-sm whitespace-nowrap">
                     {isRTL ? 'الفترة' : 'Période'}
                   </TableHead>
-                  <TableHead className="text-start py-3 px-4 font-bold text-slate-800 text-xs whitespace-nowrap">
+                  <TableHead className="text-start py-2 px-2.5 xl:py-3 xl:px-4 font-bold text-slate-800 text-xs xl:text-sm whitespace-nowrap">
                     {isRTL ? 'المدة' : 'Durée'}
                   </TableHead>
-                  <TableHead className="text-start py-3 px-4 font-bold text-slate-800 text-xs whitespace-nowrap">
+                  <TableHead className="text-start py-2 px-2.5 xl:py-3 xl:px-4 font-bold text-slate-800 text-xs xl:text-sm whitespace-nowrap">
                     {isRTL ? 'الحالة' : 'Statut'}
                   </TableHead>
-                  <TableHead className="text-start py-3 px-4 font-bold text-slate-800 text-xs whitespace-nowrap">
+                  <TableHead className="text-start py-2 px-2.5 xl:py-3 xl:px-4 font-bold text-slate-800 text-xs xl:text-sm whitespace-nowrap">
                     {isRTL ? 'النتيجة' : 'Résultat'}
                   </TableHead>
-                  <TableHead className="text-center py-3 px-4 font-bold text-slate-800 text-xs whitespace-nowrap">
+                  <TableHead className="sticky end-0 z-20 bg-slate-50 border-s border-slate-300 rtl:shadow-[4px_0_8px_-4px_rgba(15,23,42,0.12)] ltr:shadow-[-4px_0_8px_-4px_rgba(15,23,42,0.12)] text-center py-2 px-2.5 xl:py-3 xl:px-4 font-bold text-slate-800 text-xs xl:text-sm whitespace-nowrap">
                     {isRTL ? 'الإجراءات' : 'Actions'}
                   </TableHead>
                 </TableRow>
@@ -440,8 +440,8 @@ export const RHStagesPage: React.FC = () => {
                   const personnel = typeof stage.personnelId === 'object' ? stage.personnelId : null;
                   return (
                     <TableRow key={stage._id} className="group hover:bg-slate-50 transition-colors border-slate-200">
-                      <TableCell className="sticky start-0 z-10 bg-white group-hover:bg-slate-50 py-3 px-4 whitespace-nowrap transition-colors">
-                        <div className="font-bold text-slate-900 text-sm">
+                      <TableCell className="sticky start-0 z-10 bg-white group-hover:bg-slate-50 border-e border-slate-200 py-2 px-2.5 xl:py-3 xl:px-4 whitespace-nowrap transition-colors">
+                        <div className="font-bold text-slate-900 text-xs xl:text-sm">
                           {personnel ? `${personnel.nom} ${personnel.prenom}` : '—'}
                         </div>
                         {personnel?.cin && (
@@ -451,8 +451,8 @@ export const RHStagesPage: React.FC = () => {
                         )}
                       </TableCell>
 
-                      <TableCell className="py-3 px-4">
-                        <div className="font-semibold text-slate-900 text-sm">
+                      <TableCell className="py-2 px-2.5 xl:py-3 xl:px-4 min-w-[180px] max-w-[280px]">
+                        <div className="font-semibold text-slate-900 text-xs xl:text-sm line-clamp-2" title={stage.sujetStage}>
                           {stage.sujetStage}
                         </div>
                         {stage.numeroRoute && (
@@ -463,8 +463,8 @@ export const RHStagesPage: React.FC = () => {
                         )}
                       </TableCell>
 
-                      <TableCell className="py-3 px-4">
-                        <div className="text-sm font-medium text-slate-800 flex items-center gap-1.5">
+                      <TableCell className="py-2 px-2.5 xl:py-3 xl:px-4">
+                        <div className="text-xs xl:text-sm font-medium text-slate-800 flex items-center gap-1.5">
                           {stage.localisation === 'etranger' ? (
                             <Globe2 className="w-3.5 h-3.5 text-blue-600 shrink-0" />
                           ) : (
@@ -481,7 +481,7 @@ export const RHStagesPage: React.FC = () => {
                         </div>
                       </TableCell>
 
-                      <TableCell className="py-3 px-4 text-xs font-medium text-slate-700 whitespace-nowrap tabular-nums">
+                      <TableCell className="py-2 px-2.5 xl:py-3 xl:px-4 text-xs font-medium text-slate-700 whitespace-nowrap tabular-nums">
                         <div>
                           {isRTL ? 'من:' : 'Du :'}{' '}
                           <bdi dir={dir} className="tabular-nums">{formatLongDate(stage.dateDebut, isRTL ? 'ar' : 'fr')}</bdi>
@@ -492,28 +492,29 @@ export const RHStagesPage: React.FC = () => {
                         </div>
                       </TableCell>
 
-                      <TableCell className="py-3 px-4 text-xs font-bold text-slate-800 whitespace-nowrap tabular-nums">
+                      <TableCell className="py-2 px-2.5 xl:py-3 xl:px-4 text-xs font-bold text-slate-800 whitespace-nowrap tabular-nums">
                         {stage.duree ? `${stage.duree} ${isRTL ? 'يوم' : 'j'}` : '—'}
                       </TableCell>
 
-                      <TableCell className="py-3 px-4 whitespace-nowrap">
+                      <TableCell className="py-2 px-2.5 xl:py-3 xl:px-4 whitespace-nowrap">
                         {renderStatutBadge(stage.statut)}
                       </TableCell>
 
-                      <TableCell className="py-3 px-4 whitespace-nowrap">
+                      <TableCell className="py-2 px-2.5 xl:py-3 xl:px-4 whitespace-nowrap">
                         {renderResultatBadge(stage.resultat)}
                       </TableCell>
 
-                      <TableCell className="py-3 px-4 text-center">
+                      <TableCell className="sticky end-0 z-10 bg-white group-hover:bg-slate-50 border-s border-slate-300 rtl:shadow-[4px_0_8px_-4px_rgba(15,23,42,0.12)] ltr:shadow-[-4px_0_8px_-4px_rgba(15,23,42,0.12)] py-2 px-2.5 xl:py-3 xl:px-4 text-center transition-colors">
                         <div className="flex items-center justify-center gap-1">
                           <Button
                             variant="ghost"
                             size="sm"
                             onClick={() => setStageToView(stage)}
-                            className="h-9 w-9 p-0 text-slate-600 hover:text-blue-600 hover:bg-blue-50 rounded-lg"
+                            className="h-8 w-8 p-0 text-slate-600 hover:text-blue-600 hover:bg-blue-50 rounded-lg shrink-0"
                             title={isRTL ? 'عرض التفاصيل' : 'Voir les détails'}
+                            aria-label={isRTL ? 'عرض التفاصيل' : 'Voir les détails'}
                           >
-                            <Eye className="w-4 h-4" />
+                            <Eye className="w-3.5 h-3.5 xl:w-4 xl:h-4" />
                           </Button>
 
                           {canManageStages && (
@@ -522,20 +523,22 @@ export const RHStagesPage: React.FC = () => {
                                 variant="ghost"
                                 size="sm"
                                 onClick={() => handleOpenEdit(stage)}
-                                className="h-9 w-9 p-0 text-slate-600 hover:text-amber-600 hover:bg-amber-50 rounded-lg"
+                                className="h-8 w-8 p-0 text-slate-600 hover:text-amber-600 hover:bg-amber-50 rounded-lg shrink-0"
                                 title={isRTL ? 'تعديل' : 'Modifier'}
+                                aria-label={isRTL ? 'تعديل' : 'Modifier'}
                               >
-                                <Edit className="w-4 h-4" />
+                                <Edit className="w-3.5 h-3.5 xl:w-4 xl:h-4" />
                               </Button>
 
                               <Button
                                 variant="ghost"
                                 size="sm"
                                 onClick={() => setStageToDelete(stage)}
-                                className="h-9 w-9 p-0 text-slate-600 hover:text-red-600 hover:bg-red-50 rounded-lg"
+                                className="h-8 w-8 p-0 text-slate-600 hover:text-red-600 hover:bg-red-50 rounded-lg shrink-0"
                                 title={isRTL ? 'حذف' : 'Supprimer'}
+                                aria-label={isRTL ? 'حذف' : 'Supprimer'}
                               >
-                                <Trash2 className="w-4 h-4" />
+                                <Trash2 className="w-3.5 h-3.5 xl:w-4 xl:h-4" />
                               </Button>
                             </>
                           )}

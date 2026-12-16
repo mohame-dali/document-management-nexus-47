@@ -199,8 +199,8 @@ const TrashPage: React.FC = () => {
   const isEmptyButtonDisabled = isTrashEmpty || isLoading || emptyTrashMutation.isPending;
 
   return (
-    <div dir={dir} className="min-h-[calc(100vh-4rem)] bg-background text-start">
-      <div className="w-full max-w-[1400px] mx-auto p-4 sm:p-6 lg:p-8 space-y-5">
+    <div dir={dir} className="min-h-[calc(100vh-4rem)] min-w-0 bg-background text-start">
+      <div className="w-full min-w-0 max-w-[1400px] mx-auto p-4 sm:p-6 lg:p-8 space-y-5">
         <PageBreadcrumb
           showHomeIcon
           homeTo="/dashboard"
@@ -392,7 +392,7 @@ const TrashPage: React.FC = () => {
         </div>
 
         {/* Main Table / Content Area */}
-        <div className="bg-white rounded-xl border border-slate-300 shadow-xs overflow-hidden">
+        <div className="bg-white rounded-xl border border-slate-300 shadow-xs overflow-hidden min-w-0">
           {isLoading ? (
             <TableSkeleton columns={5} rows={6} />
           ) : isError ? (
@@ -425,15 +425,15 @@ const TrashPage: React.FC = () => {
               className="border-0 rounded-none py-14"
             />
           ) : (
-            <div className="overflow-x-auto">
-              <table className="w-full text-start border-collapse">
+            <div className="w-full overflow-x-auto custom-scrollbar">
+              <table className="w-full text-start border-collapse text-xs xl:text-sm">
                 <thead>
-                  <tr className="bg-slate-100 border-b border-slate-300 text-slate-700 text-sm font-bold">
-                    <th className="py-3 px-4 sm:px-6 text-start w-36 font-bold text-sm">{t('trash.colType')}</th>
-                    <th className="py-3 px-4 sm:px-6 text-start font-bold text-sm">{t('trash.colName')}</th>
-                    <th className="py-3 px-4 sm:px-6 text-start w-52 font-bold text-sm">{t('trash.colDeletedAt')}</th>
-                    <th className="py-3 px-4 sm:px-6 text-start w-48 font-bold text-sm">{t('trash.colDeletedBy')}</th>
-                    <th className="py-3 px-4 sm:px-6 text-center w-56 font-bold text-sm">{t('trash.colActions')}</th>
+                  <tr className="bg-slate-100 border-b border-slate-300 text-slate-700 text-xs xl:text-sm font-bold">
+                    <th className="px-2.5 py-2 xl:px-4 xl:py-3 text-start w-[120px] font-bold whitespace-nowrap">{t('trash.colType')}</th>
+                    <th className="px-2.5 py-2 xl:px-4 xl:py-3 text-start min-w-[200px] max-w-[320px] font-bold">{t('trash.colName')}</th>
+                    <th className="px-2.5 py-2 xl:px-4 xl:py-3 text-start w-[140px] font-bold whitespace-nowrap">{t('trash.colDeletedAt')}</th>
+                    <th className="px-2.5 py-2 xl:px-4 xl:py-3 text-start min-w-[130px] max-w-[180px] font-bold whitespace-nowrap">{t('trash.colDeletedBy')}</th>
+                    <th className="sticky end-0 z-20 bg-slate-100 px-2.5 py-2 xl:px-4 xl:py-3 text-center font-bold whitespace-nowrap border-s border-slate-300 rtl:shadow-[4px_0_8px_-4px_rgba(15,23,42,0.12)] ltr:shadow-[-4px_0_8px_-4px_rgba(15,23,42,0.12)]">{t('trash.colActions')}</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-300">
@@ -445,22 +445,22 @@ const TrashPage: React.FC = () => {
                   return (
                     <tr
                       key={item._id}
-                      className="hover:bg-slate-100 transition-colors duration-150 min-h-[64px]"
+                      className="group bg-white hover:bg-slate-100 transition-colors duration-150 min-h-[56px] xl:min-h-[64px]"
                     >
                       {/* Column 1: Type */}
-                      <td className="py-3 px-4 sm:px-6 align-middle">
+                      <td className="px-2.5 py-2 xl:px-4 xl:py-3 align-middle whitespace-nowrap">
                         {renderTypeBadge(item.type)}
                       </td>
 
                       {/* Column 2: Name / Subject */}
-                      <td className="py-3 px-4 sm:px-6 align-middle">
+                      <td className="px-2.5 py-2 xl:px-4 xl:py-3 align-middle min-w-[200px] max-w-[320px]">
                         {isMessage ? (
                           <div className="space-y-1">
-                            <p className="text-sm font-bold text-slate-800 line-clamp-1">
+                            <p className="text-xs xl:text-sm font-bold text-slate-800 line-clamp-2" title={item.subject || item.label || t('trash.noSubject')}>
                               {item.subject || item.label || t('trash.noSubject')}
                             </p>
                             {item.content && (
-                              <p className="text-xs text-slate-600 line-clamp-2 leading-relaxed">
+                              <p className="text-xs text-slate-600 line-clamp-1 leading-relaxed">
                                 {item.content}
                               </p>
                             )}
@@ -473,7 +473,7 @@ const TrashPage: React.FC = () => {
                           </div>
                         ) : (
                           <div className="space-y-0.5">
-                            <p className="text-sm font-semibold text-slate-800 line-clamp-1">
+                            <p className="text-xs xl:text-sm font-semibold text-slate-800 line-clamp-2" title={item.label}>
                               {item.label}
                             </p>
                             {item.documentId && (
@@ -486,19 +486,19 @@ const TrashPage: React.FC = () => {
                       </td>
 
                       {/* Column 3: Deletion Date */}
-                      <td className="py-3 px-4 sm:px-6 align-middle text-sm text-slate-600 tabular-nums">
+                      <td className="px-2.5 py-2 xl:px-4 xl:py-3 align-middle text-xs xl:text-sm text-slate-600 whitespace-nowrap tabular-nums">
                         <bdi dir={isFr ? 'ltr' : 'rtl'} className="tabular-nums">
                           {formatDateTime(item.deletedAt, isFr ? 'fr' : 'ar')}
                         </bdi>
                       </td>
 
                       {/* Column 4: Deleted By / Sender & Recipients */}
-                      <td className="py-3 px-4 sm:px-6 align-middle text-sm text-slate-700">
+                      <td className="px-2.5 py-2 xl:px-4 xl:py-3 align-middle text-xs xl:text-sm text-slate-700 min-w-[130px] max-w-[180px]">
                         {isMessage ? (
                           <div className="space-y-1 text-xs">
                             <div className="flex items-center gap-1 text-slate-700 font-medium">
                               <span className="text-slate-600">{t('trash.from')}</span>
-                              <span className="truncate max-w-[140px]">{item.sender?.username || '—'}</span>
+                              <span className="truncate max-w-[140px]" title={item.sender?.username || '—'}>{item.sender?.username || '—'}</span>
                             </div>
                             {item.recipients && item.recipients.length > 0 && (
                               <div className="flex items-center gap-1 text-slate-600">
@@ -512,31 +512,33 @@ const TrashPage: React.FC = () => {
                             )}
                           </div>
                         ) : (
-                          item.deletedBy?.username || '—'
+                          <span className="truncate block" title={item.deletedBy?.username || '—'}>
+                            {item.deletedBy?.username || '—'}
+                          </span>
                         )}
                       </td>
 
                       {/* Column 5: Actions */}
-                      <td className="py-3 px-4 sm:px-6 align-middle text-center">
-                        <div className="flex items-center justify-center gap-2">
+                      <td className="sticky end-0 z-10 bg-white group-hover:bg-slate-100 px-2.5 py-2 xl:px-4 xl:py-3 align-middle text-center whitespace-nowrap border-s border-slate-300 rtl:shadow-[4px_0_8px_-4px_rgba(15,23,42,0.12)] ltr:shadow-[-4px_0_8px_-4px_rgba(15,23,42,0.12)] transition-colors">
+                        <div className="flex items-center justify-center gap-1.5">
                           <Button
                             type="button"
                             variant="outline"
                             size="sm"
-                            className="h-10 min-h-[40px] px-3.5 gap-1.5 rounded-lg text-primary border-primary/30 bg-white hover:bg-primary hover:text-white transition-colors duration-150 whitespace-nowrap"
+                            className="h-8 px-2 text-xs gap-1 rounded-lg text-primary border-primary/30 bg-white hover:bg-primary hover:text-white transition-colors duration-150 whitespace-nowrap shrink-0"
                             onClick={() => handleRestore(item)}
                             disabled={isRestoring || isDeleting}
                             title={t('trash.restoreTitle')}
                           >
-                            <RotateCcw className={`h-4 w-4 ${isRestoring ? 'animate-spin' : ''}`} />
-                            <span className="text-sm font-semibold">{t('trash.restore')}</span>
+                            <RotateCcw className={`h-3.5 w-3.5 shrink-0 ${isRestoring ? 'animate-spin' : ''}`} />
+                            <span className="font-semibold">{t('trash.restore')}</span>
                           </Button>
 
                           <Button
                             type="button"
                             variant="outline"
                             size="sm"
-                            className="h-10 min-h-[40px] px-3.5 gap-1.5 rounded-lg text-rose-600 border-rose-200 bg-white hover:bg-rose-600 hover:text-white transition-colors duration-150 whitespace-nowrap"
+                            className="h-8 px-2 text-xs gap-1 rounded-lg text-rose-600 border-rose-200 bg-white hover:bg-rose-600 hover:text-white transition-colors duration-150 whitespace-nowrap shrink-0"
                             onClick={() =>
                               setItemToDelete({
                                 id: item._id,
@@ -546,9 +548,10 @@ const TrashPage: React.FC = () => {
                             }
                             disabled={isRestoring || isDeleting}
                             title={t('trash.permanentDelete')}
+                            aria-label={t('trash.permanentDelete')}
                           >
-                            <Trash2 className="h-4 w-4" />
-                            <span className="text-sm font-semibold">{t('trash.permanentDelete')}</span>
+                            <Trash2 className="h-3.5 w-3.5 shrink-0" />
+                            <span className="hidden xl:inline font-semibold">{t('trash.permanentDelete')}</span>
                           </Button>
                         </div>
                       </td>

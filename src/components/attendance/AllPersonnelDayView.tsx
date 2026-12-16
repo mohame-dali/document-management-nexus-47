@@ -229,19 +229,19 @@ export const AllPersonnelDayView: React.FC<AllPersonnelDayViewProps> = ({
           />
         </div>
       ) : (
-        <div className="rounded-xl border border-slate-300 bg-white overflow-hidden shadow-xs">
-          <div className="overflow-x-auto max-h-[650px]">
+        <div className="min-w-0 rounded-xl border border-slate-300 bg-white overflow-hidden shadow-xs">
+          <div className="w-full overflow-x-auto max-h-[650px] custom-scrollbar">
             <table className="w-full text-start text-xs border-collapse divide-y divide-slate-200">
             <thead className="sticky top-0 z-20 bg-slate-50 text-slate-600 font-bold">
               <tr>
-                <th className="sticky start-0 z-30 bg-slate-50 py-3 px-3 min-w-[200px] whitespace-nowrap">
+                <th className="sticky start-0 z-30 bg-slate-50 border-e border-slate-200 py-2 px-2.5 xl:py-3 xl:px-3 min-w-[170px] xl:min-w-[200px] whitespace-nowrap">
                   {isRTL ? 'الموظف' : 'Employé'}
                 </th>
-                <th className="py-3 px-3 whitespace-nowrap">{isRTL ? 'الوظيفة' : 'Poste'}</th>
-                <th className="py-3 px-3 whitespace-nowrap">{isRTL ? 'المصلحة' : 'Département'}</th>
-                <th className="py-3 px-3 whitespace-nowrap">{isRTL ? 'الحالة اليومية' : 'Statut'}</th>
-                <th className="py-3 px-3 whitespace-nowrap">{isRTL ? 'تفاصيل السبب' : 'Détails'}</th>
-                <th className="py-3 px-3 text-center whitespace-nowrap">{isRTL ? 'خصم من الرصيد' : 'Impact solde'}</th>
+                <th className="py-2 px-2.5 xl:py-3 xl:px-3 whitespace-nowrap">{isRTL ? 'الوظيفة' : 'Poste'}</th>
+                <th className="py-2 px-2.5 xl:py-3 xl:px-3 whitespace-nowrap">{isRTL ? 'المصلحة' : 'Département'}</th>
+                <th className="py-2 px-2.5 xl:py-3 xl:px-3 whitespace-nowrap">{isRTL ? 'الحالة اليومية' : 'Statut'}</th>
+                <th className="py-2 px-2.5 xl:py-3 xl:px-3 whitespace-nowrap">{isRTL ? 'تفاصيل السبب' : 'Détails'}</th>
+                <th className="py-2 px-2.5 xl:py-3 xl:px-3 text-center whitespace-nowrap">{isRTL ? 'خصم من الرصيد' : 'Impact solde'}</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-200 bg-white">
@@ -256,7 +256,7 @@ export const AllPersonnelDayView: React.FC<AllPersonnelDayViewProps> = ({
 
                 return (
                   <tr key={p._id} className="group hover:bg-slate-50 transition-colors">
-                    <td className="sticky start-0 z-10 bg-white group-hover:bg-slate-50 py-2.5 px-3 font-medium transition-colors whitespace-nowrap">
+                    <td className="sticky start-0 z-10 bg-white group-hover:bg-slate-50 border-e border-slate-200 py-2 px-2.5 xl:py-2.5 xl:px-3 font-medium transition-colors whitespace-nowrap">
                       <div className="flex items-center gap-2.5">
                         <PersonnelAvatar photo={p.photo} nom={p.nom} prenom={p.prenom} size="sm" />
                         <div className="min-w-0">
@@ -264,7 +264,7 @@ export const AllPersonnelDayView: React.FC<AllPersonnelDayViewProps> = ({
                             {p.nom} {p.prenom}
                           </div>
                           {p.cin && (
-                            <div className="text-[13px] text-slate-700 font-mono tabular-nums">
+                            <div className="text-xs text-slate-700 font-mono tabular-nums">
                               {p.cin}
                             </div>
                           )}
@@ -272,18 +272,18 @@ export const AllPersonnelDayView: React.FC<AllPersonnelDayViewProps> = ({
                       </div>
                     </td>
 
-                    <td className="py-2.5 px-3 text-slate-600">
+                    <td className="py-2 px-2.5 xl:py-2.5 xl:px-3 text-slate-600">
                       {p.poste ? localizeRoleOrPoste(p.poste, uiLang) : '-'}
                     </td>
 
-                    <td className="py-2.5 px-3">
-                      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-slate-100 text-slate-700 border border-slate-200 text-[13px] whitespace-nowrap">
+                    <td className="py-2 px-2.5 xl:py-2.5 xl:px-3">
+                      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-slate-100 text-slate-700 border border-slate-200 text-xs whitespace-nowrap">
                         <Building2 className="h-3 w-3 text-slate-700" />
                         <span>{getDepartmentName(p.activeDepartment)}</span>
                       </span>
                     </td>
 
-                    <td className="py-2.5 px-3 whitespace-nowrap">
+                    <td className="py-2 px-2.5 xl:py-2.5 xl:px-3 whitespace-nowrap">
                       <AttendanceStatusBadge
                         statut={att?.statut || 'unrecorded'}
                         motif={att?.motif}
@@ -294,51 +294,51 @@ export const AllPersonnelDayView: React.FC<AllPersonnelDayViewProps> = ({
                       />
                     </td>
 
-                    <td className="py-2.5 px-3 text-slate-700">
+                    <td className="py-2 px-2.5 xl:py-2.5 xl:px-3 text-slate-700">
                       {att?.statut === 'present' ? (
-                        <span className="text-[13px] text-emerald-700 flex items-center gap-1">
+                        <span className="text-xs text-emerald-700 flex items-center gap-1">
                           <Clock className="h-3 w-3 text-emerald-600" />
                           <span>{isRTL ? 'حاضر في مقر العمل' : 'Présent au poste'}</span>
                         </span>
                       ) : att?.statut === 'absent' ? (
                         <div className="space-y-0.5 max-w-xs">
                           {serviceLabel && (
-                            <div className="text-[13px] font-semibold text-slate-800">
+                            <div className="text-xs font-semibold text-slate-800">
                               {isRTL ? 'الجهة:' : 'Service :'} {serviceLabel}
                             </div>
                           )}
                           {missionLieu && (
-                            <div className="text-[13px] text-slate-600">
+                            <div className="text-xs text-slate-600">
                               {isRTL ? 'المكان:' : 'Lieu :'} {missionLieu} {missionObjet && `— ${missionObjet}`}
                             </div>
                           )}
                           {formationTitle && (
-                            <div className="text-[13px] text-slate-600">
+                            <div className="text-xs text-slate-600">
                               {isRTL ? 'التكوين:' : 'Formation :'} {formationTitle}
                             </div>
                           )}
                           {details?.commentaire && (
-                            <div className="text-[13px] text-slate-700 italic">
+                            <div className="text-xs text-slate-700 italic">
 "{details.commentaire}"
                             </div>
                           )}
                           {!serviceLabel && !missionLieu && !formationTitle && !details?.commentaire && (
-                            <span className="text-slate-700 text-[13px]">-</span>
+                            <span className="text-slate-700 text-xs">-</span>
                           )}
                         </div>
                       ) : (
-                        <span className="text-slate-700 text-[13px]">-</span>
+                        <span className="text-slate-700 text-xs">-</span>
                       )}
                     </td>
 
-                    <td className="py-2.5 px-3 text-center whitespace-nowrap">
+                    <td className="py-2 px-2.5 xl:py-2.5 xl:px-3 text-center whitespace-nowrap">
                       {att?.statut === 'absent' ? (
                         att.impacteSolde ? (
-                          <span className="inline-block px-2 py-0.5 rounded-md text-[13px] font-bold bg-amber-50 text-amber-800 border border-amber-200">
+                          <span className="inline-block px-2 py-0.5 rounded-md text-xs font-bold bg-amber-50 text-amber-800 border border-amber-200">
                             {isRTL ? 'نعم (يخصم)' : 'Déduit'}
                           </span>
                         ) : (
-                          <span className="inline-block px-2 py-0.5 rounded-md text-[13px] font-medium bg-blue-50 text-blue-800 border border-blue-200">
+                          <span className="inline-block px-2 py-0.5 rounded-md text-xs font-medium bg-blue-50 text-blue-800 border border-blue-200">
                             {isRTL ? 'لا يخصم' : 'Non déduit'}
                           </span>
                         )

@@ -599,7 +599,7 @@ export const AttendanceDeclarationsPage: React.FC = () => {
       </div>
 
       {/* Tableau des déclarations */}
-      <div className="rounded-xl border border-slate-300 bg-white overflow-hidden shadow-xs">
+      <div className="min-w-0 rounded-xl border border-slate-300 bg-white overflow-hidden shadow-xs">
         {loading ? (
           <TableSkeleton rows={6} columns={6} />
         ) : filteredDeclarations.length === 0 ? (
@@ -610,16 +610,16 @@ export const AttendanceDeclarationsPage: React.FC = () => {
             description="لم يقم أي موظف بتقديم تصريح في هذه الفترة أو تم البت في جميع الطلبات المقدمة مسبقاً."
           />
         ) : (
-          <div className="overflow-x-auto max-h-[68vh]">
-            <table className="w-full text-start text-sm border-collapse">
+          <div className="w-full overflow-x-auto max-h-[68vh] custom-scrollbar">
+            <table className="w-full text-start text-xs xl:text-sm border-collapse">
               <thead className="sticky top-0 z-20 bg-slate-50 border-b border-slate-200 text-xs font-bold text-slate-600">
                 <tr>
-                  <th className="py-3 px-4 sticky start-0 z-30 bg-slate-50 whitespace-nowrap">الموظف</th>
-                  <th className="py-3 px-4 whitespace-nowrap">التاريخ المعني</th>
-                  <th className="py-3 px-4 whitespace-nowrap">الحالة</th>
-                  <th className="py-3 px-4 whitespace-nowrap">نوع التصريح / السبب</th>
-                  <th className="py-3 px-4 whitespace-nowrap">التفاصيل والملاحظات</th>
-                  <th className="py-3 px-4 text-center whitespace-nowrap">الإجراءات</th>
+                  <th className="py-2 px-2.5 xl:py-3 xl:px-4 sticky start-0 z-30 bg-slate-50 border-e border-slate-200 whitespace-nowrap">الموظف</th>
+                  <th className="py-2 px-2.5 xl:py-3 xl:px-4 whitespace-nowrap">التاريخ المعني</th>
+                  <th className="py-2 px-2.5 xl:py-3 xl:px-4 whitespace-nowrap">الحالة</th>
+                  <th className="py-2 px-2.5 xl:py-3 xl:px-4 whitespace-nowrap">نوع التصريح / السبب</th>
+                  <th className="py-2 px-2.5 xl:py-3 xl:px-4 whitespace-nowrap">التفاصيل والملاحظات</th>
+                  <th className="py-2 px-2.5 xl:py-3 xl:px-4 sticky end-0 z-30 bg-slate-50 border-s border-slate-300 rtl:shadow-[4px_0_8px_-4px_rgba(15,23,42,0.12)] ltr:shadow-[-4px_0_8px_-4px_rgba(15,23,42,0.12)] text-center whitespace-nowrap">الإجراءات</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-300">
@@ -631,14 +631,14 @@ export const AttendanceDeclarationsPage: React.FC = () => {
                   return (
                     <tr key={decl._id} className="group hover:bg-slate-100 transition-colors">
                       {/* الموظف */}
-                      <td className="py-3 px-4 sticky start-0 z-10 bg-white group-hover:bg-slate-50 transition-colors">
-                        <div className="flex items-center gap-3">
+                      <td className="py-2 px-2.5 xl:py-3 xl:px-4 sticky start-0 z-10 bg-white group-hover:bg-slate-100 border-e border-slate-200 transition-colors">
+                        <div className="flex items-center gap-2.5">
                           <PersonnelAvatar
                             photo={pers?.photo}
                             nom={pers?.nom}
                             prenom={pers?.prenom}
                             size="sm"
-                            className="h-9 w-9"
+                            className="h-8 w-8 xl:h-9 xl:w-9"
                           />
                           <div>
                             <div className="font-semibold text-slate-900">
@@ -653,28 +653,28 @@ export const AttendanceDeclarationsPage: React.FC = () => {
                       </td>
 
                       {/* التاريخ */}
-                      <td className="py-3 px-4 whitespace-nowrap">
+                      <td className="py-2 px-2.5 xl:py-3 xl:px-4 whitespace-nowrap">
                         <div className="flex items-center gap-1.5 text-slate-800 font-medium tabular-nums">
                           <Calendar className="w-3.5 h-3.5 text-primary" />
                           <bdi dir={isRTL ? 'rtl' : 'ltr'} className="tabular-nums">{formattedDate}</bdi>
                         </div>
-                        <span className="text-[13px] text-slate-700 tabular-nums">
+                        <span className="text-xs text-slate-700 tabular-nums">
                           قُدم: <bdi dir="ltr" className="tabular-nums">{formatShortDate(decl.createdAt)}</bdi>
                         </span>
                       </td>
 
                       {/* الحالة */}
-                      <td className="py-3 px-4 whitespace-nowrap">
+                      <td className="py-2 px-2.5 xl:py-3 xl:px-4 whitespace-nowrap">
                         {renderStatusBadge(decl.validationStatus)}
                       </td>
 
                       {/* نوع التصريح / السبب */}
-                      <td className="py-3 px-4">
+                      <td className="py-2 px-2.5 xl:py-3 xl:px-4">
                         {getMotifLabel(decl)}
                       </td>
 
                       {/* التفاصيل والملاحظات */}
-                      <td className="py-3 px-4 max-w-xs">
+                      <td className="py-2 px-2.5 xl:py-3 xl:px-4 max-w-xs">
                         <div className="space-y-1 text-xs">
                           {decl.detailsMotif?.nomService && (
                             <div className="text-slate-700 font-medium">
@@ -699,12 +699,12 @@ export const AttendanceDeclarationsPage: React.FC = () => {
                             </p>
                           )}
                           {decl.rejectionReason && (
-                            <p className="text-red-600 text-[13px] font-semibold">
+                            <p className="text-red-600 text-xs font-semibold">
                               سبب الرفض: {decl.rejectionReason}
                             </p>
                           )}
                           {decl.adminComment && (
-                            <p className="text-blue-600 text-[13px]">
+                            <p className="text-blue-600 text-xs">
                               ملاحظة الإدارة: {decl.adminComment}
                             </p>
                           )}
@@ -712,15 +712,16 @@ export const AttendanceDeclarationsPage: React.FC = () => {
                       </td>
 
                       {/* الإجراءات */}
-                      <td className="py-3 px-4 text-center whitespace-nowrap">
-                        <div className="flex items-center justify-center gap-1.5">
+                      <td className="py-2 px-2.5 xl:py-3 xl:px-4 sticky end-0 z-10 bg-white group-hover:bg-slate-100 border-s border-slate-300 rtl:shadow-[4px_0_8px_-4px_rgba(15,23,42,0.12)] ltr:shadow-[-4px_0_8px_-4px_rgba(15,23,42,0.12)] text-center whitespace-nowrap transition-colors">
+                        <div className="flex items-center justify-center gap-1">
                           {decl.validationStatus === 'en_attente' ? (
                             <>
                               <Button
                                 size="sm"
                                 onClick={() => handleOpenApprove(decl)}
-                                className="h-9 px-3 bg-emerald-600 hover:bg-emerald-700 text-white text-xs gap-1 rounded-lg shadow-sm"
+                                className="h-8 px-2 bg-emerald-600 hover:bg-emerald-700 text-white text-xs gap-1 rounded-lg shadow-sm"
                                 title="موافقة واعتماد"
+                                aria-label="موافقة واعتماد"
                               >
                                 <CheckCircle2 className="w-3.5 h-3.5" />
                                 <span>اعتماد</span>
@@ -730,22 +731,23 @@ export const AttendanceDeclarationsPage: React.FC = () => {
                                 size="sm"
                                 variant="outline"
                                 onClick={() => handleOpenReject(decl)}
-                                className="h-9 px-3 border-red-200 text-red-600 hover:bg-red-50 text-xs gap-1 rounded-lg"
+                                className="h-8 px-2 border-red-200 text-red-600 hover:bg-red-50 text-xs gap-1 rounded-lg"
                                 title="رفض التصريح"
+                                aria-label="رفض التصريح"
                               >
                                 <XCircle className="w-3.5 h-3.5" />
-                                <span>رفض</span>
+                                <span className="hidden xl:inline">رفض</span>
                               </Button>
 
                               <Button
                                 size="sm"
                                 variant="ghost"
                                 onClick={() => handleOpenEdit(decl)}
-                                className="h-9 w-9 p-0 text-slate-700 hover:text-blue-600 hover:bg-blue-50 rounded-lg"
+                                className="h-8 w-8 p-0 text-slate-700 hover:text-blue-600 hover:bg-blue-50 rounded-lg shrink-0"
                                 title={t('attendance.declarations.editAria')}
                                 aria-label={t('attendance.declarations.editAria')}
                               >
-                                <Edit3 className="w-4 h-4" />
+                                <Edit3 className="w-3.5 h-3.5 xl:w-4 xl:h-4" />
                               </Button>
                             </>
                           ) : (
@@ -753,10 +755,12 @@ export const AttendanceDeclarationsPage: React.FC = () => {
                               size="sm"
                               variant="outline"
                               onClick={() => handleOpenEdit(decl)}
-                              className="h-9 px-3 border-slate-200 text-slate-600 hover:bg-slate-100 text-xs gap-1 rounded-lg"
+                              title="مراجعة / تعديل"
+                              aria-label="مراجعة / تعديل"
+                              className="h-8 px-2 border-slate-200 text-slate-600 hover:bg-slate-100 text-xs gap-1 rounded-lg"
                             >
                               <Edit3 className="w-3.5 h-3.5" />
-                              <span>مراجعة / تعديل</span>
+                              <span className="hidden xl:inline">مراجعة / تعديل</span>
                             </Button>
                           )}
                         </div>
