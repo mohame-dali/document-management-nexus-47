@@ -62,3 +62,4 @@ access-to-mongo-app/sync_config.json
 models/*.gguf
 tmp/
 *.tar.gz
+*.mdb
